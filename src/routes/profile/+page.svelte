@@ -83,6 +83,7 @@
 
         <button class="btn btn-neutral mt-4">Save</button>
     </fieldset>
-    
-    <button class="btn btn-wide" onclick={() => changePasswordModal.showModal()}>Change Password</button>
+
+    <!-- <button class="btn btn-wide" onclick={() => changePasswordModal.showModal()}>Change Password</button> -->
+    <!-- <button class="btn btn-wide" onclick={() => changePasswordModal.showModal()}>Change Password</button> -->
 </div>
