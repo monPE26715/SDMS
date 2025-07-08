@@ -1,36 +1,28 @@
 <script lang="ts">
-	import { browser } from "$app/environment";
 	import { onMount } from "svelte";
+
+  onMount(async () => await import("cally"))
+
+  let calEl = $state() as HTMLElement
 
   let depositButton: HTMLDialogElement
   let expenseButton: HTMLDialogElement
 
-  let depositAmount = "";
-  let depositSource = "";
+  let depositAmount = $state();
+  let depositSource = $state();
 
-  let calEl = $state() as HTMLElement
+  let showCalendar = $state(false);
+  let depositDate = $state(null);
+  let depositDescription = $state("");
 
   $effect(() => {
     if (calEl) {
       calEl.addEventListener("change", (e) => {
-        console.log(e.target!.value)
+        depositDate = e.detail.value;
+        showCalendar = false;
       })
     }
   })
-
-  let showCalendar = $state(false);
-  let depositDate = $state(null);
-
-  const handleCalendarChange = (event) => {
-    depositDate = event.detail.value;
-    showCalendar = false;
-  };
-
-  onMount(async () => {
-    await import("cally")
-  })
-
-  let depositDescription = "";
 </script>
 
 <!-- Balance Header -->
