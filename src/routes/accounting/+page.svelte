@@ -1,98 +1,191 @@
 <script lang="ts">
-	import { onMount } from "svelte";
+	let depositModal: HTMLDialogElement;
+	let expenseModal: HTMLDialogElement;
 
-  onMount(async () => await import("cally"))
+	let depositAmount = $state(20);
+	let depositSource = $state();
+	let depositDescription = $state('');
 
-  let calEl = $state() as HTMLElement
+	let expenseAmount = $state(10);
+	let expenseCategory = $state();
+	let expenseItem = $state('');
+	let expenseDescription = $state('');
 
-  let depositButton: HTMLDialogElement
-  let expenseButton: HTMLDialogElement
+	let depositPercent = $state(0);
+	let expensePercent = $state(0);
 
-  let depositAmount = $state();
-  let depositSource = $state();
-
-  let showCalendar = $state(false);
-  let depositDate = $state(null);
-  let depositDescription = $state("");
-
-  $effect(() => {
-    if (calEl) {
-      calEl.addEventListener("change", (e) => {
-        depositDate = e.detail.value;
-        showCalendar = false;
-      })
-    }
-  })
+  let currentBalance = $derived(depositAmount - expenseAmount);
+  
+	$effect(() => {
+		const total = depositAmount + expenseAmount;
+		depositPercent = total ? (depositAmount / total) * 100 : 0;
+		expensePercent = total ? (expenseAmount / total) * 100 : 0;
+	});
 </script>
 
-<!-- Balance Header -->
-<h1 class="font-bold">Balance</h1>
+<!-- Finance Tracker -->
+<h1 class="mx-4 justify-center text-center text-2xl font-bold">Finance Tracker</h1>
 
-<!-- Current Balance -->
-<div class="stats shadow flex flex-col justify-center items-center">
-  <div class="stat">
-    <div class="stat-title">Current Balance</div>
-    <div class="stat-value">{depositAmount} Robux</div>
-  </div>
+<div class="mx-auto my-4 flex w-full max-w-md flex-row items-center justify-center">
+	<div class="flex flex-row items-center rounded-lg border-2 border-white bg-transparent px-6 py-3">
+		<div class="flex flex-col">
+			<span class="text-base font-bold text-white">Current</span>
+			<span class="text-base font-bold text-white">Balance</span>
+		</div>
+		<span class="ml-4 text-xl font-bold text-white">:</span>
+		<div class="stat-value ml-4 text-xl font-bold text-white">{currentBalance} Robux</div>
+	</div>
+</div>
+
+<div class="my-4 flex flex-row items-center justify-center gap-8">
+	<!-- Income & Expense -->
+	<div class="flex flex-col gap-2">
+		<div class="flex flex-row items-center">
+			<span class="mr-2 inline-block h-4 w-4 rounded bg-green-600"></span>
+			<span class="font-bold text-white">Income: {depositAmount} Robux</span>
+		</div>
+		<div class="flex flex-row items-center">
+			<span class="mr-2 inline-block h-4 w-4 rounded bg-red-600"></span>
+			<span class="font-bold text-white">Expense: {expenseAmount} Robux</span>
+		</div>
+	</div>
+	<!-- Donut Chart -->
+	<div>
+		<svg width="120" height="120" viewBox="0 0 42 42" class="rotate-[-90deg]">
+			<circle cx="21" cy="21" r="15.915" fill="none" stroke="#222" stroke-width="6" opacity="0.2" />
+			<circle
+				cx="21"
+				cy="21"
+				r="15.915"
+				fill="none"
+				stroke="#16a34a"
+				stroke-width="6"
+				stroke-dasharray={depositPercent + ' ' + (100 - depositPercent)}
+				stroke-dashoffset="0"
+				style="transition:stroke-dasharray 0.5s;"
+			/>
+			<circle
+				cx="21"
+				cy="21"
+				r="15.915"
+				fill="none"
+				stroke="#dc2626"
+				stroke-width="6"
+				stroke-dasharray={expensePercent + ' ' + (100 - expensePercent)}
+				stroke-dashoffset={-depositPercent}
+				style="transition:stroke-dasharray 0.5s;"
+			/>
+		</svg>
+	</div>
 </div>
 
 <!-- Accounting Header -->
-<h1 class="font-bold">Accounting</h1>
+<h1 class="mx-4 justify-center text-center text-2xl font-bold">Accounting</h1>
 
-<!-- Deposit Button -->
-<dialog class="modal" bind:this={depositButton}>
-    <div class="modal-box flex flex-col justify-center items-center">
-        <h3 class="text-lg font-bold mb-2">Deposit</h3>
-        
-        <fieldset class="fieldset w-full flex flex-col items-center">
-          <legend class="fieldset-legend text-center">Deposit Amount</legend>
-          <input class="input" type="number" placeholder="Enter Deposit Amount" bind:value={depositAmount} />
-        </fieldset>
+<!-- Button Group -->
+<div class="my-2 flex flex-row items-center justify-center gap-8">
+	<button class="btn btn-wide btn-primary ml-[25%]" onclick={() => depositModal.showModal()}
+		>Deposit</button
+	>
+	<button class="btn btn-wide btn-primary mr-[25%]" onclick={() => expenseModal.showModal()}
+		>Expense</button
+	>
+</div>
 
-        <fieldset class="fieldset w-full flex flex-col items-center">
-          <legend class="fieldset-legend text-center">Income Source</legend>
-          <select class="select" bind:value={depositSource}>
-            <option disabled value="">Select Source</option>
-            <option>School</option>
-            <option>Class Budget</option>
-            <option>Sponsor</option>
-          </select>
-        </fieldset>
+<!-- Deposit Modal -->
+<dialog class="modal" bind:this={depositModal}>
+	<div class="modal-box flex flex-col items-center justify-center">
+		<h3 class="mb-2 text-lg font-bold">Deposit</h3>
 
-        <fieldset class="fieldset w-full flex flex-col items-center" style="position:relative;">
-          <legend class="fieldset-legend text-center">Date</legend>
+		<fieldset class="fieldset flex w-full flex-col items-center">
+			<legend class="fieldset-legend text-center">Deposit Amount</legend>
+			<input
+				class="input"
+				type="number"
+				placeholder="Enter Deposit Amount"
+				bind:value={depositAmount}
+			/>
+		</fieldset>
 
-          <button
-            class="input input-border"
-            type="button"
-            onclick={() => showCalendar = !showCalendar}
-          >
-            {depositDate ? depositDate : "Pick a date"}
-          </button>
+		<fieldset class="fieldset flex w-full flex-col items-center">
+			<legend class="fieldset-legend text-center">Income Source</legend>
+			<select class="select" bind:value={expenseCategory}>
+				<option disabled value="">Select Source</option>
+				<option>School</option>
+				<option>Class Budget</option>
+				<option>Sponsor</option>
+			</select>
+		</fieldset>
 
-          {#if showCalendar}
-            <calendar-date
-              class="cally"
-              bind:this={calEl}
-            >
-              <svg aria-label="Previous" class="fill-current size-4" slot="previous" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                <path d="M15.75 19.5 8.25 12l7.5-7.5"></path>
-              </svg>
-              <svg aria-label="Next" class="fill-current size-4" slot="next" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                <path d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
-              </svg>
-              <calendar-month></calendar-month>
-            </calendar-date>
-          {/if}
-        </fieldset>
+		<fieldset class="fieldset flex w-full flex-col items-center" style="position:relative;">
+			<legend class="fieldset-legend text-center">Date</legend>
+			<input type="date" class="input" />
+		</fieldset>
 
-        <fieldset class="fieldset w-full flex flex-col items-center">
-          <legend class="fieldset-legend text-center">Description</legend>
-          <input class="input" placeholder="Enter Description" bind:value={depositDescription} />
-        </fieldset>
+		<fieldset class="fieldset flex w-full flex-col items-center">
+			<legend class="fieldset-legend text-center">Description</legend>
+			<input class="input" placeholder="Enter Description" bind:value={expenseDescription} />
+		</fieldset>
 
-        <button class="btn mt-4">Save</button>
-    </div>
+		<button class="btn mt-4">Save</button>
+	</div>
+
+	<form method="dialog" class="modal-backdrop">
+		<button>close</button>
+	</form>
 </dialog>
 
-<button class="btn btn-wide" onclick={() => depositButton.showModal()}>Deposit</button>
+<!-- Expense Modal -->
+<dialog class="modal" bind:this={expenseModal}>
+	<div class="modal-box flex flex-col items-center justify-center">
+		<h3 class="mb-2 text-lg font-bold">Expense</h3>
+
+		<fieldset class="fieldset flex w-full flex-col items-center">
+			<legend class="fieldset-legend text-center">Expense Amount</legend>
+			<input
+				class="input"
+				type="number"
+				placeholder="Enter Deposit Amount"
+				bind:value={expenseAmount}
+			/>
+		</fieldset>
+
+		<fieldset class="fieldset flex w-full flex-col items-center">
+			<legend class="fieldset-legend text-center">Expense Category</legend>
+			<select class="select" bind:value={expenseCategory}>
+				<option disabled value="">Category</option>
+				<option>Sports</option>
+				<option>Cheerings</option>
+				<option>Parades</option>
+				<option>Foods & Drinks</option>
+			</select>
+		</fieldset>
+
+		<fieldset class="fieldset flex w-full flex-col items-center" style="position:relative;">
+			<legend class="fieldset-legend text-center">Date</legend>
+			<input type="date" class="input" />
+		</fieldset>
+
+		<fieldset class="fieldset flex w-full flex-col items-center">
+			<legend class="fieldset-legend text-center">Item</legend>
+			<input class="input" placeholder="Enter Description" bind:value={expenseItem} />
+		</fieldset>
+
+		<fieldset class="fieldset flex w-full flex-col items-center">
+			<legend class="fieldset-legend text-center">Description</legend>
+			<input class="input" placeholder="Enter Description" bind:value={expenseDescription} />
+		</fieldset>
+
+		<button class="btn mt-4">Save</button>
+	</div>
+
+	<form method="dialog" class="modal-backdrop">
+		<button>close</button>
+	</form>
+</dialog>
+
+<!-- Transactions -->
+<div class="my-2 flex flex-row items-center justify-center gap-8">
+  <h1 class="mx-4 justify-center text-center text-2xl font-bold">Transactions</h1>
+  
+</div>
