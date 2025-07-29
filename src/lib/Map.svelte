@@ -3,7 +3,7 @@
     import L from 'leaflet'
 </script>
 
-<div class="w-full h-screen">
+<div class="w-full h-svh">
     <Map options={{
         crs: L.CRS.Simple,
         center: [428, 761], // Half of your image dimensions (856/2, 1522/2)
