@@ -83,11 +83,11 @@
 <h1 class="mx-4 justify-center text-center text-2xl font-bold">Accounting</h1>
 
 <!-- Button Group -->
-<div class="my-2 flex flex-row items-center justify-center gap-8">
-	<button class="btn btn-wide btn-primary ml-[25%]" onclick={() => depositModal.showModal()}
+<div class="my-2 flex flex-col items-center justify-center gap-4 lg:flex-row lg:gap-8">
+	<button class="btn btn-wide btn-primary" onclick={() => depositModal.showModal()}
 		>Deposit</button
 	>
-	<button class="btn btn-wide btn-primary mr-[25%]" onclick={() => expenseModal.showModal()}
+	<button class="btn btn-wide btn-primary" onclick={() => expenseModal.showModal()}
 		>Expense</button
 	>
 </div>
@@ -187,5 +187,56 @@
 <!-- Transactions -->
 <div class="my-2 flex flex-row items-center justify-center gap-8">
   <h1 class="mx-4 justify-center text-center text-2xl font-bold">Transactions</h1>
-  
+</div>
+<div class="overflow-x-auto rounded-box border border-base-content/5 bg-base-100 m-4">
+  <table class="table">
+    <!-- head -->
+    <thead>
+      <tr>
+        <th></th>
+        <th>Date</th>
+        <th>Category</th>
+        <th>Item</th>
+        <th>Description</th>
+        <th>Income</th>
+        <th>Expense</th>
+		<th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- row 1 -->
+      <tr>
+        <th>1</th>
+        <td>99 Dec 2025</td>
+        <td>Sports</td>
+        <td>Perskindol</td>
+		<td>For mucle pain</td>
+		<td></td>
+		<td>1000</td>
+		<td>-1000</td>
+      </tr>
+      <!-- row 2 -->
+      <tr>
+        <th>2</th>
+        <td>69 Jun 2025</td>
+        <td>Parades</td>
+        <td>Pom Pom</td>
+		<td>For cheering props</td>
+		<td></td>
+		<td>500</td>
+		<td>-1500</td>
+      </tr>
+      <!-- row 3 -->
+      <tr>
+        <th>3</th>
+        <td>01 Jan 2025</td>
+        <td>School</td>
+        <td></td>
+		<td>Color's budget from school</td>
+		<td>25000</td>
+		<td></td>
+		<td>23500</td>
+      </tr>
+    </tbody>
+  </table>
 </div>
