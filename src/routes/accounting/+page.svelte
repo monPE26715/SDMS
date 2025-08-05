@@ -36,9 +36,9 @@
     <div class="bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-700 mb-8">
       <!-- Balance Section -->
       <div class="p-8 border-b border-gray-700">
-        <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div class="flex flex-col gap-8 md:flex-row md:items-center md:gap-6">
           <!-- Current Balance Card -->
-          <div class="bg-gray-700 rounded-xl p-6 border border-gray-600 flex-1 min-w-0">
+          <div class="bg-gray-700 rounded-xl p-6 border border-gray-600 flex-1">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-gray-300 text-sm font-medium">Current Balance</p>
@@ -53,7 +53,7 @@
           </div>
 
           <!-- Income/Expense Summary -->
-          <div class="flex flex-col gap-4 lg:min-w-[300px]">
+          <div class="flex flex-col gap-4 md:min-w-[200px]">
             <div class="flex items-center gap-3">
               <div class="w-4 h-4 bg-green-500 rounded-full"></div>
               <span class="text-gray-300 font-medium">Income: {depositAmount} Robux</span>
@@ -65,7 +65,7 @@
           </div>
 
           <!-- Enhanced Donut Chart -->
-          <div class="bg-gray-700 p-6 rounded-xl border border-gray-600">
+          <div class="bg-gray-700 p-6 rounded-xl border border-gray-600 flex-shrink-0 flex flex-col justify-center items-center w-full md:w-auto">
             <div class="relative">
               <svg width="180" height="180" viewBox="0 0 42 42" class="rotate-[-90deg]">
                 <!-- Background circle -->

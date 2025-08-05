@@ -3,9 +3,19 @@
 
 	let { children } = $props();
 
-	let loggedIn = $state(false);
+	let loggedIn = $state(true);
 
 	let loginModal: HTMLDialogElement;
+
+	const links = {
+		"Event Schedule": "/event",
+		"Scoreboard": "/scoreboard",
+		"Reserve location": "/reservation",
+		"Accounting": "/accounting",
+		// "Chat": "/chat",
+		"Admin Dashboard": "/dashboard",
+		"Certificate": "/certificate"
+	}
 </script>
 
 <dialog bind:this={loginModal} class="modal">
@@ -61,27 +71,24 @@
 				</div>
 
 				<a href="/" class="m-2 flex flex-row items-center text-xl">
-					<img class="h-10" src="/cru.png" />
+					<img class="h-10" alt="cru" src="/cru.png" />
 					<div class="divider divider-horizontal mx-1 my-2"></div>
 					<p class="font-bold">SDMS</p>
 				</a>
 			</div>
 			<div class="navbar-end gap-2">
 				<div class="hidden gap-2 lg:flex">
-					<a class="btn btn-ghost" href="/event">Event Schedule</a>
-					<a class="btn btn-ghost" href="/scoreboard">Scoreboard</a>
-					<a class="btn btn-ghost" href="/accounting">Reserve location</a>
-					<a class="btn btn-ghost" href="/accounting">Accounting</a>
-					<a class="btn btn-ghost" href="/accounting">Chat</a>
+					{#each Object.entries(links) as [ name, url ]}
+						<a class="btn btn-ghost" href={url}>{name}</a>
+					{/each}
 				</div>
 
 				{#if loggedIn}
 					<div class="dropdown dropdown-bottom dropdown-end">
 						<div tabindex="0" role="button" class="avatar btn btn-ghost btn-circle">
-							<img src="/raaah.png" />
+							<img alt="pfp" src="/raaah.png" />
 						</div>
 						<ul
-							tabindex="0"
 							class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm"
 						>
 							<li><a href="/profile">Profile</a></li>
@@ -100,11 +107,9 @@
 	<div class="drawer-side z-20">
 		<label for="drawerer" aria-label="close sidebar" class="drawer-overlay"></label>
 		<ul class="menu bg-base-200 min-h-full w-3/5 p-4">
-			<li><a class="text-2xl font-bold" href="/event">Event Schedule</a></li>
-			<li><a class="text-2xl font-bold" href="/scoreboard">Scoreboard</a></li>
-			<li><a href="/location">Reserve location</a></li>
-			<li><a href="/accounting">Accounting</a></li>
-			<li><a href="/chat">Chat</a></li>
+			{#each Object.entries(links) as [ name, url ]}
+				<li><a href={url}>{name}</a></li>
+			{/each}
 		</ul>
 	</div>
 </div>
