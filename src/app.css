@@ -1,2 +1,21 @@
 @import 'tailwindcss';
 @plugin "daisyui";
+
+
+
+
+
+/* optional custom styles */
+.bg-main {
+  background-color: #131313;
+}
+.bg-secondary {
+    background-color: #171717;
+}
+.bg-tab {
+    background-color: #34323f;
+}
+
+.text-accent {
+  color: #ff7f50;
+}

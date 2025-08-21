@@ -1,51 +1,24 @@
 <script lang="ts">
+	import { account } from '$lib/appwrite';
+	import { OAuthProvider } from 'appwrite';
 	import '../app.css';
 
 	let { children } = $props();
 
-	let loggedIn = $state(true);
-
-	let loginModal: HTMLDialogElement;
-
 	const links = {
+		"Home": "/home",
 		"Event Schedule": "/event",
+		"Sport Schedule" : "/sport-event",
 		"Scoreboard": "/scoreboard",
-		"Reserve location": "/reservation",
+		"Download" : "/download",
+		// "Reserve location": "/reservation",
 		"Accounting": "/accounting",
+		"Member Management": "/member",
 		// "Chat": "/chat",
 		"Admin Dashboard": "/dashboard",
-		"Certificate": "/certificate"
+		// "Certificate": "/certificate"
 	}
 </script>
-
-<dialog bind:this={loginModal} class="modal">
-	<div class="modal-box">
-		<h3 class="text-xl font-bold">Welcome!</h3>
-		<p>Please sign in with your credentials.</p>
-
-		<!-- <button class="font-bold text-sm btn btn-sm btn-circle btn-ghost absolute right-2 top-2">X</button> -->
-
-		<form class="mt-2 flex w-full flex-col gap-1">
-			<fieldset class="fieldset">
-				<legend class="fieldset-legend text-sm">Email</legend>
-				<input type="email" class="input input-lg w-full" />
-			</fieldset>
-
-			<fieldset class="fieldset">
-				<legend class="fieldset-legend text-sm">Password</legend>
-				<input type="password" class="input input-lg w-full" />
-			</fieldset>
-
-			<button
-				class="btn btn-lg btn-primary disabled:btn-disabled mt-4 w-full rounded-xl"
-				type="submit">Sign in</button
-			>
-		</form>
-	</div>
-	<form method="dialog" class="modal-backdrop">
-		<button>close</button>
-	</form>
-</dialog>
 
 <div class="drawer">
 	<input id="drawerer" type="checkbox" class="drawer-toggle" />
@@ -83,21 +56,13 @@
 					{/each}
 				</div>
 
-				{#if loggedIn}
-					<div class="dropdown dropdown-bottom dropdown-end">
-						<div tabindex="0" role="button" class="avatar btn btn-ghost btn-circle">
-							<img alt="pfp" src="/raaah.png" />
-						</div>
-						<ul
-							class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm"
-						>
-							<li><a href="/profile">Profile</a></li>
-							<li><a href="/logout">Sign out</a></li>
-						</ul>
-					</div>
-				{:else}
-					<button class="btn btn-primary" onclick={() => loginModal.showModal()}>Login</button>
-				{/if}
+				<button class="btn btn-primary" onclick={()=>{
+					account.createOAuth2Session(
+						OAuthProvider.Google, // provider
+						'http://localhost:5173/server', // redirect here on success
+						'http://localhost:5173/server', // redirect here on failure
+					);
+				}}>Sign in with Google</button>
 			</div>
 		</div>
 
@@ -106,7 +71,7 @@
 
 	<div class="drawer-side z-20">
 		<label for="drawerer" aria-label="close sidebar" class="drawer-overlay"></label>
-		<ul class="menu bg-base-200 min-h-full w-3/5 p-4">
+		<ul class="menu bg-base-200 min-h-full w-3/5 p-4"> 
 			{#each Object.entries(links) as [ name, url ]}
 				<li><a href={url}>{name}</a></li>
 			{/each}

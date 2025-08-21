@@ -1,665 +1,560 @@
-<script>
-  let activeTab = 'OV';
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { fly, scale } from 'svelte/transition';
+	import { cubicOut } from 'svelte/easing';
+
+	// Types for our data structure
+	interface SportsMatch {
+		id: string;
+		sport: string;
+		time: string;
+		matchNo: string;
+		status: 'upcoming' | 'live' | 'completed';
+	}
+
+	interface OtherEvent {
+		id: string;
+		topic: string;
+		date: string;
+		location: string;
+		time: string;
+		hostedBy: string;
+	}
+
+	interface DayEvent {
+		id: string;
+		type: 'sports' | 'other';
+		title: string;
+		data: SportsMatch[] | OtherEvent;
+	}
+
+	interface CalendarDay {
+		date: Date;
+		events: DayEvent[];
+	}
+
+	// State variables
+	let currentMonth = new Date();
+	let selectedDay: CalendarDay | null = null;
+	let selectedEvent: DayEvent | null = null;
+	let selectedSport: string | null = null;
+	let showDayView = false;
+	let showEventPopup = false;
+	let showSportsPopup = false;
+
+	// Mock data for demonstration
+	const mockEvents: { [key: string]: DayEvent[] } = {
+		'2025-08-15': [
+			{
+				id: 'sports-1',
+				type: 'sports',
+				title: 'Sports Matches',
+				data: [
+					{ id: 's1', sport: 'Football', time: '14:00', matchNo: 'M001', status: 'upcoming' },
+					{ id: 's2', sport: 'Basketball', time: '16:30', matchNo: 'M002', status: 'live' },
+					{ id: 's3', sport: 'Tennis', time: '19:00', matchNo: 'M003', status: 'upcoming' }
+				]
+			},
+			{
+				id: 'other-1',
+				type: 'other',
+				title: 'Annual Conference',
+				data: {
+					id: 'o1',
+					topic: 'Tech Innovation Summit',
+					date: '2025-08-15',
+					location: 'Convention Center',
+					time: '09:00 - 17:00',
+					hostedBy: 'Tech Corp'
+				}
+			}
+		],
+		'2025-08-20': [
+			{
+				id: 'sports-2',
+				type: 'sports',
+				title: 'Championship Games',
+				data: [
+					{ id: 's4', sport: 'Soccer', time: '15:00', matchNo: 'C001', status: 'upcoming' },
+					{ id: 's5', sport: 'Volleyball', time: '18:00', matchNo: 'C002', status: 'upcoming' }
+				]
+			}
+		],
+		'2025-08-25': [
+			{
+				id: 'other-2',
+				type: 'other',
+				title: 'Workshop',
+				data: {
+					id: 'o2',
+					topic: 'AI Development Workshop',
+					date: '2025-08-25',
+					location: 'Innovation Lab',
+					time: '10:00 - 15:00',
+					hostedBy: 'AI Institute'
+				}
+			}
+		]
+	};
+
+	// Calendar generation
+	function generateCalendarDays(month: Date): CalendarDay[] {
+		const year = month.getFullYear();
+		const monthIndex = month.getMonth();
+		const firstDay = new Date(year, monthIndex, 1);
+		const lastDay = new Date(year, monthIndex + 1, 0);
+		const startDate = new Date(firstDay);
+		startDate.setDate(startDate.getDate() - firstDay.getDay());
+
+		const days: CalendarDay[] = [];
+		const current = new Date(startDate);
+
+		// Generate 6 weeks (42 days) to fill the calendar grid
+		for (let i = 0; i < 42; i++) {
+			const dateKey = current.toISOString().split('T')[0];
+			const events = mockEvents[dateKey] || [];
+			
+			days.push({
+				date: new Date(current),
+				events
+			});
+			
+			current.setDate(current.getDate() + 1);
+		}
+
+		return days;
+	}
+
+	$: calendarDays = generateCalendarDays(currentMonth);
+
+	// Event handlers
+	function handleDayClick(day: CalendarDay) {
+		if (day.events.length === 0) return;
+		selectedDay = day;
+		showDayView = true;
+	}
+
+	function handleEventClick(event: DayEvent) {
+		selectedEvent = event;
+		if (event.type === 'sports') {
+			showSportsPopup = true;
+		} else {
+			showEventPopup = true;
+		}
+	}
+
+	function handleSportClick(sport: string | null) {
+		selectedSport = selectedSport === sport ? null : sport;
+	}
+
+	function closeDayView() {
+		showDayView = false;
+		selectedDay = null;
+		setTimeout(() => {
+			selectedEvent = null;
+			selectedSport = null;
+			showEventPopup = false;
+			showSportsPopup = false;
+		}, 300);
+	}
+
+	function closePopup() {
+		selectedEvent = null;
+		selectedSport = null;
+		showEventPopup = false;
+		showSportsPopup = false;
+	}
+
+	function navigateMonth(direction: number) {
+		currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + direction, 1);
+	}
+
+	// Helper functions
+	function formatDate(date: Date): string {
+		return date.toLocaleDateString('en-US', { 
+			weekday: 'long', 
+			year: 'numeric', 
+			month: 'long', 
+			day: 'numeric' 
+		});
+	}
+
+	function isToday(date: Date): boolean {
+		const today = new Date();
+		return date.toDateString() === today.toDateString();
+	}
+
+	function isCurrentMonth(date: Date): boolean {
+		return date.getMonth() === currentMonth.getMonth();
+	}
+
+	function getSportsMatches(event: DayEvent, sport?: string): SportsMatch[] {
+		if (event.type !== 'sports' || !Array.isArray(event.data)) return [];
+		return sport 
+			? (event.data as SportsMatch[]).filter(match => match.sport === sport)
+			: event.data as SportsMatch[];
+	}
+
+	function getUniqueSports(event: DayEvent): string[] {
+		if (event.type !== 'sports' || !Array.isArray(event.data)) return [];
+		const sports = (event.data as SportsMatch[]).map(match => match.sport);
+		return [...new Set(sports)];
+	}
 </script>
 
-<!-- Event Schedule -->
-<div class="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 py-8">
-  <div class="max-w-6xl mx-auto px-4">
-    <!-- Header -->
-    <div class="text-center mb-8">
-      <h1 class="text-4xl font-bold text-white mb-2">Event Schedule</h1>
-      <p class="text-gray-300">Manage and view your event information</p>
-    </div>
+<div class="min-h-screen bg-base-200 p-4 bg-main">
+	<div class="mx-auto max-w-7xl">
+		<!-- Calendar Header -->
+		<div class="card bg-base-100 shadow-xl mb-4 md:mb-6">
+			<div class="card-body p-4 md:p-6">
+				<div class="flex items-center justify-between">
+					<div class="flex items-center gap-2 md:gap-4">
+						<button class="btn btn-circle btn-primary btn-sm md:btn-md" on:click={() => navigateMonth(-1)} aria-label="Previous month">
+							<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+							</svg>
+						</button>
+						<h1 class="text-xl md:text-3xl font-bold text-base-content">
+							{currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+						</h1>
+						<button class="btn btn-circle btn-primary btn-sm md:btn-md" on:click={() => navigateMonth(1)} aria-label="Next month">
+							<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+							</svg>
+						</button>
+					</div>
+					<div class="hidden md:flex items-center gap-2">
+						<div class="flex items-center gap-2">
+							<div class="badge badge-primary badge-sm">Sports</div>
+							<div class="badge badge-secondary badge-sm">Other Events</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
 
-    <!-- Modal Container -->
-    <div class="bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-700">
-      <!-- Tab Navigation -->
-      <div class="bg-gray-900 px-6 py-4 border-b border-gray-700">
-        <div class="overflow-x-auto">
-          <div class="flex gap-1 min-w-max">
-            <!-- Overview -->
-            <button 
-              class="px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap
-                     {activeTab === 'OV' 
-                       ? 'bg-blue-600 text-white shadow-md transform scale-105' 
-                       : 'text-gray-300 hover:text-white hover:bg-gray-700 hover:shadow-sm'}"
-              on:click={() => activeTab = 'OV'}
-            >
-              Overview
-            </button>
-            
-            <!-- Football -->
-            <button 
-              class="px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap
-                     {activeTab === 'FB' 
-                       ? 'bg-blue-600 text-white shadow-md transform scale-105' 
-                       : 'text-gray-300 hover:text-white hover:bg-gray-700 hover:shadow-sm'}"
-              on:click={() => activeTab = 'FB'}
-            >
-              Football
-            </button>
+		<!-- Calendar Grid -->
+		{#if !showDayView}
+			<div class="card bg-base-100 shadow-xl" transition:scale={{ duration: 400, start: 1, easing: cubicOut }}>
+				<div class="card-body p-0">
+					<!-- Day headers -->
+					<div class="grid grid-cols-7 bg-base-200">
+						{#each ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as day, index}
+							<div class="p-2 md:p-4 text-center font-semibold text-base-content border-r border-base-300 last:border-r-0">
+								<!-- Mobile: Show single letter -->
+								<span class="md:hidden text-sm">{day[0]}</span>
+								<!-- Desktop: Show full day name -->
+								<span class="hidden md:inline text-sm">{day}</span>
+							</div>
+						{/each}
+					</div>
 
-            <!-- Basketball -->
-            <button 
-              class="px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap
-                     {activeTab === 'BB' 
-                       ? 'bg-blue-600 text-white shadow-md transform scale-105' 
-                       : 'text-gray-300 hover:text-white hover:bg-gray-700 hover:shadow-sm'}"
-              on:click={() => activeTab = 'BB'}
-            >
-              Basketball
-            </button>
+					<!-- Calendar days -->
+					<div class="grid grid-cols-7">
+						{#each calendarDays as day}
+							<div 
+								class="min-h-24 md:min-h-32 p-1 md:p-3 border border-base-300 cursor-pointer transition-all duration-200 hover:bg-base-200 relative group overflow-hidden"
+								class:bg-primary={isToday(day.date)}
+								class:text-primary-content={isToday(day.date)}
+								class:opacity-50={!isCurrentMonth(day.date)}
+								class:bg-accent={day.events.length > 0 && !isToday(day.date)}
+								class:text-accent-content={day.events.length > 0 && !isToday(day.date)}
+								on:click={() => handleDayClick(day)}
+							>
+								<div class="flex flex-col h-full relative z-10">
+									<!-- Day number -->
+									<div class="flex items-center justify-between mb-1">
+										<span class="text-sm md:text-lg font-semibold">{day.date.getDate()}</span>
+										{#if day.events.length > 0}
+											<div class="hidden md:block">
+												<div class="w-2 h-2 rounded-full bg-current opacity-60"></div>
+											</div>
+										{/if}
+									</div>
 
-            <!-- Volleyball -->
-            <button 
-              class="px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap
-                     {activeTab === 'VB' 
-                       ? 'bg-blue-600 text-white shadow-md transform scale-105' 
-                       : 'text-gray-300 hover:text-white hover:bg-gray-700 hover:shadow-sm'}"
-              on:click={() => activeTab = 'VB'}
-            >
-              Volleyball
-            </button>
+									<!-- Events display -->
+									{#if day.events.length > 0}
+										<!-- Mobile view (small screens) -->
+										<div class="md:hidden flex-1 flex flex-col justify-center">
+											<div class="flex flex-wrap gap-1 justify-center">
+												{#each day.events.slice(0, 3) as event}
+													<div class="w-2 h-2 rounded-full transition-all duration-200"
+														 class:bg-blue-500={event.type === 'sports'}
+														 class:bg-purple-500={event.type === 'other'}>
+													</div>
+												{/each}
+												{#if day.events.length > 3}
+													<div class="w-2 h-2 rounded-full bg-gray-400"></div>
+												{/if}
+											</div>
+											<div class="text-center mt-1">
+												<span class="text-xs font-medium opacity-80">{day.events.length}</span>
+											</div>
+										</div>
 
-            <!-- Shareball -->
-            <button 
-              class="px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap
-                     {activeTab === 'SB' 
-                       ? 'bg-blue-600 text-white shadow-md transform scale-105' 
-                       : 'text-gray-300 hover:text-white hover:bg-gray-700 hover:shadow-sm'}"
-              on:click={() => activeTab = 'SB'}
-            >
-              Shareball
-            </button>
+										<!-- Desktop view (medium screens and up) -->
+										<div class="hidden md:flex md:flex-col md:flex-1 md:space-y-1">
+											{#each day.events.slice(0, 2) as event, index}
+												<div class="group/event relative">
+													<div class="text-xs px-2 py-1 rounded-md font-medium truncate transition-all duration-200 border border-current/20 {isToday(day.date) ? 'bg-white bg-opacity-20 text-primary-content border-white border-opacity-30' : ''}"
+														 class:bg-blue-50={event.type === 'sports' && !isToday(day.date)}
+														 class:text-blue-700={event.type === 'sports' && !isToday(day.date)}
+														 class:border-blue-200={event.type === 'sports' && !isToday(day.date)}
+														 class:bg-purple-50={event.type === 'other' && !isToday(day.date)}
+														 class:text-purple-700={event.type === 'other' && !isToday(day.date)}
+														 class:border-purple-200={event.type === 'other' && !isToday(day.date)}>
+														{event.title}
+													</div>
+													
+													<!-- Tooltip for truncated text -->
+													<div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1 px-2 py-1 bg-base-content text-base-100 text-xs rounded opacity-0 group-hover/event:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-20">
+														{event.title}
+													</div>
+												</div>
+											{/each}
+											
+											{#if day.events.length > 2}
+												<div class="text-xs text-center opacity-70 font-medium py-1">
+													+{day.events.length - 2} more
+												</div>
+											{/if}
+										</div>
+									{/if}
+								</div>
+								
+								<!-- Hover effect overlay -->
+								{#if day.events.length > 0}
+									<div class="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg"></div>
+								{/if}
 
-            <!-- Table Tennis -->
-            <button 
-              class="px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap
-                     {activeTab === 'TT' 
-                       ? 'bg-blue-600 text-white shadow-md transform scale-105' 
-                       : 'text-gray-300 hover:text-white hover:bg-gray-700 hover:shadow-sm'}"
-              on:click={() => activeTab = 'TT'}
-            >
-              Table Tennis
-            </button>
+								<!-- Click ripple effect -->
+								<div class="absolute inset-0 bg-primary/10 scale-0 group-active:scale-100 transition-transform duration-200 rounded-lg"></div>
+							</div>
+						{/each}
+					</div>
+				</div>
+			</div>
+		{/if}
 
-            <!-- Petanque -->
-            <button 
-              class="px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap
-                     {activeTab === 'PQ' 
-                       ? 'bg-blue-600 text-white shadow-md transform scale-105' 
-                       : 'text-gray-300 hover:text-white hover:bg-gray-700 hover:shadow-sm'}"
-              on:click={() => activeTab = 'PQ'}
-            >
-              Petanque
-            </button>
+		<!-- Day View -->
+		{#if showDayView && selectedDay}
+			<div class="card bg-base-100 shadow-xl" transition:scale={{ duration: 400, start: 0.3, easing: cubicOut }}>
+				<div class="card-body">
+					<div class="flex items-center justify-between mb-6">
+						<div class="flex items-center gap-4">
+							<button class="btn btn-ghost btn-circle" on:click={closeDayView}>
+								<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+								</svg>
+							</button>
+							<div>
+								<h2 class="text-2xl font-bold text-base-content">{formatDate(selectedDay.date)}</h2>
+								<div class="text-sm text-base-content/60">{selectedDay.events.length} events scheduled</div>
+							</div>
+						</div>
+					</div>
 
-            <!-- Running -->
-            <button 
-              class="px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap
-                     {activeTab === 'RN' 
-                       ? 'bg-blue-600 text-white shadow-md transform scale-105' 
-                       : 'text-gray-300 hover:text-white hover:bg-gray-700 hover:shadow-sm'}"
-              on:click={() => activeTab = 'RN'}
-            >
-              Running
-            </button>
+					<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+						{#each selectedDay.events as event}
+							<div 
+								class="card bg-base-200 hover:bg-base-300 cursor-pointer transition-all duration-200 border-2 border-transparent hover:border-primary"
+								class:border-primary={event.type === 'sports'}
+								class:border-secondary={event.type === 'other'}
+								on:click={() => handleEventClick(event)}
+							>
+								<div class="card-body p-4">
+									<div class="flex items-start justify-between">
+										<div class="flex-1">
+											<h3 class="card-title text-lg">
+												{event.title}
+												<div class="badge" 
+													 class:badge-primary={event.type === 'sports'}
+													 class:badge-secondary={event.type === 'other'}>
+													{event.type}
+												</div>
+											</h3>
+											<div class="text-sm text-base-content/60 mt-2">
+												{#if event.type === 'sports' && Array.isArray(event.data)}
+													<div class="flex items-center gap-2">
+														<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+														</svg>
+														{event.data.length} matches scheduled
+													</div>
+												{:else if event.type === 'other'}
+													<div class="flex items-center gap-2">
+														<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+														</svg>
+														{event.data.time}
+													</div>
+												{/if}
+											</div>
+										</div>
+										<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+										</svg>
+									</div>
+								</div>
+							</div>
+						{/each}
+					</div>
+				</div>
+			</div>
+		{/if}
 
-            <!-- E-Sport -->
-            <button 
-              class="px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap
-                     {activeTab === 'ES' 
-                       ? 'bg-blue-600 text-white shadow-md transform scale-105' 
-                       : 'text-gray-300 hover:text-white hover:bg-gray-700 hover:shadow-sm'}"
-              on:click={() => activeTab = 'ES'}
-            >
-              E-Sport
-            </button>
+		<!-- Sports Popup -->
+		{#if showSportsPopup && selectedEvent && selectedEvent.type === 'sports'}
+			<div class="modal modal-open">
+				<div class="modal-box max-w-2xl" transition:scale={{ duration: 200 }}>
+					<div class="flex items-center justify-between mb-6">
+						<h3 class="text-2xl font-bold">Sports Matches</h3>
+						<button class="btn btn-sm btn-circle btn-ghost" on:click={closePopup}>✕</button>
+					</div>
+					
+					<div class="space-y-4">
+						{#each getUniqueSports(selectedEvent) as sport}
+							<div class="collapse collapse-plus bg-base-200" class:collapse-open={selectedSport === sport}>
+								<input type="checkbox" class="peer" checked={selectedSport === sport} on:change={() => handleSportClick(selectedSport === sport ? null : sport)} />
+								<div class="collapse-title text-xl font-medium flex items-center justify-between">
+									<div class="flex items-center gap-3">
+										<div class="avatar placeholder">
+											<div class="bg-primary text-primary-content rounded-full w-8">
+												<span class="text-xs">{sport[0]}</span>
+											</div>
+										</div>
+										{sport}
+									</div>
+									<div class="badge badge-primary">
+										{getSportsMatches(selectedEvent, sport).length} matches
+									</div>
+								</div>
+								
+								{#if selectedSport === sport}
+									<div class="collapse-content" transition:fly={{ y: -20, duration: 200 }}>
+										<div class="space-y-2">
+											{#each getSportsMatches(selectedEvent, sport) as match}
+												<div class="card bg-base-100 shadow-sm">
+													<div class="card-body p-4">
+														<div class="grid grid-cols-3 gap-4 items-center">
+															<div class="flex items-center gap-2">
+																<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+																	<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+																</svg>
+																<span class="font-semibold">{match.time}</span>
+															</div>
+															<div class="text-center">
+																<div class="badge badge-outline">Match {match.matchNo}</div>
+															</div>
+															<div class="text-right">
+																<div class="badge" 
+																	 class:badge-error={match.status === 'live'}
+																	 class:badge-success={match.status === 'completed'}
+																	 class:badge-warning={match.status === 'upcoming'}>
+																	{match.status}
+																</div>
+															</div>
+														</div>
+													</div>
+												</div>
+											{/each}
+										</div>
+									</div>
+								{/if}
+							</div>
+						{/each}
+					</div>
+				</div>
+				<form method="dialog" class="modal-backdrop" on:click={closePopup}>
+					<button>close</button>
+				</form>
+			</div>
+		{/if}
 
-            <!-- Badminton -->
-            <button 
-              class="px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap
-                     {activeTab === 'BM' 
-                       ? 'bg-blue-600 text-white shadow-md transform scale-105' 
-                       : 'text-gray-300 hover:text-white hover:bg-gray-700 hover:shadow-sm'}"
-              on:click={() => activeTab = 'BM'}
-            >
-              Badminton
-            </button>
-
-            <!-- Sepak Takraw -->
-            <button 
-              class="px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap
-                     {activeTab === 'SPTK' 
-                       ? 'bg-blue-600 text-white shadow-md transform scale-105' 
-                       : 'text-gray-300 hover:text-white hover:bg-gray-700 hover:shadow-sm'}"
-              on:click={() => activeTab = 'SPTK'}
-            >
-              Sepak Takraw
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab Content -->
-      <div class="p-8">
-        {#if activeTab === 'OV'}
-          <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-white mb-2">Sports Availability by Date</h2>
-            <p class="text-gray-300">Check which sports have matches on specific dates</p>
-          </div>
-          <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full">
-                <thead class="bg-gray-800">
-                  <tr>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Day</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Date</th>
-                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Football</th>
-                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Basketball</th>
-                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Volleyball</th>
-                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Shareball</th>
-                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Table Tennis</th>
-                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Petanque</th>
-                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Running</th>
-                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">E-Sport</th>
-                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Badminton</th>
-                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Sepak Takraw</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-600">
-                  <!-- Sample data -->
-                  <tr class="hover:bg-gray-600 transition-colors">
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-300">Monday</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-300">26 June 2025</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-gray-500">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-gray-500">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-gray-500">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-gray-500">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-gray-500">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                  </tr>
-                  
-                  <tr class="hover:bg-gray-600 transition-colors">
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-300">Tuesday</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-300">27 June 2025</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-gray-500">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-gray-500">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-gray-500">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-gray-500">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-gray-500">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                  </tr>
-
-                  <tr class="hover:bg-gray-600 transition-colors">
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-300">Wednesday</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-300">28 June 2025</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-gray-500">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-gray-500">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                      <span class="inline-flex items-center justify-center w-6 h-6 text-green-400">
-                        <svg fill="currentColor" viewBox="0 0 20 20" class="w-5 h-5">
-                          <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                        </svg>
-                      </span>
-                    </td>
-                  </tr>
-                  <!-- Add more dates as needed -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        {/if}
-
-        {#if activeTab === 'FB'}
-          <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-white mb-2">Football Schedule</h2>
-            <p class="text-gray-300">Football matches and tournaments</p>
-          </div>
-          <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full">
-                <thead class="bg-gray-800">
-                  <tr>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Day</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Time</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Match</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Field</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Score</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-600">
-                  <!-- Empty table for now - add your football events here -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        {/if}
-
-        {#if activeTab === 'BB'}
-          <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-white mb-2">Basketball Schedule</h2>
-            <p class="text-gray-300">Basketball games and championships</p>
-          </div>
-          <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full">
-                <thead class="bg-gray-800">
-                  <tr>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Day</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Time</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Match</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Court</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Score</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-600">
-                  <!-- Empty table for now - add your basketball events here -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        {/if}
-
-        {#if activeTab === 'VB'}
-          <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-white mb-2">Volleyball Schedule</h2>
-            <p class="text-gray-300">Volleyball matches and tournaments</p>
-          </div>
-          <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full">
-                <thead class="bg-gray-800">
-                  <tr>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Day</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Time</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Match</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Court</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Score</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-600">
-                  <!-- Empty table for now - add your volleyball events here -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        {/if}
-
-        {#if activeTab === 'SB'}
-          <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-white mb-2">Shareball Schedule</h2>
-            <p class="text-gray-300">Shareball competitions and matches</p>
-          </div>
-          <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full">
-                <thead class="bg-gray-800">
-                  <tr>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Day</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Time</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Match</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Location</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Score</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-600">
-                  <!-- Empty table for now - add your shareball events here -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        {/if}
-
-        {#if activeTab === 'TT'}
-          <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-white mb-2">Table Tennis Schedule</h2>
-            <p class="text-gray-300">Table tennis matches and tournaments</p>
-          </div>
-          <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full">
-                <thead class="bg-gray-800">
-                  <tr>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Day</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Time</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Match</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Table</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Score</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-600">
-                  <!-- Empty table for now - add your table tennis events here -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        {/if}
-
-        {#if activeTab === 'PQ'}
-          <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-white mb-2">Petanque Schedule</h2>
-            <p class="text-gray-300">Petanque competitions and matches</p>
-          </div>
-          <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full">
-                <thead class="bg-gray-800">
-                  <tr>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Day</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Time</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Match</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Area</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Score</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-600">
-                  <!-- Empty table for now - add your petanque events here -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        {/if}
-
-        {#if activeTab === 'RN'}
-          <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-white mb-2">Running Schedule</h2>
-            <p class="text-gray-300">Track and field running events</p>
-          </div>
-          <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full">
-                <thead class="bg-gray-800">
-                  <tr>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Day</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Time</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Event</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Distance</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Track</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-600">
-                  <!-- Empty table for now - add your running events here -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        {/if}
-
-        {#if activeTab === 'ES'}
-          <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-white mb-2">E-Sport Schedule</h2>
-            <p class="text-gray-300">Gaming tournaments and competitions</p>
-          </div>
-          <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full">
-                <thead class="bg-gray-800">
-                  <tr>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Day</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Time</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Game</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Match</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Platform</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-600">
-                  <!-- Empty table for now - add your e-sport events here -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        {/if}
-
-        {#if activeTab === 'BM'}
-          <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-white mb-2">Badminton Schedule</h2>
-            <p class="text-gray-300">Badminton matches and tournaments</p>
-          </div>
-          <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full">
-                <thead class="bg-gray-800">
-                  <tr>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Day</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Time</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Match</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Court</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Score</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-600">
-                  <!-- Empty table for now - add your badminton events here -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        {/if}
-
-        {#if activeTab === 'SPTK'}
-          <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-white mb-2">Sepak Takraw Schedule</h2>
-            <p class="text-gray-300">Sepak Takraw matches and competitions</p>
-          </div>
-          <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full">
-                <thead class="bg-gray-800">
-                  <tr>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Day</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Time</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Match</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Court</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Score</th>
-                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-600">
-                  <!-- Empty table for now - add your sepak takraw events here -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        {/if}
-      </div>
-    </div>
-  </div>
+		<!-- Other Event Popup -->
+		{#if showEventPopup && selectedEvent && selectedEvent.type === 'other'}
+			<div class="modal modal-open">
+				<div class="modal-box" transition:scale={{ duration: 200 }}>
+					<div class="flex items-center justify-between mb-6">
+						<h3 class="text-2xl font-bold">Event Details</h3>
+						<button class="btn btn-sm btn-circle btn-ghost" on:click={closePopup}>✕</button>
+					</div>
+					
+					<div class="space-y-4">
+						<div class="card bg-base-200">
+							<div class="card-body p-4">
+								<div class="grid gap-4">
+									<div class="flex items-start gap-3">
+										<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-1 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+										</svg>
+										<div>
+											<div class="font-semibold text-sm text-base-content/60">Topic</div>
+											<div class="text-base-content">{selectedEvent.data.topic}</div>
+										</div>
+									</div>
+									
+									<div class="flex items-start gap-3">
+										<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-1 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+										</svg>
+										<div>
+											<div class="font-semibold text-sm text-base-content/60">Date</div>
+											<div class="text-base-content">{selectedEvent.data.date}</div>
+										</div>
+									</div>
+									
+									<div class="flex items-start gap-3">
+										<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-1 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+										</svg>
+										<div>
+											<div class="font-semibold text-sm text-base-content/60">Time</div>
+											<div class="text-base-content">{selectedEvent.data.time}</div>
+										</div>
+									</div>
+									
+									<div class="flex items-start gap-3">
+										<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-1 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+										</svg>
+										<div>
+											<div class="font-semibold text-sm text-base-content/60">Location</div>
+											<div class="text-base-content">{selectedEvent.data.location}</div>
+										</div>
+									</div>
+									
+									<div class="flex items-start gap-3">
+										<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-1 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+										</svg>
+										<div>
+											<div class="font-semibold text-sm text-base-content/60">Hosted by</div>
+											<div class="text-base-content">{selectedEvent.data.hostedBy}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<form method="dialog" class="modal-backdrop" on:click={closePopup}>
+					<button>close</button>
+				</form>
+			</div>
+		{/if}
+	</div>
 </div>
+
+<style>
+	/* Smooth grid transitions */
+	.grid > div {
+		transition: all 0.2s ease-in-out;
+	}
+	
+	/* Enhanced hover effects */
+	.group:hover .group-hover\:opacity-100 {
+		opacity: 1;
+	}
+</style>
