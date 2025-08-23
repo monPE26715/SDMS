@@ -14,9 +14,8 @@
 		// "Reserve location": "/reservation",
 		"Accounting": "/accounting",
 		"Member Management": "/member",
-		// "Chat": "/chat",
+		"Chat": "/chat",
 		"Admin Dashboard": "/dashboard",
-		// "Certificate": "/certificate"
 	}
 </script>
 

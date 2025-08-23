@@ -202,8 +202,206 @@
 	}
 </script>
 
-<div class="min-h-screen bg-base-200 p-4 bg-main">
-	<div class="mx-auto max-w-7xl">
+<div class="min-h-screen bg-base-200 p-4 bg-main relative">
+	{#if showDayView && selectedDay && !showSportsPopup && !showEventPopup}
+		<div class="fixed inset-0 z-50 flex items-center justify-center">
+			<div class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-all" on:click={closeDayView}></div>
+			<div class="z-60 w-full max-w-lg mx-auto relative">
+				<button class="btn btn-ghost btn-circle absolute top-3 right-3 z-70" aria-label="Close" on:click={closeDayView}>
+					<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+					</svg>
+				</button>
+				<div class="card bg-base-100 shadow-2xl animate-popup-in" transition:scale={{ duration: 400, start: 0.3, easing: cubicOut }}>
+					<div class="card-body">
+						<div class="mb-6">
+							<h2 class="text-2xl font-bold text-base-content">{formatDate(selectedDay.date)}</h2>
+							<div class="text-sm text-base-content/60">{selectedDay.events.length} events scheduled</div>
+						</div>
+						<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+							{#each selectedDay.events as event}
+								<button type="button"
+									class="card bg-base-200 hover:bg-base-300 cursor-pointer transition-all duration-200 border-2 border-transparent hover:border-primary text-left"
+									class:border-primary={event.type === 'sports'}
+									class:border-secondary={event.type === 'other'}
+									on:click={() => handleEventClick(event)}
+									aria-label={event.title}
+								>
+									<div class="card-body p-4">
+										<div class="flex items-start justify-between">
+											<div class="flex-1">
+												<h3 class="card-title text-lg">
+													{event.title}
+													<div class="badge" 
+														class:badge-primary={event.type === 'sports'}
+														class:badge-secondary={event.type === 'other'}>
+														{event.type}
+													</div>
+												</h3>
+												<div class="text-sm text-base-content/60 mt-2">
+													{#if event.type === 'sports' && Array.isArray(event.data)}
+														<div class="flex items-center gap-2">
+															<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+																<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+															</svg>
+															{event.data.length} matches scheduled
+														</div>
+													{:else if event.type === 'other'}
+														<div class="flex items-center gap-2">
+															<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+																<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+															</svg>
+															{event.data.time}
+														</div>
+													{/if}
+
+													{#if (showSportsPopup && selectedEvent && selectedEvent.type === 'sports') || (showEventPopup && selectedEvent && selectedEvent.type === 'other')}
+														<div class="fixed inset-0 z-50 flex items-center justify-center">
+															<div class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-all" on:click={closePopup}></div>
+															<div class="z-60 w-full max-w-2xl mx-auto relative">
+																<button class="btn btn-ghost btn-circle absolute top-3 right-3 z-70" aria-label="Close" on:click={closePopup}>
+																	<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+																		<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+																	</svg>
+																</button>
+																{#if showSportsPopup && selectedEvent && selectedEvent.type === 'sports'}
+																	<div class="modal-box max-w-2xl animate-popup-in" transition:scale={{ duration: 200 }}>
+																		<div class="flex items-center justify-between mb-6">
+																			<h3 class="text-2xl font-bold">Sports Matches</h3>
+																		</div>
+																		<div class="space-y-4">
+																			{#each getUniqueSports(selectedEvent) as sport}
+																				<div class="collapse collapse-plus bg-base-200" class:collapse-open={selectedSport === sport}>
+																					<input type="checkbox" class="peer" checked={selectedSport === sport} on:change={() => handleSportClick(selectedSport === sport ? null : sport)} />
+																					<div class="collapse-title text-xl font-medium flex items-center justify-between">
+																						<div class="flex items-center gap-3">
+																							<div class="avatar placeholder">
+																								<div class="bg-primary text-primary-content rounded-full w-8">
+																									<span class="text-xs">{sport[0]}</span>
+																								</div>
+																							</div>
+																							{sport}
+																						</div>
+																						<div class="badge badge-primary">
+																							{getSportsMatches(selectedEvent, sport).length} matches
+																						</div>
+																					</div>
+																					{#if selectedSport === sport}
+																						<div class="collapse-content" transition:fly={{ y: -20, duration: 200 }}>
+																							<div class="space-y-2">
+																								{#each getSportsMatches(selectedEvent, sport) as match}
+																									<div class="card bg-base-100 shadow-sm">
+																										<div class="card-body p-4">
+																											<div class="grid grid-cols-3 gap-4 items-center">
+																												<div class="flex items-center gap-2">
+																													<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+																														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+																													</svg>
+																													<span class="font-semibold">{match.time}</span>
+																												</div>
+																												<div class="text-center">
+																													<div class="badge badge-outline">Match {match.matchNo}</div>
+																												</div>
+																												<div class="text-right">
+																													<div class="badge" 
+																														class:badge-error={match.status === 'live'}
+																														class:badge-success={match.status === 'completed'}
+																														class:badge-warning={match.status === 'upcoming'}>
+																														{match.status}
+																													</div>
+																												</div>
+																											</div>
+																										</div>
+																									</div>
+																								{/each}
+																							</div>
+																						</div>
+																					{/if}
+																				</div>
+																			{/each}
+																		</div>
+																	</div>
+																{/if}
+																{#if showEventPopup && selectedEvent && selectedEvent.type === 'other'}
+																	<div class="modal-box animate-popup-in" transition:scale={{ duration: 200 }}>
+																		<div class="flex items-center justify-between mb-6">
+																			<h3 class="text-2xl font-bold">Event Details</h3>
+																		</div>
+																		<div class="space-y-4">
+																			<div class="card bg-base-200">
+																				<div class="card-body p-4">
+																					<div class="grid gap-4">
+																						<div class="flex items-start gap-3">
+																							<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-1 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+																								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+																							</svg>
+																							<div>
+																								<div class="font-semibold text-sm text-base-content/60">Topic</div>
+																								<div class="text-base-content">{selectedEvent.data.topic}</div>
+																							</div>
+																						</div>
+																						<div class="flex items-start gap-3">
+																							<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-1 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+																								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+																							</svg>
+																							<div>
+																								<div class="font-semibold text-sm text-base-content/60">Date</div>
+																								<div class="text-base-content">{selectedEvent.data.date}</div>
+																							</div>
+																						</div>
+																						<div class="flex items-start gap-3">
+																							<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-1 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+																								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+																							</svg>
+																							<div>
+																								<div class="font-semibold text-sm text-base-content/60">Time</div>
+																								<div class="text-base-content">{selectedEvent.data.time}</div>
+																							</div>
+																						</div>
+																						<div class="flex items-start gap-3">
+																							<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-1 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+																								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+																								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+																							</svg>
+																							<div>
+																								<div class="font-semibold text-sm text-base-content/60">Location</div>
+																								<div class="text-base-content">{selectedEvent.data.location}</div>
+																							</div>
+																						</div>
+																						<div class="flex items-start gap-3">
+																							<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mt-1 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+																								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+																							</svg>
+																							<div>
+																								<div class="font-semibold text-sm text-base-content/60">Hosted by</div>
+																								<div class="text-base-content">{selectedEvent.data.hostedBy}</div>
+																							</div>
+																						</div>
+																					</div>
+																				</div>
+																			</div>
+																		</div>
+																	</div>
+																{/if}
+															</div>
+														</div>
+													{/if}
+												</div>
+											</div>
+											<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+											</svg>
+										</div>
+									</div>
+								</button>
+							{/each}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	{/if}
+	<div class={showDayView ? 'pointer-events-none transition-all' : ''}>
 		<!-- Calendar Header -->
 		<div class="card bg-base-100 shadow-xl mb-4 md:mb-6">
 			<div class="card-body p-4 md:p-6">
@@ -557,4 +755,11 @@
 	.group:hover .group-hover\:opacity-100 {
 		opacity: 1;
 	}
+@keyframes popup-in {
+	0% { opacity: 0; transform: scale(0.7) translateY(40px); }
+	100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.animate-popup-in {
+	animation: popup-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
 </style>
