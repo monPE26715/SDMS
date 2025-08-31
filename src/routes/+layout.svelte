@@ -6,23 +6,23 @@
 	let { children } = $props();
 
 	const links = {
-		"Home": "/home",
-		"Event Schedule": "/event",
-		"Sport Schedule" : "/sport-event",
-		"Scoreboard": "/scoreboard",
-		"Download" : "/download",
+		"หน้าแรก": "/home",
+		"อันดับ": "/scoreboard",
+		"กำหนดการ" : "/sport-event",
+		"รูปถ่าย": "/reservation",
+		//"Download" : "/download",
 		// "Reserve location": "/reservation",
-		"Accounting": "/accounting",
-		"Member Management": "/member",
-		"Chat": "/chat",
-		"Admin Dashboard": "/dashboard",
+		//"Accounting": "/accounting",
+		//"Member Management": "/member",
+		//"Chat": "/chat",
+		//"Admin Dashboard": "/dashboard",
 	}
 </script>
 
-<div class="drawer">
+<div class="drawer ">
 	<input id="drawerer" type="checkbox" class="drawer-toggle" />
 	<div class="drawer-content flex flex-col">
-		<div class="navbar bg-base-100 sticky top-0 z-10 shadow-sm">
+		<div class="navbar sticky top-0 z-10 shadow-sm">
 			<div class="navbar-start">
 				<div class="flex-none lg:hidden">
 					<label for="drawerer" aria-label="open sidebar" class="btn btn-square btn-ghost">
@@ -51,7 +51,7 @@
 			<div class="navbar-end gap-2">
 				<div class="hidden gap-2 lg:flex">
 					{#each Object.entries(links) as [ name, url ]}
-						<a class="btn btn-ghost" href={url}>{name}</a>
+						<a class="btn btn-ghost font-sans text-white" href={url}>{name}</a>
 					{/each}
 				</div>
 
