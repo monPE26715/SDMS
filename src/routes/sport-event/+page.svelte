@@ -5,10 +5,6 @@
 <!-- Event Schedule -->
 <div class="min-h-screen py-8 bg-main">
   <div class="max-w-6xl mx-auto px-4">
-    <!-- Header -->
-    <div class="text-center mb-8">
-      <h1 class="text-4xl font-bold text-white mb-2">Sports Event Schedule</h1>
-    </div>
 
     <!-- Modal Container -->
     <div class="bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-700">
@@ -141,11 +137,10 @@
       </div>
 
       <!-- Tab Content -->
-      <div class="p-8 bg-secondary">
+      <div class="p-8 bg-gray-800">
         {#if activeTab === 'OV'}
           <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-white mb-2">Sports Availability by Date</h2>
-            <p class="text-gray-300">Check which sports have matches on specific dates</p>
+            <h2 class="text-3xl font-bold text-white mb-2">Overall Sports Schedule</h2>
           </div>
           <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
             <div class="overflow-x-auto">
@@ -402,7 +397,6 @@
         {#if activeTab === 'FB'}
           <div class="text-center mb-6">
             <h2 class="text-3xl font-bold text-white mb-2">Football Schedule</h2>
-            <p class="text-gray-300">Football matches and tournaments</p>
           </div>
           <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
             <div class="overflow-x-auto">
@@ -418,7 +412,14 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-600">
-                  <!-- Empty table for now - add your football events here -->
+                  <tr>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-300">Monday</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-300">09:00</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-300">Team A vs Team B</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-300">Field 1</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-300">2 - 1</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-green-400">Finished</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -428,7 +429,6 @@
         {#if activeTab === 'BB'}
           <div class="text-center mb-6">
             <h2 class="text-3xl font-bold text-white mb-2">Basketball Schedule</h2>
-            <p class="text-gray-300">Basketball games and championships</p>
           </div>
           <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
             <div class="overflow-x-auto">
@@ -454,7 +454,6 @@
         {#if activeTab === 'VB'}
           <div class="text-center mb-6">
             <h2 class="text-3xl font-bold text-white mb-2">Volleyball Schedule</h2>
-            <p class="text-gray-300">Volleyball matches and tournaments</p>
           </div>
           <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
             <div class="overflow-x-auto">
@@ -480,7 +479,6 @@
         {#if activeTab === 'SB'}
           <div class="text-center mb-6">
             <h2 class="text-3xl font-bold text-white mb-2">Shareball Schedule</h2>
-            <p class="text-gray-300">Shareball competitions and matches</p>
           </div>
           <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
             <div class="overflow-x-auto">
@@ -506,7 +504,6 @@
         {#if activeTab === 'TT'}
           <div class="text-center mb-6">
             <h2 class="text-3xl font-bold text-white mb-2">Table Tennis Schedule</h2>
-            <p class="text-gray-300">Table tennis matches and tournaments</p>
           </div>
           <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
             <div class="overflow-x-auto">
@@ -532,7 +529,6 @@
         {#if activeTab === 'PQ'}
           <div class="text-center mb-6">
             <h2 class="text-3xl font-bold text-white mb-2">Petanque Schedule</h2>
-            <p class="text-gray-300">Petanque competitions and matches</p>
           </div>
           <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
             <div class="overflow-x-auto">
@@ -558,7 +554,6 @@
         {#if activeTab === 'RN'}
           <div class="text-center mb-6">
             <h2 class="text-3xl font-bold text-white mb-2">Running Schedule</h2>
-            <p class="text-gray-300">Track and field running events</p>
           </div>
           <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
             <div class="overflow-x-auto">
@@ -584,7 +579,6 @@
         {#if activeTab === 'ES'}
           <div class="text-center mb-6">
             <h2 class="text-3xl font-bold text-white mb-2">E-Sport Schedule</h2>
-            <p class="text-gray-300">Gaming tournaments and competitions</p>
           </div>
           <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
             <div class="overflow-x-auto">
@@ -610,7 +604,6 @@
         {#if activeTab === 'BM'}
           <div class="text-center mb-6">
             <h2 class="text-3xl font-bold text-white mb-2">Badminton Schedule</h2>
-            <p class="text-gray-300">Badminton matches and tournaments</p>
           </div>
           <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
             <div class="overflow-x-auto">
@@ -636,7 +629,6 @@
         {#if activeTab === 'SPTK'}
           <div class="text-center mb-6">
             <h2 class="text-3xl font-bold text-white mb-2">Sepak Takraw Schedule</h2>
-            <p class="text-gray-300">Sepak Takraw matches and competitions</p>
           </div>
           <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
             <div class="overflow-x-auto">

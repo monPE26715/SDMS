@@ -35,6 +35,9 @@
   --gradient-subtitle-primary: #25B3B4;
   --gradient-subtitle-secondary: #318BC7;
 
+  --gradient-logo-primary: #E45D96;
+  --gradient-logo-secondary: #308BC6;
+
   --cru-logo-primary: #FF1500;
   --cru-logo-secondary: #00BBFF;
 
@@ -68,6 +71,16 @@
   -webkit-text-fill-color: transparent;
 }
 
+.gradient-logo {
+  background: linear-gradient(
+    90deg,
+    var(--gradient-logo-primary),
+    var(--gradient-logo-secondary)
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 .gradient-subtitle {
   background: linear-gradient(
     90deg,
@@ -77,3 +90,17 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+
+.underline {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  height: 4px;
+  width: 100%;
+  left: 0;
+  background-color: aqua;
+  transition: 0.3;
+  transition-timing-function: ease-in-out;
+  transform: scaleX(0);
+}
+

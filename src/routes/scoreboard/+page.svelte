@@ -64,11 +64,6 @@
 <!-- Scoreboard -->
 <div class="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 py-8">
   <div class="max-w-7xl mx-auto px-4">
-    <!-- Header -->
-    <div class="text-center mb-8">
-      <h1 class="text-4xl font-bold text-white mb-2">Color Competition Scoreboard</h1>
-      <p class="text-gray-300">Track the performance of all 6 colors across Parades, Sports, and Cheering</p>
-    </div>
 
     <!-- Overall Winner Card -->
     <div class="bg-gradient-to-r from-yellow-600 to-yellow-500 rounded-2xl p-8 mb-8 border-2 border-yellow-400 shadow-2xl">
