@@ -1,4 +1,8 @@
-<div data-theme="darktheme" class="bg-base-100 mt-12">
+<script lang="ts">
+	import ScheduleCard from "./home/schedule_card.svelte";
+</script>
+
+<div class="mt-12">
 	<div
 		class="mx-auto my-4 flex max-w-[1280px] min-w-[320px] flex-col items-center justify-center gap-4"
 	>
@@ -37,9 +41,18 @@
 				</div>
 			</div>
 		</div>
+		<div class="schedule-container p-4 w-full">
+			<div class="schedule-title-text gradient-title font-extrabold text-9xl text-center">Schedule</div>
+		</div>
 	</div>
-
+	<ScheduleCard sport_type="sdasd" team1="a2312231asd" team2="sdwadasd" time="asa"></ScheduleCard>
 </div>
+
+
+
+
+
+
 
 
 

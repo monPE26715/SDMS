@@ -202,7 +202,7 @@
 	}
 </script>
 
-<div class="min-h-screen bg-base-200 p-4 bg-main relative">
+<div class="min-h-screen bg-base-100 p-4 bg-main relative">
 	{#if showDayView && selectedDay && !showSportsPopup && !showEventPopup}
 		<div class="fixed inset-0 z-50 flex items-center justify-center">
 			<div class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-all" on:click={closeDayView}></div>
