@@ -55,7 +55,7 @@
 				<a href="/" class="m-2 flex flex-row items-center text-xl">
 					<img class="h-10 opacity-0 lg:opacity-100" alt="cru" src="/cru-new.png" />
 					<div class="divider divider-horizontal mx-1 my-2"></div>
-					<p class="opacity-0 lg:opacity-100 font-sans text-[clamp(0.05rem,5cqw,2rem)] font-extrabold text-primary">CRU</p>
+					<p class="opacity-0 lg:opacity-100 font-sans text-[clamp(0.05rem,5cqw,2rem)] gradient-logo font-extrabold text-primary">CRU</p>
 				</a>
 			</div>
 			<div class="navbar-end gap-2">

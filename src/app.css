@@ -75,11 +75,18 @@
       #00BBFF
       );
     --font-main: "Prompt", sans-serif;
-}
+    --menu-background: #15161D;
 
-.main-font {
+    --card-container-bg-gradient: linear-gradient(
+
+    #14151A,
+    #1B1D26
+    );
+}
+html {
   font-family: var(--font-main);
 }
+
 
 .gradient-subtitle {
   background: var(--gradient-subtitle);
@@ -103,6 +110,10 @@
   background: var(--gradient-title);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+.bg-card-menu {
+  background: var(--card-container-bg-gradient)
 }
 
 

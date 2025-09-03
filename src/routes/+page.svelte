@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ScheduleCard from "./home/schedule_card.svelte";
+	import ScheduleCard from './home/schedule_card.svelte';
 </script>
 
 <div class="mt-12">
@@ -7,10 +7,12 @@
 		class="mx-auto my-4 flex max-w-[1280px] min-w-[320px] flex-col items-center justify-center gap-4"
 	>
 		<div
-			class="header-container  flex h-auto w-full flex-col items-center justify-center text-center lg:h-[32rem] lg:flex-row lg:justify-evenly lg:text-left"
+			class="header-container flex h-auto w-full flex-col items-center justify-center text-center lg:h-[32rem] lg:flex-row lg:justify-evenly lg:text-left"
 		>
 			<div class="text-container flex h-full flex-col items-center justify-center lg:items-start">
-				<div class="title gradient-title text-center text-[clamp(1.25rem,10cqw,5.75rem)] font-extrabold">
+				<div
+					class="title gradient-title text-center text-[clamp(1.25rem,10cqw,5.75rem)] font-extrabold"
+				>
 					CRU SPORT DAY
 				</div>
 				<div
@@ -23,11 +25,13 @@
 				<div class="left-image-container relative flex w-1/2 flex-col items-center">
 					<div class="aspect-[0.787109375] w-full">
 						<div
-							class="image-template mb-2 h-full w-full translate-x-4/12 bg-[url(/header_image_1.png)] mask-[url(/mask.png)] bg-cover [mask-size:cover] [mask-position:center] [mask-repeat:no-repeat]"></div>
+							class="image-template mb-2 h-full w-full translate-x-4/12 bg-[url(/header_image_1.png)] mask-[url(/mask.png)] bg-cover [mask-size:cover] [mask-position:center] [mask-repeat:no-repeat]"
+						></div>
 					</div>
 					<div class="aspect-[0.787109375] w-full">
 						<div
-							class="image-template h-full w-full -translate-x-1/12 translate-y-1 bg-[url(/header_image_2.png)] mask-[url(/mask.png)] bg-cover [mask-size:cover] [mask-position:center] [mask-repeat:no-repeat]" />
+							class="image-template h-full w-full -translate-x-1/12 translate-y-1 bg-[url(/header_image_2.png)] mask-[url(/mask.png)] bg-cover [mask-size:cover] [mask-position:center] [mask-repeat:no-repeat]"
+						/>
 					</div>
 				</div>
 				<div class="right-image-container relative flex w-1/2 flex-col items-start justify-center">
@@ -41,25 +45,38 @@
 				</div>
 			</div>
 		</div>
-		<div class="schedule-container p-4 w-full">
-			<div class="schedule-title-text gradient-title font-extrabold text-9xl text-center">Schedule</div>
+		<div class="p-7"></div>
+		<div class="schedule-title-text gradient-title mb-[2vh] text-center text-[clamp(1.25rem,10cqw,5.75rem)] font-extrabold" > Schedule </div>
+		<div
+			class="grid w-full grid-cols-1 items-stretch
+         gap-4 sm:w-11/12
+         md:grid-cols-[3fr_12fr] p-4"
+		>
+			<!-- date -->
+			<div
+				class="date gradient-subtitle flex w-full flex-row
+           items-center justify-center rounded-lg
+           p-2 text-center
+           text-[clamp(1rem,10cqw,3rem)]
+           font-extrabold md:flex-col"
+			>
+				<span class="mx-1">13</span>
+				<span class="mx-1">ก.ค.</span>
+				<span class="mx-1">2568</span>
+			</div>
+
+			<!-- schedule cards -->
+			<div
+				class="schedule-card-container flex w-full
+           flex-col items-center justify-center gap-[1vh]"
+			>
+				<ScheduleCard sport_type="..." team1="..." team2="..." time="..." />
+				<ScheduleCard sport_type="..." team1="..." team2="..." time="..." />
+				<ScheduleCard sport_type="..." team1="..." team2="..." time="..." />
+			</div>
 		</div>
 	</div>
-	<ScheduleCard sport_type="sdasd" team1="a2312231asd" team2="sdwadasd" time="asa"></ScheduleCard>
 </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 <!-- <script>
     import { browser } from "$app/environment";
