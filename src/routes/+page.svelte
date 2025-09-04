@@ -22,7 +22,7 @@
 				</div>
 			</div>
 			<div class="image-container mt-6 flex w-4/6 items-center justify-center lg:mt-0 lg:w-1/3">
-				<div class="left-image-container relative flex w-1/2 flex-col items-center">
+				<div class="left-image-container relative flex w-[clamp(1rem,50%,35%)] flex-col items-center">
 					<div class="aspect-[0.787109375] w-full">
 						<div
 							class="image-template mb-2 h-full w-full translate-x-4/12 bg-[url(/header_image_1.png)] mask-[url(/mask.png)] bg-cover [mask-size:cover] [mask-position:center] [mask-repeat:no-repeat]"
@@ -34,7 +34,7 @@
 						/>
 					</div>
 				</div>
-				<div class="right-image-container relative flex w-1/2 flex-col items-start justify-center">
+				<div class="right-image-container relative flex w-[clamp(1rem,50%,35%)] flex-col items-start justify-center">
 					<div class="aspect-[0.787109375] w-full">
 						<div
 							class="h-full w-full -translate-x-3/12 bg-black bg-[url(/header_image_3.png)] mask-[url(/mask.png)] bg-cover [mask-size:cover] [mask-position:center] [mask-repeat:no-repeat]"
@@ -66,18 +66,59 @@
 			</div>
 
 			<!-- schedule cards -->
-			<div
-				class="schedule-card-container flex w-full
-           flex-col items-center justify-center gap-[1vh]"
-			>
-				<ScheduleCard sport_type="..." team1="..." team2="..." time="..." />
-				<ScheduleCard sport_type="..." team1="..." team2="..." time="..." />
-				<ScheduleCard sport_type="..." team1="..." team2="..." time="..." />
-			</div>
+			<div class="schedule-container w-full p-4">
+  <div class="grid grid-3d after:mt-2 p-3 gap-0.5 sm:gap-1 md:gap-1.5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-w-[700px] mx-auto rounded-4xl">
+
+      <ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
+
+	
+      <ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
+
+
+      <ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
+
+      <ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
+
+      <ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
+
+      <ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
+
+
+    <!-- Card 2 -->
+    <div class="aspect-square">
+      <ScheduleCard sport_type="Basketball" team1="C" team2="D" time="19:00" />
+    </div>
+
+    <!-- Card 3 -->
+    <div class="aspect-square">
+      <ScheduleCard sport_type="Tennis" team1="E" team2="F" time="10:00" />
+    </div>
+
+    <!-- Add more cards manually -->
+  </div>
+</div>
+
 		</div>
 	</div>
 </div>
 
+<style>
+  .grid-3d {
+    position: relative;
+    z-index: 10;
+  }
+  .grid-3d::before {
+    content: '';
+    position: absolute;
+    top: 50px; /* Moves background down for 3D effect */
+    left: 0;
+    right: 0;
+    bottom: -8px; /* Extends background below */
+    background: var(--menu-background); /* Matches bg-gray-200 */
+    z-index: -1; /* Places behind grid */
+    border-radius: 32px; /* Optional: softens edges */
+  }
+</style>
 <!-- <script>
     import { browser } from "$app/environment";
 	import { onMount } from "svelte";
