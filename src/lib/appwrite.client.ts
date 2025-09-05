@@ -1,9 +1,12 @@
-import { Client, Account } from 'appwrite';
+import { Client, Account, Databases } from 'appwrite';
+import { PUBLIC_APPWRITE_ENDPOINT, PUBLIC_APPWRITE_PROJECT_ID } from '$env/static/public';
 
-const client = new Client()
-    .setEndpoint('https://syd.cloud.appwrite.io/v1')
-    .setProject('68482867002d7a88330b')
+export const client = new Client()
+	.setEndpoint(PUBLIC_APPWRITE_ENDPOINT)
+	.setProject(PUBLIC_APPWRITE_PROJECT_ID);
 
 export const account = new Account(client);
 
-export { ID } from 'appwrite'
+export const databases = new Databases(client);
+
+export { ID } from 'appwrite';
