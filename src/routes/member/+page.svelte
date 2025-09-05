@@ -37,18 +37,18 @@
 	}
 
 	function removeMember(id: string) {
-		members = members.filter(m => m.id !== id);
+		members = members.filter((m) => m.id !== id);
 	}
 </script>
 
-<div class="min-h-screen bg-base-200 p-4">
+<div class="bg-base-200 min-h-screen p-4">
 	<div class="mx-auto max-w-4xl">
 		<!-- Header -->
-		<div class="card bg-base-100 shadow-xl mb-6">
+		<div class="card bg-base-100 mb-6 shadow-xl">
 			<div class="card-body">
 				<div class="flex items-center justify-between">
 					<h1 class="text-2xl font-bold">Football Team Members</h1>
-					<button class="btn btn-primary" on:click={() => showAddForm = !showAddForm}>
+					<button class="btn btn-primary" on:click={() => (showAddForm = !showAddForm)}>
 						{showAddForm ? 'Cancel' : 'Add Member'}
 					</button>
 				</div>
@@ -57,27 +57,27 @@
 
 		<!-- Add Form -->
 		{#if showAddForm}
-			<div class="card bg-base-100 shadow-xl mb-6" transition:slide={{ duration: 300 }}>
+			<div class="card bg-base-100 mb-6 shadow-xl" transition:slide={{ duration: 300 }}>
 				<div class="card-body">
-					<h3 class="font-semibold mb-4">Add New Member</h3>
-					<form on:submit|preventDefault={addMember} class="grid grid-cols-1 md:grid-cols-4 gap-4">
-						<input 
-							type="text" 
-							placeholder="Full Name" 
+					<h3 class="mb-4 font-semibold">Add New Member</h3>
+					<form on:submit|preventDefault={addMember} class="grid grid-cols-1 gap-4 md:grid-cols-4">
+						<input
+							type="text"
+							placeholder="Full Name"
 							class="input input-bordered"
 							bind:value={newMember.fullName}
 							required
 						/>
-						<input 
-							type="text" 
-							placeholder="Student ID" 
+						<input
+							type="text"
+							placeholder="Student ID"
 							class="input input-bordered"
 							bind:value={newMember.studentId}
 							required
 						/>
-						<input 
-							type="text" 
-							placeholder="Class" 
+						<input
+							type="text"
+							placeholder="Class"
 							class="input input-bordered"
 							bind:value={newMember.class}
 							required
@@ -91,10 +91,12 @@
 		<!-- Members List -->
 		<div class="card bg-base-100 shadow-xl">
 			<div class="card-body">
-				<h3 class="font-semibold mb-4">Members ({members.length})</h3>
-				
+				<h3 class="mb-4 font-semibold">Members ({members.length})</h3>
+
 				{#if members.length === 0}
-					<p class="text-center text-base-content/60 py-8">No members yet. Add your first member!</p>
+					<p class="text-base-content/60 py-8 text-center">
+						No members yet. Add your first member!
+					</p>
 				{:else}
 					<div class="overflow-x-auto">
 						<table class="table">
@@ -113,10 +115,7 @@
 										<td>{member.studentId}</td>
 										<td>{member.class}</td>
 										<td>
-											<button 
-												class="btn btn-sm btn-error"
-												on:click={() => removeMember(member.id)}
-											>
+											<button class="btn btn-sm btn-error" on:click={() => removeMember(member.id)}>
 												Remove
 											</button>
 										</td>

@@ -100,43 +100,67 @@
 	}
 
 	function getFileIcon(type: 'certificate' | 'photo'): string {
-		return type === 'certificate' 
+		return type === 'certificate'
 			? 'M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z'
 			: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z';
 	}
 </script>
 
-<div class="min-h-screen bg-base-200 p-4">
+<div class="bg-base-200 min-h-screen p-4">
 	<div class="mx-auto max-w-6xl">
 		<!-- Header -->
-		<div class="card bg-base-100 shadow-xl mb-6">
+		<div class="card bg-base-100 mb-6 shadow-xl">
 			<div class="card-body">
 				<div class="text-center">
-					<h1 class="text-3xl font-bold text-base-content mb-2">Downloads Center</h1>
-					<p class="text-base-content/60">Download your certificates and access photo galleries from Google Drive</p>
+					<h1 class="text-base-content mb-2 text-3xl font-bold">Downloads Center</h1>
+					<p class="text-base-content/60">
+						Download your certificates and access photo galleries from Google Drive
+					</p>
 				</div>
 			</div>
 		</div>
 
 		<!-- Tabs -->
 		<div class="tabs tabs-boxed bg-base-100 mb-6 shadow-xl">
-			<button 
+			<button
 				class="tab flex-1"
 				class:tab-active={selectedTab === 'certificates'}
-				on:click={() => selectedTab = 'certificates'}
+				on:click={() => (selectedTab = 'certificates')}
 			>
-				<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={getFileIcon('certificate')} />
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					class="mr-2 h-5 w-5"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke="currentColor"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d={getFileIcon('certificate')}
+					/>
 				</svg>
 				Certificates ({certificates.length})
 			</button>
-			<button 
+			<button
 				class="tab flex-1"
 				class:tab-active={selectedTab === 'photos'}
-				on:click={() => selectedTab = 'photos'}
+				on:click={() => (selectedTab = 'photos')}
 			>
-				<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={getFileIcon('photo')} />
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					class="mr-2 h-5 w-5"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke="currentColor"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d={getFileIcon('photo')}
+					/>
 				</svg>
 				Photos ({photoAlbums.length})
 			</button>
@@ -148,39 +172,75 @@
 			<div class="grid gap-6" transition:fade={{ duration: 200 }}>
 				<div class="card bg-base-100 shadow-xl">
 					<div class="card-body">
-						<h2 class="card-title text-xl mb-4">
-							<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={getFileIcon('certificate')} />
+						<h2 class="card-title mb-4 text-xl">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								class="h-6 w-6"
+								fill="none"
+								viewBox="0 0 24 24"
+								stroke="currentColor"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d={getFileIcon('certificate')}
+								/>
 							</svg>
 							Available Certificates
 						</h2>
-						
+
 						{#if certificates.length === 0}
-							<div class="text-center py-12">
-								<div class="text-6xl mb-4">📜</div>
-								<h3 class="text-xl font-semibold mb-2">No certificates available</h3>
+							<div class="py-12 text-center">
+								<div class="mb-4 text-6xl">📜</div>
+								<h3 class="mb-2 text-xl font-semibold">No certificates available</h3>
 								<p class="text-base-content/60">Check back later for new certificates</p>
 							</div>
 						{:else}
 							<div class="grid gap-4">
 								{#each certificates as cert}
-									<div class="card bg-base-200 border border-base-300 hover:shadow-lg transition-all duration-200" transition:slide={{ duration: 300 }}>
+									<div
+										class="card bg-base-200 border-base-300 border transition-all duration-200 hover:shadow-lg"
+										transition:slide={{ duration: 300 }}
+									>
 										<div class="card-body p-4">
 											<div class="flex items-start justify-between">
 												<div class="flex-1">
-													<h3 class="font-semibold text-lg mb-2">{cert.title}</h3>
+													<h3 class="mb-2 text-lg font-semibold">{cert.title}</h3>
 													<p class="text-base-content/70 mb-3">{cert.description}</p>
-													<div class="flex flex-wrap gap-3 text-sm text-base-content/60">
+													<div class="text-base-content/60 flex flex-wrap gap-3 text-sm">
 														<span class="flex items-center gap-1">
-															<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-																<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+															<svg
+																xmlns="http://www.w3.org/2000/svg"
+																class="h-4 w-4"
+																fill="none"
+																viewBox="0 0 24 24"
+																stroke="currentColor"
+															>
+																<path
+																	stroke-linecap="round"
+																	stroke-linejoin="round"
+																	stroke-width="2"
+																	d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+																/>
 															</svg>
 															{formatDate(cert.dateUploaded)}
 														</span>
 														{#if cert.fileSize}
 															<span class="flex items-center gap-1">
-																<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-																	<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+																<svg
+																	xmlns="http://www.w3.org/2000/svg"
+																	class="h-4 w-4"
+																	fill="none"
+																	viewBox="0 0 24 24"
+																	stroke="currentColor"
+																>
+																	<path
+																		stroke-linecap="round"
+																		stroke-linejoin="round"
+																		stroke-width="2"
+																		d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+																	/>
 																</svg>
 																{cert.fileSize}
 															</span>
@@ -188,22 +248,49 @@
 													</div>
 												</div>
 												<div class="flex flex-col gap-2">
-													<button 
+													<button
 														class="btn btn-primary btn-sm"
 														on:click={() => openGoogleDrive(cert.driveLink)}
 													>
-														<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+														<svg
+															xmlns="http://www.w3.org/2000/svg"
+															class="h-4 w-4"
+															fill="none"
+															viewBox="0 0 24 24"
+															stroke="currentColor"
+														>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2"
+																d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+															/>
 														</svg>
 														Download
 													</button>
-													<button 
+													<button
 														class="btn btn-ghost btn-sm"
 														on:click={() => openGoogleDrive(cert.driveLink)}
 													>
-														<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+														<svg
+															xmlns="http://www.w3.org/2000/svg"
+															class="h-4 w-4"
+															fill="none"
+															viewBox="0 0 24 24"
+															stroke="currentColor"
+														>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2"
+																d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+															/>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2"
+																d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+															/>
 														</svg>
 														View
 													</button>
@@ -222,69 +309,147 @@
 			<div class="grid gap-6" transition:fade={{ duration: 200 }}>
 				<div class="card bg-base-100 shadow-xl">
 					<div class="card-body">
-						<h2 class="card-title text-xl mb-4">
-							<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={getFileIcon('photo')} />
+						<h2 class="card-title mb-4 text-xl">
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								class="h-6 w-6"
+								fill="none"
+								viewBox="0 0 24 24"
+								stroke="currentColor"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d={getFileIcon('photo')}
+								/>
 							</svg>
 							Photo Galleries
 						</h2>
-						
+
 						{#if photoAlbums.length === 0}
-							<div class="text-center py-12">
-								<div class="text-6xl mb-4">📸</div>
-								<h3 class="text-xl font-semibold mb-2">No photo albums available</h3>
+							<div class="py-12 text-center">
+								<div class="mb-4 text-6xl">📸</div>
+								<h3 class="mb-2 text-xl font-semibold">No photo albums available</h3>
 								<p class="text-base-content/60">Check back later for new photo galleries</p>
 							</div>
 						{:else}
 							<div class="grid gap-6 md:grid-cols-2">
 								{#each photoAlbums as album}
-									<div class="card bg-gradient-to-br from-base-200 to-base-300 border border-base-300 hover:shadow-xl transition-all duration-200 group" transition:slide={{ duration: 300 }}>
+									<div
+										class="card from-base-200 to-base-300 border-base-300 group border bg-gradient-to-br transition-all duration-200 hover:shadow-xl"
+										transition:slide={{ duration: 300 }}
+									>
 										<div class="card-body">
 											<div class="flex items-start gap-4">
 												<div class="avatar placeholder">
-													<div class="bg-primary text-primary-content rounded-lg w-12 h-12">
-														<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={getFileIcon('photo')} />
+													<div class="bg-primary text-primary-content h-12 w-12 rounded-lg">
+														<svg
+															xmlns="http://www.w3.org/2000/svg"
+															class="h-6 w-6"
+															fill="none"
+															viewBox="0 0 24 24"
+															stroke="currentColor"
+														>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2"
+																d={getFileIcon('photo')}
+															/>
 														</svg>
 													</div>
 												</div>
 												<div class="flex-1">
-													<h3 class="font-semibold text-lg mb-2 group-hover:text-primary transition-colors">{album.title}</h3>
-													<p class="text-base-content/70 text-sm mb-3">{album.description}</p>
-													<div class="flex flex-wrap gap-3 text-xs text-base-content/60 mb-4">
+													<h3
+														class="group-hover:text-primary mb-2 text-lg font-semibold transition-colors"
+													>
+														{album.title}
+													</h3>
+													<p class="text-base-content/70 mb-3 text-sm">{album.description}</p>
+													<div class="text-base-content/60 mb-4 flex flex-wrap gap-3 text-xs">
 														<span class="flex items-center gap-1">
-															<svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-																<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+															<svg
+																xmlns="http://www.w3.org/2000/svg"
+																class="h-3 w-3"
+																fill="none"
+																viewBox="0 0 24 24"
+																stroke="currentColor"
+															>
+																<path
+																	stroke-linecap="round"
+																	stroke-linejoin="round"
+																	stroke-width="2"
+																	d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+																/>
 															</svg>
 															{formatDate(album.dateUploaded)}
 														</span>
 														{#if album.fileSize}
 															<span class="flex items-center gap-1">
-																<svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-																	<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+																<svg
+																	xmlns="http://www.w3.org/2000/svg"
+																	class="h-3 w-3"
+																	fill="none"
+																	viewBox="0 0 24 24"
+																	stroke="currentColor"
+																>
+																	<path
+																		stroke-linecap="round"
+																		stroke-linejoin="round"
+																		stroke-width="2"
+																		d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+																	/>
 																</svg>
 																{album.fileSize}
 															</span>
 														{/if}
 													</div>
 													<div class="flex gap-2">
-														<button 
+														<button
 															class="btn btn-primary btn-sm flex-1"
 															on:click={() => openGoogleDrive(album.driveLink)}
 														>
-															<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-																<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-																<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+															<svg
+																xmlns="http://www.w3.org/2000/svg"
+																class="h-4 w-4"
+																fill="none"
+																viewBox="0 0 24 24"
+																stroke="currentColor"
+															>
+																<path
+																	stroke-linecap="round"
+																	stroke-linejoin="round"
+																	stroke-width="2"
+																	d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+																/>
+																<path
+																	stroke-linecap="round"
+																	stroke-linejoin="round"
+																	stroke-width="2"
+																	d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+																/>
 															</svg>
 															View Gallery
 														</button>
-														<button 
+														<button
 															class="btn btn-outline btn-sm"
 															on:click={() => openGoogleDrive(album.driveLink)}
 															aria-label="Download {album.title}"
 														>
-															<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-																<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+															<svg
+																xmlns="http://www.w3.org/2000/svg"
+																class="h-4 w-4"
+																fill="none"
+																viewBox="0 0 24 24"
+																stroke="currentColor"
+															>
+																<path
+																	stroke-linecap="round"
+																	stroke-linejoin="round"
+																	stroke-width="2"
+																	d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+																/>
 															</svg>
 														</button>
 													</div>
@@ -299,15 +464,26 @@
 				</div>
 
 				<!-- Instructions Card -->
-				<div class="card bg-info/10 border border-info/20">
+				<div class="card bg-info/10 border-info/20 border">
 					<div class="card-body">
 						<h3 class="card-title text-info">
-							<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								class="h-5 w-5"
+								fill="none"
+								viewBox="0 0 24 24"
+								stroke="currentColor"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+								/>
 							</svg>
 							How to Download Photos
 						</h3>
-						<ul class="list-disc list-inside space-y-2 text-sm text-base-content/70">
+						<ul class="text-base-content/70 list-inside list-disc space-y-2 text-sm">
 							<li>Click "View Gallery" to open the Google Drive folder</li>
 							<li>Select the photos you want to download (Ctrl+Click for multiple)</li>
 							<li>Right-click and choose "Download" or use the download button</li>
