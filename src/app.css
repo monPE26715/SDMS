@@ -22,6 +22,8 @@
   }
   --color-base-100: oklch(0.2403 0.0178 270.57);
   
+
+  /* graident */
   --gradient-title: linear-gradient(
     90deg,
     oklch(0.6392 0.1725 277.03),
@@ -34,26 +36,28 @@
     #318BC7
   );
 
-  /* Logo gradient */
   --gradient-logo: linear-gradient(
     90deg,
     #E45D96,
     #308BC6
     );
     
-    /* Cru logo gradient */
     --gradient-cru: linear-gradient(
       90deg,
       #FF1500,
       #00BBFF
       );
+
     --font-main: "Prompt", sans-serif;
 }
 
 
 [data-theme = "dark"] {
-
+  
+  --font-main: "Prompt", sans-serif;
   --color-base-100: oklch(0.2403 0.0178 270.57);
+
+  /* ----------------------- Gradient ---------------------------- */
   --gradient-title: linear-gradient(
     90deg,
     oklch(0.6392 0.1725 277.03),
@@ -74,14 +78,18 @@
       #FF1500,
       #00BBFF
       );
-    --font-main: "Prompt", sans-serif;
     --menu-background: #15161D;
 
+    /* ---------------------------- Card ----------------------------- */
     --card-container-bg-gradient: linear-gradient(
 
     #17181d,
     #1B1D26
     );
+    --card-bg-rounded: 2rem;
+    --card-container-bg-rounded: 2rem;
+    --card-time-display-text-color: #888888;
+    --card-time-display-icon-color: #888888;
 }
 html {
   font-family: var(--font-main);

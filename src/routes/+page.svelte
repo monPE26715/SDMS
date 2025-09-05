@@ -67,9 +67,9 @@
 
 			<!-- schedule cards -->
 			<div class="schedule-container w-full p-4">
-  <div class="grid grid-3d after:mt-2 p-3 gap-0.5 sm:gap-1 md:gap-1.5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-w-[700px] mx-auto rounded-4xl">
+  <div class="grid grid-3d after:mt-2 p-3 gap-0.5 sm:gap-1 md:gap-1.5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-w-[700px] mx-auto ">
 
-      <ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
+      <ScheduleCard sport_type="Sepak_Takraw" team1="A" team2="B" time="18:00" />
 
 	
       <ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
@@ -81,20 +81,7 @@
 
       <ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
 
-      <ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
-
-
-    <!-- Card 2 -->
-    <div class="aspect-square">
-      <ScheduleCard sport_type="Basketball" team1="C" team2="D" time="19:00" />
-    </div>
-
-    <!-- Card 3 -->
-    <div class="aspect-square">
-      <ScheduleCard sport_type="Tennis" team1="E" team2="F" time="10:00" />
-    </div>
-
-    <!-- Add more cards manually -->
+      <ScheduleCard sport_type="Basketball" team1="A" team2="B" time="18:00" />
   </div>
 </div>
 
@@ -116,7 +103,7 @@
     bottom: -8px; /* Extends background below */
     background: var(--menu-background); /* Matches bg-gray-200 */
     z-index: -1; /* Places behind grid */
-    border-radius: 32px; /* Optional: softens edges */
+    border-radius: var(--card-bg-rounded); /* Optional: softens edges */
   }
 </style>
 <!-- <script>

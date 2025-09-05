@@ -33,7 +33,7 @@
       <div class="p-8 border-b border-base-300">
         <div class="flex flex-col gap-8 md:flex-row md:items-center md:gap-6">
           <!-- Current Balance Card -->
-          <div class="bg-base-100 rounded-xl p-6 border border-base-300 flex-1">
+          <div class="bg-base-300 rounded-xl p-6 border border-base-300 flex-1">
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-base-content/70 text-sm font-medium">Current Balance</p>
@@ -60,7 +60,7 @@
           </div>
 
           <!-- Enhanced Donut Chart -->
-          <div class="card bg-base-200 p-6 rounded-xl border border-base-300 flex-shrink-0 flex flex-col justify-center items-center w-full md:w-auto">
+          <div class="card bg-base-300 p-6 rounded-xl border border-base-300 flex-shrink-0 flex flex-col justify-center items-center w-full md:w-auto">
             <div class="relative">
               <svg width="180" height="180" viewBox="0 0 42 42" class="rotate-[-90deg]">
                 <!-- Background circle -->

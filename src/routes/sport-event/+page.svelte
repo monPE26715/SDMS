@@ -56,7 +56,7 @@
               Volleyball
             </button>
 
-            <!-- Shareball -->
+            <!-- Chairball -->
             <button 
               class="px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap
                      {activeTab === 'SB' 
@@ -64,7 +64,7 @@
                        : 'text-gray-300 hover:text-white hover:bg-gray-700 hover:shadow-sm'}"
               on:click={() => activeTab = 'SB'}
             >
-              Shareball
+              Chairball
             </button>
 
             <!-- Table Tennis -->
@@ -152,7 +152,7 @@
                     <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Football</th>
                     <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Basketball</th>
                     <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Volleyball</th>
-                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Shareball</th>
+                    <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Chairball</th>
                     <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Table Tennis</th>
                     <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Petanque</th>
                     <th class="px-6 py-4 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">Running</th>
@@ -478,7 +478,7 @@
 
         {#if activeTab === 'SB'}
           <div class="text-center mb-6">
-            <h2 class="text-3xl font-bold text-white mb-2">Shareball Schedule</h2>
+            <h2 class="text-3xl font-bold text-white mb-2">Chairball Schedule</h2>
           </div>
           <div class="bg-gray-700 rounded-xl border border-gray-600 overflow-hidden">
             <div class="overflow-x-auto">
@@ -494,7 +494,7 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-600">
-                  <!-- Empty table for now - add your shareball events here -->
+                  <!-- Empty table for now - add your chairball events here -->
                 </tbody>
               </table>
             </div>
