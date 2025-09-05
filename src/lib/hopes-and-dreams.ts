@@ -1,5 +1,5 @@
 import { OAuthProvider } from 'appwrite';
-import { account } from './appwrite.client';
+import { account, tablesDB } from './appwrite.client';
 
 export const GoogleLogin = () => {
 	return account.createOAuth2Session(
@@ -9,3 +9,10 @@ export const GoogleLogin = () => {
 		['email', 'profile']
 	);
 };
+
+export const getAllMatches = async () => {
+	return tablesDB.listRows({
+		databaseId: '68b6fcb40000866ffee7',
+		tableId: 'matches'
+	})
+}

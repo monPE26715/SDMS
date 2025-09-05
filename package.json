@@ -37,7 +37,7 @@
 	},
 	"type": "module",
 	"dependencies": {
-		"appwrite": "^18.2.0",
+		"appwrite": "^19.0.0",
 		"cally": "^0.8.0",
 		"leaflet": "^1.9.4",
 		"sveaflet": "^0.1.4"

@@ -1,5 +1,8 @@
 <script lang="ts">
-	import ScheduleCard from '$cmp/ScheduleCard.svelte';
+	import type { PageProps } from './$types';
+	const { data }: PageProps = $props();
+
+	import ScheduleCard from './home/schedule_card.svelte';
 
 	const now = new Date(Date.now());
 
@@ -71,7 +74,7 @@
 		>
 			Schedule
 		</div>
-		<div class="grid w-full grid-cols-1 items-stretch gap-4 p-4 sm:w-11/12 md:grid-cols-[3fr_12fr]">
+		<div class="grid w-full grid-cols-1 items-stretch gap-2 p-4 sm:w-11/12 md:grid-cols-[3fr_12fr]">
 			<!-- date -->
 			<div
 				class="
@@ -89,70 +92,28 @@
 
 			<!-- schedule cards -->
 			<div class="schedule-container w-full p-4">
-<<<<<<< HEAD
-  <div class="grid grid-3d after:mt-2 p-3 gap-0.5 sm:gap-1 md:gap-1.5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-w-[700px] mx-auto ">
-
-      <ScheduleCard sport_type="Sepak_Takraw" team1="A" team2="B" time="18:00" />
-=======
 				<div
 					class="grid-3d mx-auto grid max-w-[700px] grid-cols-1 gap-0.5 rounded-4xl p-3 after:mt-2 sm:grid-cols-2 sm:gap-1 md:grid-cols-3 md:gap-1.5"
 				>
-					<ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
-
-					<ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
->>>>>>> f0efdbf50a0280f7efaa288d76c73642e8f96900
-
-					<ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
-
-					<ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
-
-					<ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
-
-					<ScheduleCard sport_type="Soccer" team1="A" team2="B" time="18:00" />
-
-					<!-- Card 2 -->
-					<div class="aspect-square">
-						<ScheduleCard sport_type="Basketball" team1="C" team2="D" time="19:00" />
-					</div>
-
-<<<<<<< HEAD
-      <ScheduleCard sport_type="Basketball" team1="A" team2="B" time="18:00" />
-  </div>
-</div>
-=======
-					<!-- Card 3 -->
-					<div class="aspect-square">
-						<ScheduleCard sport_type="Tennis" team1="E" team2="F" time="10:00" />
-					</div>
->>>>>>> f0efdbf50a0280f7efaa288d76c73642e8f96900
-
-					<!-- Add more cards manually -->
+					<!-- {#each data.matches as { sport, a, b, time }}
+						<ScheduleCard sport_type={sport} team1={a} team2={b} time={new Date(time).getHours() + ':' + new Date(time).getMinutes()} />
+					{/each} -->
+					<ScheduleCard sport_type="Badminton" team1="A" team2="B" time="18:00" />
+					<ScheduleCard sport_type="Sepak_Takraw" team1="A" team2="B" time="18:00" />
+					<ScheduleCard sport_type="Esport" team1="A" team2="B" time="18:00" />
+					<ScheduleCard sport_type="Running" team1="A" team2="B" time="18:00" />
+					<ScheduleCard sport_type="Football" team1="A" team2="B" time="18:00" />
+					<ScheduleCard sport_type="Basketball" team1="A" team2="B" time="18:00" />
+					<ScheduleCard sport_type="Chairball" team1="A" team2="B" time="18:00" />
+					<ScheduleCard sport_type="Table_Tennis" team1="A" team2="B" time="18:00" />
+					<ScheduleCard sport_type="Volleyball" team1="A" team2="B" time="18:00" />
+					<ScheduleCard sport_type="Petanque" team1="A" team2="B" time="18:00" />
 				</div>
 			</div>
 		</div>
 	</div>
 </div>
 
-<<<<<<< HEAD
-<style>
-  .grid-3d {
-    position: relative;
-    z-index: 10;
-  }
-  .grid-3d::before {
-    content: '';
-    position: absolute;
-    top: 50px; /* Moves background down for 3D effect */
-    left: 0;
-    right: 0;
-    bottom: -8px; /* Extends background below */
-    background: var(--menu-background); /* Matches bg-gray-200 */
-    z-index: -1; /* Places behind grid */
-    border-radius: var(--card-bg-rounded); /* Optional: softens edges */
-  }
-</style>
-=======
->>>>>>> f0efdbf50a0280f7efaa288d76c73642e8f96900
 <!-- <script>
     import { browser } from "$app/environment";
 	import { onMount } from "svelte";
@@ -194,6 +155,6 @@
 		bottom: -8px; /* Extends background below */
 		background: var(--menu-background); /* Matches bg-gray-200 */
 		z-index: -1; /* Places behind grid */
-		border-radius: 32px; /* Optional: softens edges */
+		border-radius: var(--card-bg-rounded); /* Optional: softens edges */
 	}
 </style>

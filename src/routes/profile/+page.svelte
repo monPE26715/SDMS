@@ -20,19 +20,19 @@
 </script>
 
 <!-- Profile Page -->
-<div class="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 py-8">
+<div class="min-h-screen bg-base-100 py-8">
 	<div class="mx-auto max-w-4xl px-4">
 		<!-- Header -->
 		<div class="mb-8 text-center">
-			<h1 class="mb-2 text-4xl font-bold text-white">Profile Settings</h1>
-			<p class="text-gray-300">Manage your personal information and account settings</p>
+			<h1 class="mb-2 text-4xl font-bold text-base-content">Profile Settings</h1>
+			<p class="text-base-content/70">Manage your personal information and account settings</p>
 		</div>
 
 		<div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
 			<!-- Profile Information Card -->
-			<div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 shadow-xl">
+			<div class="rounded-2xl border border-base-300 bg-base-200 p-8 shadow-xl">
 				<div class="mb-6 flex items-center gap-3">
-					<svg class="h-6 w-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<svg class="h-6 w-6 text-base-content/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path
 							stroke-linecap="round"
 							stroke-linejoin="round"
@@ -40,15 +40,13 @@
 							d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
 						></path>
 					</svg>
-					<h2 class="text-2xl font-bold text-white">Profile Information</h2>
+					<h2 class="text-2xl font-bold text-base-content">Profile Information</h2>
 				</div>
 
 				<!-- Avatar Section -->
 				<div class="mb-8 flex justify-center">
 					<div class="relative">
-						<div
-							class="h-32 w-32 overflow-hidden rounded-full border-4 border-purple-500 shadow-lg"
-						>
+						<div class="h-32 w-32 overflow-hidden rounded-full border-4 border-purple-500 shadow-lg">
 							<img
 								src="https://img.daisyui.com/images/profile/demo/spiderperson@192.webp"
 								alt="Profile"
@@ -72,14 +70,9 @@
 
 				<!-- Student Information -->
 				<div class="space-y-6">
-					<div class="border-b border-gray-600 pb-4">
-						<h3 class="mb-4 flex items-center gap-2 text-lg font-semibold text-white">
-							<svg
-								class="h-5 w-5 text-gray-400"
-								fill="none"
-								stroke="currentColor"
-								viewBox="0 0 24 24"
-							>
+					<div class="border-b border-base-300 pb-4">
+						<h3 class="mb-4 flex items-center gap-2 text-lg font-semibold text-base-content">
+							<svg class="h-5 w-5 text-base-content/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 								<path
 									stroke-linecap="round"
 									stroke-linejoin="round"
@@ -92,52 +85,51 @@
 
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							<div>
-								<label class="mb-2 block text-sm font-medium text-gray-300">Full Name</label>
+								<label class="mb-2 block text-sm font-medium text-base-content/80">Full Name</label>
 								<input
 									type="text"
 									bind:value={profileData.name}
-									class="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-3 text-white placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none"
+									class="input input-bordered w-full placeholder:text-base-content/60"
+									placeholder="Full name"
 								/>
 							</div>
 
 							<div>
-								<label class="mb-2 block text-sm font-medium text-gray-300">Student ID</label>
+								<label class="mb-2 block text-sm font-medium text-base-content/80">Student ID</label>
 								<input
 									type="text"
 									bind:value={profileData.studentId}
-									class="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-3 text-white placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none"
+									class="input input-bordered w-full placeholder:text-base-content/60"
+									placeholder="Student ID"
 								/>
 							</div>
 
 							<div>
-								<label class="mb-2 block text-sm font-medium text-gray-300">Class</label>
+								<label class="mb-2 block text-sm font-medium text-base-content/80">Class</label>
 								<input
 									type="text"
 									bind:value={profileData.class}
-									class="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-3 text-white placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none"
+									class="input input-bordered w-full placeholder:text-base-content/60"
+									placeholder="Class"
 								/>
 							</div>
 
 							<div>
-								<label class="mb-2 block text-sm font-medium text-gray-300">Number</label>
+								<label class="mb-2 block text-sm font-medium text-base-content/80">Number</label>
 								<input
 									type="text"
 									bind:value={profileData.number}
-									class="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-3 text-white placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none"
+									class="input input-bordered w-full placeholder:text-base-content/60"
+									placeholder="Number"
 								/>
 							</div>
 						</div>
 					</div>
 
 					<!-- Color Team & Tags -->
-					<div class="border-b border-gray-600 pb-4">
-						<h3 class="mb-4 flex items-center gap-2 text-lg font-semibold text-white">
-							<svg
-								class="h-5 w-5 text-gray-400"
-								fill="none"
-								stroke="currentColor"
-								viewBox="0 0 24 24"
-							>
+					<div class="border-b border-base-300 pb-4">
+						<h3 class="mb-4 flex items-center gap-2 text-lg font-semibold text-base-content">
+							<svg class="h-5 w-5 text-base-content/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 								<path
 									stroke-linecap="round"
 									stroke-linejoin="round"
@@ -149,23 +141,18 @@
 						</h3>
 
 						<div class="mb-4">
-							<label class="mb-2 block text-sm font-medium text-gray-300">Color Team</label>
-							<div
-								class="bg-opacity-20 inline-flex items-center gap-3 rounded-lg border border-purple-500 bg-purple-600 px-4 py-2"
-							>
+							<label class="mb-2 block text-sm font-medium text-base-content/80">Color Team</label>
+							<div class="inline-flex items-center gap-3 rounded-lg border border-purple-500 bg-purple-600 bg-opacity-20 px-4 py-2">
 								<div class="h-4 w-4 rounded-full bg-purple-500 ring-2 ring-white"></div>
 								<span class="font-semibold text-purple-400">{profileData.color}</span>
 							</div>
 						</div>
 
 						<div>
-							<label class="mb-2 block text-sm font-medium text-gray-300">Tags</label>
+							<label class="mb-2 block text-sm font-medium text-base-content/80">Tags</label>
 							<div class="flex flex-wrap gap-2">
 								{#each profileData.tags as tag}
-									<span
-										class="rounded-full border border-gray-500 bg-gray-600 px-3 py-1 text-sm text-gray-300"
-										>{tag}</span
-									>
+									<span class="rounded-full border border-base-300 bg-base-200 px-3 py-1 text-sm text-base-content/80">{tag}</span>
 								{/each}
 							</div>
 						</div>
@@ -173,13 +160,8 @@
 
 					<!-- Social Contacts -->
 					<div>
-						<h3 class="mb-4 flex items-center gap-2 text-lg font-semibold text-white">
-							<svg
-								class="h-5 w-5 text-gray-400"
-								fill="none"
-								stroke="currentColor"
-								viewBox="0 0 24 24"
-							>
+						<h3 class="mb-4 flex items-center gap-2 text-lg font-semibold text-base-content">
+							<svg class="h-5 w-5 text-base-content/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 								<path
 									stroke-linecap="round"
 									stroke-linejoin="round"
@@ -192,55 +174,57 @@
 
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							<div>
-								<label class="mb-2 block text-sm font-medium text-gray-300">Phone Number</label>
+								<label class="mb-2 block text-sm font-medium text-base-content/80">Phone Number</label>
 								<input
 									type="tel"
 									bind:value={profileData.phone}
-									class="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-3 text-white placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none"
+									class="input input-bordered w-full placeholder:text-base-content/60"
+									placeholder="Phone number"
 								/>
 							</div>
 
 							<div>
-								<label class="mb-2 block text-sm font-medium text-gray-300">LINE ID</label>
+								<label class="mb-2 block text-sm font-medium text-base-content/80">LINE ID</label>
 								<input
 									type="text"
 									bind:value={profileData.lineId}
-									class="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-3 text-white placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none"
+									class="input input-bordered w-full placeholder:text-base-content/60"
+									placeholder="LINE ID"
 								/>
 							</div>
 
 							<div>
-								<label class="mb-2 block text-sm font-medium text-gray-300">Instagram</label>
+								<label class="mb-2 block text-sm font-medium text-base-content/80">Instagram</label>
 								<input
 									type="text"
 									bind:value={profileData.instagram}
-									class="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-3 text-white placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none"
+									class="input input-bordered w-full placeholder:text-base-content/60"
+									placeholder="Instagram"
 								/>
 							</div>
 
 							<div>
-								<label class="mb-2 block text-sm font-medium text-gray-300">Facebook</label>
+								<label class="mb-2 block text-sm font-medium text-base-content/80">Facebook</label>
 								<input
 									type="text"
 									bind:value={profileData.facebook}
-									class="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-3 text-white placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none"
+									class="input input-bordered w-full placeholder:text-base-content/60"
+									placeholder="Facebook"
 								/>
 							</div>
 						</div>
 					</div>
 				</div>
 
-				<button
-					class="mt-8 w-full transform rounded-lg bg-purple-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-purple-700"
-				>
+				<button class="mt-8 w-full transform rounded-lg bg-purple-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-purple-700">
 					Save Profile
 				</button>
 			</div>
 
 			<!-- Password Change Card -->
-			<div class="rounded-2xl border border-gray-700 bg-gray-800 p-8 shadow-xl">
+			<div class="rounded-2xl border border-base-300 bg-base-200 p-8 shadow-xl">
 				<div class="mb-6 flex items-center gap-3">
-					<svg class="h-6 w-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<svg class="h-6 w-6 text-base-content/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path
 							stroke-linecap="round"
 							stroke-linejoin="round"
@@ -248,56 +232,49 @@
 							d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
 						></path>
 					</svg>
-					<h2 class="text-2xl font-bold text-white">Change Password</h2>
+					<h2 class="text-2xl font-bold text-base-content">Change Password</h2>
 				</div>
 
 				<div class="space-y-6">
 					<div>
-						<label class="mb-2 block text-sm font-medium text-gray-300">Current Password</label>
+						<label class="mb-2 block text-sm font-medium text-base-content/80">Current Password</label>
 						<input
 							type="password"
 							bind:value={passwordData.current}
 							placeholder="Enter current password"
-							class="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-3 text-white placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none"
+							class="input input-bordered w-full placeholder:text-base-content/60 focus:ring-2 focus:ring-purple-500"
 						/>
 					</div>
 
 					<div>
-						<label class="mb-2 block text-sm font-medium text-gray-300">New Password</label>
+						<label class="mb-2 block text-sm font-medium text-base-content/80">New Password</label>
 						<input
 							type="password"
 							bind:value={passwordData.new}
 							placeholder="Enter new password"
-							class="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-3 text-white placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none"
+							class="input input-bordered w-full placeholder:text-base-content/60 focus:ring-2 focus:ring-purple-500"
 						/>
 					</div>
 
 					<div>
-						<label class="mb-2 block text-sm font-medium text-gray-300">Confirm New Password</label>
+						<label class="mb-2 block text-sm font-medium text-base-content/80">Confirm New Password</label>
 						<input
 							type="password"
 							bind:value={passwordData.confirm}
 							placeholder="Confirm new password"
-							class="w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-3 text-white placeholder-gray-400 focus:border-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none"
+							class="input input-bordered w-full placeholder:text-base-content/60 focus:ring-2 focus:ring-purple-500"
 						/>
 					</div>
 				</div>
 
-				<button
-					class="mt-8 w-full transform rounded-lg bg-red-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-red-700"
-				>
+				<button class="mt-8 w-full transform rounded-lg bg-red-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-red-700">
 					Update Password
 				</button>
 
 				<!-- Security Tips -->
-				<div class="bg-opacity-20 mt-6 rounded-lg border border-blue-500 bg-blue-600 p-4">
+				<div class="mt-6 rounded-lg border border-blue-500 bg-blue-600 bg-opacity-20 p-4">
 					<div class="flex items-start gap-3">
-						<svg
-							class="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-400"
-							fill="none"
-							stroke="currentColor"
-							viewBox="0 0 24 24"
-						>
+						<svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path
 								stroke-linecap="round"
 								stroke-linejoin="round"

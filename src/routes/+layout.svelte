@@ -7,12 +7,12 @@
 		Scoreboard: '/scoreboard',
 		'Sport Event': '/sport-event',
 		Reservation: '/reservation',
-		Download: '/download',
-		'Reserve Location': '/reservation',
-		Accounting: '/accounting',
-		'Member Management': '/member',
-		Chat: '/chat',
-		'Admin Dashboard': '/dashboard'
+		/* Download: '/download', */
+		/* 'Reserve Location': '/reservation', */
+		/* Accounting: '/accounting', */
+		/* 'Member Management': '/member', */
+		/* Chat: '/chat', */
+		/* 'Admin Dashboard': '/dashboard' */
 	};
 
 	import { GoogleLogin } from '$lib/hopes-and-dreams';
@@ -25,7 +25,7 @@
 	<input id="drawerer" type="checkbox" class="drawer-toggle" />
 	<div class="drawer-content flex flex-col">
 		<div
-			class="navbar bg-base-300/90 sticky top-8 z-10 mx-5 my-4 w-[9vh] max-w-[1280px] rounded-full
+			class="navbar bg-base-300/90 sticky top-8 z-100 mx-5 my-4 w-[9vh] max-w-[1280px] rounded-full
             px-4 shadow-2xl backdrop-blur-xl lg:mx-auto lg:w-[calc(90%-2rem)]"
 		>
 			<div class="navbar-start">

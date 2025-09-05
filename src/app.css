@@ -2,75 +2,8 @@
 @import 'tailwindcss';
 @plugin "daisyui";
 
-[data-theme='dark'] {
-	.my-btn {
-		background-color: #1ea1f1;
-		border-color: #1ea1f1;
-	}
-	.my-btn:hover {
-		background-color: #1c96e1;
-		border-color: #1c96e1;
-	}
-	.bg-la {
-		background-color: oklch(0.2403 0.0178 270.57);
-	}
-	--color-base-100: oklch(0.2403 0.0178 270.57);
-
-	--gradient-title: linear-gradient(90deg, oklch(0.6392 0.1725 277.03), oklch(0.6877 0.201 7.47));
-
-	--gradient-subtitle: linear-gradient(90deg, #25b3b4, #318bc7);
-
-	/* Logo gradient */
-	--gradient-logo: linear-gradient(90deg, #e45d96, #308bc6);
-
-	/* Cru logo gradient */
-	--gradient-cru: linear-gradient(90deg, #ff1500, #00bbff);
-	--font-main: 'Prompt', sans-serif;
-}
-
-[data-theme = "dark"] {
-  .my-btn {
-      background-color: #1EA1F1;
-      border-color: #1EA1F1;
-    }
-  .my-btn:hover {
-    background-color: #1C96E1;
-    border-color: #1C96E1;
-  }
-  .bg-la { 
-    background-color: oklch(0.2403 0.0178 270.57);
-    
-  }
-  --color-base-100: oklch(0.2403 0.0178 270.57);
-  
-
-  /* graident */
-  --gradient-title: linear-gradient(
-    90deg,
-    oklch(0.6392 0.1725 277.03),
-    oklch(0.6877 0.201 7.47)
-  );
-
-  --gradient-subtitle: linear-gradient(
-    90deg,
-    #25B3B4,
-    #318BC7
-  );
-
-  --gradient-logo: linear-gradient(
-    90deg,
-    #E45D96,
-    #308BC6
-    );
-    
-    --gradient-cru: linear-gradient(
-      90deg,
-      #FF1500,
-      #00BBFF
-      );
-
-    --font-main: "Prompt", sans-serif;
-}
+/* Default font for every theme (overide any setting) */
+:root { --font-main: "Prompt", sans-serif; }
 
 
 [data-theme = "dark"] {
@@ -157,20 +90,3 @@ html {
 	transform: scaleX(0);
 }
 
-/*
-
-bg-[var(--color-based] p-4 a-4
-
-[data-theme="light"] {
-  bg: {
-    color: #23123
-  }
-}
-
-[data-theme="dark"] {
-  bg: {
-    color: #81274
-  }
-} 
-  
-*/
