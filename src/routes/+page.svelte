@@ -1,26 +1,50 @@
 <script lang="ts">
+	import { getCurrentUser } from '$lib/hopes-and-dreams';
+	import { onMount } from 'svelte';
 	import type { PageProps } from './$types';
-	const { data }: PageProps = $props();
-
 	import ScheduleCard from './home/schedule_card.svelte';
 
-	const now = new Date(Date.now());
+	const { data }: PageProps = $props();
 
+	// Thai months array
 	const thMonths = [
-		'ม.ค.',
-		'ก.พ.',
-		'มี.ค.',
-		'เม.ย.',
-		'พ.ค.',
-		'มิ.ย.',
-		'ก.ค.',
-		'ส.ค.',
-		'ก.ย.',
-		'ต.ค.',
-		'พ.ย.',
-		'ธ.ค.'
+		'ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.',
+		'ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'
 	];
+
+	// Group matches by date (YYYY-MM-DD)
+	let grouped: Record<string, typeof data.matches> = {};
+	for (const m of data.matches ?? []) {
+		if (!m.date) continue;
+		const dateKey = new Date(m.date).toISOString().split('T')[0]; // "2025-09-13"
+		if (!grouped[dateKey]) grouped[dateKey] = [];
+		grouped[dateKey].push(m);
+	}
+
+	// Make iterable and sort by date
+	let groupedMatches = Object.entries(grouped).sort(([d1], [d2]) => {
+		return new Date(d1).getTime() - new Date(d2).getTime();
+	});
+
+	// Helper functions for rendering Thai months
+	function getDay(dateStr: string) {
+		return new Date(dateStr).getDate();
+	}
+	function getMonthName(dateStr: string) {
+		return thMonths[new Date(dateStr).getMonth()];
+	}
+	function getYear(dateStr: string) {
+		return new Date(dateStr).getFullYear(); // optionally convert to Buddhist Era: +543
+	}
+
+	const now = new Date();
+
+	onMount(async () => {
+		console.log(groupedMatches); // check grouped data
+		await getCurrentUser();
+	});
 </script>
+
 
 <div class="mt-12">
 	<div
@@ -74,8 +98,8 @@
 		>
 			Schedule
 		</div>
-		<div class="grid w-full grid-cols-1 items-stretch gap-2 p-4 sm:w-11/12 md:grid-cols-[3fr_12fr]">
-			<!-- date -->
+		{#each groupedMatches as [data, matches_data] }
+			<div class="grid w-full grid-cols-1 items-stretch gap-2 p-4 sm:w-11/12 md:grid-cols-[3fr_12fr]">
 			<div
 				class="
 					date gradient-subtitle flex w-full flex-row
@@ -85,32 +109,23 @@
 					font-extrabold md:flex-col
 				"
 			>
-				<span class="mx-1">{now.getDate()}</span>
-				<span class="mx-1">{thMonths[now.getMonth()]}</span>
-				<span class="mx-1">{now.getFullYear() + 543}</span>
+				<span class="mx-1">{getDay(data)}</span>
+				<span class="mx-1">{getMonthName(data)}</span>
+				<span class="mx-1">{getYear(data)}</span>
 			</div>
 
-			<!-- schedule cards -->
 			<div class="schedule-container w-full p-4">
 				<div
 					class="grid-3d mx-auto grid max-w-[700px] grid-cols-1 gap-0.5 rounded-4xl p-3 after:mt-2 sm:grid-cols-2 sm:gap-1 md:grid-cols-3 md:gap-1.5"
 				>
-					<!-- {#each data.matches as { sport, a, b, time }}
-						<ScheduleCard sport_type={sport} team1={a} team2={b} time={new Date(time).getHours() + ':' + new Date(time).getMinutes()} />
-					{/each} -->
-					<ScheduleCard sport_type="Badminton" team1="A" team2="B" time="18:00" />
-					<ScheduleCard sport_type="Sepak_Takraw" team1="A" team2="B" time="18:00" />
-					<ScheduleCard sport_type="Esport" team1="A" team2="B" time="18:00" />
-					<ScheduleCard sport_type="Running" team1="A" team2="B" time="18:00" />
-					<ScheduleCard sport_type="Football" team1="A" team2="B" time="18:00" />
-					<ScheduleCard sport_type="Basketball" team1="A" team2="B" time="18:00" />
-					<ScheduleCard sport_type="Chairball" team1="A" team2="B" time="18:00" />
-					<ScheduleCard sport_type="Table_Tennis" team1="A" team2="B" time="18:00" />
-					<ScheduleCard sport_type="Volleyball" team1="A" team2="B" time="18:00" />
-					<ScheduleCard sport_type="Petanque" team1="A" team2="B" time="18:00" />
+					{#each matches_data as {date, time, team1, team2, sport_type, is_ended, is_started}}
+						<ScheduleCard sport_type={sport_type} team1={team1} team2={team2} time={time} card_status={is_ended ? "end" : is_started ? "started" : "not_started"}/>
+					{/each}
 				</div>
 			</div>
 		</div>
+		{/each}
+		
 	</div>
 </div>
 

@@ -1,0 +1,338 @@
+{
+  "nav": {
+    "home": "Home",
+    "scoreboard": "Scoreboard",
+    "sport_event": "Sport Event",
+    "reservation": "Reservation",
+    "chat": "Chat",
+    "dashboard": "Admin Dashboard",
+    "member_management": "Member Management",
+    "download": "Download"
+  },
+
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "update": "Update",
+    "edit": "Edit",
+    "delete": "Delete",
+    "add": "Add",
+    "search": "Search",
+    "filter": "Filter",
+    "view": "View",
+    "close": "Close",
+    "confirm": "Confirm"
+  },
+
+  "profile": {
+    "title": "Profile Settings",
+    "subtitle": "Manage your personal information and account settings",
+    "student_info": "Student Information",
+    "description" : "Description",
+    "full_name": "Full Name",
+    "student_id": "Student ID",
+    "class": "Class",
+    "number": "Number",
+    "team_tags": "Team & Tags",
+    "color_team": "Color Team",
+    "tags": "Tags",
+    "social": "Social Contacts",
+    "phone": "Phone Number",
+    "line_id": "LINE ID",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "save_profile": "Save Profile",
+    "change_password": "Change Password",
+    "password_current": "Current Password",
+    "password_new": "New Password",
+    "password_confirm": "Confirm New Password",
+    "update_password": "Update Password",
+    "security_tips_title": "Security Tips",
+    "security_tip_1": "Use at least 8 characters",
+    "security_tip_2": "Include uppercase and lowercase letters",
+    "security_tip_3": "Add numbers and special characters",
+    "security_tip_4": "Don't use personal information"
+  },
+
+  "dashboard": {
+    "title": "Admin Dashboard",
+    "subtitle": "Manage events, members, and competition data"
+  },
+
+  "stats": {
+    "total_members": "Total Members",
+    "upcoming_events": "Upcoming Events",
+    "completed_events": "Completed Events",
+    "active_competitions": "Active Competitions"
+  },
+
+  "colors": {
+    "overview_title": "Color Teams Overview",
+    "members": "members"
+  },
+
+  "event": {
+    "schedule_title": "Event Schedule",
+    "add_new": "Add New Event",
+    "name": "Event Name",
+    "type": "Type",
+    "date": "Date",
+    "start_time": "Start Time",
+    "end_time": "End Time",
+    "location": "Location",
+    "description": "Description",
+    "set_end_time": "Set End Time",
+    "no_end_time": "No end time required",
+    "add_event": "Add Event",
+    "upcoming": "Upcoming Events"
+  },
+
+  "score": {
+    "title": "Score Management",
+    "update_scores": "Update Scores",
+    "color_team": "Color Team",
+    "category": "Category",
+    "score": "Score",
+    "update_button": "Update Score"
+  },
+
+  "schedule": {
+    "overall_title": "Overall Sports Schedule",
+    "day": "Day",
+    "date": "Date",
+    "football": "Football",
+    "basketball": "Basketball",
+    "basketball_3x3": "Basketball 3x3",
+    "volleyball": "Volleyball",
+    "chairball": "Chairball",
+    "table_tennis": "Table Tennis",
+    "petanque": "Petanque",
+    "running": "Running",
+    "e_sport": "E-Sport",
+    "badminton": "Badminton",
+    "sepak_takraw": "Sepak Takraw"
+  },
+
+  "status": {
+    "finished": "Finished",
+    "active": "Active",
+    "upcoming": "Upcoming",
+    "none": "None"
+  },
+
+  "days": {
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday",
+    "sunday": "Sunday"
+  },
+
+  "tabs": {
+    "overview": "Overview"
+  },
+
+  "th": {
+    "day": "Day",
+    "date": "Date",
+    "time": "Time",
+    "match": "Match",
+    "field": "Field",
+    "court": "Court",
+    "location": "Location",
+    "score": "Score",
+    "status": "Status",
+    "event": "Event",
+    "distance": "Distance",
+    "track": "Track",
+    "game": "Game",
+    "platform": "Platform",
+    "area": "Area",
+    "schedule": "Schedule",
+    "rank": "Rank",
+    "color": "Color",
+    "total": "Total"
+  },
+
+  "titles": {
+    "overall_schedule": "Overall Sports Schedule",
+    "football_schedule": "Football Schedule",
+    "basketball_schedule": "Basketball Schedule",
+    "basketball3x3_schedule": "Basketball 3x3 Schedule",
+    "volleyball_schedule": "Volleyball Schedule",
+    "chairball_schedule": "Chairball Schedule",
+    "table_tennis_schedule": "Table Tennis Schedule",
+    "petanque_schedule": "Petanque Schedule",
+    "running_schedule": "Running Schedule",
+    "esport_schedule": "E-Sport Schedule",
+    "badminton_schedule": "Badminton Schedule",
+    "sepak_takraw_schedule": "Sepak Takraw Schedule"
+  },
+
+  "sports": {
+    "football": "Football",
+    "basketball": "Basketball",
+    "basketball3x3": "Basketball 3x3",
+    "volleyball": "Volleyball",
+    "chairball": "Chairball",
+    "table_tennis": "Table Tennis",
+    "petanque": "Petanque",
+    "running": "Running",
+    "esport": "E-Sport",
+    "badminton": "Badminton",
+    "sepak_takraw": "Sepak Takraw"
+  },
+
+  "color_names": {
+    "red": "Red",
+    "blue": "Blue",
+    "green": "Green",
+    "yellow": "Yellow",
+    "purple": "Purple",
+    "pink": "Pink"
+  },
+
+  "scoreboard": {
+    "overall_champion": "OVERALL CHAMPION",
+    "total_points": "Total Points",
+    "parades": "Parades",
+    "sports": "Sports",
+    "cheering": "Cheering",
+    "parades_leader": "Parades Leader",
+    "sports_leader": "Sports Leader",
+    "cheering_leader": "Cheering Leader",
+    "overall_rankings": "Overall Rankings",
+    "parades_scores": "Parades Scores",
+    "sports_scores": "Sports Scores",
+    "cheering_scores": "Cheering Scores",
+    "pts": "pts",
+    "table": {
+      "rank": "Rank",
+      "color": "Color",
+      "parades": "Parades",
+      "sports": "Sports",
+      "cheering": "Cheering",
+      "total": "Total"
+    }
+  },
+
+  "charts": {
+    "parades_scores": "Parades Scores",
+    "sports_scores": "Sports Scores",
+    "cheering_scores": "Cheering Scores"
+  },
+
+  "table": {
+    "day": "Day",
+    "date": "Date",
+    "time": "Time",
+    "match": "Match",
+    "field": "Field",
+    "court": "Court",
+    "location": "Location",
+    "score": "Score",
+    "status": "Status",
+    "event": "Event",
+    "distance": "Distance",
+    "track": "Track",
+    "game": "Game",
+    "platform": "Platform",
+    "area": "Area",
+    "schedule": "Schedule"
+  },
+
+  "labels": {
+    "pts": "pts"
+  },
+
+  "categories": {
+    "parades": "Parades",
+    "sports": "Sports",
+    "cheering": "Cheering",
+    "meeting": "Meeting"
+  },
+
+  "finance": {
+    "current_balance": "Current Balance",
+    "baht": "Baht",
+    "income": "Income",
+    "expense": "Expense",
+    "add_deposit": "Add Deposit",
+    "add_expense": "Add Expense",
+    "transactions": "Transactions",
+    "category": "Category",
+    "item": "Item",
+    "balance": "Balance",
+
+    "deposit_amount": "Deposit Amount",
+    "enter_deposit_amount": "Enter deposit amount",
+    "income_source": "Income Source",
+    "select_source": "Select Source",
+    "school": "School",
+    "class_budget": "Class Budget",
+    "sponsor": "Sponsor",
+    "enter_description": "Enter description",
+
+    "expense_amount": "Expense Amount",
+    "enter_expense_amount": "Enter expense amount",
+    "expense_category": "Expense Category",
+    "select_category": "Select category",
+    "foods_drinks": "Foods & Drinks",
+    "enter_item": "Enter item name"
+  },
+
+  "downloads": {
+    "title": "Downloads",
+    "tabs": {
+      "certificates": "Certificates",
+      "photos": "Photos"
+    },
+    "certificates": {
+      "title": "Available Certificates",
+      "empty_title": "No certificates available",
+      "empty_desc": "Check back later for new certificates"
+    },
+    "photos": {
+      "title": "Photo Galleries",
+      "empty_title": "No photo albums available",
+      "empty_desc": "Check back later for new photo galleries"
+    },
+    "buttons": {
+      "download": "Download",
+      "view": "View",
+      "view_gallery": "View Gallery"
+    },
+    "instructions": {
+      "title": "How to Download Photos",
+      "step1": "Click \"View Gallery\" to open the Google Drive folder",
+      "step2": "Select the photos you want to download (Ctrl+Click for multiple)",
+      "step3": "Right-click and choose \"Download\" or use the download button",
+      "step4": "For bulk download, select all photos and use \"Download\" from the toolbar"
+    }
+  },
+
+   "common": { "close": "Close" },
+  "calendar": {
+    "prev_month": "Previous month",
+    "next_month": "Next month",
+    "events_scheduled": "events scheduled",
+    "matches_scheduled": "matches scheduled",
+    "more": "more",
+    "sports_matches": "Sports Matches",
+    "event_details": "Event Details",
+    "match": "Match",
+    "matches": "matches",
+    "labels": { "sports": "Sports", "other": "Other Events" },
+    "status": { "live": "Live", "completed": "Completed", "upcoming": "Upcoming" },
+    "fields": {
+      "topic": "Topic",
+      "date": "Date",
+      "time": "Time",
+      "location": "Location",
+      "hosted_by": "Hosted by"
+    }
+  }
+
+}

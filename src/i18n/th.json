@@ -1,0 +1,338 @@
+{
+  "nav": {
+    "home": "หน้าแรก",
+    "scoreboard": "ตารางคะแนน",
+    "sport_event": "รายการกีฬา",
+    "reservation": "การจอง",
+    "chat": "แชท",
+    "dashboard": "แดชบอร์ดผู้ดูแล",
+    "member_management": "จัดการสมาชิก",
+    "download": "ดาวน์โหลด"
+  },
+
+  "actions": {
+    "save": "บันทึก",
+    "cancel": "ยกเลิก",
+    "update": "อัปเดต",
+    "edit": "แก้ไข",
+    "delete": "ลบ",
+    "add": "เพิ่ม",
+    "search": "ค้นหา",
+    "filter": "กรอง",
+    "view": "ดู",
+    "close": "ปิด",
+    "confirm": "ยืนยัน"
+  },
+
+  "profile": {
+    "title": "ตั้งค่าโปรไฟล์",
+    "subtitle": "จัดการข้อมูลส่วนตัวและการตั้งค่าบัญชี",
+    "student_info": "ข้อมูลนักเรียน",
+    "description" : "รายละเอียด",
+    "full_name": "ชื่อ–นามสกุล",
+    "student_id": "รหัสนักเรียน",
+    "class": "ชั้นเรียน",
+    "number": "เลขที่",
+    "team_tags": "ทีม & ป้ายกำกับ",
+    "color_team": "ทีมสี",
+    "tags": "ป้ายกำกับ",
+    "social": "ช่องทางติดต่อ",
+    "phone": "หมายเลขโทรศัพท์",
+    "line_id": "LINE ID",
+    "instagram": "อินสตาแกรม",
+    "facebook": "เฟซบุ๊ก",
+    "save_profile": "บันทึกโปรไฟล์",
+    "change_password": "เปลี่ยนรหัสผ่าน",
+    "password_current": "รหัสผ่านปัจจุบัน",
+    "password_new": "รหัสผ่านใหม่",
+    "password_confirm": "ยืนยันรหัสผ่านใหม่",
+    "update_password": "อัปเดตรหัสผ่าน",
+    "security_tips_title": "คำแนะนำด้านความปลอดภัย",
+    "security_tip_1": "ใช้ความยาวอย่างน้อย 8 ตัวอักษร",
+    "security_tip_2": "มีตัวพิมพ์เล็กและพิมพ์ใหญ่",
+    "security_tip_3": "เพิ่มตัวเลขและอักขระพิเศษ",
+    "security_tip_4": "หลีกเลี่ยงข้อมูลส่วนตัว"
+  },
+
+  "dashboard": {
+    "title": "แดชบอร์ดผู้ดูแล",
+    "subtitle": "จัดการกิจกรรม สมาชิก และข้อมูลการแข่งขัน"
+  },
+
+  "stats": {
+    "total_members": "สมาชิกทั้งหมด",
+    "upcoming_events": "กิจกรรมที่จะมาถึง",
+    "completed_events": "กิจกรรมที่เสร็จสิ้น",
+    "active_competitions": "การแข่งขันที่กำลังดำเนินอยู่"
+  },
+
+  "colors": {
+    "overview_title": "ภาพรวมทีมสี",
+    "members": "คน"
+  },
+
+  "event": {
+    "schedule_title": "ปฏิทินกิจกรรม",
+    "add_new": "เพิ่มกิจกรรมใหม่",
+    "name": "ชื่อกิจกรรม",
+    "type": "ประเภท",
+    "date": "วันที่",
+    "start_time": "เวลาเริ่ม",
+    "end_time": "เวลาสิ้นสุด",
+    "location": "สถานที่",
+    "description": "คำอธิบาย",
+    "set_end_time": "กำหนดเวลาสิ้นสุด",
+    "no_end_time": "ไม่ต้องระบุเวลาสิ้นสุด",
+    "add_event": "เพิ่มกิจกรรม",
+    "upcoming": "กิจกรรมที่จะมาถึง"
+  },
+
+  "score": {
+    "title": "การจัดการคะแนน",
+    "update_scores": "อัปเดตคะแนน",
+    "color_team": "ทีมสี",
+    "category": "หมวดหมู่",
+    "score": "คะแนน",
+    "update_button": "อัปเดตคะแนน"
+  },
+
+  "schedule": {
+    "overall_title": "ปฏิทินกีฬารวม",
+    "day": "วัน",
+    "date": "วันที่",
+    "football": "ฟุตบอล",
+    "basketball": "บาสเกตบอล",
+    "basketball_3x3": "บาสเกตบอล 3x3",
+    "volleyball": "วอลเลย์บอล",
+    "chairball": "แชร์บอล",
+    "table_tennis": "ปิงปอง",
+    "petanque": "เปตอง",
+    "running": "วิ่ง",
+    "e_sport": "อีสปอร์ต",
+    "badminton": "แบดมินตัน",
+    "sepak_takraw": "ตะกร้อ"
+  },
+
+  "status": {
+    "finished": "เสร็จสิ้น",
+    "active": "กำลังแข่งขัน",
+    "upcoming": "กำลังจะมาถึง",
+    "none": "ไม่มี"
+  },
+
+  "days": {
+    "monday": "วันจันทร์",
+    "tuesday": "วันอังคาร",
+    "wednesday": "วันพุธ",
+    "thursday": "วันพฤหัสบดี",
+    "friday": "วันศุกร์",
+    "saturday": "วันเสาร์",
+    "sunday": "วันอาทิตย์"
+  },
+
+  "tabs": {
+    "overview": "ภาพรวม"
+  },
+
+  "th": {
+    "day": "วัน",
+    "date": "วันที่",
+    "time": "เวลา",
+    "match": "คู่แข่งขัน",
+    "field": "สนาม",
+    "court": "คอร์ท",
+    "location": "สถานที่",
+    "score": "คะแนน",
+    "status": "สถานะ",
+    "event": "รายการ",
+    "distance": "ระยะทาง",
+    "track": "ลู่วิ่ง",
+    "game": "เกม",
+    "platform": "แพลตฟอร์ม",
+    "area": "พื้นที่",
+    "schedule": "ตาราง",
+    "rank": "อันดับ",
+    "color": "สี",
+    "total": "รวม"
+  },
+
+  "titles": {
+    "overall_schedule": "ปฏิทินกีฬารวม",
+    "football_schedule": "ตารางฟุตบอล",
+    "basketball_schedule": "ตารางบาสเกตบอล",
+    "basketball3x3_schedule": "ตารางบาสเกตบอล 3x3",
+    "volleyball_schedule": "ตารางวอลเลย์บอล",
+    "chairball_schedule": "ตารางแชร์บอล",
+    "table_tennis_schedule": "ตารางปิงปอง",
+    "petanque_schedule": "ตารางเปตอง",
+    "running_schedule": "ตารางวิ่ง",
+    "esport_schedule": "ตารางอีสปอร์ต",
+    "badminton_schedule": "ตารางแบดมินตัน",
+    "sepak_takraw_schedule": "ตารางตะกร้อ"
+  },
+
+  "sports": {
+    "football": "ฟุตบอล",
+    "basketball": "บาสเกตบอล",
+    "basketball3x3": "บาสเกตบอล 3x3",
+    "volleyball": "วอลเลย์บอล",
+    "chairball": "แชร์บอล",
+    "table_tennis": "ปิงปอง",
+    "petanque": "เปตอง",
+    "running": "วิ่ง",
+    "esport": "อีสปอร์ต",
+    "badminton": "แบดมินตัน",
+    "sepak_takraw": "ตะกร้อ"
+  },
+
+  "color_names": {
+    "red": "แดง",
+    "blue": "น้ำเงิน",
+    "green": "เขียว",
+    "yellow": "เหลือง",
+    "purple": "ม่วง",
+    "pink": "ชมพู"
+  },
+
+  "scoreboard": {
+    "overall_champion": "แชมป์รวม",
+    "total_points": "คะแนนรวม",
+    "parades": "ขบวนพาเหรด",
+    "sports": "กีฬา",
+    "cheering": "เชียร์",
+    "parades_leader": "ผู้นำคะแนนขบวนพาเหรด",
+    "sports_leader": "ผู้นำคะแนนกีฬา",
+    "cheering_leader": "ผู้นำคะแนนเชียร์",
+    "overall_rankings": "อันดับรวม",
+    "parades_scores": "คะแนนขบวนพาเหรด",
+    "sports_scores": "คะแนนกีฬา",
+    "cheering_scores": "คะแนนเชียร์",
+    "pts": "คะแนน",
+    "table": {
+      "rank": "อันดับ",
+      "color": "สี",
+      "parades": "ขบวนพาเหรด",
+      "sports": "กีฬา",
+      "cheering": "เชียร์",
+      "total": "รวม"
+    }
+  },
+
+  "charts": {
+    "parades_scores": "คะแนนขบวนพาเหรด",
+    "sports_scores": "คะแนนกีฬา",
+    "cheering_scores": "คะแนนเชียร์"
+  },
+
+  "table": {
+    "day": "วัน",
+    "date": "วันที่",
+    "time": "เวลา",
+    "match": "คู่แข่งขัน",
+    "field": "สนาม",
+    "court": "คอร์ท",
+    "location": "สถานที่",
+    "score": "คะแนน",
+    "status": "สถานะ",
+    "event": "รายการ",
+    "distance": "ระยะทาง",
+    "track": "ลู่วิ่ง",
+    "game": "เกม",
+    "platform": "แพลตฟอร์ม",
+    "area": "พื้นที่",
+    "schedule": "ตาราง"
+  },
+
+  "labels": {
+    "pts": "คะแนน"
+  },
+
+  "categories": {
+    "parades": "พาเหรด",
+    "sports": "กีฬา",
+    "cheering": "สแตนเชียร์",
+    "meeting": "ประชุมสี"
+  },
+
+  "finance": {
+    "current_balance": "ยอดคงเหลือปัจจุบัน",
+    "baht": "บาท",
+    "income": "รายรับ",
+    "expense": "รายจ่าย",
+    "add_deposit": "เพิ่มรายรับ",
+    "add_expense": "เพิ่มรายจ่าย",
+    "transactions": "ธุรกรรม",
+    "category": "หมวดหมู่",
+    "item": "รายการ",
+    "balance": "ยอดคงเหลือ",
+
+    "deposit_amount": "จำนวนเงินรายรับ",
+    "enter_deposit_amount": "กรอกจำนวนเงินรายรับ",
+    "income_source": "แหล่งที่มาของรายรับ",
+    "select_source": "เลือกแหล่งที่มา",
+    "school": "โรงเรียน",
+    "class_budget": "งบห้อง",
+    "sponsor": "ผู้สนับสนุน",
+    "enter_description": "กรอกคำอธิบาย",
+
+    "expense_amount": "จำนวนเงินรายจ่าย",
+    "enter_expense_amount": "กรอกจำนวนเงินรายจ่าย",
+    "expense_category": "หมวดหมู่รายจ่าย",
+    "select_category": "เลือกหมวดหมู่",
+    "foods_drinks": "อาหารและเครื่องดื่ม",
+    "enter_item": "กรอกชื่อรายการ"
+  },
+
+  "downloads": {
+    "title": "ดาวน์โหลด",
+    "tabs": {
+      "certificates": "ใบประกาศนียบัตร",
+      "photos": "รูปภาพ"
+    },
+    "certificates": {
+      "title": "รายการใบประกาศนียบัตร",
+      "empty_title": "ยังไม่มีใบประกาศนียบัตร",
+      "empty_desc": "กรุณากลับมาตรวจสอบภายหลัง"
+    },
+    "photos": {
+      "title": "แกลเลอรีรูปภาพ",
+      "empty_title": "ยังไม่มีอัลบั้มรูปภาพ",
+      "empty_desc": "กรุณากลับมาตรวจสอบภายหลัง"
+    },
+    "buttons": {
+      "download": "ดาวน์โหลด",
+      "view": "ดู",
+      "view_gallery": "ดูแกลเลอรี"
+    },
+    "instructions": {
+      "title": "วิธีการดาวน์โหลดรูปภาพ",
+      "step1": "กดปุ่ม \"ดูแกลเลอรี\" เพื่อเปิดโฟลเดอร์ Google Drive",
+      "step2": "เลือกภาพที่ต้องการดาวน์โหลด (กด Ctrl+คลิก เพื่อเลือกหลายรูป)",
+      "step3": "คลิกขวาแล้วเลือก \"ดาวน์โหลด\" หรือใช้ปุ่มดาวน์โหลด",
+      "step4": "หากต้องการดาวน์โหลดทั้งหมด ให้เลือกทุกรูปแล้วกด \"ดาวน์โหลด\" จากแถบเครื่องมือ"
+    }
+  },
+
+    "common": { "close": "ปิด" },
+  "calendar": {
+    "prev_month": "เดือนก่อนหน้า",
+    "next_month": "เดือนถัดไป",
+    "events_scheduled": "กิจกรรมที่กำหนดไว้",
+    "matches_scheduled": "การแข่งขันที่กำหนดไว้",
+    "more": "เพิ่มเติม",
+    "sports_matches": "ตารางการแข่งขันกีฬา",
+    "event_details": "รายละเอียดกิจกรรม",
+    "match": "แมตช์",
+    "matches": "แมตช์",
+    "labels": { "sports": "กีฬา", "other": "กิจกรรมอื่น ๆ" },
+    "status": { "live": "ถ่ายทอดสด", "completed": "เสร็จสิ้น", "upcoming": "กำลังจะเกิดขึ้น" },
+    "fields": {
+      "topic": "หัวข้อ",
+      "date": "วันที่",
+      "time": "เวลา",
+      "location": "สถานที่",
+      "hosted_by": "จัดโดย"
+    }
+  }
+
+}
