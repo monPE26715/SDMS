@@ -324,6 +324,7 @@
     "event_details": "รายละเอียดกิจกรรม",
     "match": "แมตช์",
     "matches": "แมตช์",
+    "all": "ทั้งหมด",
     "labels": { "sports": "กีฬา", "other": "กิจกรรมอื่น ๆ" },
     "status": { "live": "ถ่ายทอดสด", "completed": "เสร็จสิ้น", "upcoming": "กำลังจะเกิดขึ้น" },
     "fields": {

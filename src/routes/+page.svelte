@@ -34,7 +34,15 @@
 		return thMonths[new Date(dateStr).getMonth()];
 	}
 	function getYear(dateStr: string) {
-		return new Date(dateStr).getFullYear(); // optionally convert to Buddhist Era: +543
+		return new Date(dateStr).getFullYear(); // optionally add +543 for พ.ศ.
+	}
+
+	// ✅ New helper for match time
+	function getTime(iso: string) {
+		return new Date(iso).toLocaleTimeString([], {
+			hour: '2-digit',
+			minute: '2-digit'
+		});
 	}
 
 	const now = new Date();
@@ -44,6 +52,7 @@
 		await getCurrentUser();
 	});
 </script>
+
 
 
 <div class="mt-12">
@@ -98,33 +107,42 @@
 		>
 			Schedule
 		</div>
-		{#each groupedMatches as [data, matches_data] }
-			<div class="grid w-full grid-cols-1 items-stretch gap-2 p-4 sm:w-11/12 md:grid-cols-[3fr_12fr]">
-			<div
-				class="
-					date gradient-subtitle flex w-full flex-row
-					items-center justify-center rounded-lg
-					p-2 text-center
-					text-[clamp(1rem,10cqw,3rem)]
-					font-extrabold md:flex-col
-				"
-			>
-				<span class="mx-1">{getDay(data)}</span>
-				<span class="mx-1">{getMonthName(data)}</span>
-				<span class="mx-1">{getYear(data)}</span>
-			</div>
+		{#each groupedMatches as [data, matches_data]}
+	<div class="grid w-full grid-cols-1 items-stretch gap-2 p-4 sm:w-11/12 md:grid-cols-[3fr_12fr]">
+		<!-- Date header -->
+		<div
+			class="
+				date gradient-subtitle flex w-full flex-row
+				items-center justify-center rounded-lg
+				p-2 text-center
+				text-[clamp(1rem,10cqw,3rem)]
+				font-extrabold md:flex-col
+			"
+		>
+			<span class="mx-1">{getDay(data)}</span>
+			<span class="mx-1">{getMonthName(data)}</span>
+			<span class="mx-1">{getYear(data)}</span>
+		</div>
 
-			<div class="schedule-container w-full p-4">
-				<div
-					class="grid-3d mx-auto grid max-w-[700px] grid-cols-1 gap-0.5 rounded-4xl p-3 after:mt-2 sm:grid-cols-2 sm:gap-1 md:grid-cols-3 md:gap-1.5"
-				>
-					{#each matches_data as {date, time, team1, team2, sport_type, is_ended, is_started}}
-						<ScheduleCard sport_type={sport_type} team1={team1} team2={team2} time={time} card_status={is_ended ? "end" : is_started ? "started" : "not_started"}/>
-					{/each}
-				</div>
+		<!-- Matches list -->
+		<div class="schedule-container w-full p-4">
+			<div
+				class="grid-3d mx-auto grid max-w-[700px] grid-cols-1 gap-0.5 rounded-4xl p-3 after:mt-2 sm:grid-cols-2 sm:gap-1 md:grid-cols-3 md:gap-1.5"
+			>
+				{#each matches_data as { date, team1, team2, sport_type, is_ended, is_started }}
+					<ScheduleCard
+						sport_type={sport_type}
+						team1={team1}
+						team2={team2}
+						time={getTime(date)}  
+						card_status={is_ended ? "end" : is_started ? "started" : "not_started"}
+					/>
+				{/each}
 			</div>
 		</div>
-		{/each}
+	</div>
+{/each}
+
 		
 	</div>
 </div>

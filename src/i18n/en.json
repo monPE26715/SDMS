@@ -324,6 +324,7 @@
     "event_details": "Event Details",
     "match": "Match",
     "matches": "matches",
+    "all": "all",
     "labels": { "sports": "Sports", "other": "Other Events" },
     "status": { "live": "Live", "completed": "Completed", "upcoming": "Upcoming" },
     "fields": {

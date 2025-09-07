@@ -60,7 +60,7 @@
   <div class="max-w-7xl mx-auto px-4">
 
     <!-- Overall Winner Card -->
-    <div class="card bg-base-200 border border-base-300 shadow-2xl rounded-2xl mb-8">
+    <div class="card bg-[var(--menu-background)] border border-base-300 shadow-2xl rounded-2xl mb-8">
       <div class="card-body items-center text-center">
         <div class="flex items-center justify-center gap-3 mb-2">
           <svg class="w-8 h-8 text-warning" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -102,7 +102,7 @@
 
     <!-- Category Winners Cards -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-      <div class="bg-base-200 rounded-xl p-6 border border-base-300">
+      <div class="bg-[var(--menu-background)] rounded-xl p-6 border border-base-300">
         <div class="text-center">
           <div class="flex items-center justify-center gap-2 mb-3">
             <svg class="w-6 h-6 text-warning" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
@@ -116,7 +116,7 @@
         </div>
       </div>
 
-      <div class="bg-base-200 rounded-xl p-6 border border-base-300">
+      <div class="bg-[var(--menu-background)] rounded-xl p-6 border border-base-300">
         <div class="text-center">
           <div class="flex items-center justify-center gap-2 mb-3">
             <svg class="w-6 h-6 text-warning" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
@@ -130,7 +130,7 @@
         </div>
       </div>
 
-      <div class="bg-base-200 rounded-xl p-6 border border-base-300">
+      <div class="bg-[var(--menu-background)] rounded-xl p-6 border border-base-300">
         <div class="text-center">
           <div class="flex items-center justify-center gap-2 mb-3">
             <svg class="w-6 h-6 text-warning" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
@@ -146,7 +146,7 @@
     </div>
 
     <!-- Overall Rankings Table -->
-    <div class="bg-base-200 rounded-xl shadow-xl overflow-hidden border border-base-300 mb-8">
+    <div class="bg-[var(--menu-background)] rounded-xl shadow-xl overflow-hidden border border-base-300 mb-8">
       <div class="p-6 border-b border-base-300">
         <div class="flex items-center gap-3">
           <svg class="w-6 h-6 text-base-content/70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -202,7 +202,7 @@
 
     <!-- Category Breakdown Charts -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-      <div class="bg-base-200 rounded-xl p-6 border border-base-300">
+      <div class="bg-[var(--menu-background)] rounded-xl p-6 border border-base-300">
         <h3 class="text-xl font-bold mb-6 text-center">{$t('scoreboard.parades_scores')}</h3>
         <div class="space-y-3">
           {#each colors.sort((a, b) => scores[b.name].parades - scores[a.name].parades) as color}
@@ -220,7 +220,7 @@
         </div>
       </div>
 
-      <div class="bg-base-200 rounded-xl p-6 border border-base-300">
+      <div class="bg-[var(--menu-background)] rounded-xl p-6 border border-base-300">
         <h3 class="text-xl font-bold mb-6 text-center">{$t('scoreboard.sports_scores')}</h3>
         <div class="space-y-3">
           {#each colors.sort((a, b) => scores[b.name].sports - scores[a.name].sports) as color}
@@ -238,7 +238,7 @@
         </div>
       </div>
 
-      <div class="bg-base-200 rounded-xl p-6 border border-base-300">
+      <div class="bg-[var(--menu-background)] rounded-xl p-6 border border-base-300">
         <h3 class="text-xl font-bold mb-6 text-center">{$t('scoreboard.cheering_scores')}</h3>
         <div class="space-y-3">
           {#each colors.sort((a, b) => scores[b.name].cheering - scores[a.name].cheering) as color}
