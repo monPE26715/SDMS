@@ -8,11 +8,6 @@ const config = {
 		alias: {
 			$cmp: 'src/components'
 		}
-	},
-	compilerOptions: {
-		experimental: {
-			async: true
-		}
 	}
 };
 

@@ -4,7 +4,6 @@
 
   import { t, lang, setLanguage } from '../i18n';
   import { browser } from '$app/environment';
-  import { GoogleLogin } from '$lib/hopes-and-dreams';
 
   const links: Record<string, string> = {
     'nav.home': '/',
@@ -12,6 +11,8 @@
     'nav.sport_event': '/sport-event',
     /*'nav.reservation': '/reservation'*/
   };
+
+  const { user, profile } = data
 
   $effect(() => {
     if (browser) {
@@ -56,21 +57,21 @@
         </a>
       {/each}
 
-      {#if data.user}
+      {#if user}
         <img
-          src={data.pfp}
-          alt="profile"
-          class="h-[5vh] w-[5vh] cursor-pointer object-cover"
+          src={profile}
+          alt={user.name}
+          title={`Welcome back, ${user.name}`}
+          class="h-[5vh] w-[5vh]"
         />
       {:else}
-        <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-        <img
-          src="/profile.png"
-          alt="guest"
-          class="h-[5vh] w-[5vh] cursor-pointer object-cover"
-          onclick={GoogleLogin}
-        />
+        <button onclick={() => window.location.href = '/auth/login'}>
+          <img
+            src="/profile.png"
+            alt="guest"
+            class="h-[5vh] w-[5vh] cursor-pointer object-cover"
+          />
+        </button>
       {/if}
     </div>
   </div>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { updateScoreX } from '$lib/hopes-and-dreams';
   import { t } from '../../i18n';
 
   // ----- Types -----
@@ -124,7 +123,7 @@
 
   async function updateScore() {
     if (scoreUpdate.score > 0) {
-      await updateScoreX(scoreUpdate.color.toLowerCase(), scoreUpdate.category.toLowerCase(), scoreUpdate.score)
+      // soon
     }
   }
 </script>

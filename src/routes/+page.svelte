@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { getCurrentUser } from '$lib/hopes-and-dreams';
 	import { onMount } from 'svelte';
 	import type { PageProps } from './$types';
 	import ScheduleCard from './home/schedule_card.svelte';
@@ -44,13 +43,6 @@
 			minute: '2-digit'
 		});
 	}
-
-	const now = new Date();
-
-	onMount(async () => {
-		console.log(groupedMatches); // check grouped data
-		await getCurrentUser();
-	});
 </script>
 
 

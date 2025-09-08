@@ -3,6 +3,8 @@
 	import type { PageProps } from './$types';
   const { data }: PageProps = $props()
 
+  console.log(data.scores)
+
   type ColorName = 'Red' | 'Blue' | 'Green' | 'Yellow' | 'Purple' | 'Pink';
   type Color = { name: ColorName; bg: string; border: string; text: string; };
   type Scores = { parades: number; sports: number; cheering: number; };

@@ -37,9 +37,9 @@
 	},
 	"type": "module",
 	"dependencies": {
-		"appwrite": "^19.0.0",
 		"cally": "^0.8.0",
 		"leaflet": "^1.9.4",
+		"node-appwrite": "^19.0.0",
 		"sveaflet": "^0.1.4"
 	},
 	"trustedDependencies": [
