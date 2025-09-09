@@ -3,94 +3,108 @@
 @plugin "daisyui";
 
 /* Default font for every theme (overide any setting) */
-:root { --font-main: "Prompt", sans-serif; }
+:root {
+	--font-main: 'Prompt', sans-serif;
+}
 
 /* ------------------ Theme Variables & Styles ------------------ */
-[data-theme="dark"] {
-  --color-base-100: oklch(0.2403 0.0178 270.57);
-  /* ----------------------- Gradient ---------------------------- */
-  --gradient-title: linear-gradient(
-    90deg,
-    oklch(0.6392 0.1725 277.03),
-    oklch(0.6877 0.201 7.47)
-  );
-  --gradient-subtitle: linear-gradient(90deg, #25B3B4, #318BC7);
-  --gradient-logo: linear-gradient(90deg, #E45D96, #308BC6);
-  --gradient-cru: linear-gradient(90deg, #FF1500, #00BBFF);
+[data-theme='dark'] {
+	--color-base-100: oklch(0.2403 0.0178 270.57);
+	/* ----------------------- Gradient ---------------------------- */
+	--gradient-title: linear-gradient(90deg, oklch(0.6392 0.1725 277.03), oklch(0.6877 0.201 7.47));
+	--gradient-subtitle: linear-gradient(90deg, #25b3b4, #318bc7);
+	--gradient-logo: linear-gradient(90deg, #e45d96, #308bc6);
+	--gradient-cru: linear-gradient(90deg, #ff1500, #00bbff);
 
-  --menu-background: #15161D;
+	--menu-background: #15161d;
 
-  --purple-gradient: linear-gradient(180deg, #D761FF, #6A00EB);
-  --red-gradient: linear-gradient(180deg, #FF2B2B, #C70000);
-  --green-gradient: linear-gradient(180deg, #00FFB7, #00A173);
-  --yellow-gradient: linear-gradient(180deg, #FFEA00, #FF9D00);
-  --pink-gradient: linear-gradient(180deg, #F04EFF, #FF00C8);
-  --blue-gradient: linear-gradient(180deg, #4EE5FF, #0084FF);
+	--purple-gradient: linear-gradient(180deg, #d761ff, #6a00eb);
+	--red-gradient: linear-gradient(180deg, #ff2b2b, #c70000);
+	--green-gradient: linear-gradient(180deg, #00ffb7, #00a173);
+	--yellow-gradient: linear-gradient(180deg, #ffea00, #ff9d00);
+	--pink-gradient: linear-gradient(180deg, #f04eff, #ff00c8);
+	--blue-gradient: linear-gradient(180deg, #4ee5ff, #0084ff);
 
-  /* ---------------------------- Card ----------------------------- */
-  --card-container-bg-gradient: linear-gradient(#17181d, #1B1D26);
-  --card-bg-rounded: 2rem;
-  --card-container-bg-rounded: 2rem;
-  --card-time-display-text-color: #888888;
-  --card-time-display-icon-color: #888888;
-  --card-sport-text-color: #e2e2e2;
-  --card-sport-icon-color: #e2e2e2;
-  --card-team1-text-color: #e2e2e2;
-  --card-team2-text-color: #e2e2e2;
-  --card-status-not_start: #212938;
-  --card-status-not_start-text: #e2e2e2;
-  --card-status-starting: #FFAE00;
-  --card-status-starting-text: #3a3a3a;
-  --card-status-started: #FFAE00;
-  --card-status-started-text: #3a3a3a;
-  --card-status-end: #00AE5D;
+	/* ---------------------------- Card ----------------------------- */
+	--card-container-bg-gradient: linear-gradient(#17181d, #1b1d26);
+	--card-bg-rounded: 2rem;
+	--card-container-bg-rounded: 2rem;
+	--card-time-display-text-color: #888888;
+	--card-time-display-icon-color: #888888;
+	--card-sport-text-color: #e2e2e2;
+	--card-sport-icon-color: #e2e2e2;
+	--card-team1-text-color: #e2e2e2;
+	--card-team2-text-color: #e2e2e2;
+	--card-status-not_start: #212938;
+	--card-status-not_start-text: #e2e2e2;
+	--card-status-starting: #ffae00;
+	--card-status-starting-text: #3a3a3a;
+	--card-status-started: #ffae00;
+	--card-status-started-text: #3a3a3a;
+	--card-status-end: #00ae5d;
 }
 
 /* In case anything else references it */
-html { font-family: var(--font-main); }
+html {
+	font-family: var(--font-main);
+}
 
 /* ------------------ Utility Classes ------------------ */
 .gradient-subtitle {
-  background: var(--gradient-subtitle);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+	background: var(--gradient-subtitle);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
 }
 
 .gradient-logo {
-  background: var(--gradient-logo);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+	background: var(--gradient-logo);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
 }
 
 .gradient-cru {
-  background: var(--gradient-cru);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+	background: var(--gradient-cru);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
 }
 
 .gradient-title {
-  background: var(--gradient-title);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+	background: var(--gradient-title);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
 }
 
-.purple-gradient { background: var(--purple-gradient); }
-.red-gradient    { background: var(--red-gradient); }
-.green-gradient  { background: var(--green-gradient); }
-.yellow-gradient { background: var(--yellow-gradient); }
-.pink-gradient   { background: var(--pink-gradient); }
-.blue-gradient   { background: var(--blue-gradient); }
+.purple-gradient {
+	background: var(--purple-gradient);
+}
+.red-gradient {
+	background: var(--red-gradient);
+}
+.green-gradient {
+	background: var(--green-gradient);
+}
+.yellow-gradient {
+	background: var(--yellow-gradient);
+}
+.pink-gradient {
+	background: var(--pink-gradient);
+}
+.blue-gradient {
+	background: var(--blue-gradient);
+}
 
-.bg-card-menu { background: var(--card-container-bg-gradient); }
+.bg-card-menu {
+	background: var(--card-container-bg-gradient);
+}
 
 .underline {
-  content: '';
-  position: absolute;
-  bottom: -5px;
-  height: 4px;
-  width: 100%;
-  left: 0;
-  background-color: aqua;
-  transition: 0.3s ease-in-out;
-  transform: scaleX(0);
+	content: '';
+	position: absolute;
+	bottom: -5px;
+	height: 4px;
+	width: 100%;
+	left: 0;
+	background-color: aqua;
+	transition: 0.3s ease-in-out;
+	transform: scaleX(0);
 }

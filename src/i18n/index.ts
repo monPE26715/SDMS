@@ -15,13 +15,13 @@ const dict = derived(lang, ($lang) => dictionaries[$lang]);
 
 // safely resolve "a.b.c" keys
 function getPath(obj: any, path: string) {
-  return path.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), obj);
+	return path.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), obj);
 }
 
 // simple {name} interpolation
 function fmt(s: string, params?: Record<string, any>) {
-  if (!params) return s;
-  return s.replace(/\{(\w+)\}/g, (_, k) => (k in params ? String(params[k]) : `{${k}}`));
+	if (!params) return s;
+	return s.replace(/\{(\w+)\}/g, (_, k) => (k in params ? String(params[k]) : `{${k}}`));
 }
 
 /**
@@ -29,14 +29,14 @@ function fmt(s: string, params?: Record<string, any>) {
  * In Svelte markup, use: {$t('nav.home')} or {$t('event.count', { n: 3 })}
  */
 export const t = derived(dict, ($dict) => {
-  return (key: string, params?: Record<string, any>) => {
-    const raw = getPath($dict, key);
-    if (typeof raw !== 'string') return key; // fallback shows the key
-    return fmt(raw, params);
-  };
+	return (key: string, params?: Record<string, any>) => {
+		const raw = getPath($dict, key);
+		if (typeof raw !== 'string') return key; // fallback shows the key
+		return fmt(raw, params);
+	};
 });
 
 // programmatic language switch
 export function setLanguage(next: Lang) {
-  lang.set(next);
+	lang.set(next);
 }

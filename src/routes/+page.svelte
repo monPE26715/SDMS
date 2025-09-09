@@ -8,8 +8,18 @@
 
 	// Thai months array
 	const thMonths = [
-		'ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.',
-		'ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'
+		'ม.ค.',
+		'ก.พ.',
+		'มี.ค.',
+		'เม.ย.',
+		'พ.ค.',
+		'มิ.ย.',
+		'ก.ค.',
+		'ส.ค.',
+		'ก.ย.',
+		'ต.ค.',
+		'พ.ย.',
+		'ธ.ค.'
 	];
 
 	// Group matches by date (YYYY-MM-DD)
@@ -52,8 +62,6 @@
 		await getCurrentUser();
 	});
 </script>
-
-
 
 <div class="mt-12">
 	<div
@@ -108,42 +116,42 @@
 			Schedule
 		</div>
 		{#each groupedMatches as [data, matches_data]}
-	<div class="grid w-full grid-cols-1 items-stretch gap-2 p-4 sm:w-11/12 md:grid-cols-[3fr_12fr]">
-		<!-- Date header -->
-		<div
-			class="
+			<div
+				class="grid w-full grid-cols-1 items-stretch gap-2 p-4 sm:w-11/12 md:grid-cols-[3fr_12fr]"
+			>
+				<!-- Date header -->
+				<div
+					class="
 				date gradient-subtitle flex w-full flex-row
 				items-center justify-center rounded-lg
 				p-2 text-center
 				text-[clamp(1rem,10cqw,3rem)]
 				font-extrabold md:flex-col
 			"
-		>
-			<span class="mx-1">{getDay(data)}</span>
-			<span class="mx-1">{getMonthName(data)}</span>
-			<span class="mx-1">{getYear(data)}</span>
-		</div>
+				>
+					<span class="mx-1">{getDay(data)}</span>
+					<span class="mx-1">{getMonthName(data)}</span>
+					<span class="mx-1">{getYear(data)}</span>
+				</div>
 
-		<!-- Matches list -->
-		<div class="schedule-container w-full p-4">
-			<div
-				class="grid-3d mx-auto grid max-w-[700px] grid-cols-1 gap-0.5 rounded-4xl p-3 after:mt-2 sm:grid-cols-2 sm:gap-1 md:grid-cols-3 md:gap-1.5"
-			>
-				{#each matches_data as { date, team1, team2, sport_type, is_ended, is_started }}
-					<ScheduleCard
-						sport_type={sport_type}
-						team1={team1}
-						team2={team2}
-						time={getTime(date)}  
-						card_status={is_ended ? "end" : is_started ? "started" : "not_started"}
-					/>
-				{/each}
+				<!-- Matches list -->
+				<div class="schedule-container w-full p-4">
+					<div
+						class="grid-3d mx-auto grid max-w-[700px] grid-cols-1 gap-0.5 rounded-4xl p-3 after:mt-2 sm:grid-cols-2 sm:gap-1 md:grid-cols-3 md:gap-1.5"
+					>
+						{#each matches_data as { date, team1, team2, sport_type, is_ended, is_started }}
+							<ScheduleCard
+								{sport_type}
+								{team1}
+								{team2}
+								time={getTime(date)}
+								card_status={is_ended ? 'end' : is_started ? 'started' : 'not_started'}
+							/>
+						{/each}
+					</div>
+				</div>
 			</div>
-		</div>
-	</div>
-{/each}
-
-		
+		{/each}
 	</div>
 </div>
 

@@ -1,17 +1,17 @@
-import { getCurrentSession, getCurrentUser } from "$lib/hopes-and-dreams";
-import type { LayoutLoad } from "./$types";
+import { getCurrentSession, getCurrentUser } from '$lib/hopes-and-dreams';
+import type { LayoutLoad } from './$types';
 
 export const load: LayoutLoad = async () => {
-    const user = await getCurrentUser()
-    const session = await getCurrentSession()
+	const user = await getCurrentUser();
+	const session = await getCurrentSession();
 
-    const gg = session?.providerAccessToken
-    
-    const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-        headers: { Authorization: `Bearer ${gg}` }
-    });
+	const gg = session?.providerAccessToken;
 
-    const google = await res.json();
+	const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+		headers: { Authorization: `Bearer ${gg}` }
+	});
 
-    return { user, session, pfp: google.picture }
-}
+	const google = await res.json();
+
+	return { user, session, pfp: google.picture };
+};

@@ -13,7 +13,7 @@ node_modules
 Thumbs.db
 
 # Env
-.env
+# .env # i know what i'm doing..?
 .env.*
 !.env.example
 !.env.test
