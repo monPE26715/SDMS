@@ -1,0 +1,65 @@
+export type ColorName = 'Red' | 'Blue' | 'Green' | 'Yellow' | 'Purple' | 'Pink' | 'TBD';
+export type EventType = 'Sports' | 'Parades' | 'Cheering' | 'Meeting';
+export type LocationType = 'A Building' | 'B Building' | 'Football Field';
+
+export type Event = {
+	id: string;
+	name: string;
+	type: EventType;
+	date: string;
+	startTime: string;
+	endTime?: string;
+	location: LocationType;
+	description: string;
+};
+
+export type SportName =
+	| 'Football'
+	| 'Basketball'
+	| 'Basketball 3x3'
+	| 'Volleyball'
+	| 'Chairball'
+	| 'Table Tennis'
+	| 'Petanque Duo'
+	| 'Petanque Triple'
+	| 'Running 100m'
+	| 'Running 200m'
+	| 'Running 400m'
+	| 'Running 800m'
+	| 'Running 1500m'
+	| 'Running 4x100m'
+	| 'E-Sport'
+	| 'Badminton'
+	| 'Sepaktakraw';
+
+// src/lib/constants/sports.ts
+
+export type Category = 'Junior' | 'Middle' | 'Senior' | 'Female';
+
+export const SPORTS: Record<string, string[] | Record<string, Category[]>> = {
+	Football: ['Junior', 'Senior'],
+	Basketball: ['Junior', 'Senior'],
+	'Basketball 3x3': ['Junior', 'Senior', 'Female'],
+	Volleyball: ['Junior', 'Senior', 'Female'],
+	Chairball: ['Female'],
+
+	'Table Tennis': ['Junior', 'Middle', 'Senior', 'Female'],
+
+	Petanque: {
+		Duo: ['Junior', 'Senior', 'Female'],
+		Triple: ['Junior', 'Senior', 'Female']
+	},
+
+	Running: {
+		'100m': ['Junior', 'Middle', 'Senior', 'Female'],
+		'200m': ['Junior', 'Middle', 'Senior', 'Female'],
+		'400m': ['Junior', 'Middle', 'Senior', 'Female'],
+		'800m': ['Junior', 'Middle', 'Senior', 'Female'],
+		'1500m': ['Junior', 'Senior', 'Female'],
+		'4x100m': ['Junior', 'Middle', 'Senior', 'Female']
+	},
+
+	'E-Sport': ['Junior', 'Senior'], // male + female together
+	Badminton: ['Junior', 'Senior', 'Female'],
+	Sepaktakraw: ['Junior', 'Senior'] // U15
+};

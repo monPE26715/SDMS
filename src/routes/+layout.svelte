@@ -1,10 +1,10 @@
 <script lang="ts">
 	import '../app.css';
-	let { children, data } = $props();
+	let { children } = $props();
 
-	import { t, lang, setLanguage } from '../i18n';
 	import { browser } from '$app/environment';
-	import { GoogleLogin } from '$lib/hopes-and-dreams';
+	import { t, lang, setLanguage } from '$lib/i18n';
+	import { user, login, logout, session } from '$lib/user';
 
 	const links: Record<string, string> = {
 		'nav.home': '/',
@@ -24,6 +24,17 @@
 			);
 		}
 	});
+
+	let profile = $state('/profile.png');
+
+	if ($session) {
+		const token = $session.providerAccessToken;
+		profile =
+			'https://www.newtraderu.com/wp-content/uploads/10-Traits-Of-a-Sigma-Male-Are-You-a-Sigma.jpg';
+		// fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${token}` } })
+		// 	.then(res => res.json())
+		// 	.then(j => profile = j.picture)
+	}
 </script>
 
 <div
@@ -56,17 +67,14 @@
 				</a>
 			{/each}
 
-			{#if data.user}
-				<img src={data.pfp} alt="profile" class="h-[5vh] w-[5vh] cursor-pointer object-cover" />
+			{#if $user}
+				<button onclick={logout}>
+					<img src={profile} alt={$user.name} class="h-[5vh] w-[5vh] cursor-pointer object-cover" />
+				</button>
 			{:else}
-				<!-- svelte-ignore a11y_click_events_have_key_events -->
-				<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-				<img
-					src="/profile.png"
-					alt="guest"
-					class="h-[5vh] w-[5vh] cursor-pointer object-cover"
-					onclick={GoogleLogin}
-				/>
+				<button onclick={login}>
+					<img src="/profile.png" alt="guest" class="h-[5vh] w-[5vh] cursor-pointer object-cover" />
+				</button>
 			{/if}
 		</div>
 	</div>

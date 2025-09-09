@@ -1,4 +1,4 @@
-import { getAllScores } from '$lib/hopes-and-dreams';
+import { getAllScores } from '$lib/utils';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async () => {

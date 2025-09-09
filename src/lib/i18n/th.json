@@ -21,7 +21,9 @@
 		"filter": "กรอง",
 		"view": "ดู",
 		"close": "ปิด",
-		"confirm": "ยืนยัน"
+		"confirm": "ยืนยัน",
+		"go_back": "กลับ",
+		"retry": "ลองใหม่"
 	},
 
 	"profile": {
@@ -174,15 +176,42 @@
 	"sports": {
 		"football": "ฟุตบอล",
 		"basketball": "บาสเกตบอล",
-		"basketball3x3": "บาสเกตบอล 3x3",
+		"basketball_3x3": "บาสเกตบอล 3x3",
 		"volleyball": "วอลเลย์บอล",
-		"chairball": "แชร์บอล",
+		"shareball": "แชร์บอล",
 		"table_tennis": "ปิงปอง",
 		"petanque": "เปตอง",
-		"running": "วิ่ง",
-		"esport": "อีสปอร์ต",
+		"e-sport": "อีสปอร์ต",
 		"badminton": "แบดมินตัน",
-		"sepak_takraw": "ตะกร้อ"
+		"sepaktakraw": "ตะกร้อ",
+		"running_100m": "วิ่ง 100 เมตร",
+		"running_200m": "วิ่ง 200 เมตร",
+		"running_400m": "วิ่ง 400 เมตร",
+		"running_800m": "วิ่ง 800 เมตร",
+		"running_1500m": "วิ่ง 1500 เมตร",
+		"running_4x100m": "วิ่ง 4x100 เมตร"
+	},
+
+	"sport_types": {
+		"junior": "ม.ต้น",
+		"middle": "ม.3-4",
+		"senior": "ม.ปลาย",
+		"junior_grade": "ม.1-2",
+		"middle_grade": "ม.3-4",
+		"senior_grade": "ม.5-6",
+		"female": "หญิง",
+		"u14": "ม.1-2",
+		"u16": "ม.3-4",
+		"u18": "ม.5-6",
+		"all": "ทั้งหมด",
+		"junior_to_senior": "ม.1-6",
+		"duo_junior": "คู่ ม.ต้น",
+		"triple_junior": "กลุ่ม ม.ต้น",
+		"duo_senior": "คู่ ม.ปลาย",
+		"triple_senior": "กลุ่ม ม.ปลาย",
+		"duo_female": "คู่หญิง",
+		"triple_female": "กลุ่ม หญิง",
+		"mix": "ผสม"
 	},
 
 	"color_names": {
@@ -280,7 +309,14 @@
 		"expense_category": "หมวดหมู่รายจ่าย",
 		"select_category": "เลือกหมวดหมู่",
 		"foods_drinks": "อาหารและเครื่องดื่ม",
-		"enter_item": "กรอกชื่อรายการ"
+		"enter_item": "กรอกชื่อรายการ",
+
+		"loading_title": "กำลังโหลดข้อมูลการเงิน",
+		"loading_message": "กรุณารอสักครู่ ขณะที่เรากำลังดึงข้อมูลบัญชีของคุณ...",
+		"unauthorized_title": "ไม่ได้รับอนุญาต",
+		"unauthorized_message": "คุณไม่มีสิทธิ์เข้าถึงระบบบัญชี กรุณาติดต่อผู้ดูแลระบบเพื่อขอสิทธิ์การเข้าถึง",
+		"error_title": "เกิดข้อผิดพลาด",
+		"error_message": "เราพบข้อผิดพลาดขณะโหลดข้อมูลบัญชีของคุณ"
 	},
 
 	"downloads": {
@@ -334,5 +370,49 @@
 			"location": "สถานที่",
 			"hosted_by": "จัดโดย"
 		}
+	},
+
+	"scoreboard_page": {
+		"title": "ตารางคะแนนกีฬา",
+		"subtitle": "ตารางคะแนนกลุ่มและแบร็กเก็ตทัวร์นาเมนต์",
+		"select_sport": "เลือกชนิดกีฬา",
+		"select_type": "ประเภท",
+		"group_a": "กลุ่ม A",
+		"group_b": "กลุ่ม B",
+		"top_two_advance": "สองอันดับแรกผ่านเข้ารอบ",
+		"team": "ทีม",
+		"tournament_bracket": "แบร็กเก็ตทัวร์นาเมนต์",
+		"group_stage_battle": "การแข่งขันระดับกลุ่ม",
+		"group_stage_subtitle": "สองอันดับแรกจากแต่ละกลุ่มผ่านเข้ารอบ",
+		"advance": "ผ่านเข้ารอบ",
+		"eliminated": "ถูกคัดออก",
+		"knockout_qualifiers": "ผู้ผ่านเข้ารอบน็อกเอาต์",
+		"points": "คะแนน",
+		"teams_advance": "ทีมผ่านเข้ารอบ",
+		"to_knockout_stage": "เข้าสู่รอบน็อกเอาต์",
+		"teams_eliminated": "ทีมถูกคัดออก",
+		"from_tournament": "จากการแข่งขัน",
+		"semi_final": "รอบรองชนะเลิศ",
+		"semi_final_1": "รอบรองชนะเลิศ 1",
+		"semi_final_2": "รอบรองชนะเลิศ 2",
+		"grand_final": "รอบชนะเลิศ",
+		"championship": "ชิงแชมป์",
+		"third_place": "รอบชิงอันดับ 3",
+		"bronze_medal": "เหรียญทองแดง",
+		"vs": "VS",
+		"group_a_1": "กลุ่ม A อันดับ 1",
+		"group_a_2": "กลุ่ม A อันดับ 2",
+		"group_b_1": "กลุ่ม B อันดับ 1",
+		"group_b_2": "กลุ่ม B อันดับ 2",
+		"tournament_format": "รูปแบบการแข่งขัน:",
+		"group_stage": "รอบแบ่งกลุ่ม",
+		"cross_semi_finals": "รอบรองชนะเลิศแบบไขว้",
+		"final": "รอบชนะเลิศ",
+		"third_place_match": "ชิงอันดับ 3",
+		"place_1": "อันดับ 1",
+		"place_2": "อันดับ 2",
+		"place_3": "อันดับ 3",
+		"place_4": "อันดับ 4",
+		"tbd": "รอผลการแข่งขัน"
 	}
 }

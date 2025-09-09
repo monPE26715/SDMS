@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { t } from '../../i18n'; // t is a Svelte store whose value is a (key)=>string fn
+	import { t } from '$lib/i18n'; // t is a Svelte store whose value is a (key)=>string fn
 
 	type Tab = 'OV' | 'FB' | 'BB' | 'BB3' | 'VB' | 'SB' | 'TT' | 'PQ' | 'RN' | 'ES' | 'BM' | 'SPTK';
 	let activeTab: Tab = 'OV';

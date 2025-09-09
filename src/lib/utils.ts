@@ -1,40 +1,5 @@
-import { OAuthProvider, Query } from 'appwrite';
-import { account, tablesDB } from './appwrite.client';
-
-export const GoogleLogin = () => {
-	return account.createOAuth2Session({
-		provider: OAuthProvider.Google,
-		success: 'http://localhost:5173/auth/success',
-		failure: 'http://localhost:5173/auth/failure',
-		scopes: ['email', 'profile']
-	});
-};
-
-export const getCurrentUser = async () => {
-	let currentUser = null;
-
-	try {
-		currentUser = await account.get();
-		console.log(currentUser);
-	} catch {
-		console.error('user: unauthenticated');
-	}
-
-	return currentUser;
-};
-
-export const getCurrentSession = async () => {
-	let currentSession = null;
-
-	try {
-		currentSession = await account.getSession({ sessionId: 'current' });
-		console.log(currentSession);
-	} catch {
-		console.error('session: unauthenticated');
-	}
-
-	return currentSession;
-};
+import { Query } from 'appwrite';
+import { tablesDB } from './appwrite';
 
 export const getAllScores = async () => {
 	const { rows } = await tablesDB.listRows({

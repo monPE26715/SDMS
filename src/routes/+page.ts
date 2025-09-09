@@ -1,8 +1,7 @@
-import { getAllMatches } from '$lib/hopes-and-dreams';
+import { getAllMatches } from '$lib/utils';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async () => {
 	const matches = await getAllMatches();
-
 	return { matches };
 };

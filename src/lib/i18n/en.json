@@ -21,7 +21,9 @@
 		"filter": "Filter",
 		"view": "View",
 		"close": "Close",
-		"confirm": "Confirm"
+		"confirm": "Confirm",
+		"go_back": "Go Back",
+		"retry": "Retry"
 	},
 
 	"profile": {
@@ -174,15 +176,42 @@
 	"sports": {
 		"football": "Football",
 		"basketball": "Basketball",
-		"basketball3x3": "Basketball 3x3",
+		"basketball_3x3": "Basketball 3x3",
 		"volleyball": "Volleyball",
-		"chairball": "Chairball",
+		"shareball": "Shareball",
 		"table_tennis": "Table Tennis",
 		"petanque": "Petanque",
-		"running": "Running",
-		"esport": "E-Sport",
+		"e-sport": "E-Sport",
 		"badminton": "Badminton",
-		"sepak_takraw": "Sepak Takraw"
+		"sepaktakraw": "Sepaktakraw",
+		"running_100m": "Running 100m",
+		"running_200m": "Running 200m",
+		"running_400m": "Running 400m",
+		"running_800m": "Running 800m",
+		"running_1500m": "Running 1500m",
+		"running_4x100m": "Running 4x100m"
+	},
+
+	"sport_types": {
+		"junior": "Junior",
+		"middle": "Middle",
+		"senior": "Senior",
+		"junior_grade": "M.1-2",
+		"middle_grade": "M.3-4",
+		"senior_grade": "M.5-6",
+		"female": "Female",
+		"u14": "U14",
+		"u16": "U16",
+		"u18": "U18",
+		"all": "All",
+		"junior_to_senior": "M.1-6",
+		"duo_junior": "Duo Junior",
+		"triple_junior": "Triple Junior",
+		"duo_senior": "Duo Senior",
+		"triple_senior": "Triple Senior",
+		"duo_female": "Duo Female",
+		"triple_female": "Triple Female",
+		"mix": "Mix"
 	},
 
 	"color_names": {
@@ -280,7 +309,14 @@
 		"expense_category": "Expense Category",
 		"select_category": "Select category",
 		"foods_drinks": "Foods & Drinks",
-		"enter_item": "Enter item name"
+		"enter_item": "Enter item name",
+
+		"loading_title": "Loading Financial Data",
+		"loading_message": "Please wait while we fetch your accounting information...",
+		"unauthorized_title": "Access Denied",
+		"unauthorized_message": "You do not have permission to access the accounting module. Please contact your administrator for access.",
+		"error_title": "Something went wrong",
+		"error_message": "We encountered an error while loading your accounting data."
 	},
 
 	"downloads": {
@@ -315,16 +351,16 @@
 
 	"common": { "close": "Close" },
 	"calendar": {
-		"prev_month": "Previous month",
-		"next_month": "Next month",
-		"events_scheduled": "events scheduled",
-		"matches_scheduled": "matches scheduled",
-		"more": "more",
-		"sports_matches": "Sports Matches",
+		"prev_month": "Previous Month",
+		"next_month": "Next Month",
+		"events_scheduled": "Events Scheduled",
+		"matches_scheduled": "Matches Scheduled",
+		"more": "More",
+		"sports_matches": "Sports Schedule",
 		"event_details": "Event Details",
 		"match": "Match",
-		"matches": "matches",
-		"all": "all",
+		"matches": "Matches",
+		"all": "All",
 		"labels": { "sports": "Sports", "other": "Other Events" },
 		"status": { "live": "Live", "completed": "Completed", "upcoming": "Upcoming" },
 		"fields": {
@@ -334,5 +370,49 @@
 			"location": "Location",
 			"hosted_by": "Hosted by"
 		}
+	},
+
+	"scoreboard_page": {
+		"title": "Sport Scoreboard",
+		"subtitle": "Group standings and tournament bracket",
+		"select_sport": "Select sport",
+		"select_type": "Type",
+		"group_a": "Group A",
+		"group_b": "Group B",
+		"top_two_advance": "Top two advance",
+		"team": "Team",
+		"tournament_bracket": "Tournament Bracket",
+		"group_stage_battle": "Group Stage Battle",
+		"group_stage_subtitle": "Top 2 from each group advance",
+		"advance": "ADVANCE",
+		"eliminated": "ELIMINATED",
+		"knockout_qualifiers": "KNOCKOUT QUALIFIERS",
+		"points": "points",
+		"teams_advance": "Teams Advance",
+		"to_knockout_stage": "To Knockout Stage",
+		"teams_eliminated": "Teams Eliminated",
+		"from_tournament": "From Tournament",
+		"semi_final": "Semi-Final",
+		"semi_final_1": "Semi-Final 1",
+		"semi_final_2": "Semi-Final 2",
+		"grand_final": "GRAND FINAL",
+		"championship": "Championship",
+		"third_place": "3RD PLACE",
+		"bronze_medal": "Bronze Medal",
+		"vs": "VS",
+		"group_a_1": "Group A #1",
+		"group_a_2": "Group A #2",
+		"group_b_1": "Group B #1",
+		"group_b_2": "Group B #2",
+		"tournament_format": "Tournament Format:",
+		"group_stage": "Group Stage",
+		"cross_semi_finals": "Cross Semi-Finals",
+		"final": "Final",
+		"third_place_match": "3rd Place",
+		"place_1": "1st Place",
+		"place_2": "2nd Place",
+		"place_3": "3rd Place",
+		"place_4": "4th Place",
+		"tbd": "TBD"
 	}
 }
