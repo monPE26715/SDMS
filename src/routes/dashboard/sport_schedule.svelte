@@ -2,8 +2,11 @@
 	import { updateScoreX } from '$lib/utils';
 	import { t } from '$lib/i18n';
 
-	import type { ColorName, EventType, Event, LocationType } from '$lib/types/types';
+	import { type ColorName, type EventType, type Event, type LocationType, type SportName, SportNames, ColorNames, SPORTS } from '$lib/types/types';
 	import { colors } from '$lib/types/dashboard/dashboard_types';
+	import ScheduleCard from '../home/schedule_card.svelte';
+
+
 
 	let stats = $state({
 		totalMembers: colors.reduce((sum, color) => sum + color.count, 0),
@@ -13,14 +16,16 @@
 	});
 
 	let dummySportSchedule = $state({
-		name: '',
-		type: 'Sports' as EventType,
+		name: '' as SportName, 
+		type: 'Sports',
 		date: '',
 		startTime: '',
 		endTime: '',
 		hasEndTime: false,
 		location: 'A Building' as LocationType,
-		description: ''
+		description: '',
+		Team1: 'TBD' as ColorName,
+		Team2: 'TBD' as ColorName
 	});
 
 	let events = $state<Event[]>([
@@ -51,7 +56,7 @@
 			const eventData: Event = {
 				id: Date.now().toString(),
 				name: dummySportSchedule.name,
-				type: dummySportSchedule.type,
+				type: dummySportSchedule.type as EventType,
 				date: dummySportSchedule.date,
 				startTime: dummySportSchedule.startTime,
 				location: dummySportSchedule.location,
@@ -63,7 +68,7 @@
 			console.log(eventData.startTime);
 
 			events.push(eventData);
-			dummySportSchedule = {
+/* 			dummySportSchedule = {
 				name: '',
 				type: 'Sports',
 				date: '',
@@ -72,13 +77,28 @@
 				hasEndTime: false,
 				location: 'A Building',
 				description: ''
-			};
+			}; */
 		}
 	}
 
 	function deleteEvent(id: string) {
 		events = events.filter((e) => e.id !== id);
 	}
+
+	let sportTypes: string[] = [];
+
+	// Update sportTypes whenever dummySportSchedule.name changes
+	$effect(() => {
+		if (dummySportSchedule.name) {
+			const types = SPORTS[dummySportSchedule.name];
+			sportTypes = Array.isArray(types) ? types : [];
+			// reset type to default when sport changes
+			dummySportSchedule.type = sportTypes[0] ?? 'Sports';
+		} else {
+			sportTypes = [];
+			dummySportSchedule.type = 'Sports';
+		}
+	});
 </script>
 
 <div class="border-base-300 rounded-2xl border bg-[var(--menu-background)] p-6">
@@ -101,23 +121,28 @@
 			<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 				<div>
 					<label class="text-base-content/80 mb-2 block text-sm font-medium"
-						>{$t('event.type')}</label
+						>Sport Name</label
 					>
-					<select bind:value={dummySportSchedule.type} class="select select-bordered w-full">
-						<option value="Sports">{$t('categories.sports')}</option>
-						<option value="Parades">{$t('categories.parades')}</option>
-						<option value="Cheering">{$t('categories.cheering')}</option>
-						<option value="Meeting">{$t('categories.meeting')}</option>
+					<select bind:value={dummySportSchedule.name} class="select select-bordered w-full">
+						{#each Object.keys(SPORTS) as sport}
+							<option value={sport}>{sport}</option>
+						{:else}
+							<option disabled>No sports available</option>
+						{/each}
 					</select>
 				</div>
 				<div>
 					<label class="text-base-content/80 mb-2 block text-sm font-medium"
-						>{$t('event.location')}</label
+						>Sport Type</label
 					>
-					<select bind:value={dummySportSchedule.location} class="select select-bordered w-full">
-						<option value="A Building">A Building</option>
-						<option value="B Building">B Building</option>
-						<option value="Football Field">Football Field</option>
+					<select bind:value={dummySportSchedule.name} class="select select-bordered w-full">
+						{#if sportTypes.length > 0}
+							{#each sportTypes as type}
+								<option value={type}>{type}</option>
+							{/each}
+						{:else}
+							<option disabled>No types available</option>
+						{/if}
 					</select>
 				</div>
 			</div>
@@ -147,15 +172,9 @@
 
 			<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 				<div>
-					<label class="text-base-content/80 mb-2 block text-sm font-medium">Team1</label>
-					<select bind:value={dummySportSchedule.location} class="select select-bordered w-full">
-						<option value="A Building">A Building</option>
-						<option value="B Building">B Building</option>
-						<option value="Football Field">Football Field</option>
-					</select>
-				</div>
-				<div>
-					<label class="text-base-content/80 mb-2 block text-sm font-medium">Team2</label>
+					<label class="text-base-content/80 mb-2 block text-sm font-medium"
+						>{$t('event.location')}</label
+					>
 					<select bind:value={dummySportSchedule.location} class="select select-bordered w-full">
 						<option value="A Building">A Building</option>
 						<option value="B Building">B Building</option>
@@ -163,7 +182,31 @@
 					</select>
 				</div>
 			</div>
+			<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+				<div>
+					<label class="text-base-content/80 mb-2 block text-sm font-medium">Team1</label>
+					<select bind:value={dummySportSchedule.Team1} class="select select-bordered w-full">
+						{#each ColorNames as name}
+							<option value={name}>{name}</option>
+						{:else}
+							<option disabled>No sports available</option>
+						{/each}
+					</select>
+				</div>
+				<div>
+					<label class="text-base-content/80 mb-2 block text-sm font-medium">Team2</label>
+					<select bind:value={dummySportSchedule.Team2} class="select select-bordered w-full">
+						{#each ColorNames as name}
+							<option value={name}>{name}</option>
+						{:else}
+							<option disabled>No sports available</option>
+						{/each}
+					</select>
+				</div>
+			</div>
 
+			<ScheduleCard sport_type="Basketball" team1="Green" team2="Blue" time="23:00" card_status='not_started'/>
+							
 			<button
 				onclick={addEvent}
 				class="w-full rounded bg-blue-600 px-4 py-2 font-medium text-white transition-colors hover:bg-blue-700"
