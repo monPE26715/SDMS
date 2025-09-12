@@ -5,6 +5,7 @@
 	import { type ColorName, type EventType, type Event, type LocationType, type SportName, SportNames, ColorNames, SPORTS } from '$lib/types/types';
 	import { colors } from '$lib/types/dashboard/dashboard_types';
 	import ScheduleCard from '../home/schedule_card.svelte';
+	import { derived } from 'svelte/store';
 
 
 
@@ -27,6 +28,7 @@
 		Team1: 'TBD' as ColorName,
 		Team2: 'TBD' as ColorName
 	});
+
 
 	let events = $state<Event[]>([
 		{
@@ -85,20 +87,31 @@
 		events = events.filter((e) => e.id !== id);
 	}
 
-	let sportTypes: string[] = [];
+	let sportTypes: string[] = $derived.by(() => {
+		if (!dummySportSchedule.name) return [];
 
-	// Update sportTypes whenever dummySportSchedule.name changes
-	$effect(() => {
-		if (dummySportSchedule.name) {
-			const types = SPORTS[dummySportSchedule.name];
-			sportTypes = Array.isArray(types) ? types : [];
-			// reset type to default when sport changes
-			dummySportSchedule.type = sportTypes[0] ?? 'Sports';
-		} else {
-			sportTypes = [];
-			dummySportSchedule.type = 'Sports';
+		const value = SPORTS[dummySportSchedule.name];
+
+		if (Array.isArray(value)) {
+			return value; // string[]
 		}
-	});
+
+		return Object.keys(value); 
+	})
+
+	$inspect('new Sport Name: ($inspect)', sportTypes)
+
+
+	/* $effect(() => {
+		if (dummySportSchedule.name && SPORTS[dummySportSchedule.name]) {
+		const types = SPORTS[dummySportSchedule.name];
+		sportTypes = Array.isArray(types) ? types : []; // Ensure sportTypes is always an array
+		dummySportSchedule.type = sportTypes[0] ?? 'Sports'; // Set default type
+		} else {
+		sportTypes = []; // Reset to empty array
+		dummySportSchedule.type = 'Sports'; // Reset type
+		}
+  	}); */
 </script>
 
 <div class="border-base-300 rounded-2xl border bg-[var(--menu-background)] p-6">
@@ -135,10 +148,10 @@
 					<label class="text-base-content/80 mb-2 block text-sm font-medium"
 						>Sport Type</label
 					>
-					<select bind:value={dummySportSchedule.name} class="select select-bordered w-full">
-						{#if sportTypes.length > 0}
-							{#each sportTypes as type}
-								<option value={type}>{type}</option>
+					<select bind:value={dummySportSchedule.type} class="select select-bordered w-full">
+						{#if dummySportSchedule.name.length > 0}
+							{#each sportTypes as sport_type}
+								<option value={sport_type}>{sport_type}</option>
 							{/each}
 						{:else}
 							<option disabled>No types available</option>
