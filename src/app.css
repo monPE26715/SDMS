@@ -24,6 +24,7 @@
 	--yellow-gradient: linear-gradient(180deg, #ffea00, #ff9d00);
 	--pink-gradient: linear-gradient(180deg, #f04eff, #ff00c8);
 	--blue-gradient: linear-gradient(180deg, #4ee5ff, #0084ff);
+	--tbd-gradient: linear-gradient(180deg, #131313, #2c2c2c);
 
 	/* ---------------------------- Card ----------------------------- */
 	--card-container-bg-gradient: linear-gradient(#17181d, #1b1d26);
@@ -92,6 +93,11 @@ html {
 .blue-gradient {
 	background: var(--blue-gradient);
 }
+
+.tbd-gradient {
+	background: var(--tbd-gradient);
+}
+
 
 .bg-card-menu {
 	background: var(--card-container-bg-gradient);

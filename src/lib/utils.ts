@@ -1,5 +1,6 @@
 import { Query } from 'appwrite';
 import { tablesDB } from './appwrite';
+import { ID } from 'appwrite';
 
 export const getAllScores = async () => {
 	const { rows } = await tablesDB.listRows({
@@ -52,4 +53,34 @@ export const updateScoreX = async (color: string, category: string, score: numbe
 			[category]: score
 		}
 	});
+};
+
+export const addNewSportSchedule = async (
+  name: string,
+  team1: string, 
+  team2: string, 
+  sport_type: string, 
+  date: string, 
+  time: string
+) => {
+  // Combine date and time and convert to ISO
+  const isoDate = new Date(`${date}T${time}`).toISOString();
+
+  try {
+    await tablesDB.upsertRow({
+      databaseId: '68b6fcb40000866ffee7',
+      tableId: 'upcoming_match', // replace with your actual table ID
+      rowId: ID.unique(), // generates a unique row ID
+      data: {
+		sport_type: name,
+		type: sport_type,
+        team1: team1,
+        team2: team2,
+        date: isoDate
+      },
+    });
+    console.log('Match added successfully');
+  } catch (error) {
+    console.error('Error adding match:', error);
+  }
 };
