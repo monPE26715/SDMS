@@ -7,7 +7,11 @@
 		"chat": "แชท",
 		"dashboard": "แดชบอร์ดผู้ดูแล",
 		"member_management": "จัดการสมาชิก",
-		"download": "ดาวน์โหลด"
+		"download": "ดาวน์โหลด",
+		"overall_scoreboard": "ตารางคะแนนรวม",
+		"sport_scoreboard": "ตารางคะแนนกีฬา",
+		"event_calendar": "ปฏิทินกิจกรรม",
+		"sport_schedule": "ตารางแข่งขันกีฬา"
 	},
 
 	"actions": {

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '$lib/i18n';
+	import { page } from '$app/stores';
 	import type { PageProps } from './$types';
 	const { data }: PageProps = $props();
 
@@ -58,6 +59,22 @@
 
 <div class="bg-base-100 text-base-content min-h-screen py-8">
 	<div class="mx-auto max-w-7xl px-4">
+		<!-- Navigation Buttons -->
+		<div class="mb-6 flex justify-center gap-4">
+			<a 
+				href="/scoreboard"
+				class="btn {$page.url.pathname === '/scoreboard' ? 'btn-primary' : 'btn-outline btn-primary'} rounded-lg px-6 py-2"
+			>
+				{$t('nav.overall_scoreboard')}
+			</a>
+			<a 
+				href="/sport-scoreboard"
+				class="btn {$page.url.pathname === '/sport-scoreboard' ? 'btn-primary' : 'btn-outline btn-primary'} rounded-lg px-6 py-2"
+			>
+				{$t('nav.sport_scoreboard')}
+			</a>
+		</div>
+
 		<!-- Overall Winner Card -->
 		<div
 			class="card border-base-300 mb-8 rounded-2xl border bg-[var(--menu-background)] shadow-2xl"

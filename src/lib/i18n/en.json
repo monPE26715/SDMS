@@ -7,7 +7,11 @@
 		"chat": "Chat",
 		"dashboard": "Admin Dashboard",
 		"member_management": "Member Management",
-		"download": "Download"
+		"download": "Download",
+		"overall_scoreboard": "Overall Scoreboard",
+		"sport_scoreboard": "Sport Scoreboard",
+		"event_calendar": "Event Calendar",
+		"sport_schedule": "Sport Schedule"
 	},
 
 	"actions": {
