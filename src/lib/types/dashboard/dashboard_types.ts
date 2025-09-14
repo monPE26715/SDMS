@@ -1,4 +1,4 @@
-import type { ColorName, LocationType, SportName } from "../types";
+import type { ColorName, LocationType, SportName } from '../types';
 
 export const colors: { name: ColorName; bg: string; text: string; count: number }[] = [
 	{ name: 'Red', bg: 'bg-red-500', text: 'text-red-500', count: 45 },
@@ -10,7 +10,7 @@ export const colors: { name: ColorName; bg: string; text: string; count: number 
 ];
 
 export type SportScheduleData = {
-	name: SportName; 
+	name: SportName;
 	type: String;
 	date: String;
 	startTime: String;

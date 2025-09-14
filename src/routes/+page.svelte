@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
-	import ScheduleCard from './home/schedule_card.svelte';
+	import ScheduleCard from '$cmp/ScheduleCard.svelte';
 
 	const { data }: PageProps = $props();
 

@@ -61,15 +61,19 @@
 	<div class="mx-auto max-w-7xl px-4">
 		<!-- Navigation Buttons -->
 		<div class="mb-6 flex justify-center gap-4">
-			<a 
+			<a
 				href="/scoreboard"
-				class="btn {$page.url.pathname === '/scoreboard' ? 'btn-primary' : 'btn-outline btn-primary'} rounded-lg px-6 py-2"
+				class="btn {$page.url.pathname === '/scoreboard'
+					? 'btn-primary'
+					: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
 			>
 				{$t('nav.overall_scoreboard')}
 			</a>
-			<a 
+			<a
 				href="/sport-scoreboard"
-				class="btn {$page.url.pathname === '/sport-scoreboard' ? 'btn-primary' : 'btn-outline btn-primary'} rounded-lg px-6 py-2"
+				class="btn {$page.url.pathname === '/sport-scoreboard'
+					? 'btn-primary'
+					: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
 			>
 				{$t('nav.sport_scoreboard')}
 			</a>

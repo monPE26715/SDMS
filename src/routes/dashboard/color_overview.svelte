@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { updateScoreX } from '$lib/utils';
 	import { t } from '$lib/i18n';
-	import type { ColorName, EventType, Event, LocationType } from '$lib/types/types';
 	import { colors } from '$lib/types/dashboard/dashboard_types';
+	const { overview } = $props();
 </script>
 
 <div class="border-base-300 mb-8 rounded-2xl border bg-[var(--menu-background)] p-6">
@@ -26,7 +25,7 @@
 						{$t(`color_names.${color.name.toLowerCase()}`)}
 					</span>
 				</div>
-				<p class={`text-2xl font-bold ${color.text}`}>{color.count}</p>
+				<p class={`text-2xl font-bold ${color.text}`}>{overview[color.name]}</p>
 				<p class="text-base-content/60 text-sm">{$t('colors.members')}</p>
 			</div>
 		{/each}

@@ -40,7 +40,7 @@
 
 <!-- Desktop Navbar - Hidden on mobile/tablet -->
 <div
-	class="navbar bg-base-300/90 sticky top-8 z-100 mx-5 my-4 w-[9vh] max-w-[1280px] rounded-full px-4 shadow-2xl backdrop-blur-xl xl:mx-auto xl:w-[calc(90%-2rem)] hidden xl:flex"
+	class="navbar bg-base-300/90 sticky top-8 z-100 mx-5 my-4 hidden w-[9vh] max-w-[1280px] rounded-full px-4 shadow-2xl backdrop-blur-xl xl:mx-auto xl:flex xl:w-[calc(90%-2rem)]"
 >
 	<div class="navbar-start">
 		<a href="/" class="m-2 flex flex-row items-center text-xl">
@@ -83,46 +83,75 @@
 </div>
 
 <!-- Mobile/Tablet Bottom Navbar - Hidden on desktop -->
-<div class="xl:hidden fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 w-[90%] max-w-md">
-	<div class="bg-base-100/90 backdrop-blur-xl rounded-full px-2 py-2 shadow-2xl border border-base-300/20 w-full">
+<div class="fixed bottom-4 left-1/2 z-50 w-[90%] max-w-md -translate-x-1/2 transform xl:hidden">
+	<div
+		class="bg-base-100/90 border-base-300/20 w-full rounded-full border px-2 py-2 shadow-2xl backdrop-blur-xl"
+	>
 		<div class="flex items-center justify-center gap-1">
 			{#each Object.entries(links) as [key, url]}
 				<a
 					href={url}
-					class="group relative flex flex-col items-center justify-center px-3 py-2 rounded-full transition-all duration-200 hover:bg-primary/10 flex-1 min-w-0"
+					class="group hover:bg-primary/10 relative flex min-w-0 flex-1 flex-col items-center justify-center rounded-full px-3 py-2 transition-all duration-200"
 					class:bg-primary={$page?.url?.pathname === url}
 					class:text-primary-content={$page?.url?.pathname === url}
 					class:opacity-70={$page?.url?.pathname !== url}
 				>
 					<!-- Icons for each navigation item -->
 					{#if key === 'nav.home'}
-						<svg class="w-5 h-5 mb-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-							<path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+						<svg
+							class="mb-1 h-5 w-5"
+							fill="currentColor"
+							viewBox="0 0 20 20"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<path
+								d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"
+							/>
 						</svg>
 					{:else if key === 'nav.scoreboard'}
-						<svg class="w-5 h-5 mb-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-							<path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+						<svg
+							class="mb-1 h-5 w-5"
+							fill="currentColor"
+							viewBox="0 0 20 20"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
 						</svg>
 					{:else if key === 'nav.sport_event'}
-						<svg class="w-5 h-5 mb-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-							<path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+						<svg
+							class="mb-1 h-5 w-5"
+							fill="currentColor"
+							viewBox="0 0 20 20"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<path
+								fill-rule="evenodd"
+								d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
+								clip-rule="evenodd"
+							/>
 						</svg>
 					{/if}
-					<span class="text-xs font-medium truncate">{$t(key).split(' ')[0]}</span>
+					<span class="truncate text-xs font-medium">{$t(key).split(' ')[0]}</span>
 				</a>
 			{/each}
-			
+
 			<!-- User Profile Button -->
 			<div class="flex items-center">
 				{#if $user}
-					<button onclick={logout} class="group relative flex flex-col items-center justify-center px-2 py-2 rounded-full transition-all duration-200 hover:bg-primary/10 flex-shrink-0">
-						<img src={profile} alt={$user.name} class="w-5 h-5 rounded-full object-cover mb-1" />
-						<span class="text-xs font-medium text-base-content/70 truncate">Profile</span>
+					<button
+						onclick={logout}
+						class="group hover:bg-primary/10 relative flex flex-shrink-0 flex-col items-center justify-center rounded-full px-2 py-2 transition-all duration-200"
+					>
+						<img src={profile} alt={$user.name} class="mb-1 h-5 w-5 rounded-full object-cover" />
+						<span class="text-base-content/70 truncate text-xs font-medium">Profile</span>
 					</button>
 				{:else}
-					<button onclick={login} class="group relative flex flex-col items-center justify-center px-2 py-2 rounded-full transition-all duration-200 hover:bg-primary/10 flex-shrink-0">
-						<img src="/profile.png" alt="guest" class="w-5 h-5 rounded-full object-cover mb-1" />
-						<span class="text-xs font-medium text-base-content/70 truncate">Login</span>
+					<button
+						onclick={login}
+						class="group hover:bg-primary/10 relative flex flex-shrink-0 flex-col items-center justify-center rounded-full px-2 py-2 transition-all duration-200"
+					>
+						<img src="/profile.png" alt="guest" class="mb-1 h-5 w-5 rounded-full object-cover" />
+						<span class="text-base-content/70 truncate text-xs font-medium">Login</span>
 					</button>
 				{/if}
 			</div>
@@ -132,7 +161,7 @@
 
 <!-- Theme and Language Toggle Buttons -->
 <!-- Desktop: Bottom right -->
-<div class="fixed right-4 bottom-4 z-50 items-center gap-2 hidden xl:flex">
+<div class="fixed right-4 bottom-4 z-50 hidden items-center gap-2 xl:flex">
 	<button
 		class="btn btn-circle btn-secondary shadow-lg"
 		aria-label="Language Toggle Button"
@@ -168,7 +197,7 @@
 </div>
 
 <!-- Mobile/Tablet: Top right -->
-<div class="fixed right-4 top-4 z-50 flex items-center gap-2 xl:hidden">
+<div class="fixed top-4 right-4 z-50 flex items-center gap-2 xl:hidden">
 	<button
 		class="btn btn-circle btn-secondary shadow-lg"
 		aria-label="Language Toggle Button"

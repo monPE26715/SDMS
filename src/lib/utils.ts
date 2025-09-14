@@ -1,5 +1,5 @@
 import { Query } from 'appwrite';
-import { tablesDB } from './appwrite';
+import { tablesDB, teams } from './appwrite';
 import { ID } from 'appwrite';
 
 export const getAllScores = async () => {
@@ -44,43 +44,86 @@ export const getAllMatches = async () => {
 	return rows;
 };
 
-export const updateScoreX = async (color: string, category: string, score: number) => {
-	await tablesDB.updateRow({
-		databaseId: '68b6fcb40000866ffee7',
-		tableId: 'scoreboard',
-		rowId: color + '_score',
-		data: {
-			[category]: score
-		}
-	});
+export const updateScore = async (color: string, category: string, score: number) => {
+	try {
+		await tablesDB.updateRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'scoreboard',
+			rowId: color.toLowerCase(),
+			data: {
+				[category.toLowerCase()]: score
+			}
+		});
+
+		alert(`Updated ${color} on ${category} to be ${score} points.`);
+	} catch {
+		alert(`!! Failed to UPDATE score for ${color}.`);
+	}
+};
+
+export const addScore = async (color: string, category: string, score: number) => {
+	try {
+		await tablesDB.incrementRowColumn({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'scoreboard',
+			rowId: color.toLowerCase(),
+			column: category.toLowerCase(),
+			value: score
+		});
+
+		alert(`Added ${score} points to ${color} on ${category}.`);
+	} catch {
+		alert(`!! Failed to ADD score for ${color}.`);
+	}
+};
+
+export const removeScore = async (color: string, category: string, score: number) => {
+	try {
+		await tablesDB.decrementRowColumn({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'scoreboard',
+			rowId: color.toLowerCase(),
+			column: category.toLowerCase(),
+			value: score
+		});
+
+		alert(`Removed ${score} points from ${color} on ${category}.`);
+	} catch {
+		alert(`!! Failed to REMOVE score for ${color}.`);
+	}
 };
 
 export const addNewSportSchedule = async (
-  name: string,
-  team1: string, 
-  team2: string, 
-  sport_type: string, 
-  date: string, 
-  time: string
+	name: string,
+	team1: string,
+	team2: string,
+	sport_type: string,
+	date: string,
+	time: string
 ) => {
-  // Combine date and time and convert to ISO
-  const isoDate = new Date(`${date}T${time}`).toISOString();
+	// Combine date and time and convert to ISO
+	const isoDate = new Date(`${date}T${time}`).toISOString();
 
-  try {
-    await tablesDB.upsertRow({
-      databaseId: '68b6fcb40000866ffee7',
-      tableId: 'upcoming_match', // replace with your actual table ID
-      rowId: ID.unique(), // generates a unique row ID
-      data: {
-		sport_type: name,
-		type: sport_type,
-        team1: team1,
-        team2: team2,
-        date: isoDate
-      },
-    });
-    console.log('Match added successfully');
-  } catch (error) {
-    console.error('Error adding match:', error);
-  }
+	try {
+		await tablesDB.upsertRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'upcoming_match', // replace with your actual table ID
+			rowId: ID.unique(), // generates a unique row ID
+			data: {
+				sport_type: name,
+				type: sport_type,
+				team1: team1,
+				team2: team2,
+				date: isoDate
+			}
+		});
+		console.log('Match added successfully');
+	} catch (error) {
+		console.error('Error adding match:', error);
+	}
+};
+
+export const getMemberCount = async (team: string) => {
+	const query = await teams.listMemberships({ teamId: team });
+	return query.total;
 };

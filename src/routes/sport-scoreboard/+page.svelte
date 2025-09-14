@@ -62,7 +62,7 @@
 		{ name: 'Basketball', types: ['Junior', 'Senior'] },
 		{ name: 'Basketball 3x3', types: ['Junior to Senior', 'Female'] },
 		{ name: 'Volleyball', types: ['Junior', 'Senior', 'Female'] },
-		{ name: 'Shareball', types: ['Female'] },
+		{ name: 'Chairball', types: ['Female'] },
 		{ name: 'Table Tennis', types: ['Junior Grade', 'Middle Grade', 'Senior Grade', 'Female'] },
 		{
 			name: 'Petanque',
@@ -347,15 +347,19 @@
 	<div class="mx-auto max-w-7xl px-4">
 		<!-- Navigation Buttons -->
 		<div class="mb-6 flex justify-center gap-4">
-			<a 
+			<a
 				href="/scoreboard"
-				class="btn {$page.url.pathname === '/scoreboard' ? 'btn-primary' : 'btn-outline btn-primary'} rounded-lg px-6 py-2"
+				class="btn {$page.url.pathname === '/scoreboard'
+					? 'btn-primary'
+					: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
 			>
 				{$t('nav.overall_scoreboard')}
 			</a>
-			<a 
+			<a
 				href="/sport-scoreboard"
-				class="btn {$page.url.pathname === '/sport-scoreboard' ? 'btn-primary' : 'btn-outline btn-primary'} rounded-lg px-6 py-2"
+				class="btn {$page.url.pathname === '/sport-scoreboard'
+					? 'btn-primary'
+					: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
 			>
 				{$t('nav.sport_scoreboard')}
 			</a>
@@ -807,7 +811,7 @@
 							<div class="relative">
 								<!-- SVG for connecting lines -->
 								<svg
-									class="absolute inset-0 pointer-events-none z-10"
+									class="pointer-events-none absolute inset-0 z-10"
 									width="100%"
 									height="600"
 									viewBox="0 0 1000 600"
@@ -821,7 +825,7 @@
 										fill="none"
 										class="opacity-70"
 									/>
-									
+
 									<!-- Semi-Final 2 to Final -->
 									<path
 										d="M 850 150 L 750 150 L 750 200 L 550 200"
@@ -830,7 +834,7 @@
 										fill="none"
 										class="opacity-70"
 									/>
-									
+
 									<!-- Semi-Final 1 to 3rd Place -->
 									<path
 										d="M 150 400 L 250 400 L 250 450 L 450 450"
@@ -839,7 +843,7 @@
 										fill="none"
 										class="opacity-70"
 									/>
-									
+
 									<!-- Semi-Final 2 to 3rd Place -->
 									<path
 										d="M 850 400 L 750 400 L 750 450 L 550 450"
@@ -850,11 +854,13 @@
 									/>
 								</svg>
 
-								<div class="from-base-50 to-base-100 border-accent/20 relative flex min-h-[600px] items-center justify-center rounded-3xl border-2 bg-gradient-to-br p-8">
+								<div
+									class="from-base-50 to-base-100 border-accent/20 relative flex min-h-[600px] items-center justify-center rounded-3xl border-2 bg-gradient-to-br p-8"
+								>
 									<!-- Left Semi-Final -->
 									<div class="absolute top-24 left-8">
 										<div
-											class="from-base-100 to-base-200 border-primary/30 w-56 rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl z-20 relative"
+											class="from-base-100 to-base-200 border-primary/30 relative z-20 w-56 rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl"
 										>
 											<div
 												class="text-primary mb-4 flex items-center justify-center gap-2 text-center text-lg font-black"
@@ -886,7 +892,7 @@
 									<!-- Right Semi-Final -->
 									<div class="absolute top-24 right-8">
 										<div
-											class="from-base-100 to-base-200 border-secondary/30 w-56 rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl z-20 relative"
+											class="from-base-100 to-base-200 border-secondary/30 relative z-20 w-56 rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl"
 										>
 											<div
 												class="text-secondary mb-4 flex items-center justify-center gap-2 text-center text-lg font-black"
@@ -916,10 +922,10 @@
 									</div>
 
 									<!-- Center Finals -->
-									<div class="flex flex-col items-center gap-20 z-20 relative">
+									<div class="relative z-20 flex flex-col items-center gap-20">
 										<!-- Grand Final (Top) -->
 										<div
-											class="from-warning/20 to-warning/10 border-warning hover:shadow-warning/25 relative w-80 rounded-3xl border-4 bg-gradient-to-br p-8 shadow-2xl transition-all duration-300 mt-12"
+											class="from-warning/20 to-warning/10 border-warning hover:shadow-warning/25 relative mt-12 w-80 rounded-3xl border-4 bg-gradient-to-br p-8 shadow-2xl transition-all duration-300"
 										>
 											<div
 												class="bg-warning absolute -top-3 left-1/2 -translate-x-1/2 transform rounded-full px-4 py-1 text-sm font-black text-black"
@@ -938,7 +944,8 @@
 													class="bg-base-100 border-base-300 hover:bg-base-200 rounded-xl border-2 p-4 text-center shadow-lg transition-colors duration-200"
 												>
 													<span class={badge(ko().final.teamA) + ' text-lg font-black'}>
-														{$t(`color_names.${ko().final.teamA.toLowerCase()}`) ?? ko().final.teamA}
+														{$t(`color_names.${ko().final.teamA.toLowerCase()}`) ??
+															ko().final.teamA}
 													</span>
 												</div>
 												<div class="text-warning text-center text-xl font-black">
@@ -948,7 +955,8 @@
 													class="bg-base-100 border-base-300 hover:bg-base-200 rounded-xl border-2 p-4 text-center shadow-lg transition-colors duration-200"
 												>
 													<span class={badge(ko().final.teamB) + ' text-lg font-black'}>
-														{$t(`color_names.${ko().final.teamB.toLowerCase()}`) ?? ko().final.teamB}
+														{$t(`color_names.${ko().final.teamB.toLowerCase()}`) ??
+															ko().final.teamB}
 													</span>
 												</div>
 											</div>
@@ -956,7 +964,7 @@
 
 										<!-- 3rd Place (Bottom) -->
 										<div
-											class="from-secondary/20 to-secondary/10 border-secondary hover:shadow-secondary/25 relative w-80 rounded-3xl border-4 bg-gradient-to-br p-8 shadow-2xl transition-all duration-300 mb-12"
+											class="from-secondary/20 to-secondary/10 border-secondary hover:shadow-secondary/25 relative mb-12 w-80 rounded-3xl border-4 bg-gradient-to-br p-8 shadow-2xl transition-all duration-300"
 										>
 											<div
 												class="bg-secondary absolute -top-3 left-1/2 -translate-x-1/2 transform rounded-full px-4 py-1 text-sm font-black text-white"
@@ -975,7 +983,8 @@
 													class="bg-base-100 border-base-300 hover:bg-base-200 rounded-xl border-2 p-4 text-center shadow-lg transition-colors duration-200"
 												>
 													<span class={badge(ko().third.teamA) + ' text-lg font-black'}>
-														{$t(`color_names.${ko().third.teamA.toLowerCase()}`) ?? ko().third.teamA}
+														{$t(`color_names.${ko().third.teamA.toLowerCase()}`) ??
+															ko().third.teamA}
 													</span>
 												</div>
 												<div class="text-secondary text-center text-xl font-black">
@@ -985,7 +994,8 @@
 													class="bg-base-100 border-base-300 hover:bg-base-200 rounded-xl border-2 p-4 text-center shadow-lg transition-colors duration-200"
 												>
 													<span class={badge(ko().third.teamB) + ' text-lg font-black'}>
-														{$t(`color_names.${ko().third.teamB.toLowerCase()}`) ?? ko().third.teamB}
+														{$t(`color_names.${ko().third.teamB.toLowerCase()}`) ??
+															ko().third.teamB}
 													</span>
 												</div>
 											</div>
@@ -998,16 +1008,26 @@
 				</div>
 
 				<!-- Tournament Format -->
-				<div class="from-base-100 to-base-200 border-accent/30 mt-10 rounded-2xl border-2 bg-gradient-to-r p-6 text-center shadow-xl sm:mt-12">
+				<div
+					class="from-base-100 to-base-200 border-accent/30 mt-10 rounded-2xl border-2 bg-gradient-to-r p-6 text-center shadow-xl sm:mt-12"
+				>
 					<div class="text-base-content text-base font-semibold sm:text-lg">
 						<span class="mr-2 text-2xl">📋</span>
-						<strong class="text-accent">{$t('scoreboard_page.tournament_format') ?? 'Tournament Format:'}</strong>
-						<span class="text-primary font-bold">{$t('scoreboard_page.group_stage') ?? 'Group Stage'}</span>
+						<strong class="text-accent"
+							>{$t('scoreboard_page.tournament_format') ?? 'Tournament Format:'}</strong
+						>
+						<span class="text-primary font-bold"
+							>{$t('scoreboard_page.group_stage') ?? 'Group Stage'}</span
+						>
 						→
-						<span class="text-secondary font-bold">{$t('scoreboard_page.cross_semi_finals') ?? 'Cross Semi-Finals'}</span>
+						<span class="text-secondary font-bold"
+							>{$t('scoreboard_page.cross_semi_finals') ?? 'Cross Semi-Finals'}</span
+						>
 						→
 						<span class="text-warning font-bold">{$t('scoreboard_page.final') ?? 'Final'}</span> +
-						<span class="text-info font-bold">{$t('scoreboard_page.third_place_match') ?? '3rd Place'}</span>
+						<span class="text-info font-bold"
+							>{$t('scoreboard_page.third_place_match') ?? '3rd Place'}</span
+						>
 					</div>
 				</div>
 			</div>
@@ -1015,8 +1035,12 @@
 
 		<!-- Placements -->
 		<div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-			<div class="border-warning/50 from-warning/20 to-warning/10 relative overflow-hidden rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl">
-				<div class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-yellow-400 to-yellow-600"></div>
+			<div
+				class="border-warning/50 from-warning/20 to-warning/10 relative overflow-hidden rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl"
+			>
+				<div
+					class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-yellow-400 to-yellow-600"
+				></div>
 				<div class="text-center">
 					<div class="mb-2 text-4xl">🏆</div>
 					<div class="text-base-content/70 mb-2 text-lg font-black">
@@ -1032,8 +1056,12 @@
 					</div>
 				</div>
 			</div>
-			<div class="border-base-300 from-base-200 to-base-100 relative overflow-hidden rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl">
-				<div class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-gray-400 to-gray-600"></div>
+			<div
+				class="border-base-300 from-base-200 to-base-100 relative overflow-hidden rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl"
+			>
+				<div
+					class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-gray-400 to-gray-600"
+				></div>
 				<div class="text-center">
 					<div class="mb-2 text-4xl">🥈</div>
 					<div class="text-base-content/70 mb-2 text-lg font-black">
@@ -1049,8 +1077,12 @@
 					</div>
 				</div>
 			</div>
-			<div class="border-secondary/50 from-secondary/20 to-secondary/10 relative overflow-hidden rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl">
-				<div class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-orange-400 to-orange-600"></div>
+			<div
+				class="border-secondary/50 from-secondary/20 to-secondary/10 relative overflow-hidden rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl"
+			>
+				<div
+					class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-orange-400 to-orange-600"
+				></div>
 				<div class="text-center">
 					<div class="mb-2 text-4xl">🥉</div>
 					<div class="text-base-content/70 mb-2 text-lg font-black">
@@ -1066,8 +1098,12 @@
 					</div>
 				</div>
 			</div>
-			<div class="border-base-300 from-base-200 to-base-100 relative overflow-hidden rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl">
-				<div class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-red-400 to-red-600"></div>
+			<div
+				class="border-base-300 from-base-200 to-base-100 relative overflow-hidden rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl"
+			>
+				<div
+					class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-red-400 to-red-600"
+				></div>
 				<div class="text-center">
 					<div class="mb-2 text-4xl">4️⃣</div>
 					<div class="text-base-content/70 mb-2 text-lg font-black">

@@ -18,15 +18,19 @@
 	<div class="mx-auto max-w-6xl px-4">
 		<!-- Navigation Buttons -->
 		<div class="mb-6 flex justify-center gap-4">
-			<a 
+			<a
 				href="/event"
-				class="btn {$page.url.pathname === '/event' ? 'btn-primary' : 'btn-outline btn-primary'} rounded-lg px-6 py-2"
+				class="btn {$page.url.pathname === '/event'
+					? 'btn-primary'
+					: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
 			>
 				{$t('nav.event_calendar')}
 			</a>
-			<a 
+			<a
 				href="/sport-event"
-				class="btn {$page.url.pathname === '/sport-event' ? 'btn-primary' : 'btn-outline btn-primary'} rounded-lg px-6 py-2"
+				class="btn {$page.url.pathname === '/sport-event'
+					? 'btn-primary'
+					: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
 			>
 				{$t('nav.sport_schedule')}
 			</a>

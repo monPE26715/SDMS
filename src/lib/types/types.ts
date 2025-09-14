@@ -52,9 +52,7 @@ export const SportNames: SportName[] = [
 	'Sepaktakraw'
 ];
 
-export const ColorNames: ColorName[] = [
-	'Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Pink', 'TBD'
-];
+export const ColorNames: ColorName[] = ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Pink', 'TBD'];
 
 // src/lib/constants/sports.ts
 

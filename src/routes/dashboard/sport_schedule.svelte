@@ -2,12 +2,17 @@
 	import { addNewSportSchedule } from '$lib/utils';
 	import { t } from '$lib/i18n';
 
-	import { type ColorName, type Event, type LocationType, type SportName, SportNames, ColorNames, SPORTS } from '$lib/types/types';
-	import { colors,  } from '$lib/types/dashboard/dashboard_types';
-	import ScheduleCard, {  } from '../home/schedule_card.svelte';
-
-
-
+	import {
+		type ColorName,
+		type Event,
+		type LocationType,
+		type SportName,
+		SportNames,
+		ColorNames,
+		SPORTS
+	} from '$lib/types/types';
+	import { colors } from '$lib/types/dashboard/dashboard_types';
+	import ScheduleCard from '$cmp/ScheduleCard.svelte';
 
 	let stats = $state({
 		totalMembers: colors.reduce((sum, color) => sum + color.count, 0),
@@ -17,7 +22,7 @@
 	});
 
 	let dummySportSchedule = $state({
-		name: 'Football' as SportName, 
+		name: 'Football' as SportName,
 		type: '',
 		date: '',
 		startTime: '',
@@ -25,7 +30,6 @@
 		Team1: 'TBD' as ColorName,
 		Team2: 'TBD' as ColorName
 	});
-
 
 	let events = $state<Event[]>([
 		{
@@ -56,7 +60,12 @@
 
 		// List of required fields
 		const requiredFields: (keyof typeof dummySportSchedule)[] = [
-			'name', 'type', 'date', 'startTime', 'Team1', 'Team2'
+			'name',
+			'type',
+			'date',
+			'startTime',
+			'Team1',
+			'Team2'
 		];
 
 		// Check each required field
@@ -84,7 +93,7 @@
 		};
 
 		dummySportSchedule = {
-			name: 'Basketball' as SportName, 
+			name: 'Basketball' as SportName,
 			type: '',
 			date: '',
 			startTime: '',
@@ -93,7 +102,14 @@
 			Team2: 'TBD' as ColorName
 		};
 
-		addNewSportSchedule(scheduleData.name ,scheduleData.team1, scheduleData.team2, scheduleData.type, scheduleData.date, scheduleData.startTime)
+		addNewSportSchedule(
+			scheduleData.name,
+			scheduleData.team1,
+			scheduleData.team2,
+			scheduleData.type,
+			scheduleData.date,
+			scheduleData.startTime
+		);
 
 		console.log('Event added:', scheduleData);
 		alert('Event added successfully!');
@@ -129,7 +145,6 @@
 		}
 	}*/
 
-
 	function deleteEvent(id: string) {
 		events = events.filter((e) => e.id !== id);
 	}
@@ -143,11 +158,10 @@
 			return value; // string[]
 		}
 
-		return Object.keys(value); 
-	})
+		return Object.keys(value);
+	});
 
-	$inspect('new Sport Name: ($inspect)', sportTypes)
-
+	$inspect('new Sport Name: ($inspect)', sportTypes);
 
 	/* $effect(() => {
 		if (dummySportSchedule.name && SPORTS[dummySportSchedule.name]) {
@@ -180,9 +194,7 @@
 		<div class="space-y-4">
 			<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 				<div>
-					<label class="text-base-content/80 mb-2 block text-sm font-medium"
-						>Sport Name</label
-					>
+					<label class="text-base-content/80 mb-2 block text-sm font-medium">Sport Name</label>
 					<select bind:value={dummySportSchedule.name} class="select select-bordered w-full">
 						{#each Object.keys(SPORTS) as sport}
 							<option value={sport}>{sport}</option>
@@ -191,13 +203,11 @@
 						{/each}
 					</select>
 					{#if invalidFields.name}
-						<p class="text-red-500 text-sm">Sport Name is required</p>
+						<p class="text-sm text-red-500">Sport Name is required</p>
 					{/if}
 				</div>
 				<div>
-					<label class="text-base-content/80 mb-2 block text-sm font-medium"
-						>Sport Type</label
-					>
+					<label class="text-base-content/80 mb-2 block text-sm font-medium">Sport Type</label>
 					<select bind:value={dummySportSchedule.type} class="select select-bordered w-full">
 						{#if dummySportSchedule.name.length > 0}
 							{#each sportTypes as sport_type}
@@ -208,7 +218,7 @@
 						{/if}
 					</select>
 					{#if invalidFields.type}
-						<p class="text-red-500 text-sm">Sport Type is required</p>
+						<p class="text-sm text-red-500">Sport Type is required</p>
 					{/if}
 				</div>
 			</div>
@@ -224,7 +234,7 @@
 						class="input input-bordered w-full"
 					/>
 					{#if invalidFields.date}
-						<p class="text-red-500 text-sm">Date is required</p>
+						<p class="text-sm text-red-500">Date is required</p>
 					{/if}
 				</div>
 				<div>
@@ -237,7 +247,7 @@
 						class="input input-bordered w-full"
 					/>
 					{#if invalidFields.startTime}
-						<p class="text-red-500 text-sm">Start time is required</p>
+						<p class="text-sm text-red-500">Start time is required</p>
 					{/if}
 				</div>
 			</div>
@@ -252,7 +262,6 @@
 						<option value="B Building">B Building</option>
 						<option value="Football Field">Football Field</option>
 					</select>
-					
 				</div>
 			</div>
 			<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -265,7 +274,7 @@
 							<option disabled>No sports available</option>
 						{/each}
 						{#if invalidFields.Team1}
-							<p class="text-red-500 text-sm">Team 1 is required</p>
+							<p class="text-sm text-red-500">Team 1 is required</p>
 						{/if}
 					</select>
 				</div>
@@ -278,14 +287,20 @@
 							<option disabled>No sports available</option>
 						{/each}
 						{#if invalidFields.Team2}
-							<p class="text-red-500 text-sm">Team 2 is required</p>
+							<p class="text-sm text-red-500">Team 2 is required</p>
 						{/if}
 					</select>
 				</div>
 			</div>
 
-			<ScheduleCard sport_type={dummySportSchedule.name} team1={dummySportSchedule.Team1} team2={dummySportSchedule.Team2} time={dummySportSchedule.startTime} card_status='not_started'/>
-							
+			<ScheduleCard
+				sport_type={dummySportSchedule.name}
+				team1={dummySportSchedule.Team1}
+				team2={dummySportSchedule.Team2}
+				time={dummySportSchedule.startTime}
+				card_status="not_started"
+			/>
+
 			<button
 				onclick={addEvent}
 				class="w-full rounded bg-blue-600 px-4 py-2 font-medium text-white transition-colors hover:bg-blue-700"

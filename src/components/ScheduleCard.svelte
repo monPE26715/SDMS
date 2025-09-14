@@ -1,11 +1,7 @@
 <script lang="ts">
-
-	import { type ColorName, type SportName } from "$lib/types/types";
-
-
+	import { type ColorName, type SportName } from '$lib/types/types';
 
 	const sportData: Record<SportName, { name: string; icon: string }> = {
-
 		Football: {
 			name: 'Football',
 			icon: `<svg xmlns="http://www.w3.org/2000/svg" class="size-[clamp(0.2rem,5cqw,1.3rem)]" fill="var(--card-sport-icon-color)" viewBox="-5 -10 110 135"><path d="M50 3a47 47 0 1 0 0 94 47 47 0 0 0 0-94zm34 69-7-7c2-6 1-12 1-16 5-3 7-8 8-10 3 1 6 4 8 7a43 43 0 0 1-2 17c-2 5-6 8-8 9zM15 53l-6-2-2-12c2-8 6-14 11-20 4 1 7 4 8 5v14c-3 2-8 7-11 15zm45-31-1 16-13 8-18-8V25c6-6 14-9 17-10l15 7zM28 82v-9c2 0 9-1 16-5l12 8 2 12c-4 3-11 5-14 6-6-2-14-10-16-12zm29-7-12-8 2-19 13-8 16 9c0 4 1 10-1 17-5 5-14 8-18 9zm36-33-7-6c-2-8-8-15-10-17v-5c9 7 15 17 17 28zM74 13v5c-5-1-11 1-13 2l-15-7 1-7h3c9 0 17 2 24 7zM7 58c0-3 1-4 2-5l6 2c1 3 5 11 11 17l-1 10h-5C13 76 9 68 7 58zm43 36 10-5 9 1c-6 2-12 4-19 4zm30-12 4-7 5-4-9 11z"/></svg>`
@@ -75,7 +71,6 @@
 			icon: `<svg xmlns="http://www.w3.org/2000/svg" class="size-[clamp(0.2rem,5cqw,1.3rem)]" fill="var(--card-sport-icon-color)"  viewBox="0 0 24 30"><g data-name="Layer 39"><path d="M6.5 14.1A32 32 0 0 1 2.9 8a9.8 9.8 0 0 0 0 8l1-.4a16.4 16.4 0 0 0 2.6-1.4ZM7.8 15.6a18.6 18.6 0 0 1-3.2 1.8l-.8.3a9.9 9.9 0 0 0 1.3 1.5l1.7-.6a16 16 0 0 0 2.7-1.5l-1.7-1.5ZM13.1 13.8a18.4 18.4 0 0 1-1.6-1.5 18.8 18.8 0 0 1-2.1 2L11 16a16.7 16.7 0 0 0 2-2.1ZM12.7 17.1a28.6 28.6 0 0 0 5.1 3 10 10 0 0 0 2.5-2.5 20.3 20.3 0 0 1-5.6-2.6 18.6 18.6 0 0 1-2 2.1ZM18.9 5.2v.1a18.8 18.8 0 0 1-3 8 17.8 17.8 0 0 0 5.4 2.5 10 10 0 0 0-2.4-11ZM14.3 12.2A16.8 16.8 0 0 0 17 5V3.3a9.5 9.5 0 0 0-1.1-.5l-.1.8a19 19 0 0 1-3 7 16.4 16.4 0 0 0 1.6 1.6ZM11 18.4a18.3 18.3 0 0 1-3.5 2l-.5.2a9.9 9.9 0 0 0 5 1.4 10 10 0 0 0 3.7-.7 30.2 30.2 0 0 1-4.6-2.9ZM8 12.9a16.9 16.9 0 0 0 2.1-2.1 24.4 24.4 0 0 1-3.7-7 10 10 0 0 0-2.2 2 29 29 0 0 0 3.9 7ZM11.3 9a17 17 0 0 0 2.4-5.8l.2-1a10.2 10.2 0 0 0-5.8.6A22.3 22.3 0 0 0 11.3 9Z"/></g><text y="39" font-family="'Helvetica Neue', Helvetica, Arial-Unicode, Arial, Sans-serif" font-size="5" font-weight="bold">Created by Hai Studio</text><text y="44" font-family="'Helvetica Neue', Helvetica, Arial-Unicode, Arial, Sans-serif" font-size="5" font-weight="bold">from the Noun Project</text></svg>`
 		}
 	};
-
 
 	/* const sportData: Record<SportType, { name: string; icon: string }> = {
 		Football: {
@@ -212,7 +207,6 @@
 				<div
 					class="sport_name-container w-fulll flex h-1/2 flex-row items-center justify-center text-center text-[clamp(0.875rem,3.5vw,1.25rem)]"
 				>
-					
 					{@html sportData[sport_type].icon}
 					<div
 						class="card-time-text text-[clamp(0.875rem,3vw,0.8rem)] text-[var(--card-sport-text-color)]"
