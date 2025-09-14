@@ -1,11 +1,21 @@
 <script lang="ts">
-	import { user, student, color, roles } from '$lib/user';
+	import {
+		user,
+		student,
+		color,
+		roles,
+		logout,
+		deauthorize,
+		updateSocial,
+		profile
+	} from '$lib/user';
+	import { Capitalize } from '$lib/utils';
 
 	let Contact = $state({
-		Phone: '',
-		Line: '',
-		Instagram: '',
-		Facebook: ''
+		Phone: $student?.phone || '',
+		Line: $student?.line || '',
+		Instagram: $student?.instagram || '',
+		Facebook: $student?.facebook || ''
 	});
 </script>
 
@@ -40,9 +50,11 @@
 			<!-- Avatar Section -->
 			<div class="mb-8 flex justify-center">
 				<div class="relative">
-					<div class="h-32 w-32 overflow-hidden rounded-full border-4 border-purple-500 shadow-lg">
+					<div
+						class={`h-32 w-32 overflow-hidden rounded-full border-4 border-${$color}-500 shadow-lg`}
+					>
 						<img
-							src="https://img.daisyui.com/images/profile/demo/spiderperson@192.webp"
+							src={$profile || '/profile.png'}
 							alt="Profile"
 							class="h-full w-full object-cover"
 						/>
@@ -153,10 +165,10 @@
 						<div>
 							<p class="text-base-content/80 mb-2 block text-sm font-medium">Color Team</p>
 							<div
-								class="bg-opacity-20 inline-flex items-center gap-3 rounded-lg border border-purple-500 bg-purple-600 px-4 py-2"
+								class={`bg-opacity-20 inline-flex items-center gap-3 rounded-lg border border-${$color}-500 bg-${$color}-600 px-4 py-2`}
 							>
-								<div class="h-4 w-4 rounded-full bg-purple-500 ring-2 ring-white"></div>
-								<span class="font-semibold text-purple-400">{$color}</span>
+								<div class={`h-4 w-4 rounded-full bg-${color}-500 ring-2 ring-white`}></div>
+								<span class="font-semibold text-${color}-400">{Capitalize($color)}</span>
 							</div>
 						</div>
 					{/if}
@@ -168,7 +180,7 @@
 								{#each $roles as role}
 									<span
 										class="border-base-300 bg-base-200 text-base-content/80 rounded-full border px-3 py-1 text-sm"
-										>{role}</span
+										>{Capitalize(role)}</span
 									>
 								{/each}
 							</div>
@@ -254,13 +266,22 @@
 			</div>
 
 			<button
-				class="mt-8 w-full transform rounded-lg bg-purple-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-purple-700"
+				class="mt-8 w-full transform rounded-lg bg-green-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-green-700"
+				onclick={async () => await updateSocial(Contact)}
 			>
 				Save Profile
 			</button>
 
 			<button
 				class="mt-4 w-full transform rounded-lg bg-red-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-red-700"
+				onclick={logout}
+			>
+				Logout
+			</button>
+
+			<button
+				class="mt-4 w-full transform rounded-lg bg-red-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-red-700"
+				onclick={deauthorize}
 			>
 				Deauthorize All Sessions
 			</button>

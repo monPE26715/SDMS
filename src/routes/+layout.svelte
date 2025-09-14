@@ -3,9 +3,9 @@
 	let { children } = $props();
 
 	import { browser } from '$app/environment';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { t, lang, setLanguage } from '$lib/i18n';
-	import { user, login, logout, session } from '$lib/user';
+	import { user, login, profile } from '$lib/user';
 
 	const links: Record<string, string> = {
 		'nav.home': '/',
@@ -25,17 +25,6 @@
 			);
 		}
 	});
-
-	let profile = $state('/profile.png');
-
-	if ($session) {
-		const token = $session.providerAccessToken;
-		profile =
-			'https://www.newtraderu.com/wp-content/uploads/10-Traits-Of-a-Sigma-Male-Are-You-a-Sigma.jpg';
-		// fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${token}` } })
-		// 	.then(res => res.json())
-		// 	.then(j => profile = j.picture)
-	}
 </script>
 
 <!-- Desktop Navbar - Hidden on mobile/tablet -->
@@ -70,9 +59,13 @@
 			{/each}
 
 			{#if $user}
-				<button onclick={logout}>
-					<img src={profile} alt={$user.name} class="h-[5vh] w-[5vh] cursor-pointer object-cover" />
-				</button>
+				<a href="/profile">
+					<img
+						src={$profile || '/profile.png'}
+						alt={$user.name}
+						class="h-[5vh] w-[5vh] cursor-pointer rounded-full object-cover"
+					/>
+				</a>
 			{:else}
 				<button onclick={login}>
 					<img src="/profile.png" alt="guest" class="h-[5vh] w-[5vh] cursor-pointer object-cover" />
@@ -92,9 +85,9 @@
 				<a
 					href={url}
 					class="group hover:bg-primary/10 relative flex min-w-0 flex-1 flex-col items-center justify-center rounded-full px-3 py-2 transition-all duration-200"
-					class:bg-primary={$page?.url?.pathname === url}
-					class:text-primary-content={$page?.url?.pathname === url}
-					class:opacity-70={$page?.url?.pathname !== url}
+					class:bg-primary={page?.url?.pathname === url}
+					class:text-primary-content={page?.url?.pathname === url}
+					class:opacity-70={page?.url?.pathname !== url}
 				>
 					<!-- Icons for each navigation item -->
 					{#if key === 'nav.home'}
@@ -138,13 +131,17 @@
 			<!-- User Profile Button -->
 			<div class="flex items-center">
 				{#if $user}
-					<button
-						onclick={logout}
+					<a
 						class="group hover:bg-primary/10 relative flex flex-shrink-0 flex-col items-center justify-center rounded-full px-2 py-2 transition-all duration-200"
+						href="/profile"
 					>
-						<img src={profile} alt={$user.name} class="mb-1 h-5 w-5 rounded-full object-cover" />
+						<img
+							src={$profile || '/profile.png'}
+							alt={$user.name}
+							class="mb-1 h-5 w-5 rounded-full object-cover"
+						/>
 						<span class="text-base-content/70 truncate text-xs font-medium">Profile</span>
-					</button>
+					</a>
 				{:else}
 					<button
 						onclick={login}
@@ -232,4 +229,6 @@
 	</button>
 </div>
 
-{@render children()}
+<main class="pb-20 xl:pb-0">
+	{@render children()}
+</main>
