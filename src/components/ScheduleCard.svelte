@@ -1,7 +1,7 @@
 <script lang="ts">
 
 	import { type ColorName, type SportName } from "$lib/types/types";
-	import { sportData } from "$lib/icon/sport_icon";
+	import { sportIconData } from "$lib/icon/sport_icon";
 	
 	export type Status = 'not_started' | 'starting' | 'started' | 'end';
 
@@ -94,11 +94,11 @@
 				<div
 					class="sport_name-container w-fulll flex h-1/2 flex-row items-center justify-center text-center text-[clamp(0.875rem,3.5vw,1.25rem)]"
 				>
-					{@html sportData[sport_type].icon}
+					{@html sportIconData[sport_type].icon}
 					<div
 						class="card-time-text text-[clamp(0.875rem,3vw,0.8rem)] text-[var(--card-sport-text-color)]"
 					>
-						{sportData[sport_type].name}
+						{sportIconData[sport_type].name}
 					</div>
 				</div>
 			</div>

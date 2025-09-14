@@ -1,6 +1,6 @@
 import type { SportName } from "$lib/types/types";
 
-export const sportData: Record<SportName, { name: string; icon: string }> = {
+export const sportIconData: Record<SportName, { name: string; icon: string }> = {
 
 		Football: {
 			name: 'Football',

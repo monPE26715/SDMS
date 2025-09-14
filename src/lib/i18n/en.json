@@ -420,5 +420,62 @@
 		"place_3": "3rd Place",
 		"place_4": "4th Place",
 		"tbd": "TBD"
+	},
+
+	"member": {
+		"title": "Team Members",
+		"category": {
+			"sports": "Sports",
+			"standcheers": "Standcheers", 
+			"parades": "Parades",
+			"hospitality": "Hospitality",
+			"all_sports": "All Sports",
+			"inner_circles": "Inner Circles",
+			"staff": "Staff"
+		},
+		"sport_members": {
+			"football": "Football Members",
+			"basketball": "Basketball Members",
+			"basketball_3x3": "Basketball 3x3 Members",
+			"volleyball": "Volleyball Members",
+			"chairball": "Chairball Members",
+			"table_tennis": "Table Tennis Members",
+			"petanque": "Petanque Members",
+			"e_sport": "E-Sport Members",
+			"badminton": "Badminton Members",
+			"sepak_takraw": "Sepak Takraw Members",
+			"running": "Running Members"
+		},
+		"positions": {
+			"sport_head": "Sport Head",
+			"cheerleader_head": "Cheerleader Head",
+			"standcheer_helper": "Standcheer Helper",
+			"parade_helper": "Parade Helper",
+			"hospitality_helper": "Hospitality Helper",
+			"staff_member": "Staff Member"
+		},
+		"add_member": "Add Member",
+		"search_member": "Search Member",
+		"cancel": "Cancel",
+		"add_new_member": "Search and Add Member",
+		"search_placeholder": "Search by name, student ID, class, or class number...",
+		"full_name": "Full Name",
+		"student_id": "Student ID",
+		"class": "Class",
+		"class_number": "Class Number",
+		"type_label": "Type",
+		"sport_label": "Sport",
+		"position_label": "Position",
+		"actions": "Actions",
+		"remove": "Remove",
+		"no_members": "No members yet. Add your first member!",
+		"no_search_results": "No members found matching your search.",
+		"member_count": "Members",
+		"member_limit": "Member Limit",
+		"limit_reached": "Member limit reached",
+		"confirm_remove": "Remove Member",
+		"confirm_remove_message": "Are you sure you want to remove this member? This action cannot be undone.",
+		"confirm": "Confirm",
+		"search_results": "Search Results"
 	}
 }

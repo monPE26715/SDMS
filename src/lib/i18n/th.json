@@ -420,5 +420,62 @@
 		"place_3": "อันดับ 3",
 		"place_4": "อันดับ 4",
 		"tbd": "รอผลการแข่งขัน"
+	},
+
+	"member": {
+		"title": "สมาชิกทีม",
+		"category": {
+			"sports": "กีฬา",
+			"standcheers": "แสตนด์เชียร์",
+			"parades": "ขบวนพาเหรด",
+			"hospitality": "ต้อนรับ",
+			"all_sports": "กีฬาทั้งหมด",
+			"inner_circles": "วงในผู้นำ",
+			"staff": "เจ้าหน้าที่"
+		},
+		"sport_members": {
+			"football": "สมาชิกฟุตบอล",
+			"basketball": "สมาชิกบาสเกตบอล",
+			"basketball_3x3": "สมาชิกบาสเกตบอล 3x3",
+			"volleyball": "สมาชิกวอลเลย์บอล",
+			"chairball": "สมาชิกแชร์บอล",
+			"table_tennis": "สมาชิกปิงปอง",
+			"petanque": "สมาชิกเปตอง",
+			"e_sport": "สมาชิกอีสปอร์ต",
+			"badminton": "สมาชิกแบดมินตัน",
+			"sepak_takraw": "สมาชิกตะกร้อ",
+			"running": "สมาชิกวิ่ง"
+		},
+		"positions": {
+			"sport_head": "หัวหน้ากีฬา",
+			"cheerleader_head": "หัวหน้าเชียร์",
+			"standcheer_helper": "ผู้ช่วยเชียร์",
+			"parade_helper": "ผู้ช่วยขบวนพาเหรด",
+			"hospitality_helper": "ผู้ช่วยต้อนรับ",
+			"staff_member": "เจ้าหน้าที่"
+		},
+		"add_member": "เพิ่มสมาชิก",
+		"search_member": "ค้นหาสมาชิก",
+		"cancel": "ยกเลิก",
+		"add_new_member": "ค้นหาและเพิ่มสมาชิก",
+		"search_placeholder": "ค้นหาด้วยชื่อ รหัสนักเรียน ชั้น หรือเลขที่...",
+		"full_name": "ชื่อ-นามสกุล",
+		"student_id": "รหัสนักเรียน",
+		"class": "ชั้น",
+		"class_number": "เลขที่",
+		"type_label": "ประเภท",
+		"sport_label": "กีฬา",
+		"position_label": "ตำแหน่ง",
+		"actions": "การดำเนินการ",
+		"remove": "ลบ",
+		"no_members": "ยังไม่มีสมาชิก เพิ่มสมาชิกคนแรกของคุณ!",
+		"no_search_results": "ไม่พบสมาชิกที่ตรงกับการค้นหา",
+		"member_count": "สมาชิก",
+		"member_limit": "จำนวนสมาชิกสูงสุด",
+		"limit_reached": "ถึงจำนวนสมาชิกสูงสุดแล้ว",
+		"confirm_remove": "ลบสมาชิก",
+		"confirm_remove_message": "คุณแน่ใจหรือไม่ที่จะลบสมาชิกคนนี้? การกระทำนี้ไม่สามารถยกเลิกได้",
+		"confirm": "ยืนยัน",
+		"search_results": "ผลการค้นหา"
 	}
 }

@@ -44,6 +44,12 @@
 	--card-status-started: #ffae00;
 	--card-status-started-text: #3a3a3a;
 	--card-status-end: #00ae5d;
+
+	/*---------------- Dashboard ---------------------*/
+	--dashboard-start-schedule-btn: #00ae5d;
+	--dashboard-edit-schedule-btn: #007dae;
+	--dashboard-delete-schedule-btn: #ff4d3d;
+
 }
 
 /* In case anything else references it */

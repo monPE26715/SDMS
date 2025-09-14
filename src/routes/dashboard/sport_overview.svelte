@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { t } from '$lib/i18n';
-    import { thMonths } from '$lib/types/types';
+	import { thMonths } from '$lib/types/types';
 
 	interface Props {
-		schedule_data: any
+		schedule_data: any;
 	}
 	let { schedule_data }: Props = $props();
 
@@ -38,9 +38,8 @@
 			minute: '2-digit'
 		});
 	}
-    console.log(grouped)
+	console.log(grouped);
 </script>
-
 
 <div class="border-base-300 mb-8 rounded-2xl border bg-[var(--menu-background)] p-6">
 	<h2 class="text-base-content mb-6 flex items-center gap-3 text-2xl font-bold">
@@ -54,10 +53,7 @@
 		</svg>
 		{$t('colors.overview_title')}
 	</h2>
-	<div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6 overflow-y-auto max-w-2xl">
-		<div class="border-base-300 bg-base-300 rounded-lg border p-2">
-			<div class="">13 ก.ย. 2568</div>
-				
-		</div>
+	<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+		
 	</div>
 </div>

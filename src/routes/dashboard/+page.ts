@@ -1,11 +1,6 @@
 import { getAllMatches } from '$lib/utils';
 import type { PageLoad } from './$types';
-
-export const load: PageLoad = async () => {
-	const matches = await getAllMatches();
-	return { matches };
 import { getMemberCount } from '$lib/utils';
-import type { PageLoad } from './$types';
 
 export const load: PageLoad = async () => {
 	const colors = ['Red', 'Blue', 'Green', 'Yellow', 'Pink', 'Purple'];
@@ -27,6 +22,6 @@ export const load: PageLoad = async () => {
 		},
 		{} as Record<string, number>
 	);
-
+	console.log(overview)
 	return { overview };
-};
+}
