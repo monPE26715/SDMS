@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { updateScoreX } from '$lib/utils';
+	// Note: Member management should be a seperate page. Unnecessary for now.
+
 	import { t } from '$lib/i18n';
-	import type { ColorName, EventType, Event, LocationType } from '$lib/types/types';
+	import type { ColorName, EventType, LocationType } from '$lib/types/types';
 	import { colors } from '$lib/types/dashboard/dashboard_types';
 
 	let newEvent = $state({
@@ -43,31 +44,54 @@
 	<div class="border-base-300 rounded-lg border bg-[var(--menu-background)] p-4">
 		<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 			<div>
-				<label class="text-base-content/80 mb-2 block text-sm font-medium"
+				<label for="member-name" class="text-base-content/80 mb-2 block text-sm font-medium"
 					>{$t('profile.full_name')}</label
 				>
-				<input type="text" bind:value={newMember.name} class="input input-bordered w-full" />
+				<input
+					id="member-name"
+					type="text"
+					bind:value={newMember.name}
+					class="input input-bordered w-full"
+					disabled
+				/>
 			</div>
 			<div>
-				<label class="text-base-content/80 mb-2 block text-sm font-medium"
+				<label for="member-id" class="text-base-content/80 mb-2 block text-sm font-medium"
 					>{$t('profile.student_id')}</label
 				>
-				<input type="text" bind:value={newMember.studentId} class="input input-bordered w-full" />
+				<input
+					id="member-id"
+					type="text"
+					bind:value={newMember.studentId}
+					class="input input-bordered w-full"
+					disabled
+				/>
 			</div>
 			<div>
-				<label class="text-base-content/80 mb-2 block text-sm font-medium"
+				<label for="member-color" class="text-base-content/80 mb-2 block text-sm font-medium"
 					>{$t('profile.color_team')}</label
 				>
-				<select bind:value={newMember.color} class="select select-bordered w-full">
+				<select
+					id="member-color"
+					bind:value={newMember.color}
+					class="select select-bordered w-full"
+					disabled
+				>
 					{#each colors as color}
 						<option value={color.name}>{$t(`color_names.${color.name.toLowerCase()}`)}</option>
 					{/each}
 				</select>
 			</div>
 			<div>
-				<label class="text-base-content/80 mb-2 block text-sm font-medium">{$t('event.type')}</label
+				<label for="member-type" class="text-base-content/80 mb-2 block text-sm font-medium"
+					>{$t('event.type')}</label
 				>
-				<select bind:value={newEvent.type} class="select select-bordered w-full">
+				<select
+					id="member-type"
+					bind:value={newEvent.type}
+					class="select select-bordered w-full"
+					disabled
+				>
 					<option value="Sports">{$t('categories.sports')}</option>
 					<option value="Parades">{$t('categories.parades')}</option>
 					<option value="Cheering">{$t('categories.cheering')}</option>
@@ -76,6 +100,8 @@
 			</div>
 		</div>
 
-		<button onclick={addMember} class="btn btn-primary mt-4 w-full">{$t('actions.add')}</button>
+		<button onclick={addMember} class="btn-disabled btn btn-primary mt-4 w-full"
+			>{$t('actions.add')}</button
+		>
 	</div>
 </div>

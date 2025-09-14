@@ -7,6 +7,7 @@ const user: Writable<Models.User | null> = writable(null);
 const session: Writable<Models.Session | null> = writable(null);
 const color: Writable<string | null> = writable(null);
 const roles: Writable<Set<string> | null> = writable(null);
+const student: Writable<Record<string, string> | null> = writable(null);
 
 async function findColor() {
 	const COLORS = new Set(['red', 'blue', 'green', 'yellow', 'purple', 'pink']);
@@ -36,6 +37,11 @@ async function init() {
 		session.set(ses);
 		color.set(col);
 		roles.set(new Set(acc.labels));
+		student.set({
+			id: acc.prefs.id || 'Missing Data',
+			class: acc.prefs.class || 'Missing Data',
+			number: acc.prefs.number || 'Missing Data'
+		});
 
 		console.log(`success: welcome back, ${acc.name}`);
 	} catch (e) {
@@ -65,8 +71,9 @@ async function logout() {
 	session.set(null);
 	color.set(null);
 	roles.set(null);
+	student.set(null);
 }
 
 await init();
 
-export { user, session, color, roles, login, logout };
+export { user, session, color, roles, student, login, logout };

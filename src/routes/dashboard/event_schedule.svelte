@@ -1,8 +1,6 @@
 <script lang="ts">
-	import { updateScoreX } from '$lib/utils';
 	import { t } from '$lib/i18n';
-
-	import type { ColorName, EventType, Event, LocationType } from '$lib/types/types';
+	import type { EventType, Event, LocationType } from '$lib/types/types';
 	import { colors } from '$lib/types/dashboard/dashboard_types';
 
 	let stats = $state({

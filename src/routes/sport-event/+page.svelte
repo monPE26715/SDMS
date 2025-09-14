@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '$lib/i18n'; // t is a Svelte store whose value is a (key)=>string fn
+	import { page } from '$app/stores';
 
 	type Tab = 'OV' | 'FB' | 'BB' | 'BB3' | 'VB' | 'SB' | 'TT' | 'PQ' | 'RN' | 'ES' | 'BM' | 'SPTK';
 	let activeTab: Tab = 'OV';
@@ -15,6 +16,26 @@
 
 <div class="bg-main bg-base-100 text-base-content min-h-screen py-8">
 	<div class="mx-auto max-w-6xl px-4">
+		<!-- Navigation Buttons -->
+		<div class="mb-6 flex justify-center gap-4">
+			<a
+				href="/event"
+				class="btn {$page.url.pathname === '/event'
+					? 'btn-primary'
+					: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
+			>
+				{$t('nav.event_calendar')}
+			</a>
+			<a
+				href="/sport-event"
+				class="btn {$page.url.pathname === '/sport-event'
+					? 'btn-primary'
+					: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
+			>
+				{$t('nav.sport_schedule')}
+			</a>
+		</div>
+
 		<div class="border-base-300 bg-base-200 overflow-hidden rounded-2xl border shadow-xl">
 			<!-- Tabs -->
 			<div class="border-base-300 bg-tab bg-base-300 border-b px-6 py-4">

@@ -7,7 +7,11 @@
 		"chat": "แชท",
 		"dashboard": "แดชบอร์ดผู้ดูแล",
 		"member_management": "จัดการสมาชิก",
-		"download": "ดาวน์โหลด"
+		"download": "ดาวน์โหลด",
+		"overall_scoreboard": "ตารางคะแนนรวม",
+		"sport_scoreboard": "ตารางคะแนนกีฬา",
+		"event_calendar": "ปฏิทินกิจกรรม",
+		"sport_schedule": "ตารางแข่งขันกีฬา"
 	},
 
 	"actions": {
@@ -95,7 +99,9 @@
 		"color_team": "ทีมสี",
 		"category": "หมวดหมู่",
 		"score": "คะแนน",
-		"update_button": "อัปเดตคะแนน"
+		"update_button": "อัปเดตคะแนน",
+		"add_button": "เพิ่มคะแนน",
+		"remove_button": "ลดคะแนน"
 	},
 
 	"schedule": {
@@ -178,7 +184,7 @@
 		"basketball": "บาสเกตบอล",
 		"basketball_3x3": "บาสเกตบอล 3x3",
 		"volleyball": "วอลเลย์บอล",
-		"shareball": "แชร์บอล",
+		"chairball": "แชร์บอล",
 		"table_tennis": "ปิงปอง",
 		"petanque": "เปตอง",
 		"e-sport": "อีสปอร์ต",

@@ -1,23 +1,12 @@
 <script lang="ts">
-	import { updateScoreX } from '$lib/utils';
 	import { t } from '$lib/i18n';
-	import type { ColorName, EventType, Event, LocationType } from '$lib/types/types';
+	import type { ColorName, EventType } from '$lib/types/types';
 	import { colors } from '$lib/types/dashboard/dashboard_types';
+	import { addScore, removeScore, updateScore } from '$lib/utils';
 
-	let scoreUpdate = $state({
-		color: 'Red' as ColorName,
-		category: 'Sports' as EventType,
-		score: 0
-	});
-	async function updateScore() {
-		if (scoreUpdate.score > 0) {
-			await updateScoreX(
-				scoreUpdate.color.toLowerCase(),
-				scoreUpdate.category.toLowerCase(),
-				scoreUpdate.score
-			);
-		}
-	}
+	let color: ColorName = $state('Red');
+	let category: EventType = $state('Sports');
+	let score = $state(0);
 </script>
 
 <div class="border-base-300 rounded-2xl border bg-[var(--menu-background)] p-6">
@@ -34,17 +23,13 @@
 	</h2>
 
 	<div class="border-base-300 rounded-lg border bg-[var(--menu-background)] p-4">
-		<h3 class="text-base-content mb-4 text-lg font-semibold">
-			{$t('score.update_scores')}
-		</h3>
-
 		<div class="space-y-4">
 			<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 				<div>
-					<label class="text-base-content/80 mb-2 block text-sm font-medium"
+					<label for="score-color" class="text-base-content/80 mb-2 block text-sm font-medium"
 						>{$t('score.color_team')}</label
 					>
-					<select bind:value={scoreUpdate.color} class="select select-bordered w-full">
+					<select id="score-color" bind:value={color} class="select select-bordered w-full">
 						{#each colors as color}
 							<option value={color.name}>{$t(`color_names.${color.name.toLowerCase()}`)}</option>
 						{/each}
@@ -52,10 +37,10 @@
 				</div>
 
 				<div>
-					<label class="text-base-content/80 mb-2 block text-sm font-medium"
+					<label for="score-category" class="text-base-content/80 mb-2 block text-sm font-medium"
 						>{$t('score.category')}</label
 					>
-					<select bind:value={scoreUpdate.category} class="select select-bordered w-full">
+					<select id="score-category" bind:value={category} class="select select-bordered w-full">
 						<option value="Sports">{$t('categories.sports')}</option>
 						<option value="Parades">{$t('categories.parades')}</option>
 						<option value="Cheering">{$t('categories.cheering')}</option>
@@ -64,24 +49,41 @@
 			</div>
 
 			<div>
-				<label class="text-base-content/80 mb-2 block text-sm font-medium"
+				<label for="score-input" class="text-base-content/80 mb-2 block text-sm font-medium"
 					>{$t('score.score')}</label
 				>
 				<input
+					id="score-input"
 					type="number"
-					bind:value={scoreUpdate.score}
+					bind:value={score}
 					min="0"
 					max="100"
 					class="input input-bordered w-full"
 				/>
 			</div>
 
-			<button
-				onclick={updateScore}
-				class="w-full rounded bg-yellow-600 px-4 py-2 font-medium text-white transition-colors hover:bg-yellow-700"
-			>
-				{$t('score.update_button')}
-			</button>
+			<div class="grid grid-cols-3 gap-2">
+				<button
+					onclick={async () => await addScore(color, category, score)}
+					class="w-full rounded bg-green-600 px-4 py-2 font-medium text-white transition-colors hover:bg-green-700"
+				>
+					{$t('score.add_button')}
+				</button>
+
+				<button
+					onclick={async () => await removeScore(color, category, score)}
+					class="w-full rounded bg-red-600 px-4 py-2 font-medium text-white transition-colors hover:bg-red-700"
+				>
+					{$t('score.remove_button')}
+				</button>
+
+				<button
+					onclick={async () => await updateScore(color, category, score)}
+					class="w-full rounded bg-yellow-600 px-4 py-2 font-medium text-white transition-colors hover:bg-yellow-700"
+				>
+					{$t('score.update_button')}
+				</button>
+			</div>
 		</div>
 	</div>
 </div>

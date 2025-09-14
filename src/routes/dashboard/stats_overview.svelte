@@ -1,23 +1,13 @@
 <script lang="ts">
-	import { updateScoreX } from '$lib/utils';
 	import { t } from '$lib/i18n';
-	import SportSchedule from './sport_schedule.svelte';
-	import MemberManagement from './member_management.svelte';
-	import ScoreManagement from './score_management.svelte';
-	import EventSchedule from './event_schedule.svelte';
-	import StatsOverview from './stats_overview.svelte';
+	const { overview } = $props();
 
-	import type { ColorName, EventType, Event, LocationType } from '$lib/types/types';
-	import { colors } from '$lib/types/dashboard/dashboard_types';
-
-	// ----- Data -----
-
-	let stats = $state({
-		totalMembers: colors.reduce((sum, color) => sum + color.count, 0),
-		upcomingEvents: 8,
-		completedEvents: 12,
-		activeCompetitions: 3
-	});
+	let totalMembers = $state(
+		(Object.values(overview) as number[]).reduce((total, value) => total + value, 0)
+	);
+	let upcomingEvents = $state(0);
+	let completedEvents = $state(0);
+	let activeCompetitions = $state(0);
 </script>
 
 <div class="mb-8 grid grid-cols-1 gap-6 md:grid-cols-4">
@@ -25,7 +15,7 @@
 		<div class="flex items-center justify-between">
 			<div>
 				<p class="text-sm font-medium text-blue-100">{$t('stats.total_members')}</p>
-				<p class="text-3xl font-bold">{stats.totalMembers}</p>
+				<p class="text-3xl font-bold">{totalMembers}</p>
 			</div>
 			<svg class="h-8 w-8 text-blue-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path
@@ -42,7 +32,7 @@
 		<div class="flex items-center justify-between">
 			<div>
 				<p class="text-sm font-medium text-green-100">{$t('stats.upcoming_events')}</p>
-				<p class="text-3xl font-bold">{stats.upcomingEvents}</p>
+				<p class="text-3xl font-bold">{upcomingEvents}</p>
 			</div>
 			<svg class="h-8 w-8 text-green-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path
@@ -59,7 +49,7 @@
 		<div class="flex items-center justify-between">
 			<div>
 				<p class="text-sm font-medium text-purple-100">{$t('stats.completed_events')}</p>
-				<p class="text-3xl font-bold">{stats.completedEvents}</p>
+				<p class="text-3xl font-bold">{completedEvents}</p>
 			</div>
 			<svg class="h-8 w-8 text-purple-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path
@@ -76,7 +66,7 @@
 		<div class="flex items-center justify-between">
 			<div>
 				<p class="text-sm font-medium text-orange-100">{$t('stats.active_competitions')}</p>
-				<p class="text-3xl font-bold">{stats.activeCompetitions}</p>
+				<p class="text-3xl font-bold">{activeCompetitions}</p>
 			</div>
 			<svg class="h-8 w-8 text-orange-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path

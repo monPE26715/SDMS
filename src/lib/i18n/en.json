@@ -7,7 +7,11 @@
 		"chat": "Chat",
 		"dashboard": "Admin Dashboard",
 		"member_management": "Member Management",
-		"download": "Download"
+		"download": "Download",
+		"overall_scoreboard": "Overall Scoreboard",
+		"sport_scoreboard": "Sport Scoreboard",
+		"event_calendar": "Event Calendar",
+		"sport_schedule": "Sport Schedule"
 	},
 
 	"actions": {
@@ -95,7 +99,9 @@
 		"color_team": "Color Team",
 		"category": "Category",
 		"score": "Score",
-		"update_button": "Update Score"
+		"update_button": "Update Score",
+		"add_button": "Add Score",
+		"remove_button": "Remove Score"
 	},
 
 	"schedule": {
@@ -178,12 +184,12 @@
 		"basketball": "Basketball",
 		"basketball_3x3": "Basketball 3x3",
 		"volleyball": "Volleyball",
-		"shareball": "Shareball",
+		"chairball": "Chairball",
 		"table_tennis": "Table Tennis",
 		"petanque": "Petanque",
 		"e-sport": "E-Sport",
 		"badminton": "Badminton",
-		"sepaktakraw": "Sepaktakraw",
+		"sepak_takraw": "Sepak Takraw",
 		"running_100m": "Running 100m",
 		"running_200m": "Running 200m",
 		"running_400m": "Running 400m",
