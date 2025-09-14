@@ -127,3 +127,7 @@ export const getMemberCount = async (team: string) => {
 	const query = await teams.listMemberships({ teamId: team });
 	return query.total;
 };
+
+export const Capitalize = (s: string) => {
+	return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+};
