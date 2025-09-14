@@ -6,9 +6,6 @@
 	import { colors,  } from '$lib/types/dashboard/dashboard_types';
 	import ScheduleCard, {  } from '../home/schedule_card.svelte';
 
-
-
-
 	let stats = $state({
 		totalMembers: colors.reduce((sum, color) => sum + color.count, 0),
 		upcomingEvents: 8,

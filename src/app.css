@@ -10,6 +10,7 @@
 /* ------------------ Theme Variables & Styles ------------------ */
 [data-theme='dark'] {
 	--color-base-100: oklch(0.2403 0.0178 270.57);
+	--color-base-300: #181922;
 	/* ----------------------- Gradient ---------------------------- */
 	--gradient-title: linear-gradient(90deg, oklch(0.6392 0.1725 277.03), oklch(0.6877 0.201 7.47));
 	--gradient-subtitle: linear-gradient(90deg, #25b3b4, #318bc7);

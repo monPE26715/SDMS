@@ -79,3 +79,19 @@ export const SPORTS: Record<string, string[] | Record<string, Category[]>> = {
 	Badminton: ['Junior', 'Senior', 'Female'],
 	Sepaktakraw: ['Junior', 'Senior'] // U15
 };
+
+// Thai months array
+export const thMonths = [
+		'ม.ค.',
+		'ก.พ.',
+		'มี.ค.',
+		'เม.ย.',
+		'พ.ค.',
+		'มิ.ย.',
+		'ก.ค.',
+		'ส.ค.',
+		'ก.ย.',
+		'ต.ค.',
+		'พ.ย.',
+		'ธ.ค.'
+	];

@@ -1,24 +1,9 @@
 <script lang="ts">
+	import { thMonths } from '$lib/types/types';
 	import type { PageProps } from './$types';
 	import ScheduleCard from './home/schedule_card.svelte';
 
 	const { data }: PageProps = $props();
-
-	// Thai months array
-	const thMonths = [
-		'ม.ค.',
-		'ก.พ.',
-		'มี.ค.',
-		'เม.ย.',
-		'พ.ค.',
-		'มิ.ย.',
-		'ก.ค.',
-		'ส.ค.',
-		'ก.ย.',
-		'ต.ค.',
-		'พ.ย.',
-		'ธ.ค.'
-	];
 
 	// Group matches by date (YYYY-MM-DD)
 	let grouped: Record<string, typeof data.matches> = {};
