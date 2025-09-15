@@ -25,18 +25,17 @@
 
 	// Props - can be passed from parent or set default
 	let category: 'inner_circles' = 'inner_circles';
-	let memberLimit = 11; // 1 head for each sport
 
-	// State - Sport heads (1 member limit each)
+	// State
 	let members: Member[] = [
-		{ id: '1', fullName: 'John Smith', studentId: 'STD001', class: '10A', classNumber: '15', type: 'senior', sport: 'football' },
-		{ id: '2', fullName: 'Emma Johnson', studentId: 'STD002', class: '10B', classNumber: '22', type: 'senior', sport: 'basketball' }
+		{ id: '1', fullName: 'John Smith', studentId: 'STD001', class: '10A', classNumber: '15', type: 'senior', sport: 'Football' },
+		{ id: '2', fullName: 'Emma Johnson', studentId: 'STD002', class: '10B', classNumber: '22', type: 'senior', sport: 'Basketball' }
 	];
 
 	let showAddForm = false;
 	let searchQuery = '';
 	let searchResults: SearchResult[] = [];
-	let selectedSport = 'football';
+	let currentSportToAdd = ''; // Track which sport we're adding to
 	let isSearching = false;
 
 	// Modal states
@@ -54,16 +53,33 @@
 
 	// Available sports
 	const availableSports = [
-		'football', 'basketball', 'basketball_3x3', 'volleyball', 'chairball', 
-		'table_tennis', 'petanque', 'e_sport', 'badminton', 'sepak_takraw', 'running'
+		'Football', 'Basketball', 'Basketball 3x3', 'Volleyball', 'Chairball', 
+		'Table Tennis', 'Petanque', 'E-Sport', 'Badminton', 'Sepak Takraw', 'Running'
 	];
 
-	// Computed
-	$: isLimitReached = members.length >= memberLimit;
-	$: filteredMembers = members.filter(m => selectedSport === 'all' || m.sport === selectedSport);
-	$: sportHasMember = (sport: string) => members.some(m => m.sport === sport);
+	// Sport name to translation key mapping
+	function getSportTranslationKey(sport: string): string {
+		const mapping: Record<string, string> = {
+			'Football': 'schedule.football',
+			'Basketball': 'schedule.basketball',
+			'Basketball 3x3': 'schedule.basketball_3x3',
+			'Volleyball': 'schedule.volleyball',
+			'Chairball': 'schedule.chairball',
+			'Table Tennis': 'schedule.table_tennis',
+			'Petanque': 'schedule.petanque',
+			'E-Sport': 'schedule.e_sport',
+			'Badminton': 'schedule.badminton',
+			'Sepak Takraw': 'schedule.sepak_takraw',
+			'Running': 'schedule.running'
+		};
+		return mapping[sport] || sport;
+	}
 
 	// Functions
+	function getMemberBySport(sport: string): Member | null {
+		return members.find(m => m.sport === sport) || null;
+	}
+
 	function searchMembers() {
 		if (!searchQuery.trim()) {
 			searchResults = [];
@@ -90,7 +106,10 @@
 	}
 
 	function addMemberFromSearch(searchResult: SearchResult, sport: string) {
-		if (members.length < memberLimit && !searchResult.isAlreadyMember && !sportHasMember(sport)) {
+		if (!searchResult.isAlreadyMember) {
+			// Remove any existing member for this sport first
+			members = members.filter(m => m.sport !== sport);
+			
 			const newMember: Member = {
 				id: searchResult.id,
 				fullName: searchResult.fullName,
@@ -106,6 +125,11 @@
 			searchResults = searchResults.map(result => 
 				result.id === searchResult.id ? { ...result, isAlreadyMember: true } : result
 			);
+			
+			// Close the add form
+			showAddForm = false;
+			searchQuery = '';
+			searchResults = [];
 		}
 	}
 
@@ -129,20 +153,24 @@
 		}
 	}
 
-	function toggleAddForm() {
-		if (!isLimitReached) {
-			showAddForm = !showAddForm;
-			if (!showAddForm) {
-				searchQuery = '';
-				searchResults = [];
-			}
-		}
+	function startAddingMember(sport: string) {
+		currentSportToAdd = sport;
+		showAddForm = true;
+		searchQuery = '';
+		searchResults = [];
+	}
+
+	function cancelAddForm() {
+		showAddForm = false;
+		currentSportToAdd = '';
+		searchQuery = '';
+		searchResults = [];
 	}
 
 	// Reactive search
-	$: if (searchQuery) {
+	$: if (searchQuery && showAddForm) {
 		searchMembers();
-	} else {
+	} else if (!showAddForm) {
 		searchResults = [];
 	}
 </script>
@@ -154,79 +182,36 @@
 			<div class="mx-auto max-w-6xl">
 				<div class="text-center">
 					<h1 class="text-2xl sm:text-3xl font-bold mb-2">
-						Sport Heads
+						{$t('member.categories.inner_circles')} - {$t('member.positions.sport_head')}
 					</h1>
-					<p class="opacity-90 text-sm sm:text-base">
-						Select sport leaders (1 per sport)
-					</p>
 				</div>
 			</div>
 		</div>
 
 		<div class="mx-auto max-w-6xl">
-			<!-- Controls Card -->
-			<div class="card bg-base-100 mb-4 shadow-lg">
-				<div class="card-body p-4 sm:p-6">
-					<div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-						<div class="flex flex-col sm:flex-row sm:items-center gap-3">
-							<!-- Sport Filter -->
-							<div class="form-control">
-								<label class="label" for="sport-select">
-									<span class="label-text text-xs font-medium">{$t('member.sport_label')}</span>
-								</label>
-								<select id="sport-select" class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedSport}>
-									<option value="all">All Sports</option>
-									{#each availableSports as sport}
-										<option value={sport}>{$t(`sports.${sport}`)}</option>
-									{/each}
-								</select>
-							</div>
-							
-							<!-- Member Count Info -->
-							<div class="flex flex-col sm:pl-4 sm:border-l sm:border-base-300">
-								<div class="text-sm opacity-70 mb-1">{$t('member.member_count')}</div>
-								<div class="font-medium">
-									{filteredMembers.length} / {members.length} ({$t('member.member_limit')}: {memberLimit})
-								</div>
-							</div>
-						</div>
-						
-						<button 
-							class="btn btn-primary btn-sm sm:btn-md" 
-							class:btn-disabled={isLimitReached}
-							on:click={toggleAddForm}
-						>
-							{showAddForm ? $t('member.cancel') : $t('member.add_member')}
-						</button>
-					</div>
-					
-					{#if isLimitReached}
-						<div class="alert alert-warning mt-4">
-							<svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-4 w-4" fill="none" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.728-.833-2.498 0L3.316 16.5c-.77.833.192 2.5 1.732 2.5z" />
-							</svg>
-							<span class="text-sm">{$t('member.limit_reached')}</span>
-						</div>
-					{/if}
-				</div>
-			</div>
-
-			<!-- Search and Add Form -->
-			{#if showAddForm && !isLimitReached}
+			<!-- Search and Add Form Modal -->
+			{#if showAddForm}
 				<div class="card bg-base-100 mb-4 shadow-lg" transition:slide={{ duration: 300 }}>
 					<div class="card-body p-4 sm:p-6">
-						<h3 class="mb-4 font-semibold text-lg">{$t('member.add_new_member')}</h3>
-						
+						<div class="flex justify-between items-center mb-4">
+							<h3 class="font-semibold text-lg">{$t('member.add_member')} for {$t(getSportTranslationKey(currentSportToAdd))}</h3>
+							<button class="btn btn-sm btn-ghost" on:click={cancelAddForm}>
+								<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+								</svg>
+							</button>
+						</div>
+
 						<!-- Search Input -->
 						<div class="form-control mb-4">
 							<label class="label" for="search-input">
-								<span class="label-text text-sm">{$t('member.search_member')}</span>
+								<span class="label-text text-sm">Search Member</span>
 							</label>
 							<div class="relative">
 								<input
 									id="search-input"
 									type="text"
-									placeholder={$t('member.search_placeholder')}
+									placeholder="{$t('member.search_placeholder')}"
 									class="input input-bordered w-full pr-12"
 									bind:value={searchQuery}
 								/>
@@ -245,162 +230,126 @@
 						<!-- Search Results -->
 						{#if searchResults.length > 0}
 							<div class="mb-4">
-								<h4 class="text-sm font-medium mb-2 opacity-70">{$t('member.search_results')} ({searchResults.length})</h4>
+								<h4 class="text-sm font-medium mb-2 opacity-70">Search Results ({searchResults.length})</h4>
 								<div class="max-h-60 overflow-y-auto space-y-2 border rounded-lg p-2">
 									{#each searchResults as result}
 										<div class="flex items-center justify-between p-3 bg-base-50 rounded-lg hover:bg-base-100 transition-colors">
 											<div class="flex-1">
 												<div class="font-medium text-sm">{result.fullName}</div>
 												<div class="text-xs opacity-70 mt-1">
-													ID: {result.studentId} • {$t('member.class')}: {result.class} • #{result.classNumber} • {$t(`sport_types.${result.type}`)}
+													ID: {result.studentId} • Class: {result.class} • #{result.classNumber}
 												</div>
 											</div>
-											<div class="flex items-center gap-2">
-												<!-- Sport Selection Dropdown -->
-												<select class="select select-bordered select-xs" on:change={(e) => result.sport = e.target.value}>
-													<option value="">Select Sport</option>
-													{#each availableSports as sport}
-														<option value={sport} disabled={sportHasMember(sport)}>{$t(`sports.${sport}`)}{sportHasMember(sport) ? ' (Full)' : ''}</option>
-													{/each}
-												</select>
-												<button 
-													class="btn btn-success btn-xs"
-													class:btn-disabled={result.isAlreadyMember || members.length >= memberLimit || !result.sport || sportHasMember(result.sport)}
-													on:click={() => addMemberFromSearch(result, result.sport || 'football')}
-												>
-													{result.isAlreadyMember ? 'Added' : $t('member.add_member')}
-												</button>
-											</div>
+											<button 
+												class="btn btn-success btn-xs"
+												class:btn-disabled={result.isAlreadyMember}
+												on:click={() => addMemberFromSearch(result, currentSportToAdd)}
+											>
+												{result.isAlreadyMember ? $t('member.already_added') : $t('member.add_member')}
+											</button>
 										</div>
 									{/each}
 								</div>
 							</div>
 						{:else if searchQuery && !isSearching}
 							<div class="text-center py-6 text-sm opacity-60">
-								{$t('member.no_search_results')}
+								No members found matching your search.
 							</div>
 						{/if}
 					</div>
 				</div>
 			{/if}
 
-			<!-- Members List -->
-			<div class="card bg-base-100 shadow-lg">
-				<div class="card-body p-4 sm:p-6">
-					<div class="mb-4 flex items-center justify-between">
-						<h3 class="font-semibold text-lg">
-							{selectedSport === 'all' 
-								? `Sport Heads (${filteredMembers.length})` 
-								: `${$t(`sports.${selectedSport}`)} Head (${filteredMembers.length})`
-							}
-						</h3>
-					</div>
-
-					{#if filteredMembers.length === 0}
-						<div class="py-12 text-center">
-							<div class="mx-auto mb-4 h-16 w-16 rounded-full bg-base-200 flex items-center justify-center">
-								<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-								</svg>
-							</div>
-							<p class="text-base-content/60 text-sm sm:text-base">
-								No sport heads assigned yet.
-							</p>
-						</div>
-					{:else}
-						<div class="w-full">
-							<!-- Mobile Cards View (hidden on tablet/desktop) -->
-							<div class="block sm:hidden space-y-3">
-								{#each filteredMembers as member (member.id)}
-									<div class="bg-gradient-to-r from-base-100 to-base-50 border border-base-300 rounded-lg p-3 shadow-sm hover:shadow-md transition-all duration-200" transition:slide={{ duration: 300 }}>
-										<div class="space-y-3">
-											<!-- Header with name and badges -->
-											<div class="flex items-start justify-between gap-2">
-												<div class="flex-1">
-													<h4 class="font-bold text-base text-base-content leading-tight">{member.fullName}</h4>
-													<p class="text-sm text-base-content/70 font-medium mt-0.5">ID: {member.studentId}</p>
-												</div>
-												<div class="flex-shrink-0 flex flex-col gap-1">
-													<div class="badge badge-outline badge-sm font-medium">{$t(`sport_types.${member.type}`)}</div>
-													<div class="badge badge-primary badge-sm font-medium">{$t(`sports.${member.sport}`)}</div>
-													<div class="badge badge-secondary badge-sm font-medium">{$t(`member.positions.sport_head`)}</div>
-												</div>
-											</div>
-											
-											<!-- Info section -->
-											<div class="bg-base-200/50 rounded-lg p-3">
-												<div class="flex justify-between items-center">
-													<div class="flex-1">
-														<p class="text-xs text-base-content/60 font-medium mb-0.5">{$t('member.class')}</p>
-														<p class="font-bold text-lg text-base-content">{member.class}</p>
-													</div>
-													<div class="text-center px-3">
-														<p class="text-xs text-base-content/60 font-medium mb-0.5">{$t('member.class_number')}</p>
-														<p class="font-bold text-lg text-base-content">#{member.classNumber}</p>
-													</div>
-												</div>
-											</div>
-											
-											<!-- Action button -->
-											<div class="flex justify-end">
-												<button class="btn btn-error btn-sm hover:btn-outline transition-all duration-200 px-4" on:click={() => confirmRemoveMember(member)}>
-													<svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-													</svg>
-													{$t('member.remove')}
-												</button>
-											</div>
-										</div>
-									</div>
-								{/each}
+			<!-- Sports Sections -->
+			<div class="space-y-4">
+				{#each availableSports as sport}
+					{@const member = getMemberBySport(sport)}
+					<div class="card bg-base-100 shadow-lg">
+						<div class="card-body p-4 sm:p-6">
+							<div class="mb-4 flex items-center justify-between">
+								<h3 class="font-semibold text-lg">{$t(getSportTranslationKey(sport))}</h3>
 							</div>
 
-							<!-- Table View (hidden on mobile, visible on tablet/desktop) -->
-							<div class="hidden sm:block">
-								<div class="overflow-x-auto">
-									<table class="table table-sm w-full">
-										<thead>
-											<tr class="border-base-300">
-												<th class="text-xs font-semibold">{$t('member.full_name')}</th>
-												<th class="text-xs font-semibold">{$t('member.student_id')}</th>
-												<th class="text-xs font-semibold">{$t('member.class')}</th>
-												<th class="text-xs font-semibold">{$t('member.class_number')}</th>
-												<th class="text-xs font-semibold">{$t('member.sport_label')}</th>
-												<th class="text-xs font-semibold">{$t('member.position_label')}</th>
-												<th class="text-xs font-semibold">{$t('member.type_label')}</th>
-												<th class="text-xs font-semibold w-24">{$t('member.actions')}</th>
-											</tr>
-										</thead>
-										<tbody>
-											{#each filteredMembers as member (member.id)}
-												<tr class="hover:bg-base-200/50 border-base-300" transition:slide={{ duration: 300 }}>
+							{#if member}
+								<!-- Desktop Table View -->
+								<div class="hidden sm:block">
+									<div class="overflow-x-auto">
+										<table class="table table-sm w-full">
+											<thead>
+												<tr class="border-base-300">
+													<th class="text-xs font-semibold">{$t('member.full_name')}</th>
+													<th class="text-xs font-semibold">{$t('member.id_label')}</th>
+													<th class="text-xs font-semibold">{$t('member.class')}</th>
+													<th class="text-xs font-semibold">{$t('member.class_number')}</th>
+													<th class="text-xs font-semibold w-24">{$t('member.actions')}</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr class="hover:bg-base-200/50 border-base-300">
 													<td class="font-medium text-sm py-3">{member.fullName}</td>
 													<td class="text-sm py-3">{member.studentId}</td>
 													<td class="text-sm py-3">{member.class}</td>
 													<td class="text-sm py-3">#{member.classNumber}</td>
-													<td class="py-3">
-														<div class="badge badge-primary badge-xs">{$t(`sports.${member.sport}`)}</div>
-													</td>
-													<td class="py-3">
-														<div class="badge badge-secondary badge-xs">{$t(`member.positions.sport_head`)}</div>
-													</td>
-													<td class="py-3">
-														<div class="badge badge-outline badge-xs">{$t(`sport_types.${member.type}`)}</div>
-													</td>
 													<td class="py-3">
 														<button class="btn btn-error btn-xs" on:click={() => confirmRemoveMember(member)}>
 															{$t('member.remove')}
 														</button>
 													</td>
 												</tr>
-											{/each}
-										</tbody>
-									</table>
+											</tbody>
+										</table>
+									</div>
 								</div>
-							</div>
+
+								<!-- Mobile Card View -->
+								<div class="block sm:hidden">
+									<div class="bg-gradient-to-r from-base-100 to-base-50 border border-base-300 rounded-lg p-3 shadow-sm">
+										<div class="space-y-3">
+											<div class="flex items-start justify-between gap-2">
+												<div class="flex-1">
+													<h4 class="font-bold text-base text-base-content leading-tight">{member.fullName}</h4>
+													<p class="text-sm text-base-content/70 font-medium mt-0.5">ID: {member.studentId}</p>
+												</div>
+											</div>
+											
+											<div class="bg-base-200/50 rounded-lg p-3">
+												<div class="flex justify-between items-center">
+													<div class="flex-1">
+														<p class="text-xs text-base-content/60 font-medium mb-0.5">Class</p>
+														<p class="font-bold text-lg text-base-content">{member.class}</p>
+													</div>
+													<div class="text-center px-3">
+														<p class="text-xs text-base-content/60 font-medium mb-0.5">CN</p>
+														<p class="font-bold text-lg text-base-content">#{member.classNumber}</p>
+													</div>
+												</div>
+											</div>
+											
+											<div class="flex justify-end">
+												<button class="btn btn-error btn-sm" on:click={() => confirmRemoveMember(member)}>
+													{$t('member.remove')}
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
+							{:else}
+								<!-- Empty state with Add button -->
+								<div class="py-8 text-center">
+									<div class="mb-4">
+										<svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+										</svg>
+									</div>
+									<p class="text-base-content/60 text-sm mb-4">{$t('member.no_members_yet')}</p>
+									<button class="btn btn-primary btn-sm" on:click={() => startAddingMember(sport)}>
+										{$t('member.add_member')}
+									</button>
+								</div>
+							{/if}
 						</div>
-					{/if}
-				</div>
+					</div>
+				{/each}
 			</div>
 		</div>
 	</div>
@@ -418,7 +367,7 @@
 				<div class="bg-base-200 rounded-lg p-3 mb-4">
 					<div class="font-medium">{memberToRemove.fullName}</div>
 					<div class="text-sm opacity-70">
-						ID: {memberToRemove.studentId} • {$t('member.class')}: {memberToRemove.class} • #{memberToRemove.classNumber} • {$t(`sports.${memberToRemove.sport}`)} Head • {$t(`sport_types.${memberToRemove.type}`)}
+						{$t('member.id_label')}: {memberToRemove.studentId} • {$t('member.class')}: {memberToRemove.class} • #{memberToRemove.classNumber} • {$t('member.sport_label')}: {$t(getSportTranslationKey(memberToRemove.sport))}
 					</div>
 				</div>
 			{/if}
@@ -427,7 +376,7 @@
 					{$t('member.cancel')}
 				</button>
 				<button class="btn btn-error" on:click={removeMember}>
-					{$t('member.confirm')}
+					{$t('member.remove')}
 				</button>
 			</div>
 		</div>

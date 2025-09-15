@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { t } from '$lib/i18n';
 	import { thMonths } from '$lib/types/types';
+	import ScheduleOverviewCard from '$cmp/ScheduleOverviewCard.svelte';
 
 	interface Props {
 		schedule_data: any;
@@ -54,6 +55,14 @@
 		{$t('colors.overview_title')}
 	</h2>
 	<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-		
+		{#each matches_data as { date, team1, team2, sport_type, is_ended, is_started }}
+							<ScheduleOverviewCard
+								{sport_type}
+								{team1}
+								{team2}
+								time={getTime(date)}
+								card_status={is_ended ? 'end' : is_started ? 'started' : 'not_started'}
+							/>
+		{/each}
 	</div>
 </div>

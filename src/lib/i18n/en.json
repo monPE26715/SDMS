@@ -438,6 +438,16 @@
 
 	"member": {
 		"title": "Team Members",
+		"categories": {
+			"sports": "Sports",
+			"standcheers": "Stand Cheers", 
+			"parades": "Parades",
+			"hospitality": "Hospitality",
+			"cheerleader": "Cheerleader",
+			"all_sports": "All Sports",
+			"inner_circles": "Inner Circles",
+			"staff": "Staff"
+		},
 		"category": {
 			"sports": "Sports",
 			"standcheers": "Standcheers", 
@@ -483,6 +493,7 @@
 		"actions": "Actions",
 		"remove": "Remove",
 		"no_members": "No members yet. Add your first member!",
+		"no_members_found": "No members found matching the selected filters.",
 		"no_search_results": "No members found matching your search.",
 		"member_count": "Members",
 		"member_limit": "Member Limit",

@@ -438,11 +438,21 @@
 
 	"member": {
 		"title": "สมาชิกทีม",
+		"categories": {
+			"sports": "กีฬา",
+			"standcheers": "แสตนด์เชียร์",
+			"parades": "ขบวนพาเหรด",
+			"hospitality": "ปฏิคม",
+			"cheerleader": "เชียร์ลีดเดอร์",
+			"all_sports": "กีฬาทั้งหมด",
+			"inner_circles": "วงในผู้นำ",
+			"staff": "เจ้าหน้าที่"
+		},
 		"category": {
 			"sports": "กีฬา",
 			"standcheers": "แสตนด์เชียร์",
 			"parades": "ขบวนพาเหรด",
-			"hospitality": "ต้อนรับ",
+			"hospitality": "ปฏิคม",
 			"all_sports": "กีฬาทั้งหมด",
 			"inner_circles": "วงในผู้นำ",
 			"staff": "เจ้าหน้าที่"
@@ -483,6 +493,7 @@
 		"actions": "การดำเนินการ",
 		"remove": "ลบ",
 		"no_members": "ยังไม่มีสมาชิก เพิ่มสมาชิกคนแรกของคุณ!",
+		"no_members_found": "ไม่พบสมาชิกที่ตรงกับตัวกรองที่เลือก",
 		"no_search_results": "ไม่พบสมาชิกที่ตรงกับการค้นหา",
 		"member_count": "สมาชิก",
 		"member_limit": "จำนวนสมาชิกสูงสุด",

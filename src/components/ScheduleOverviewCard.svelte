@@ -1,8 +1,19 @@
 <script lang="ts">
   import { sportIconData } from '$lib/icon/sport_icon';
+  import type { SportName, LocationType, ColorName } from '$lib/types/types';
 
-  export let notePressed: (note: string) => void;
-  export let noteReleased: () => void;
+
+  interface Props {
+		id: String,
+		name: SportName,
+		type: '',
+		date: '',
+		startTime: '',
+		location: LocationType,
+		Team1: ColorName,
+		Team2: ColorName
+	}
+	let { id, name, type, date, startTime, location, Team1, Team2 }: Props = $props();
 </script>
 
 
@@ -12,6 +23,7 @@
 		type="button"
 		class="bg-amber- textarea-xs absolute -top-2 -right-2 aspect-square w-[8%] rounded-full bg-[var(--dashboard-delete-schedule-btn)] hover:text-red-700"
 		aria-label="Delete"
+		onclick={() => console.log(id)}
 	>
 		X
 	</button>
