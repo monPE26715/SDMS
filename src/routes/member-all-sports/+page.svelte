@@ -41,7 +41,7 @@
 	let searchQuery = '';
 	let searchResults: SearchResult[] = [];
 	let selectedType = 'junior';
-	let selectedSport = 'all';
+	let selectedSport = 'football';
 	let isSearching = false;
 
 	// Modal states

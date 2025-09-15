@@ -206,9 +206,6 @@
 		"middle_grade": "ม.3-4",
 		"senior_grade": "ม.5-6",
 		"female": "หญิง",
-		"u14": "ม.1-2",
-		"u16": "ม.3-4",
-		"u18": "ม.5-6",
 		"all": "ทั้งหมด",
 		"junior_to_senior": "ม.1-6",
 		"duo_junior": "คู่ ม.ต้น",
@@ -217,7 +214,7 @@
 		"triple_senior": "กลุ่ม ม.ปลาย",
 		"duo_female": "คู่หญิง",
 		"triple_female": "กลุ่ม หญิง",
-		"mix": "ผสม"
+		"mix": "ม.ปลาย ผสม"
 	},
 
 	"color_names": {

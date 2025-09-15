@@ -206,9 +206,6 @@
 		"middle_grade": "M.3-4",
 		"senior_grade": "M.5-6",
 		"female": "Female",
-		"u14": "U14",
-		"u16": "U16",
-		"u18": "U18",
 		"all": "All",
 		"junior_to_senior": "M.1-6",
 		"duo_junior": "Duo Junior",
@@ -217,7 +214,7 @@
 		"triple_senior": "Triple Senior",
 		"duo_female": "Duo Female",
 		"triple_female": "Triple Female",
-		"mix": "Mix"
+		"mix": "Senior Mix"
 	},
 
 	"color_names": {
