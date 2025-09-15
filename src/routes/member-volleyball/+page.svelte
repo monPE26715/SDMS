@@ -41,7 +41,7 @@
 	let showAddForm = false;
 	let searchQuery = '';
 	let searchResults: SearchResult[] = [];
-	let selectedType = 'junior';
+	let selectedType = 'all';
 	let isSearching = false;
 
 	// Modal states
@@ -58,12 +58,12 @@
 	];
 
 	// Get available sport types for volleyball
-	const sportTypes = ['junior', 'senior', 'female'];
+	const sportTypes = ['all', 'junior', 'senior', 'female'];
 
 	// Computed
-	$: currentTypeMembers = members.filter(m => m.type === selectedType);
-	$: currentTypeLimit = memberLimits[selectedType as keyof typeof memberLimits];
-	$: isLimitReached = currentTypeMembers.length >= currentTypeLimit;
+	$: currentTypeMembers = selectedType === 'all' ? members : members.filter(m => m.type === selectedType);
+	$: currentTypeLimit = selectedType === 'all' ? totalLimit : memberLimits[selectedType as keyof typeof memberLimits];
+	$: isLimitReached = selectedType === 'all' ? false : currentTypeMembers.length >= currentTypeLimit;
 	$: totalMembers = members.length;
 	$: totalLimit = memberLimits.junior + memberLimits.senior + memberLimits.female;
 
@@ -163,7 +163,7 @@
 						{$t(`sports.${category}`)} {$t('member.title')}
 					</h1>
 					<p class="opacity-90 text-sm sm:text-base">
-						Junior: {memberLimits.junior} | Senior: {memberLimits.senior} | Female: {memberLimits.female}
+						{$t('sport_types.junior')}: {memberLimits.junior} | {$t('sport_types.senior')}: {memberLimits.senior} | {$t('sport_types.female')}: {memberLimits.female}
 					</p>
 				</div>
 			</div>
@@ -198,7 +198,7 @@
 						
 						<button 
 							class="btn btn-primary btn-sm sm:btn-md" 
-							class:btn-disabled={isLimitReached}
+							class:btn-disabled={isLimitReached || selectedType === 'all'}
 							on:click={toggleAddForm}
 						>
 							{showAddForm ? $t('member.cancel') : $t('member.add_member')}
@@ -287,11 +287,67 @@
 				<div class="card-body p-4 sm:p-6">
 					<div class="mb-4 flex items-center justify-between">
 						<h3 class="font-semibold text-lg">
-							{$t(`sports.volleyball`)} - {$t(`sport_types.${selectedType}`)} ({currentTypeMembers.length}/{currentTypeLimit})
+							{#if selectedType === 'all'}
+								{$t('member.summary')}
+							{:else}
+								{$t(`sport_types.${selectedType}`)} ({currentTypeMembers.length}/{currentTypeLimit})
+							{/if}
 						</h3>
 					</div>
 
-					{#if currentTypeMembers.length === 0}
+					{#if selectedType === 'all'}
+						<!-- Summary View for All Types -->
+						<div class="grid gap-4 md:grid-cols-2">
+							{#each ['junior', 'senior'] as type}
+								{@const typeMembers = members.filter(m => m.type === type)}
+								{@const typeLimit = memberLimits[type]}
+								{@const percentage = (typeMembers.length / typeLimit) * 100}
+								{@const isNearLimit = percentage >= 80}
+								{@const isAtLimit = typeMembers.length >= typeLimit}
+								
+								<div class="card bg-gradient-to-br from-base-100 to-base-200 border-2" 
+									 class:border-success={!isNearLimit} 
+									 class:border-warning={isNearLimit && !isAtLimit} 
+									 class:border-error={isAtLimit}>
+									<div class="card-body p-6">
+										<div class="flex items-center justify-between mb-4">
+											<h4 class="text-lg font-bold">{$t(`sport_types.${type}`)}</h4>
+											<div class="badge" 
+												 class:badge-success={!isNearLimit} 
+												 class:badge-warning={isNearLimit && !isAtLimit} 
+												 class:badge-error={isAtLimit}>
+												{typeMembers.length}/{typeLimit}
+											</div>
+										</div>
+										
+										<div class="mb-4">
+											<div class="flex justify-between text-sm mb-1">
+												<span>{$t('member.members')}</span>
+												<span>{percentage.toFixed(0)}%</span>
+											</div>
+											<progress class="progress w-full" 
+													  class:progress-success={!isNearLimit}
+													  class:progress-warning={isNearLimit && !isAtLimit}
+													  class:progress-error={isAtLimit}
+													  value={typeMembers.length} 
+													  max={typeLimit}></progress>
+										</div>
+										
+										{#if typeMembers.length > 0}
+											<div class="text-sm text-base-content/70">
+												<div class="flex justify-between">
+													<span>{$t('member.available_slots')}:</span>
+													<span class="font-medium">{typeLimit - typeMembers.length}</span>
+												</div>
+											</div>
+										{:else}
+											<p class="text-sm text-base-content/70">{$t('member.no_members_yet')}</p>
+										{/if}
+									</div>
+								</div>
+							{/each}
+						</div>
+					{:else if currentTypeMembers.length === 0}
 						<div class="py-12 text-center">
 							<div class="mx-auto mb-4 h-16 w-16 rounded-full bg-base-200 flex items-center justify-center">
 								<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -299,7 +355,7 @@
 								</svg>
 							</div>
 							<p class="text-base-content/60 text-sm sm:text-base">
-								No {$t(`sport_types.${selectedType}`).toLowerCase()} volleyball members yet.
+								{$t('member.no_members_yet')}
 							</p>
 						</div>
 					{:else}

@@ -180,16 +180,18 @@
 	},
 
 	"sports": {
+		"all": "All Sports",
 		"football": "Football",
 		"basketball": "Basketball",
 		"basketball_3x3": "Basketball 3x3",
 		"volleyball": "Volleyball",
-		"chairball": "Chairball",
+		"shareball": "Shareball",
 		"table_tennis": "Table Tennis",
 		"petanque": "Petanque",
-		"e-sport": "E-Sport",
+		"e_sport": "E-Sport",
 		"badminton": "Badminton",
 		"sepak_takraw": "Sepak Takraw",
+		"running": "Running",
 		"running_100m": "Running 100m",
 		"running_200m": "Running 200m",
 		"running_400m": "Running 400m",
@@ -214,7 +216,9 @@
 		"triple_senior": "Triple Senior",
 		"duo_female": "Duo Female",
 		"triple_female": "Triple Female",
-		"mix": "Senior Mix"
+		"mix": "Senior Mix",
+		"m1_6": "M.1-6",
+		"events": "Events"
 	},
 
 	"color_names": {
@@ -473,6 +477,15 @@
 		"confirm_remove": "Remove Member",
 		"confirm_remove_message": "Are you sure you want to remove this member? This action cannot be undone.",
 		"confirm": "Confirm",
-		"search_results": "Search Results"
+		"search_results": "Search Results",
+		"all_sports_summary": "All Sports Summary",
+		"all": "All",
+		"total": "Total",
+		"spots_remaining": "spots remaining",
+		"summary": "Summary",
+		"available_slots": "Available slots",
+		"no_members_yet": "No members yet",
+		"members": "Members",
+		"running_warning": "⚠️ IMPORTANT: Each person cannot participate in more than 2 types of running events!"
 	}
 }

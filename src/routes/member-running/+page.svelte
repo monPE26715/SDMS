@@ -240,7 +240,7 @@
 			<div class="mx-auto max-w-6xl">
 				<div class="text-center">
 					<h1 class="text-2xl sm:text-3xl font-bold mb-2">
-						Running {$t('member.title')}
+						{$t('sports.running')} {$t('member.title')}
 					</h1>
 					<p class="opacity-90 text-sm sm:text-base">
 						Track and Field Events
@@ -255,7 +255,7 @@
 				<svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
 				</svg>
-				<span class="font-bold text-white">⚠️ IMPORTANT: Each person cannot participate in more than 2 types of running events!</span>
+				<span class="font-bold text-white">{$t('member.running_warning')}</span>
 			</div>
 		</div>
 
@@ -522,7 +522,7 @@
 				<div class="bg-base-200 rounded-lg p-3 mb-4">
 					<div class="font-medium">{memberToRemove.fullName}</div>
 					<div class="text-sm opacity-70">
-						ID: {memberToRemove.studentId} • {$t('member.class')}: {memberToRemove.class} • #{memberToRemove.classNumber} • Running • {getTypeDisplayName(memberToRemove.type)} • {getEventDisplayName(memberToRemove.event)}
+						ID: {memberToRemove.studentId} • {$t('member.class')}: {memberToRemove.class} • #{memberToRemove.classNumber} • {$t('sports.running')} • {getTypeDisplayName(memberToRemove.type)} • {getEventDisplayName(memberToRemove.event)}
 					</div>
 				</div>
 			{/if}

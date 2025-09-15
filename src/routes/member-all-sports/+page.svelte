@@ -26,7 +26,21 @@
 
 	// Props - can be passed from parent or set default
 	let category: 'all_sports' = 'all_sports';
-	let memberLimit = 50; // Higher limit for all sports combined
+
+	// Sport limits configuration
+	const sportLimits: Record<string, Record<string, number>> = {
+		'football': { 'junior': 20, 'senior': 20 },
+		'basketball': { 'junior': 12, 'senior': 12 },
+		'basketball_3x3': { 'm1_6': 5, 'female': 5 },
+		'volleyball': { 'junior': 14, 'senior': 14, 'female': 14 },
+		'shareball': { 'female': 12 },
+		'table_tennis': { 'junior': 8, 'senior': 8 },
+		'petanque': { 'junior': 6, 'senior': 6 },
+		'e_sport': { 'junior': 7, 'mix': 7 },
+		'badminton': { 'junior': 12, 'senior': 12 },
+		'sepak_takraw': { 'junior': 6, 'senior': 6 },
+		'running': { 'events': 100 } // Special case - event-based limit
+	};
 
 	// State
 	let members: Member[] = [
@@ -34,14 +48,17 @@
 		{ id: '2', fullName: 'Emma Johnson', studentId: 'STD002', class: '10B', classNumber: '22', type: 'senior', sport: 'basketball' },
 		{ id: '3', fullName: 'Michael Davis', studentId: 'STD003', class: '10A', classNumber: '08', type: 'junior', sport: 'volleyball' },
 		{ id: '4', fullName: 'Sarah Wilson', studentId: 'STD004', class: '11A', classNumber: '31', type: 'senior', sport: 'football' },
-		{ id: '5', fullName: 'David Brown', studentId: 'STD005', class: '11B', classNumber: '12', type: 'junior', sport: 'basketball' }
+		{ id: '5', fullName: 'David Brown', studentId: 'STD005', class: '11B', classNumber: '12', type: 'junior', sport: 'basketball' },
+		{ id: '6', fullName: 'Lisa Chen', studentId: 'STD006', class: '10C', classNumber: '09', type: 'female', sport: 'volleyball' },
+		{ id: '7', fullName: 'Mark Johnson', studentId: 'STD007', class: '11A', classNumber: '25', type: 'mix', sport: 'e_sport' },
+		{ id: '8', fullName: 'Anna Williams', studentId: 'STD008', class: '12B', classNumber: '18', type: 'female', sport: 'shareball' }
 	];
 
 	let showAddForm = false;
 	let searchQuery = '';
 	let searchResults: SearchResult[] = [];
-	let selectedType = 'junior';
-	let selectedSport = 'football';
+	let selectedType = 'all';
+	let selectedSport = 'all';
 	let isSearching = false;
 
 	// Modal states
@@ -59,20 +76,67 @@
 
 	// Available sports
 	const availableSports = [
-		'football', 'basketball', 'basketball_3x3', 'volleyball', 'chairball', 
+		'all', 'football', 'basketball', 'basketball_3x3', 'volleyball', 'shareball', 
 		'table_tennis', 'petanque', 'e_sport', 'badminton', 'sepak_takraw', 'running'
 	];
 
+	// Get available types for current sport
+	function getAvailableTypes(sport: string): string[] {
+		if (sport === 'all') {
+			return ['all', 'junior', 'senior', 'female', 'mix', 'm1_6'];
+		}
+		if (sport === 'basketball_3x3') {
+			return ['m1_6', 'female'];
+		}
+		if (sport === 'volleyball') {
+			return ['junior', 'senior', 'female'];
+		}
+		if (sport === 'shareball') {
+			return ['female'];
+		}
+		if (sport === 'e_sport') {
+			return ['junior', 'mix'];
+		}
+		if (sport === 'running') {
+			return ['events'];
+		}
+		// Default for most sports
+		return ['junior', 'senior'];
+	}
+
+	// Get current member limit based on selected sport and type
+	function getCurrentLimit(): number {
+		if (selectedSport === 'all') {
+			return 500; // High limit for all sports view
+		}
+		
+		const limits = sportLimits[selectedSport];
+		if (!limits) return 50;
+		
+		if (selectedType === 'all') {
+			return Object.values(limits).reduce((sum, limit) => sum + limit, 0);
+		}
+		
+		return limits[selectedType] || 50;
+	}
+
 	// Computed
-	$: isLimitReached = members.length >= memberLimit;
+	$: currentLimit = getCurrentLimit();
+	$: availableTypes = getAvailableTypes(selectedSport);
+	$: isLimitReached = selectedSport === 'all' 
+		? members.length >= currentLimit 
+		: members.filter(m => m.sport === selectedSport && (selectedType === 'all' || m.type === selectedType)).length >= currentLimit;
+	
 	$: filteredMembers = members.filter(m => {
-		const matchesType = m.type === selectedType;
+		const matchesType = selectedType === 'all' || m.type === selectedType;
 		const matchesSport = selectedSport === 'all' || m.sport === selectedSport;
 		return matchesType && matchesSport;
 	});
 
-	// Get available sport types
-	const sportTypes = ['junior', 'senior', 'female'];
+	// Update selectedType when sport changes to ensure valid combination
+	$: if (selectedSport !== 'all' && !availableTypes.includes(selectedType)) {
+		selectedType = availableTypes[0] || 'junior';
+	}
 
 	// Functions
 	function searchMembers() {
@@ -101,7 +165,19 @@
 	}
 
 	function addMemberFromSearch(searchResult: SearchResult, sport: string) {
-		if (members.length < memberLimit && !searchResult.isAlreadyMember) {
+		// Check sport-specific limits
+		const limits = sportLimits[sport];
+		if (!limits) return;
+		
+		const currentSportMembers = members.filter(m => m.sport === sport && m.type === searchResult.type);
+		const typeLimit = limits[searchResult.type] || 0;
+		
+		if (currentSportMembers.length >= typeLimit) {
+			alert(`Limit reached for ${sport} ${searchResult.type}: ${typeLimit} members maximum`);
+			return;
+		}
+		
+		if (!searchResult.isAlreadyMember) {
 			const newMember: Member = {
 				id: searchResult.id,
 				fullName: searchResult.fullName,
@@ -198,24 +274,16 @@
 									<span class="label-text text-xs font-medium">{$t('member.type_label')}</span>
 								</label>
 								<select id="type-select" class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedType}>
-									{#each sportTypes as type}
-										<option value={type}>{$t(`sport_types.${type}`)}</option>
+									{#each availableTypes as type}
+										<option value={type}>{type === 'all' ? 'All Types' : $t(`sport_types.${type}`)}</option>
 									{/each}
 								</select>
-							</div>
-							
-							<!-- Member Count Info -->
-							<div class="flex flex-col sm:pl-4 sm:border-l sm:border-base-300">
-								<div class="text-sm opacity-70 mb-1">{$t('member.member_count')}</div>
-								<div class="font-medium">
-									{filteredMembers.length} / {members.length} ({$t('member.member_limit')}: {memberLimit})
-								</div>
 							</div>
 						</div>
 						
 						<button 
 							class="btn btn-primary btn-sm sm:btn-md" 
-							class:btn-disabled={isLimitReached}
+							class:btn-disabled={isLimitReached || selectedSport === 'all'}
 							on:click={toggleAddForm}
 						>
 							{showAddForm ? $t('member.cancel') : $t('member.add_member')}
@@ -279,15 +347,17 @@
 											</div>
 											<div class="flex items-center gap-2">
 												<!-- Sport Selection Dropdown -->
-												<select class="select select-bordered select-xs" on:change={(e) => result.sport = (e.target as HTMLSelectElement)?.value || ''}>
+												<select class="select select-bordered select-xs" bind:value={result.sport}>
 													<option value="">Select Sport</option>
-													{#each availableSports as sport}
-														<option value={sport}>{$t(`sports.${sport}`)}</option>
+													{#each availableSports.filter(s => s !== 'all') as sport}
+														{#if sportLimits[sport] && sportLimits[sport][result.type]}
+															<option value={sport}>{$t(`sports.${sport}`)}</option>
+														{/if}
 													{/each}
 												</select>
 												<button 
 													class="btn btn-success btn-xs"
-													class:btn-disabled={result.isAlreadyMember || members.length >= memberLimit || !result.sport}
+													class:btn-disabled={result.isAlreadyMember || !result.sport || (result.sport && sportLimits[result.sport] && !sportLimits[result.sport][result.type])}
 													on:click={() => addMemberFromSearch(result, result.sport || 'football')}
 												>
 													{result.isAlreadyMember ? 'Added' : $t('member.add_member')}
@@ -311,14 +381,70 @@
 				<div class="card-body p-4 sm:p-6">
 					<div class="mb-4 flex items-center justify-between">
 						<h3 class="font-semibold text-lg">
-							{selectedSport === 'all' 
-								? `${$t(`sport_types.${selectedType}`)} (${filteredMembers.length})` 
-								: `${$t(`sports.${selectedSport}`)} - ${$t(`sport_types.${selectedType}`)} (${filteredMembers.length})`
-							}
+							{#if selectedSport === 'all'}
+								{selectedType === 'all' ? $t('member.all_sports_summary') : $t('member.all') + ' ' + $t(`sport_types.${selectedType}`) + ' ' + $t('member.title') + ' (' + filteredMembers.length + ')'}
+							{:else if selectedType === 'all'}
+								{$t('member.all') + ' ' + $t(`sports.${selectedSport}`) + ' ' + $t('member.title') + ' (' + filteredMembers.length + ')'}
+							{:else}
+								{$t(`sports.${selectedSport}`) + ' - ' + $t(`sport_types.${selectedType}`) + ' (' + filteredMembers.length + '/' + getCurrentLimit() + ')'}
+							{/if}
 						</h3>
+						
+						{#if selectedSport !== 'all' && selectedType !== 'all'}
+							{@const currentCount = filteredMembers.length}
+							{@const limit = getCurrentLimit()}
+							{@const isNearLimit = currentCount >= limit * 0.8}
+							{@const isAtLimit = currentCount >= limit}
+							
+							<div class="text-sm">
+								<div class="badge" class:badge-error={isAtLimit} class:badge-warning={isNearLimit && !isAtLimit} class:badge-info={!isNearLimit}>
+									{currentCount}/{limit}
+								</div>
+							</div>
+						{/if}
 					</div>
 
-					{#if filteredMembers.length === 0}
+					{#if selectedSport === 'all'}
+						<!-- Sports Summary Dashboard -->
+						<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+							{#each availableSports.filter(sport => sport !== 'all') as sport}
+								{@const sportMembers = members.filter(m => m.sport === sport)}
+								{@const sportLimitTotal = sportLimits[sport] ? Object.values(sportLimits[sport]).reduce((sum, limit) => sum + limit, 0) : 0}
+								{@const fillPercentage = sportLimitTotal > 0 ? (sportMembers.length / sportLimitTotal * 100) : 0}
+								
+								<div class="bg-gradient-to-r from-primary/5 to-primary/10 border border-primary/20 rounded-lg p-4 hover:shadow-lg transition-all duration-300">
+									<div class="flex items-center justify-between mb-3">
+										<h4 class="font-semibold text-base">{$t(`sports.${sport}`)}</h4>
+									</div>
+									<div class="text-2xl font-bold text-primary mb-2">
+										{sportMembers.length} / {sportLimitTotal}
+									</div>
+									<div class="text-sm opacity-70 mb-3">
+										{sportLimitTotal - sportMembers.length} {$t('member.spots_remaining')}
+									</div>
+									<div class="h-2 bg-base-200 rounded-full overflow-hidden mb-3">
+										<div 
+											class="h-full bg-primary rounded-full transition-all duration-300"
+											style="width: {fillPercentage}%"
+										></div>
+									</div>
+									
+									<!-- Type breakdown for this sport -->
+									{#if sportLimits[sport]}
+										<div class="space-y-1">
+											{#each Object.entries(sportLimits[sport]) as [type, limit]}
+												{@const typeCount = sportMembers.filter(m => m.type === type).length}
+												<div class="flex justify-between text-xs">
+													<span class="opacity-70">{$t(`sport_types.${type}`)}</span>
+													<span class="font-medium">{typeCount}/{limit}</span>
+												</div>
+											{/each}
+										</div>
+									{/if}
+								</div>
+							{/each}
+						</div>
+					{:else if filteredMembers.length === 0}
 						<div class="py-12 text-center">
 							<div class="mx-auto mb-4 h-16 w-16 rounded-full bg-base-200 flex items-center justify-center">
 								<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -326,7 +452,11 @@
 								</svg>
 							</div>
 							<p class="text-base-content/60 text-sm sm:text-base">
-								No {selectedSport === 'all' ? $t(`sport_types.${selectedType}`).toLowerCase() : $t(`sports.${selectedSport}`).toLowerCase()} members yet.
+								{#if selectedSport === 'all'}
+									{selectedType === 'all' ? 'No members yet.' : 'No ' + $t(`sport_types.${selectedType}`).toLowerCase() + ' members yet.'}
+								{:else}
+									{'No ' + (selectedType === 'all' ? $t(`sports.${selectedSport}`).toLowerCase() : $t(`sports.${selectedSport}`).toLowerCase() + ' ' + $t(`sport_types.${selectedType}`).toLowerCase()) + ' members yet.'}
+								{/if}
 							</p>
 						</div>
 					{:else}

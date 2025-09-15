@@ -40,7 +40,7 @@
 	let showAddForm = false;
 	let searchQuery = '';
 	let searchResults: SearchResult[] = [];
-	let selectedType = 'm1_6';
+	let selectedType = 'all';
 	let isSearching = false;
 
 	// Modal states
@@ -57,12 +57,12 @@
 	];
 
 	// Get available sport types for basketball 3x3
-	const sportTypes = ['m1_6', 'female'];
+	const sportTypes = ['all', 'm1_6', 'female'];
 
 	// Computed
-	$: currentTypeMembers = members.filter(m => m.type === selectedType);
-	$: currentTypeLimit = memberLimits[selectedType as keyof typeof memberLimits];
-	$: isLimitReached = currentTypeMembers.length >= currentTypeLimit;
+	$: currentTypeMembers = selectedType === 'all' ? members : members.filter(m => m.type === selectedType);
+	$: currentTypeLimit = selectedType === 'all' ? totalLimit : memberLimits[selectedType as keyof typeof memberLimits];
+	$: isLimitReached = selectedType === 'all' ? false : currentTypeMembers.length >= currentTypeLimit;
 	$: totalMembers = members.length;
 	$: totalLimit = memberLimits.m1_6 + memberLimits.female;
 
@@ -153,6 +153,7 @@
 
 	// Helper function to get type display name
 	function getTypeDisplayName(type: string): string {
+		if (type === 'all') return 'All Types';
 		if (type === 'm1_6') return 'M.1-6';
 		if (type === 'female') return 'Female';
 		return type;
@@ -166,10 +167,10 @@
 			<div class="mx-auto max-w-6xl">
 				<div class="text-center">
 					<h1 class="text-2xl sm:text-3xl font-bold mb-2">
-						Basketball 3x3 {$t('member.title')}
+						{$t('sports.basketball_3x3')} {$t('member.title')}
 					</h1>
 					<p class="opacity-90 text-sm sm:text-base">
-						M.1-6: {memberLimits.m1_6} | Female: {memberLimits.female}
+						{$t('sport_types.m1_6')}: {memberLimits.m1_6} | {$t('sport_types.female')}: {memberLimits.female}
 					</p>
 				</div>
 			</div>
@@ -204,7 +205,7 @@
 						
 						<button 
 							class="btn btn-primary btn-sm sm:btn-md" 
-							class:btn-disabled={isLimitReached}
+							class:btn-disabled={isLimitReached || selectedType === 'all'}
 							on:click={toggleAddForm}
 						>
 							{showAddForm ? $t('member.cancel') : $t('member.add_member')}
@@ -293,11 +294,68 @@
 				<div class="card-body p-4 sm:p-6">
 					<div class="mb-4 flex items-center justify-between">
 						<h3 class="font-semibold text-lg">
-							Basketball 3x3 - {getTypeDisplayName(selectedType)} ({currentTypeMembers.length}/{currentTypeLimit})
+							{selectedType === 'all' 
+								? `Basketball 3x3 - All Types (${totalMembers}/${totalLimit})`
+								: `Basketball 3x3 - ${getTypeDisplayName(selectedType)} (${currentTypeMembers.length}/${currentTypeLimit})`
+							}
 						</h3>
 					</div>
 
-					{#if currentTypeMembers.length === 0}
+					{#if selectedType === 'all'}
+						<!-- Summary View for All Types -->
+						<div class="grid gap-4 md:grid-cols-2">
+							{#each ['m1_6', 'female'] as type}
+								{@const typeMembers = members.filter(m => m.type === type)}
+								{@const typeLimit = memberLimits[type]}
+								{@const percentage = (typeMembers.length / typeLimit) * 100}
+								{@const isNearLimit = percentage >= 80}
+								{@const isAtLimit = typeMembers.length >= typeLimit}
+								
+								<div class="card bg-gradient-to-br from-base-100 to-base-200 border-2" 
+									 class:border-success={!isNearLimit} 
+									 class:border-warning={isNearLimit && !isAtLimit} 
+									 class:border-error={isAtLimit}>
+									<div class="card-body p-6">
+										<div class="flex items-center justify-between mb-4">
+											<h4 class="text-lg font-bold">{getTypeDisplayName(type)}</h4>
+											<div class="badge" 
+												 class:badge-success={!isNearLimit} 
+												 class:badge-warning={isNearLimit && !isAtLimit} 
+												 class:badge-error={isAtLimit}>
+												{typeMembers.length}/{typeLimit}
+											</div>
+										</div>
+										
+										<div class="mb-4">
+											<div class="flex justify-between text-sm mb-1">
+												<span>Members</span>
+												<span>{percentage.toFixed(0)}%</span>
+											</div>
+											<progress class="progress w-full" 
+													  class:progress-success={!isNearLimit}
+													  class:progress-warning={isNearLimit && !isAtLimit}
+													  class:progress-error={isAtLimit}
+													  value={typeMembers.length} 
+													  max={typeLimit}></progress>
+										</div>
+										
+										{#if typeMembers.length > 0}
+											<div class="text-sm text-base-content/70">
+												<div class="flex justify-between">
+													<span>Available slots:</span>
+													<span class="font-medium">{typeLimit - typeMembers.length}</span>
+												</div>
+											</div>
+										{:else}
+											<div class="text-sm text-base-content/60 text-center py-2">
+												No members yet
+											</div>
+										{/if}
+									</div>
+								</div>
+							{/each}
+						</div>
+					{:else if currentTypeMembers.length === 0}
 						<div class="py-12 text-center">
 							<div class="mx-auto mb-4 h-16 w-16 rounded-full bg-base-200 flex items-center justify-center">
 								<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -305,7 +363,7 @@
 								</svg>
 							</div>
 							<p class="text-base-content/60 text-sm sm:text-base">
-								No {getTypeDisplayName(selectedType).toLowerCase()} basketball 3x3 members yet.
+								{$t('member.no_members_yet')}
 							</p>
 						</div>
 					{:else}
@@ -410,7 +468,7 @@
 				<div class="bg-base-200 rounded-lg p-3 mb-4">
 					<div class="font-medium">{memberToRemove.fullName}</div>
 					<div class="text-sm opacity-70">
-						ID: {memberToRemove.studentId} • {$t('member.class')}: {memberToRemove.class} • #{memberToRemove.classNumber} • Basketball 3x3 • {getTypeDisplayName(memberToRemove.type)}
+						ID: {memberToRemove.studentId} • {$t('member.class')}: {memberToRemove.class} • #{memberToRemove.classNumber} • {$t('sports.basketball_3x3')} • {getTypeDisplayName(memberToRemove.type)}
 					</div>
 				</div>
 			{/if}

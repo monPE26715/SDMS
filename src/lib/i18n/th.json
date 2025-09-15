@@ -180,16 +180,18 @@
 	},
 
 	"sports": {
+		"all": "กีฬาทั้งหมด",
 		"football": "ฟุตบอล",
 		"basketball": "บาสเกตบอล",
 		"basketball_3x3": "บาสเกตบอล 3x3",
 		"volleyball": "วอลเลย์บอล",
-		"chairball": "แชร์บอล",
+		"shareball": "แชร์บอล",
 		"table_tennis": "ปิงปอง",
 		"petanque": "เปตอง",
-		"e-sport": "อีสปอร์ต",
+		"e_sport": "อีสปอร์ต",
 		"badminton": "แบดมินตัน",
-		"sepaktakraw": "ตะกร้อ",
+		"sepak_takraw": "ตะกร้อ",
+		"running": "วิ่ง",
 		"running_100m": "วิ่ง 100 เมตร",
 		"running_200m": "วิ่ง 200 เมตร",
 		"running_400m": "วิ่ง 400 เมตร",
@@ -214,7 +216,9 @@
 		"triple_senior": "กลุ่ม ม.ปลาย",
 		"duo_female": "คู่หญิง",
 		"triple_female": "กลุ่ม หญิง",
-		"mix": "ม.ปลาย ผสม"
+		"mix": "ม.ปลาย ผสม",
+		"m1_6": "ม.1-6",
+		"events": "กิจกรรม"
 	},
 
 	"color_names": {
@@ -473,6 +477,15 @@
 		"confirm_remove": "ลบสมาชิก",
 		"confirm_remove_message": "คุณแน่ใจหรือไม่ที่จะลบสมาชิกคนนี้? การกระทำนี้ไม่สามารถยกเลิกได้",
 		"confirm": "ยืนยัน",
-		"search_results": "ผลการค้นหา"
+		"search_results": "ผลการค้นหา",
+		"all_sports_summary": "สรุปทุกกีฬา",
+		"all": "ทั้งหมด",
+		"total": "รวม",
+		"spots_remaining": "ที่ว่าง",
+		"summary": "สรุป",
+		"available_slots": "ที่ว่าง",
+		"no_members_yet": "ยังไม่มีสมาชิก",
+		"members": "สมาชิก",
+		"running_warning": "⚠️ สำคัญ: แต่ละคนไม่สามารถเข้าร่วมในกิจกรรมวิ่งมากกว่า 2 ประเภท!"
 	}
 }
