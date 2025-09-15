@@ -173,25 +173,24 @@
 				<div class="card-body p-4 sm:p-6">
 					<div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 						<div class="flex flex-col sm:flex-row sm:items-center gap-3">
-							<!-- Type Filter (disabled since only female) -->
+							<!-- Type Filter -->
 							<div class="form-control">
 								<label class="label" for="type-select">
 									<span class="label-text text-xs font-medium">{$t('member.type_label')}</span>
 								</label>
-								<select id="type-select" class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedType} disabled>
+								<select id="type-select" class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedType}>
 									{#each sportTypes as type}
-										<option value={type}>{$t(`sport_types.${type}`)}</option>
+										<option value={type}>
+											{#if type === 'all'}
+												{$t('member.all_types')}
+											{:else}
+												{$t(`sport_types.${type}`)}
+											{/if}
+										</option>
 									{/each}
 								</select>
 							</div>
 							
-							<!-- Member Count Info -->
-							<div class="flex flex-col sm:pl-4 sm:border-l sm:border-base-300">
-								<div class="text-sm opacity-70 mb-1">{$t('member.member_count')}</div>
-								<div class="font-medium">
-									{currentTypeMembers.length} / {currentTypeLimit} | {$t('member.total')}: {totalMembers} / {totalLimit}
-								</div>
-							</div>
 						</div>
 						
 						<button 
@@ -295,8 +294,8 @@
 
 					{#if selectedType === 'all'}
 						<!-- Summary View for All Types -->
-						<div class="grid gap-4 md:grid-cols-2">
-							{#each ['junior', 'senior'] as type}
+						<div class="grid gap-4 md:grid-cols-1">
+							{#each ['female'] as type}
 								{@const typeMembers = members.filter(m => m.type === type)}
 								{@const typeLimit = memberLimits[type]}
 								{@const percentage = (typeMembers.length / typeLimit) * 100}

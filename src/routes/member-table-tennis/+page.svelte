@@ -27,14 +27,16 @@
 	
 	// Member limits for table tennis
 	const memberLimits = {
-		junior: 8,
-		senior: 8
+		m1_2: 2,
+		m3_4: 2,
+		m5_6: 2,
+		female: 2
 	};
 
 	// State
 	let members: Member[] = [
-		{ id: '1', fullName: 'Ping Champion', studentId: 'STD021', class: '10A', classNumber: '15', type: 'junior' },
-		{ id: '2', fullName: 'Pong Master', studentId: 'STD022', class: '11B', classNumber: '22', type: 'senior' }
+		{ id: '1', fullName: 'Ping Champion', studentId: 'STD021', class: '10A', classNumber: '15', type: 'm1_2' },
+		{ id: '2', fullName: 'Pong Master', studentId: 'STD022', class: '11B', classNumber: '22', type: 'female' }
 	];
 
 	let showAddForm = false;
@@ -57,14 +59,14 @@
 	];
 
 	// Get available sport types for table tennis
-	const sportTypes = ['all', 'junior', 'senior'];
+	const sportTypes = ['all', 'm1_2', 'm3_4', 'm5_6', 'female'];
 
 	// Computed
 	$: currentTypeMembers = selectedType === 'all' ? members : members.filter(m => m.type === selectedType);
 	$: currentTypeLimit = selectedType === 'all' ? totalLimit : memberLimits[selectedType as keyof typeof memberLimits];
 	$: isLimitReached = selectedType === 'all' ? totalMembers >= totalLimit : currentTypeMembers.length >= memberLimits[selectedType as keyof typeof memberLimits];
 	$: totalMembers = members.length;
-	$: totalLimit = memberLimits.junior + memberLimits.senior;
+	$: totalLimit = memberLimits.m1_2 + memberLimits.m3_4 + memberLimits.m5_6 + memberLimits.female;
 
 	// Functions
 	function searchMembers() {
@@ -153,6 +155,9 @@
 
 	// Helper function to get type display name
 	function getTypeDisplayName(type: string): string {
+		if (type === 'all') {
+			return $t('member.all_types');
+		}
 		return $t(`sport_types.${type}`);
 	}
 </script>
@@ -167,8 +172,23 @@
 						{$t('sports.table_tennis')} {$t('member.title')}
 					</h1>
 					<p class="opacity-90 text-sm sm:text-base">
-						{$t('sport_types.junior')}: {memberLimits.junior} | {$t('sport_types.senior')}: {memberLimits.senior}
+						{$t('sport_types.m1_2')}: {memberLimits.m1_2} | {$t('sport_types.m3_4')}: {memberLimits.m3_4} | {$t('sport_types.m5_6')}: {memberLimits.m5_6} | {$t('sport_types.female')}: {memberLimits.female}
 					</p>
+				</div>
+			</div>
+		</div>
+
+		<!-- Information Note -->
+		<div class="bg-info text-info-content mb-4 p-4 rounded-lg shadow-md">
+			<div class="mx-auto max-w-6xl">
+				<div class="flex items-start space-x-3">
+					<svg class="w-5 h-5 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+						<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+					</svg>
+					<div class="text-sm">
+						<p class="font-medium mb-1">{$t('member.table_tennis_info_title')}</p>
+						<p>{$t('member.table_tennis_info_desc')}</p>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -186,18 +206,11 @@
 								</label>
 								<select id="type-select" class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedType}>
 									{#each sportTypes as type}
-										<option value={type}>{getTypeDisplayName(type)}</option>
+										<option value={type}>{type === 'all' ? $t('member.all_types') : $t(`sport_types.${type}`)}</option>
 									{/each}
 								</select>
 							</div>
 							
-							<!-- Member Count Info -->
-							<div class="flex flex-col sm:pl-4 sm:border-l sm:border-base-300">
-								<div class="text-sm opacity-70 mb-1">{$t('member.member_count')}</div>
-								<div class="font-medium">
-									{currentTypeMembers.length} / {currentTypeLimit} | {$t('member.total')}: {totalMembers} / {totalLimit}
-								</div>
-							</div>
 						</div>
 						
 						<button 
@@ -302,7 +315,7 @@
 					{#if selectedType === 'all'}
 						<!-- Summary View for All Types -->
 						<div class="grid gap-4 md:grid-cols-2">
-							{#each ['junior', 'senior'] as type}
+							{#each ['m1_2', 'm3_4', 'm5_6', 'female'] as type}
 								{@const typeMembers = members.filter(m => m.type === type)}
 								{@const typeLimit = memberLimits[type]}
 								{@const percentage = (typeMembers.length / typeLimit) * 100}

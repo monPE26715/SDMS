@@ -27,14 +27,18 @@
 	
 	// Member limits for petanque
 	const memberLimits = {
-		junior: 6,
-		senior: 6
+		duo_junior: 2,
+		triple_junior: 3,
+		duo_senior: 2,
+		triple_senior: 3,
+		duo_female: 2,
+		triple_female: 3
 	};
 
 	// State
 	let members: Member[] = [
-		{ id: '1', fullName: 'Jean Boule', studentId: 'STD023', class: '10A', classNumber: '15', type: 'junior' },
-		{ id: '2', fullName: 'Marie Cochonnet', studentId: 'STD024', class: '11B', classNumber: '22', type: 'senior' }
+		{ id: '1', fullName: 'Jean Boule', studentId: 'STD023', class: '10A', classNumber: '15', type: 'duo_junior' },
+		{ id: '2', fullName: 'Marie Cochonnet', studentId: 'STD024', class: '11B', classNumber: '22', type: 'triple_senior' }
 	];
 
 	let showAddForm = false;
@@ -57,14 +61,14 @@
 	];
 
 	// Get available sport types for petanque
-	const sportTypes = ['all', 'junior', 'senior'];
+	const sportTypes = ['all', 'duo_junior', 'triple_junior', 'duo_senior', 'triple_senior', 'duo_female', 'triple_female'];
 
 	// Computed
 	$: currentTypeMembers = selectedType === 'all' ? members : members.filter(m => m.type === selectedType);
 	$: currentTypeLimit = selectedType === 'all' ? totalLimit : memberLimits[selectedType as keyof typeof memberLimits];
 	$: isLimitReached = selectedType === 'all' ? totalMembers >= totalLimit : currentTypeMembers.length >= memberLimits[selectedType as keyof typeof memberLimits];
 	$: totalMembers = members.length;
-	$: totalLimit = memberLimits.junior + memberLimits.senior;
+	$: totalLimit = memberLimits.duo_junior + memberLimits.triple_junior + memberLimits.duo_senior + memberLimits.triple_senior + memberLimits.duo_female + memberLimits.triple_female;
 
 	// Functions
 	function searchMembers() {
@@ -153,6 +157,9 @@
 
 	// Helper function to get type display name
 	function getTypeDisplayName(type: string): string {
+		if (type === 'all') {
+			return $t('member.all_types');
+		}
 		return $t(`sport_types.${type}`);
 	}
 </script>
@@ -167,7 +174,7 @@
 						{$t('sports.petanque')} {$t('member.title')}
 					</h1>
 					<p class="opacity-90 text-sm sm:text-base">
-						{$t('sport_types.junior')}: {memberLimits.junior} | {$t('sport_types.senior')}: {memberLimits.senior}
+						{$t('sport_types.duo_junior')}: {memberLimits.duo_junior} | {$t('sport_types.triple_junior')}: {memberLimits.triple_junior} | {$t('sport_types.duo_senior')}: {memberLimits.duo_senior} | {$t('sport_types.triple_senior')}: {memberLimits.triple_senior} | {$t('sport_types.duo_female')}: {memberLimits.duo_female} | {$t('sport_types.triple_female')}: {memberLimits.triple_female}
 					</p>
 				</div>
 			</div>
@@ -186,18 +193,11 @@
 								</label>
 								<select id="type-select" class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedType}>
 									{#each sportTypes as type}
-										<option value={type}>{getTypeDisplayName(type)}</option>
+										<option value={type}>{type === 'all' ? $t('member.all_types') : $t(`sport_types.${type}`)}</option>
 									{/each}
 								</select>
 							</div>
 							
-							<!-- Member Count Info -->
-							<div class="flex flex-col sm:pl-4 sm:border-l sm:border-base-300">
-								<div class="text-sm opacity-70 mb-1">{$t('member.member_count')}</div>
-								<div class="font-medium">
-									{currentTypeMembers.length} / {currentTypeLimit} | {$t('member.total')}: {totalMembers} / {totalLimit}
-								</div>
-							</div>
 						</div>
 						
 						<button 
@@ -302,7 +302,7 @@
 					{#if selectedType === 'all'}
 						<!-- Summary View for All Types -->
 						<div class="grid gap-4 md:grid-cols-2">
-							{#each ['junior', 'senior'] as type}
+							{#each ['duo_junior', 'triple_junior', 'duo_senior', 'triple_senior', 'duo_female', 'triple_female'] as type}
 								{@const typeMembers = members.filter(m => m.type === type)}
 								{@const typeLimit = memberLimits[type]}
 								{@const percentage = (typeMembers.length / typeLimit) * 100}

@@ -275,7 +275,7 @@
 								</label>
 								<select id="type-select" class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedType}>
 									{#each availableTypes as type}
-										<option value={type}>{type === 'all' ? 'All Types' : $t(`sport_types.${type}`)}</option>
+										<option value={type}>{type === 'all' ? $t('member.all_types') : $t(`sport_types.${type}`)}</option>
 									{/each}
 								</select>
 							</div>

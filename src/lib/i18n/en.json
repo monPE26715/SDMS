@@ -200,6 +200,16 @@
 		"running_4x100m": "Running 4x100m"
 	},
 
+	"running": {
+		"100m": "100m",
+		"200m": "200m", 
+		"400m": "400m",
+		"4x100m": "4x100m",
+		"4x400m": "4x400m",
+		"1500m": "1500m",
+		"track_field_events": "Track and Field Events"
+	},
+
 	"sport_types": {
 		"junior": "Junior",
 		"middle": "Middle",
@@ -207,6 +217,9 @@
 		"junior_grade": "M.1-2",
 		"middle_grade": "M.3-4",
 		"senior_grade": "M.5-6",
+		"m1_2": "M.1-2",
+		"m3_4": "M.3-4",
+		"m5_6": "M.5-6",
 		"female": "Female",
 		"all": "All",
 		"junior_to_senior": "M.1-6",
@@ -480,12 +493,22 @@
 		"search_results": "Search Results",
 		"all_sports_summary": "All Sports Summary",
 		"all": "All",
+		"all_types": "All Types",
 		"total": "Total",
 		"spots_remaining": "spots remaining",
 		"summary": "Summary",
 		"available_slots": "Available slots",
 		"no_members_yet": "No members yet",
 		"members": "Members",
-		"running_warning": "⚠️ IMPORTANT: Each person cannot participate in more than 2 types of running events!"
+		"more": "more",
+		"running_warning": "⚠️ IMPORTANT: Each person cannot participate in more than 2 types of running events!",
+		"id_label": "ID",
+		"already_added": "Added",
+		"table_tennis_info_title": "Table Tennis Singles Competition",
+		"table_tennis_info_desc": "Each category consists of 1 main player and 1 substitute player (2 members total per category).",
+		"petanque_info_title": "Petanque Team Competition",
+		"petanque_info_desc": "Duo categories have 2 players each, Triple categories have 3 players each.",
+		"badminton_info_title": "Badminton Singles Competition",
+		"badminton_info_desc": "Each category consists of 1 main player and 1 substitute player (2 members total per category)."
 	}
 }

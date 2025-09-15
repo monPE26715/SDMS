@@ -70,7 +70,7 @@
 	let showAddForm = false;
 	let searchQuery = '';
 	let searchResults: SearchResult[] = [];
-	let selectedType = 'm1_2';
+	let selectedType = 'all';
 	let selectedEvent = '100m';
 	let isSearching = false;
 
@@ -88,7 +88,7 @@
 	];
 
 	// Get available sport types for running
-	const sportTypes = ['m1_2', 'm3_4', 'm5_6', 'female', 'm1_6'];
+	const sportTypes = ['all', 'm1_2', 'm3_4', 'm5_6', 'female', 'm1_6'];
 
 	// Computed
 	$: availableEvents = runningEvents[selectedType as keyof typeof runningEvents] ? Object.keys(runningEvents[selectedType as keyof typeof runningEvents]) : [];
@@ -243,7 +243,7 @@
 						{$t('sports.running')} {$t('member.title')}
 					</h1>
 					<p class="opacity-90 text-sm sm:text-base">
-						Track and Field Events
+						{$t('running.track_field_events')}
 					</p>
 				</div>
 			</div>
@@ -272,11 +272,12 @@
 								</label>
 								<select id="type-select" class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedType}>
 									{#each sportTypes as type}
-										<option value={type}>{getTypeDisplayName(type)}</option>
+										<option value={type}>{type === 'all' ? $t('member.all_types') : $t(`sport_types.${type}`)}</option>
 									{/each}
 								</select>
 							</div>
 
+							{#if selectedType !== 'all'}
 							<!-- Event Filter -->
 							<div class="form-control">
 								<label class="label" for="event-select">
@@ -284,18 +285,12 @@
 								</label>
 								<select id="event-select" class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedEvent}>
 									{#each availableEvents as event}
-										<option value={event}>{getEventDisplayName(event)}</option>
+										<option value={event}>{$t(`running.${event}`)}</option>
 									{/each}
 								</select>
 							</div>
+							{/if}
 							
-							<!-- Member Count Info -->
-							<div class="flex flex-col sm:pl-4 sm:border-l sm:border-base-300">
-								<div class="text-sm opacity-70 mb-1">Event Count</div>
-								<div class="font-medium">
-									{currentEventMembers.length} / {currentEventLimit} | Total: {totalMembers}
-								</div>
-							</div>
 						</div>
 						
 						<button 
@@ -390,11 +385,76 @@
 			<!-- Members List -->
 			<div class="card bg-base-100 shadow-lg">
 				<div class="card-body p-4 sm:p-6">
-					<div class="mb-4 flex items-center justify-between">
-						<h3 class="font-semibold text-lg">
-							{getTypeDisplayName(selectedType)} - {getEventDisplayName(selectedEvent)} ({currentEventMembers.length}/{currentEventLimit})
-						</h3>
-					</div>
+					{#if selectedType === 'all'}
+						<!-- Summary View for All Types -->
+						<div class="mb-4">
+							<h3 class="font-semibold text-lg">{$t('member.summary')}</h3>
+						</div>
+						
+						<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+							{#each ['m1_2', 'm3_4', 'm5_6', 'female', 'm1_6'] as type}
+								{@const typeMembers = members.filter(m => m.type === type)}
+								{@const typeEvents = runningEvents[type as keyof typeof runningEvents]}
+								{@const totalTypeLimit = Object.values(typeEvents).reduce((a, b) => a + b, 0)}
+								{@const percentage = totalTypeLimit > 0 ? (typeMembers.length / totalTypeLimit) * 100 : 0}
+								{@const isNearLimit = percentage >= 80}
+								{@const isAtLimit = typeMembers.length >= totalTypeLimit}
+								
+								<div class="card bg-gradient-to-br from-base-100 to-base-200 border-2" 
+									 class:border-success={!isNearLimit} 
+									 class:border-warning={isNearLimit && !isAtLimit} 
+									 class:border-error={isAtLimit}>
+									<div class="card-body p-4">
+										<div class="flex items-center justify-between mb-3">
+											<h4 class="text-base font-bold">{$t(`sport_types.${type}`)}</h4>
+											<div class="badge" 
+												 class:badge-success={!isNearLimit} 
+												 class:badge-warning={isNearLimit && !isAtLimit} 
+												 class:badge-error={isAtLimit}>
+												{typeMembers.length}/{totalTypeLimit}
+											</div>
+										</div>
+										
+										<div class="mb-3">
+											<div class="flex justify-between text-sm mb-1">
+												<span>{$t('member.members')}</span>
+												<span>{percentage.toFixed(0)}%</span>
+											</div>
+											<progress class="progress progress-primary w-full" 
+													  value={percentage} 
+													  max="100"></progress>
+										</div>
+										
+										{#if typeMembers.length > 0}
+											<div class="space-y-1">
+												{#each typeMembers.slice(0, 3) as member}
+													<div class="text-xs bg-base-200 rounded px-2 py-1 flex justify-between">
+														<span>{member.fullName}</span>
+														<span class="text-primary">{$t(`running.${member.event}`)}</span>
+													</div>
+												{/each}
+												{#if typeMembers.length > 3}
+													<div class="text-xs text-base-content/60 text-center py-1">
+														+{typeMembers.length - 3} {$t('member.more')}
+													</div>
+												{/if}
+											</div>
+										{:else}
+											<div class="text-xs text-base-content/60 text-center py-2">
+												{$t('member.no_members_yet')}
+											</div>
+										{/if}
+									</div>
+								</div>
+							{/each}
+						</div>
+					{:else}
+						<!-- Individual Type/Event View -->
+						<div class="mb-4 flex items-center justify-between">
+							<h3 class="font-semibold text-lg">
+								{$t(`sport_types.${selectedType}`)} - {$t(`running.${selectedEvent}`)} ({currentEventMembers.length}/{currentEventLimit})
+							</h3>
+						</div>
 
 					{#if currentEventMembers.length === 0}
 						<div class="py-12 text-center">
@@ -503,6 +563,7 @@
 								</div>
 							</div>
 						</div>
+					{/if}
 					{/if}
 				</div>
 			</div>

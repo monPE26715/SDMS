@@ -153,9 +153,9 @@
 
 	// Helper function to get type display name
 	function getTypeDisplayName(type: string): string {
-		if (type === 'all') return 'All Types';
-		if (type === 'm1_6') return 'M.1-6';
-		if (type === 'female') return 'Female';
+		if (type === 'all') return $t('member.all_types');
+		if (type === 'm1_6') return $t('sport_types.m1_6');
+		if (type === 'female') return $t('sport_types.female');
 		return type;
 	}
 </script>
@@ -194,13 +194,6 @@
 								</select>
 							</div>
 							
-							<!-- Member Count Info -->
-							<div class="flex flex-col sm:pl-4 sm:border-l sm:border-base-300">
-								<div class="text-sm opacity-70 mb-1">{$t('member.member_count')}</div>
-								<div class="font-medium">
-									{currentTypeMembers.length} / {currentTypeLimit} | {$t('member.total')}: {totalMembers} / {totalLimit}
-								</div>
-							</div>
 						</div>
 						
 						<button 
@@ -264,7 +257,7 @@
 											<div class="flex-1">
 												<div class="font-medium text-sm">{result.fullName}</div>
 												<div class="text-xs opacity-70 mt-1">
-													ID: {result.studentId} • {$t('member.class')}: {result.class} • #{result.classNumber} • {getTypeDisplayName(result.type)}
+													{$t('member.id_label')}: {result.studentId} • {$t('member.class')}: {result.class} • #{result.classNumber} • {getTypeDisplayName(result.type)}
 												</div>
 											</div>
 											<div class="flex items-center gap-2">
@@ -273,7 +266,7 @@
 													class:btn-disabled={result.isAlreadyMember || members.filter(m => m.type === result.type).length >= memberLimits[result.type as keyof typeof memberLimits]}
 													on:click={() => addMemberFromSearch(result)}
 												>
-													{result.isAlreadyMember ? 'Added' : $t('member.add_member')}
+													{result.isAlreadyMember ? $t('member.already_added') : $t('member.add_member')}
 												</button>
 											</div>
 										</div>
@@ -294,10 +287,11 @@
 				<div class="card-body p-4 sm:p-6">
 					<div class="mb-4 flex items-center justify-between">
 						<h3 class="font-semibold text-lg">
-							{selectedType === 'all' 
-								? `Basketball 3x3 - All Types (${totalMembers}/${totalLimit})`
-								: `Basketball 3x3 - ${getTypeDisplayName(selectedType)} (${currentTypeMembers.length}/${currentTypeLimit})`
-							}
+							{#if selectedType === 'all'}
+								{$t('member.summary')}
+							{:else}
+								{$t('sports.basketball_3x3')} - {getTypeDisplayName(selectedType)} ({currentTypeMembers.length}/{currentTypeLimit})
+							{/if}
 						</h3>
 					</div>
 
@@ -328,7 +322,7 @@
 										
 										<div class="mb-4">
 											<div class="flex justify-between text-sm mb-1">
-												<span>Members</span>
+												<span>{$t('member.members')}</span>
 												<span>{percentage.toFixed(0)}%</span>
 											</div>
 											<progress class="progress w-full" 
@@ -342,13 +336,13 @@
 										{#if typeMembers.length > 0}
 											<div class="text-sm text-base-content/70">
 												<div class="flex justify-between">
-													<span>Available slots:</span>
+													<span>{$t('member.available_slots')}:</span>
 													<span class="font-medium">{typeLimit - typeMembers.length}</span>
 												</div>
 											</div>
 										{:else}
 											<div class="text-sm text-base-content/60 text-center py-2">
-												No members yet
+												{$t('member.no_members_yet')}
 											</div>
 										{/if}
 									</div>
@@ -377,11 +371,11 @@
 											<div class="flex items-start justify-between gap-2">
 												<div class="flex-1">
 													<h4 class="font-bold text-base text-base-content leading-tight">{member.fullName}</h4>
-													<p class="text-sm text-base-content/70 font-medium mt-0.5">ID: {member.studentId}</p>
+													<p class="text-sm text-base-content/70 font-medium mt-0.5">{$t('member.id_label')}: {member.studentId}</p>
 												</div>
 												<div class="flex-shrink-0 flex flex-col gap-1">
 													<div class="badge badge-outline badge-sm font-medium">{getTypeDisplayName(member.type)}</div>
-													<div class="badge badge-primary badge-sm font-medium">Basketball 3x3</div>
+													<div class="badge badge-primary badge-sm font-medium">{$t('sports.basketball_3x3')}</div>
 												</div>
 											</div>
 											
@@ -468,7 +462,7 @@
 				<div class="bg-base-200 rounded-lg p-3 mb-4">
 					<div class="font-medium">{memberToRemove.fullName}</div>
 					<div class="text-sm opacity-70">
-						ID: {memberToRemove.studentId} • {$t('member.class')}: {memberToRemove.class} • #{memberToRemove.classNumber} • {$t('sports.basketball_3x3')} • {getTypeDisplayName(memberToRemove.type)}
+						{$t('member.id_label')}: {memberToRemove.studentId} • {$t('member.class')}: {memberToRemove.class} • #{memberToRemove.classNumber} • {$t('sports.basketball_3x3')} • {getTypeDisplayName(memberToRemove.type)}
 					</div>
 				</div>
 			{/if}

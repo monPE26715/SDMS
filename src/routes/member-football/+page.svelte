@@ -182,17 +182,9 @@
 								</label>
 								<select id="type-select" class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedType}>
 									{#each sportTypes as type}
-										<option value={type}>{type === 'all' ? 'All Types' : $t(`sport_types.${type}`)}</option>
+										<option value={type}>{type === 'all' ? $t('member.all_types') : $t(`sport_types.${type}`)}</option>
 									{/each}
 								</select>
-							</div>
-							
-							<!-- Member Count Info -->
-							<div class="flex flex-col sm:pl-4 sm:border-l sm:border-base-300">
-								<div class="text-sm opacity-70 mb-1">{$t('member.member_count')}</div>
-								<div class="font-medium">
-									{currentTypeMembers.length} / {currentTypeLimit} | {$t('member.total')}: {totalMembers} / {totalLimit}
-								</div>
 							</div>
 						</div>
 						
@@ -288,7 +280,7 @@
 					<div class="mb-4 flex items-center justify-between">
 						<h3 class="font-semibold text-lg">
 							{selectedType === 'all' 
-								? `${$t('sports.football')} - All Types (${totalMembers}/${totalLimit})`
+								? $t('member.summary')
 								: `${$t('sports.football')} - ${$t(`sport_types.${selectedType}`)} (${currentTypeMembers.length}/${currentTypeLimit})`
 							}
 						</h3>
@@ -321,7 +313,7 @@
 										
 										<div class="mb-4">
 											<div class="flex justify-between text-sm mb-1">
-												<span>Members</span>
+												<span>{$t('member.members')}</span>
 												<span>{percentage.toFixed(0)}%</span>
 											</div>
 											<progress class="progress w-full" 
@@ -335,7 +327,7 @@
 										{#if typeMembers.length > 0}
 											<div class="text-sm text-base-content/70">
 												<div class="flex justify-between">
-													<span>Available slots:</span>
+													<span>{$t('member.available_slots')}:</span>
 													<span class="font-medium">{typeLimit - typeMembers.length}</span>
 												</div>
 											</div>
