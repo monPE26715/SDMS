@@ -446,7 +446,13 @@
 			"cheerleader": "เชียร์ลีดเดอร์",
 			"all_sports": "กีฬาทั้งหมด",
 			"inner_circles": "วงในผู้นำ",
-			"staff": "เจ้าหน้าที่"
+			"inner_hospitality": "วงในปฏิคม",
+			"inner_parades": "วงในขบวนพาเหรด",
+			"inner_standcheers": "วงในแสตนด์เชียร์",
+			"hospitality_staff": "สตาฟปฏิคม",
+			"parades_staff": "สตาฟขบวนพาเหรด",
+			"standcheers_staff": "สตาฟแสตนด์เชียร์",
+			"staff": "สตาฟ"
 		},
 		"category": {
 			"sports": "กีฬา",
@@ -477,6 +483,12 @@
 			"parade_helper": "ผู้ช่วยขบวนพาเหรด",
 			"hospitality_helper": "ผู้ช่วยต้อนรับ",
 			"staff_member": "เจ้าหน้าที่"
+		},
+		"inner_sections": {
+			"hospitality_helpers": "ผู้ช่วยปฏิคม",
+			"head_cheerleader": "หัวหน้าเชียร์ลีดเดอร์",
+			"parades_helper": "ผู้ช่วยขบวนพาเหรด",
+			"standcheers_helpers": "ผู้ช่วยแสตนด์เชียร์"
 		},
 		"add_member": "เพิ่มสมาชิก",
 		"search_member": "ค้นหาสมาชิก",

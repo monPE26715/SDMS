@@ -446,6 +446,12 @@
 			"cheerleader": "Cheerleader",
 			"all_sports": "All Sports",
 			"inner_circles": "Inner Circles",
+			"inner_hospitality": "Inner Hospitality",
+			"inner_parades": "Inner Parades",
+			"inner_standcheers": "Inner Stand Cheers",
+			"hospitality_staff": "Hospitality Staff",
+			"parades_staff": "Parades Staff",
+			"standcheers_staff": "Stand Cheers Staff",
 			"staff": "Staff"
 		},
 		"category": {
@@ -477,6 +483,12 @@
 			"parade_helper": "Parade Helper",
 			"hospitality_helper": "Hospitality Helper",
 			"staff_member": "Staff Member"
+		},
+		"inner_sections": {
+			"hospitality_helpers": "Hospitality Helpers",
+			"head_cheerleader": "Head Cheerleader",
+			"parades_helper": "Parades Helper",
+			"standcheers_helpers": "Standcheers Helpers"
 		},
 		"add_member": "Add Member",
 		"search_member": "Search Member",

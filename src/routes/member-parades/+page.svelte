@@ -34,7 +34,6 @@
 	let showAddForm = false;
 	let searchQuery = '';
 	let searchResults: SearchResult[] = [];
-	let selectedType = 'all';
 	let isSearching = false;
 
 	// Modal states
@@ -49,14 +48,6 @@
 		{ id: '9', fullName: 'Diana Prince', studentId: 'STD009', class: '10D', classNumber: '14', type: 'junior' },
 		{ id: '10', fullName: 'Edward Norton', studentId: 'STD010', class: '9B', classNumber: '33', type: 'senior' }
 	];
-
-	// Available types
-	const availableTypes = ['senior', 'junior'];
-
-	// Computed
-	$: filteredMembers = members.filter(m => 
-		(selectedType === 'all' || m.type === selectedType)
-	);
 
 	// Functions
 	function searchMembers() {
@@ -158,18 +149,7 @@
 				<div class="card-body p-4 sm:p-6">
 					<div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 						<div class="flex flex-col sm:flex-row sm:items-center gap-3">
-							<!-- Type Filter -->
-							<div class="form-control">
-								<label class="label" for="type-select">
-									<span class="label-text text-xs font-medium">{$t('member.type_label')}</span>
-								</label>
-								<select id="type-select" class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedType}>
-									<option value="all">{$t('member.all_types')}</option>
-									{#each availableTypes as type}
-										<option value={type}>{$t(`sport_types.${type}`)}</option>
-									{/each}
-								</select>
-							</div>
+							<!-- No type filter - simplified -->
 						</div>
 						
 						<button 
@@ -251,14 +231,11 @@
 				<div class="card-body p-4 sm:p-6">
 					<div class="mb-4 flex items-center justify-between">
 						<h3 class="font-semibold text-lg">
-							{selectedType === 'all' 
-								? `${$t(`member.categories.${category}`)} (${filteredMembers.length})` 
-								: `${$t(`sport_types.${selectedType}`)} ${$t(`member.categories.${category}`)} (${filteredMembers.length})`
-							}
+							{$t(`member.categories.${category}`)} ({members.length})
 						</h3>
 					</div>
 
-					{#if filteredMembers.length === 0}
+					{#if members.length === 0}
 						<div class="py-12 text-center">
 							<div class="mx-auto mb-4 h-16 w-16 rounded-full bg-base-200 flex items-center justify-center">
 								<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -266,14 +243,14 @@
 								</svg>
 							</div>
 							<p class="text-base-content/60 text-sm sm:text-base">
-								{$t('member.no_members_found')}
+								{$t('member.no_members')}
 							</p>
 						</div>
 					{:else}
 						<div class="w-full">
 							<!-- Mobile Cards View (hidden on tablet/desktop) -->
 							<div class="block sm:hidden space-y-3">
-								{#each filteredMembers as member (member.id)}
+								{#each members as member (member.id)}
 									<div class="bg-gradient-to-r from-base-100 to-base-50 border border-base-300 rounded-lg p-3 shadow-sm hover:shadow-md transition-all duration-200" transition:slide={{ duration: 300 }}>
 										<div class="space-y-3">
 											<!-- Header with name and badges -->
@@ -281,9 +258,6 @@
 												<div class="flex-1">
 													<h4 class="font-bold text-base text-base-content leading-tight">{member.fullName}</h4>
 													<p class="text-sm text-base-content/70 font-medium mt-0.5">ID: {member.studentId}</p>
-												</div>
-												<div class="flex-shrink-0">
-													<div class="badge badge-outline badge-sm font-medium">{$t(`sport_types.${member.type}`)}</div>
 												</div>
 											</div>
 											
@@ -325,19 +299,20 @@
 												<th class="text-xs font-semibold">{$t('member.student_id')}</th>
 												<th class="text-xs font-semibold">{$t('member.class')}</th>
 												<th class="text-xs font-semibold">{$t('member.class_number')}</th>
-												<th class="text-xs font-semibold">{$t('member.type_label')}</th>
 												<th class="text-xs font-semibold w-24">{$t('member.actions')}</th>
 											</tr>
 										</thead>
 										<tbody>
-											{#each filteredMembers as member (member.id)}
+											{#each members as member (member.id)}
 												<tr class="hover:bg-base-200/50 border-base-300" transition:slide={{ duration: 300 }}>
 													<td class="font-medium text-sm py-3">{member.fullName}</td>
 													<td class="text-sm py-3">{member.studentId}</td>
 													<td class="text-sm py-3">{member.class}</td>
 													<td class="text-sm py-3">#{member.classNumber}</td>
 													<td class="py-3">
-														<div class="badge badge-outline badge-xs">{$t(`sport_types.${member.type}`)}</div>
+														<button class="btn btn-error btn-xs" on:click={() => confirmRemoveMember(member)}>
+															{$t('member.remove')}
+														</button>
 													</td>
 													<td class="py-3">
 														<button class="btn btn-error btn-xs" on:click={() => confirmRemoveMember(member)}>

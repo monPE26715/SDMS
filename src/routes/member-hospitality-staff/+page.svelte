@@ -23,22 +23,17 @@
 	}
 
 	// Props - can be passed from parent or set default
-	let category: 'sports' | 'standcheers' | 'parades' | 'hospitality' = 'sports';
-	let memberLimit = 10;
+	let category: 'hospitality_staff' = 'hospitality_staff';
 
 	// State
 	let members: Member[] = [
-		{ id: '1', fullName: 'John Smith', studentId: 'STD001', class: '10A', classNumber: '15', type: 'junior' },
-		{ id: '2', fullName: 'Emma Johnson', studentId: 'STD002', class: '10B', classNumber: '22', type: 'senior' },
-		{ id: '3', fullName: 'Michael Davis', studentId: 'STD003', class: '10A', classNumber: '08', type: 'junior' },
-		{ id: '4', fullName: 'Sarah Wilson', studentId: 'STD004', class: '11A', classNumber: '31', type: 'senior' },
-		{ id: '5', fullName: 'David Brown', studentId: 'STD005', class: '11B', classNumber: '12', type: 'junior' }
+		{ id: '1', fullName: 'Sophia Davis', studentId: 'STD001', class: '10A', classNumber: '15', type: 'senior' },
+		{ id: '2', fullName: 'James Wilson', studentId: 'STD002', class: '11B', classNumber: '22', type: 'junior' }
 	];
 
 	let showAddForm = false;
 	let searchQuery = '';
 	let searchResults: SearchResult[] = [];
-	let selectedType = 'junior';
 	let isSearching = false;
 
 	// Modal states
@@ -47,19 +42,12 @@
 
 	// Mock database search results
 	const mockDatabase = [
-		{ id: '6', fullName: 'Alice Cooper', studentId: 'STD006', class: '9A', classNumber: '05', type: 'junior' },
-		{ id: '7', fullName: 'Bob Wilson', studentId: 'STD007', class: '12B', classNumber: '18', type: 'senior' },
-		{ id: '8', fullName: 'Charlie Brown', studentId: 'STD008', class: '11C', classNumber: '27', type: 'junior' },
-		{ id: '9', fullName: 'Diana Prince', studentId: 'STD009', class: '10D', classNumber: '14', type: 'senior' },
-		{ id: '10', fullName: 'Edward Norton', studentId: 'STD010', class: '9B', classNumber: '33', type: 'junior' }
+		{ id: '6', fullName: 'Alice Cooper', studentId: 'STD006', class: '9A', classNumber: '05', type: 'senior' },
+		{ id: '7', fullName: 'Bob Wilson', studentId: 'STD007', class: '12B', classNumber: '18', type: 'junior' },
+		{ id: '8', fullName: 'Charlie Brown', studentId: 'STD008', class: '11C', classNumber: '27', type: 'senior' },
+		{ id: '9', fullName: 'Diana Prince', studentId: 'STD009', class: '10D', classNumber: '14', type: 'junior' },
+		{ id: '10', fullName: 'Edward Norton', studentId: 'STD010', class: '9B', classNumber: '33', type: 'senior' }
 	];
-
-	// Computed
-	$: isLimitReached = members.length >= memberLimit;
-	$: filteredMembers = members.filter(m => m.type === selectedType);
-
-	// Get available sport types
-	const sportTypes = ['junior', 'senior', 'female'];
 
 	// Functions
 	function searchMembers() {
@@ -88,7 +76,7 @@
 	}
 
 	function addMemberFromSearch(searchResult: SearchResult) {
-		if (members.length < memberLimit && !searchResult.isAlreadyMember) {
+		if (!searchResult.isAlreadyMember) {
 			const newMember: Member = {
 				id: searchResult.id,
 				fullName: searchResult.fullName,
@@ -127,12 +115,10 @@
 	}
 
 	function toggleAddForm() {
-		if (!isLimitReached) {
-			showAddForm = !showAddForm;
-			if (!showAddForm) {
-				searchQuery = '';
-				searchResults = [];
-			}
+		showAddForm = !showAddForm;
+		if (!showAddForm) {
+			searchQuery = '';
+			searchResults = [];
 		}
 	}
 
@@ -151,11 +137,8 @@
 			<div class="mx-auto max-w-6xl">
 				<div class="text-center">
 					<h1 class="text-2xl sm:text-3xl font-bold mb-2">
-						{$t(`member.category.${category}`)}
+						{$t(`member.categories.${category}`)}
 					</h1>
-					<p class="opacity-90 text-sm sm:text-base">
-						{$t('member.title')}
-					</p>
 				</div>
 			</div>
 		</div>
@@ -166,53 +149,25 @@
 				<div class="card-body p-4 sm:p-6">
 					<div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 						<div class="flex flex-col sm:flex-row sm:items-center gap-3">
-							<!-- Type Filter -->
-							<div class="form-control">
-								<label class="label" for="type-select">
-									<span class="label-text text-xs font-medium">{$t('member.type_label')}</span>
-								</label>
-								<select id="type-select" class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedType}>
-									{#each sportTypes as type}
-										<option value={type}>{$t(`sport_types.${type}`)}</option>
-									{/each}
-								</select>
-							</div>
-							
-							<!-- Member Count Info -->
-							<div class="flex flex-col sm:pl-4 sm:border-l sm:border-base-300">
-								<div class="text-sm opacity-70 mb-1">{$t('member.member_count')}</div>
-								<div class="font-medium">
-									{filteredMembers.length} / {members.length} ({$t('member.member_limit')}: {memberLimit})
-								</div>
-							</div>
+							<!-- No type filter - simplified -->
 						</div>
 						
 						<button 
 							class="btn btn-primary btn-sm sm:btn-md" 
-							class:btn-disabled={isLimitReached}
 							on:click={toggleAddForm}
 						>
 							{showAddForm ? $t('member.cancel') : $t('member.add_member')}
 						</button>
 					</div>
-					
-					{#if isLimitReached}
-						<div class="alert alert-warning mt-4">
-							<svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-4 w-4" fill="none" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.728-.833-2.498 0L3.316 16.5c-.77.833.192 2.5 1.732 2.5z" />
-							</svg>
-							<span class="text-sm">{$t('member.limit_reached')}</span>
-						</div>
-					{/if}
 				</div>
 			</div>
 
 			<!-- Search and Add Form -->
-			{#if showAddForm && !isLimitReached}
+			{#if showAddForm}
 				<div class="card bg-base-100 mb-4 shadow-lg" transition:slide={{ duration: 300 }}>
 					<div class="card-body p-4 sm:p-6">
 						<h3 class="mb-4 font-semibold text-lg">{$t('member.add_new_member')}</h3>
-						
+
 						<!-- Search Input -->
 						<div class="form-control mb-4">
 							<label class="label" for="search-input">
@@ -248,12 +203,12 @@
 											<div class="flex-1">
 												<div class="font-medium text-sm">{result.fullName}</div>
 												<div class="text-xs opacity-70 mt-1">
-													ID: {result.studentId} • {$t('member.class')}: {result.class} • {$t(`sport_types.${result.type}`)}
+													ID: {result.studentId} • {$t('member.class')}: {result.class} • #{result.classNumber}
 												</div>
 											</div>
 											<button 
 												class="btn btn-success btn-xs"
-												class:btn-disabled={result.isAlreadyMember || members.length >= memberLimit}
+												class:btn-disabled={result.isAlreadyMember}
 												on:click={() => addMemberFromSearch(result)}
 											>
 												{result.isAlreadyMember ? 'Added' : $t('member.add_member')}
@@ -276,11 +231,11 @@
 				<div class="card-body p-4 sm:p-6">
 					<div class="mb-4 flex items-center justify-between">
 						<h3 class="font-semibold text-lg">
-							{$t(`sport_types.${selectedType}`)} ({filteredMembers.length})
+							{$t(`member.categories.${category}`)} ({members.length})
 						</h3>
 					</div>
 
-					{#if filteredMembers.length === 0}
+					{#if members.length === 0}
 						<div class="py-12 text-center">
 							<div class="mx-auto mb-4 h-16 w-16 rounded-full bg-base-200 flex items-center justify-center">
 								<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -288,24 +243,21 @@
 								</svg>
 							</div>
 							<p class="text-base-content/60 text-sm sm:text-base">
-								No {$t(`sport_types.${selectedType}`).toLowerCase()} members yet.
+								{$t('member.no_members')}
 							</p>
 						</div>
 					{:else}
 						<div class="w-full">
 							<!-- Mobile Cards View (hidden on tablet/desktop) -->
 							<div class="block sm:hidden space-y-3">
-								{#each filteredMembers as member (member.id)}
+								{#each members as member (member.id)}
 									<div class="bg-gradient-to-r from-base-100 to-base-50 border border-base-300 rounded-lg p-3 shadow-sm hover:shadow-md transition-all duration-200" transition:slide={{ duration: 300 }}>
 										<div class="space-y-3">
-											<!-- Header with name and badge -->
+											<!-- Header with name and badges -->
 											<div class="flex items-start justify-between gap-2">
 												<div class="flex-1">
 													<h4 class="font-bold text-base text-base-content leading-tight">{member.fullName}</h4>
 													<p class="text-sm text-base-content/70 font-medium mt-0.5">ID: {member.studentId}</p>
-												</div>
-												<div class="flex-shrink-0">
-													<div class="badge badge-outline badge-sm font-medium">{$t(`sport_types.${member.type}`)}</div>
 												</div>
 											</div>
 											
@@ -347,20 +299,16 @@
 												<th class="text-xs font-semibold">{$t('member.student_id')}</th>
 												<th class="text-xs font-semibold">{$t('member.class')}</th>
 												<th class="text-xs font-semibold">{$t('member.class_number')}</th>
-												<th class="text-xs font-semibold">{$t('member.type_label')}</th>
 												<th class="text-xs font-semibold w-24">{$t('member.actions')}</th>
 											</tr>
 										</thead>
 										<tbody>
-											{#each filteredMembers as member (member.id)}
+											{#each members as member (member.id)}
 												<tr class="hover:bg-base-200/50 border-base-300" transition:slide={{ duration: 300 }}>
 													<td class="font-medium text-sm py-3">{member.fullName}</td>
 													<td class="text-sm py-3">{member.studentId}</td>
 													<td class="text-sm py-3">{member.class}</td>
 													<td class="text-sm py-3">#{member.classNumber}</td>
-													<td class="py-3">
-														<div class="badge badge-xs badge-outline">{$t(`sport_types.${member.type}`)}</div>
-													</td>
 													<td class="py-3">
 														<button class="btn btn-error btn-xs" on:click={() => confirmRemoveMember(member)}>
 															{$t('member.remove')}
@@ -392,7 +340,7 @@
 				<div class="bg-base-200 rounded-lg p-3 mb-4">
 					<div class="font-medium">{memberToRemove.fullName}</div>
 					<div class="text-sm opacity-70">
-						ID: {memberToRemove.studentId} • {$t('member.class')}: {memberToRemove.class} • #{memberToRemove.classNumber} • {$t(`sport_types.${memberToRemove.type}`)}
+						ID: {memberToRemove.studentId} • {$t('member.class')}: {memberToRemove.class} • #{memberToRemove.classNumber}
 					</div>
 				</div>
 			{/if}
