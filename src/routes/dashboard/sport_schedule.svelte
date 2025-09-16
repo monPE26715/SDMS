@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { addNewSportSchedule } from '$lib/utils';
+	import { insertSportSchedule } from '$lib/utils';
 	import { t } from '$lib/i18n';
 	import {
 		type ColorName,
@@ -12,6 +12,12 @@
 	} from '$lib/types/types';
 	import { colors } from '$lib/types/dashboard/dashboard_types';
 	import ScheduleCard from '$cmp/ScheduleCard.svelte';
+	import { schedules } from '$lib/stores';
+
+	let currentSchedule = $state([]);
+	schedules.subscribe((value) => {
+		currentSchedule = value
+	})
 
 	let stats = $state({
 		totalMembers: colors.reduce((sum, color) => sum + color.count, 0),
@@ -54,7 +60,7 @@
 
 	let invalidFields = $state<{ [key: string]: boolean }>({});
 
-	function addEvent() {
+	function addSportScheduleCard() {
 		invalidFields = {}; // reset previous errors
 
 		// List of required fields
@@ -101,20 +107,22 @@
 			Team2: 'TBD' as ColorName
 		};
 
-		addNewSportSchedule(
+		/* TODO: Make it update overview when add new card */
+		insertSportSchedule(
 			scheduleData.name,
 			scheduleData.team1,
 			scheduleData.team2,
 			scheduleData.type,
 			scheduleData.date,
-			scheduleData.startTime
+			scheduleData.startTime,
+			scheduleData.location
 		);
 
 		console.log('Event added:', scheduleData);
 		alert('Event added successfully!');
 	}
 	/* // ----- Handlers -----
-	function addEvent() {
+	function addSportScheduleCard() {
 		if (dummySportSchedule.name && dummySportSchedule.date && dummySportSchedule.startTime) {
 			const eventData: Event = {
 				id: Date.now().toString(),
@@ -293,7 +301,8 @@
 			</div>
 
 			<ScheduleCard
-				sport_type={dummySportSchedule.name}
+				name = {dummySportSchedule.name}
+				sport_type={dummySportSchedule.type}
 				team1={dummySportSchedule.Team1}
 				team2={dummySportSchedule.Team2}
 				time={dummySportSchedule.startTime}
@@ -301,7 +310,7 @@
 			/>
 
 			<button
-				onclick={addEvent}
+				onclick={addSportScheduleCard}
 				class="w-full rounded bg-blue-600 px-4 py-2 font-medium text-white transition-colors hover:bg-blue-700"
 			>
 				{$t('event.add_event')}

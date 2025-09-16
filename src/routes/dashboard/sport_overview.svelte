@@ -2,14 +2,41 @@
 	import { t } from '$lib/i18n';
 	import { thMonths } from '$lib/types/types';
 	import ScheduleOverviewCard from '$cmp/ScheduleOverviewCard.svelte';
+	import { deleteSportSchedule } from '$lib/utils';
+	import { schedules } from '$lib/stores';
 
 	interface Props {
 		schedule_data: any;
 	}
+	/* export type Schedule = {
+		team1: string;
+		team2: string;
+		sport_type: string;
+		is_started: boolean;
+		is_ended: boolean;
+		start_time: string | null; // ISO string or null
+		date: string; // ISO string
+		name: string;
+		location: string | null;
+		$id: string;
+		$sequence: number;
+		$createdAt: string; // ISO string
+		$updatedAt: string; // ISO string
+		$permissions: any[];	$databaseId: string;
+		$tableId: string;
+	}; */
+
 	let { schedule_data }: Props = $props();
 
-	let grouped: Record<string, typeof schedule_data> = {};
-	for (const m of schedule_data ?? []) {
+	let currentSchedule  :any = $state([])
+	
+	schedules.subscribe((value) => {
+		currentSchedule = value
+	})
+	schedules.set(schedule_data)
+
+	let grouped: Record<string, any> = {};
+	for (const m of currentSchedule ?? []) {
 		if (!m.date) continue;
 		const dateKey = new Date(m.date).toISOString().split('T')[0]; // "2025-09-13"
 		if (!grouped[dateKey]) grouped[dateKey] = [];
@@ -31,6 +58,11 @@
 	function getYear(dateStr: string) {
 		return new Date(dateStr).getFullYear(); // optionally add +543 for พ.ศ.
 	}
+	function removeSportSchedule(id: string) {
+		deleteSportSchedule(id);
+		schedules.set(currentSchedule.filter((s: any) => s.$id !== id));
+		console.log("Delete" + id);
+	}
 
 	// ✅ New helper for match time
 	function getTime(iso: string) {
@@ -39,7 +71,7 @@
 			minute: '2-digit'
 		});
 	}
-	console.log(grouped);
+	console.log(schedules);
 </script>
 
 <div class="border-base-300 mb-8 rounded-2xl border bg-[var(--menu-background)] p-6">
@@ -55,13 +87,18 @@
 		{$t('colors.overview_title')}
 	</h2>
 	<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-		{#each matches_data as { date, team1, team2, sport_type, is_ended, is_started }}
+		{#each currentSchedule as { $id, name, date, team1, team2, location, sport_type, is_ended, is_started }}
 							<ScheduleOverviewCard
+								id = {$id}
+								{location}
+								{name}
 								{sport_type}
 								{team1}
 								{team2}
-								time={getTime(date)}
+								date = {String(getDay(date))}
+								startTime={getTime(date)}
 								card_status={is_ended ? 'end' : is_started ? 'started' : 'not_started'}
+								onDelete = {removeSportSchedule}
 							/>
 		{/each}
 	</div>

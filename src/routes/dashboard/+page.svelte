@@ -10,6 +10,7 @@
 
 	import type { PageProps } from '../$types';
 	const { data }: PageProps = $props();
+	console.log(data.matches)
 </script>
 
 <div class="bg-base-100 min-h-screen py-8">
@@ -18,8 +19,8 @@
 		<div class="mb-8 text-center">
 			<h1 class="text-base-content mb-2 text-4xl font-bold">{$t('dashboard.title')}</h1>
 		</div>
-		<StatsOverview overview={data.overview} />
-		<ColorOverview overview={data.overview} />
+		<!-- <StatsOverview overview={data.overview} />
+		<ColorOverview overview={data.overview} /> -->
 		<SportOverview schedule_data={data.matches}></SportOverview>
 
 		<div class="grid grid-cols-1 gap-8 lg:grid-cols-2">

@@ -93,28 +93,33 @@ export const removeScore = async (color: string, category: string, score: number
 	}
 };
 
-export const addNewSportSchedule = async (
+export const dateTimeToISOString = (date: string, time: string): string => {
+  const isoDate = new Date(`${date}T${time}`).toISOString();
+  return isoDate;
+};
+
+export const insertSportSchedule = async (
+	id: string,
 	name: string,
 	team1: string,
 	team2: string,
 	sport_type: string,
 	date: string,
-	time: string
+	location: string
 ) => {
-	// Combine date and time and convert to ISO
-	const isoDate = new Date(`${date}T${time}`).toISOString();
 
 	try {
 		await tablesDB.upsertRow({
 			databaseId: '68b6fcb40000866ffee7',
 			tableId: 'upcoming_match', // replace with your actual table ID
-			rowId: ID.unique(), // generates a unique row ID
+			rowId: id ? id : ID.unique(), // generates a unique row ID
 			data: {
-				sport_type: name,
-				type: sport_type,
+				name: name,
+				sport_type: sport_type,
 				team1: team1,
 				team2: team2,
-				date: isoDate
+				location: location,
+				date: date
 			}
 		});
 		console.log('Match added successfully');
@@ -122,6 +127,19 @@ export const addNewSportSchedule = async (
 		console.error('Error adding match:', error);
 	}
 };
+
+export const deleteSportSchedule = async(id: string) => {
+	try {
+		await tablesDB.deleteRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'upcoming_match', // replace with your actual table ID
+			rowId: id, // generates a unique row ID
+		});
+		console.log('Match delete successfully');
+	} catch (error) {
+		console.error('Error adding match:', error);
+	}
+}
 
 export const getMemberCount = async (team: string) => {
 	const query = await teams.listMemberships({ teamId: team });

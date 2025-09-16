@@ -3,6 +3,7 @@
 	import { type ColorName, type SportName } from "$lib/types/types";
 	import { sportIconData } from "$lib/icon/sport_icon";
 	
+	
 	export type Status = 'not_started' | 'starting' | 'started' | 'end';
 
 	const teamData: Record<ColorName, { name: string; gradient: string }> = {
@@ -51,13 +52,14 @@
 	};
 
 	interface Props {
-		sport_type: SportName;
+		name: SportName
+		sport_type: string;
 		team1: ColorName;
 		team2: ColorName;
 		time: string;
 		card_status: string;
 	}
-	let { sport_type, team1, team2, time, card_status }: Props = $props();
+	let { name, sport_type, team1, team2, time, card_status }: Props = $props();
 </script>
 
 <div
@@ -92,13 +94,18 @@
 					</div>
 				</div>
 				<div
-					class="sport_name-container w-fulll flex h-1/2 flex-row items-center justify-center text-center text-[clamp(0.875rem,3.5vw,1.25rem)]"
+					class="sport_name-container w-fulll flex h-1/2 flex-row gap-3 items-center justify-center text-center text-[clamp(0.875rem,3.5vw,1.25rem)]"
 				>
-					{@html sportIconData[sport_type].icon}
+					{@html sportIconData[name].icon}
 					<div
-						class="card-time-text text-[clamp(0.875rem,3vw,0.8rem)] text-[var(--card-sport-text-color)]"
+						class="card-time-text text-[clamp(0.1rem,5cqw,0.8rem)] whitespace-nowrap overflow-hidden text-[var(--card-sport-text-color)]"
 					>
-						{sportIconData[sport_type].name}
+						{sportIconData[name].name }
+					</div>
+					<div
+						class="card-time-text text-[clamp(0.875rem,5vw,0.8rem)] text-[var(--card-sport-text-color)]"
+					>
+						({sport_type})
 					</div>
 				</div>
 			</div>

@@ -22,6 +22,7 @@ export const load: PageLoad = async () => {
 		},
 		{} as Record<string, number>
 	);
+	const matches = await getAllMatches();
 	console.log(overview)
-	return { overview };
+	return { overview, matches };
 }

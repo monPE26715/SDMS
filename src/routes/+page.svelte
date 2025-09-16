@@ -113,10 +113,11 @@
 				<!-- Matches list -->
 				<div class="schedule-container w-full p-4">
 					<div
-						class="grid-3d mx-auto grid max-w-[700px] grid-cols-1 gap-0.5 rounded-4xl p-3 after:mt-2 sm:grid-cols-2 sm:gap-1 md:grid-cols-3 md:gap-1.5"
+						class="grid-3d mx-auto grid max-w-[700px] grid-cols-1 gap-0.5 rounded-4xl p-3 after:mt-2 sm:grid-cols-2 sm:gap-1 md:grid-cols-2 md:gap-1.5"
 					>
-						{#each matches_data as { date, team1, team2, sport_type, is_ended, is_started }}
+						{#each matches_data as { name, date, team1, team2, sport_type, is_ended, is_started }}
 							<ScheduleCard
+								{name}
 								{sport_type}
 								{team1}
 								{team2}
