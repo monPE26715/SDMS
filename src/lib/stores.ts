@@ -1,3 +1,3 @@
 import { writable } from "svelte/store";
 
-export const schedules = writable([])
+export const sport_schedules = writable<any[]>([])

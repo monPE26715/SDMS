@@ -24,7 +24,7 @@
 	}
 
 	// Props - can be passed from parent or set default
-	let category: 'inner_circles' = 'inner_circles';
+	let category: 'head_circles' = 'head_circles';
 
 	// State
 	let members: Member[] = [
@@ -182,13 +182,23 @@
 			<div class="mx-auto max-w-6xl">
 				<div class="text-center">
 					<h1 class="text-2xl sm:text-3xl font-bold mb-2">
-						{$t('member.categories.inner_circles')} - {$t('member.positions.sport_head')}
+						{$t('member.positions.sport_head')}
 					</h1>
 				</div>
 			</div>
 		</div>
 
 		<div class="mx-auto max-w-6xl">
+			<!-- Member Management Button -->
+			<div class="mb-4">
+				<a href="/member-all-sports" class="btn btn-primary btn-lg">
+					<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+					</svg>
+					{$t('nav.member_management')}
+				</a>
+			</div>
+
 			<!-- Search and Add Form Modal -->
 			{#if showAddForm}
 				<div class="card bg-base-100 mb-4 shadow-lg" transition:slide={{ duration: 300 }}>

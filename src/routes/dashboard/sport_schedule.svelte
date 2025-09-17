@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { insertSportSchedule } from '$lib/utils';
+	import { insertSportSchedule, randomId, dateTimeToISOString } from '$lib/utils';
 	import { t } from '$lib/i18n';
 	import {
 		type ColorName,
@@ -12,13 +12,14 @@
 	} from '$lib/types/types';
 	import { colors } from '$lib/types/dashboard/dashboard_types';
 	import ScheduleCard from '$cmp/ScheduleCard.svelte';
-	import { schedules } from '$lib/stores';
+	import { sport_schedules } from '$lib/stores';
 
-	let currentSchedule = $state([]);
-	schedules.subscribe((value) => {
-		currentSchedule = value
+	let currentSchedule: any[] = $state([]);
+
+	sport_schedules.subscribe((value) => {
+		currentSchedule = value;
 	})
-
+	
 	let stats = $state({
 		totalMembers: colors.reduce((sum, color) => sum + color.count, 0),
 		upcomingEvents: 8,
@@ -108,19 +109,46 @@
 		};
 
 		/* TODO: Make it update overview when add new card */
+		let id : string = randomId();
 		insertSportSchedule(
+			id,
 			scheduleData.name,
 			scheduleData.team1,
 			scheduleData.team2,
 			scheduleData.type,
-			scheduleData.date,
-			scheduleData.startTime,
+			dateTimeToISOString(scheduleData.date, scheduleData.startTime),
 			scheduleData.location
 		);
-
+		
+		let newSchedule = [
+			...currentSchedule,
+			{
+				$id: id,              
+				name: scheduleData.name,
+				sport_type: scheduleData.type,
+				team1: scheduleData.team1,
+				team2: scheduleData.team2,
+				is_started: false,
+				is_ended: false,
+				date: dateTimeToISOString(scheduleData.date, scheduleData.startTime),
+				start_time: null,
+				location: scheduleData.location,
+				$sequence: Date.now(),
+				$createdAt: new Date().toISOString(),
+				$updatedAt: new Date().toISOString(),
+				$permissions: [],
+				$databaseId: "local",
+				$tableId: "upcoming_match"
+			}
+		];
+		console.log(newSchedule)
+		sport_schedules.set(newSchedule)
+		console.log(currentSchedule)
+		
 		console.log('Event added:', scheduleData);
 		alert('Event added successfully!');
 	}
+	console.log(typeof sport_schedules);
 	/* // ----- Handlers -----
 	function addSportScheduleCard() {
 		if (dummySportSchedule.name && dummySportSchedule.date && dummySportSchedule.startTime) {

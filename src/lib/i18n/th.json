@@ -18,6 +18,10 @@
 		"save": "บันทึก",
 		"cancel": "ยกเลิก",
 		"update": "อัปเดต",
+		"add_new_member": "ค้นหาและเพิ่มสมาชิก",
+		"search_placeholder": "ค้นหาด้วยชื่อ รหัสนักเรียน ชั้นเรียน หรือเลขที่...",
+		"member_type": "ประเภทสมาชิก",
+		"staff": "สตาฟ",
 		"edit": "แก้ไข",
 		"delete": "ลบ",
 		"add": "เพิ่ม",
@@ -445,10 +449,10 @@
 			"hospitality": "ปฏิคม",
 			"cheerleader": "เชียร์ลีดเดอร์",
 			"all_sports": "กีฬาทั้งหมด",
-			"inner_circles": "วงในผู้นำ",
-			"inner_hospitality": "วงในปฏิคม",
-			"inner_parades": "วงในขบวนพาเหรด",
-			"inner_standcheers": "วงในแสตนด์เชียร์",
+			"head_circles": "หัวหน้าผู้นำ",
+			"head_hospitality": "หัวหน้าปฏิคม",
+			"head_parades": "หัวหน้าขบวนพาเหรด",
+			"head_standcheers": "หัวหน้าแสตนด์เชียร์",
 			"hospitality_staff": "สตาฟปฏิคม",
 			"parades_staff": "สตาฟขบวนพาเหรด",
 			"standcheers_staff": "สตาฟแสตนด์เชียร์",
@@ -460,8 +464,8 @@
 			"parades": "ขบวนพาเหรด",
 			"hospitality": "ปฏิคม",
 			"all_sports": "กีฬาทั้งหมด",
-			"inner_circles": "วงในผู้นำ",
-			"staff": "เจ้าหน้าที่"
+			"head_circles": "หัวหน้าผู้นำ",
+			"staff": "สตาฟ"
 		},
 		"sport_members": {
 			"football": "สมาชิกฟุตบอล",
@@ -481,11 +485,12 @@
 			"cheerleader_head": "หัวหน้าเชียร์",
 			"standcheer_helper": "ผู้ช่วยเชียร์",
 			"parade_helper": "ผู้ช่วยขบวนพาเหรด",
-			"hospitality_helper": "ผู้ช่วยต้อนรับ",
-			"staff_member": "เจ้าหน้าที่"
+			"hospitality_helper": "ผู้ช่วยปฏิคม",
+			"staff_member": "สตาฟ"
 		},
-		"inner_sections": {
+		"head_sections": {
 			"hospitality_helpers": "ผู้ช่วยปฏิคม",
+			"hospitality_helper": "ผู้ช่วยปฏิคม",
 			"head_cheerleader": "หัวหน้าเชียร์ลีดเดอร์",
 			"parades_helper": "ผู้ช่วยขบวนพาเหรด",
 			"standcheers_helpers": "ผู้ช่วยแสตนด์เชียร์"
@@ -495,6 +500,15 @@
 		"cancel": "ยกเลิก",
 		"add_new_member": "ค้นหาและเพิ่มสมาชิก",
 		"search_placeholder": "ค้นหาด้วยชื่อ รหัสนักเรียน ชั้น หรือเลขที่...",
+		"type": "ประเภท",
+		"staff": "สตาฟ",
+		"helpers": "ผู้ช่วย",
+		"parades_members": "สมาชิกขบวนพาเหรด",
+		"parades_staff": "สตาฟขบวนพาเหรด",
+		"standcheers_members": "สมาชิกแสตนด์เชียร์",
+		"standcheers_staff": "สตาฟแสตนด์เชียร์",
+		"member_cheerleaders": "เชียร์ลีดเดอร์สมาชิก",
+		"hospitality_staff": "สตาฟปฏิคม",
 		"full_name": "ชื่อ-นามสกุล",
 		"student_id": "รหัสนักเรียน",
 		"class": "ชั้น",
@@ -533,5 +547,22 @@
 		"petanque_info_desc": "ประเภทคู่มีผู้เล่น 2 คนต่อทีม ประเภทกลุ่มมีผู้เล่น 3 คนต่อทีม",
 		"badminton_info_title": "การแข่งขันแบดมินตันประเภทเดี่ยว",
 		"badminton_info_desc": "แต่ละประเภทประกอบด้วยนักกีฬาตัวจริง 1 คน และตัวสำรอง 1 คน (รวม 2 คนต่อประเภท)"
+	},
+
+	"headmaster": {
+		"title": "การจัดการหัวหน้าทีมสี",
+		"head_circle_selection": "เลือกวงหัวหน้า",
+		"sports_management": "การจัดการกีฬา",
+		"parades_management": "การจัดการขบวนพาเหรด",
+		"standcheers_management": "การจัดการแสตนด์เชียร์",
+		"hospitality_management": "การจัดการปฏิคม",
+		"back_to_main": "กลับไปหลัก",
+		"back_to_main_member_management": "กลับไปการจัดการสมาชิกหลัก",
+		"reserved_space": "พื้นที่สำรองสำหรับเนื้อหาในอนาคต",
+		"sports_component": "คอมโพเนนต์การจัดการกีฬา",
+		"parades_component": "คอมโพเนนต์การจัดการขบวนพาเหรด",
+		"standcheers_component": "คอมโพเนนต์การจัดการแสตนด์เชียร์",
+		"hospitality_component": "คอมโพเนนต์การจัดการปฏิคม",
+		"component_placeholder": "นี่จะประกอบด้วยฟังก์ชันการทำงานเหมือนกับ member-head-{0} ทุกประการ"
 	}
 }

@@ -18,7 +18,7 @@ export const getAllScores = async () => {
 	return data;
 };
 
-export const getAllMatches = async () => {
+export const getAllMatches = async (nextDays : number) => {
 	const today = new Date();
 	today.setHours(0, 0, 0, 0); // midnight today
 
@@ -26,7 +26,7 @@ export const getAllMatches = async () => {
 	tomorrow.setDate(today.getDate() + 1);
 
 	const fiveDaysLater = new Date(today);
-	fiveDaysLater.setDate(today.getDate() + 5);
+	fiveDaysLater.setDate(today.getDate() + nextDays);
 
 	const isoTomorrow = tomorrow.toISOString();
 	const isoFiveDaysLater = fiveDaysLater.toISOString();
@@ -97,6 +97,10 @@ export const dateTimeToISOString = (date: string, time: string): string => {
   const isoDate = new Date(`${date}T${time}`).toISOString();
   return isoDate;
 };
+
+export const randomId = (): string => {
+	return ID.unique()
+}
 
 export const insertSportSchedule = async (
 	id: string,

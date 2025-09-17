@@ -25,11 +25,21 @@
 	// Props - can be passed from parent or set default
 	let category: 'standcheers' = 'standcheers';
 
-	// State
+	// Member type state
+	let selectedType: 'members' | 'staff' = 'members';
+
+	// State - separate arrays for members and staff
 	let members: Member[] = [
 		{ id: '1', fullName: 'Emma Cheer', studentId: 'STD001', class: '10A', classNumber: '15', type: 'senior' },
 		{ id: '2', fullName: 'Mike Stand', studentId: 'STD002', class: '11B', classNumber: '22', type: 'junior' }
 	];
+
+	let staff: Member[] = [
+		{ id: '3', fullName: 'Cheer Leader', studentId: 'STF001', class: '12A', classNumber: '01', type: 'senior' },
+	];
+
+	// Reactive variable to get current list based on selected type
+	$: currentList = selectedType === 'members' ? members : staff;
 
 	let showAddForm = false;
 	let searchQuery = '';
@@ -67,7 +77,7 @@
 				person.classNumber.includes(query)
 			).map(person => ({
 				...person,
-				isAlreadyMember: members.some(member => member.id === person.id)
+				isAlreadyMember: currentList.some(member => member.id === person.id)
 			}));
 			
 			searchResults = results;
@@ -85,7 +95,12 @@
 				classNumber: searchResult.classNumber,
 				type: searchResult.type
 			};
-			members = [...members, newMember];
+			
+			if (selectedType === 'members') {
+				members = [...members, newMember];
+			} else {
+				staff = [...staff, newMember];
+			}
 			
 			// Update search results to reflect the change
 			searchResults = searchResults.map(result => 
@@ -102,7 +117,12 @@
 	function removeMember() {
 		if (memberToRemove) {
 			const memberIdToRemove = memberToRemove.id;
-			members = members.filter((m) => m.id !== memberIdToRemove);
+			
+			if (selectedType === 'members') {
+				members = members.filter((m) => m.id !== memberIdToRemove);
+			} else {
+				staff = staff.filter((m) => m.id !== memberIdToRemove);
+			}
 			
 			// Update search results if the removed member appears in search
 			searchResults = searchResults.map(result => 
@@ -149,7 +169,20 @@
 				<div class="card-body p-4 sm:p-6">
 					<div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 						<div class="flex flex-col sm:flex-row sm:items-center gap-3">
-							<!-- No type filter - simplified -->
+							<!-- Type Dropdown -->
+							<div class="form-control w-full max-w-xs">
+								<label class="label" for="type-select">
+									<span class="label-text text-sm">{$t('member.type')}</span>
+								</label>
+								<select 
+									id="type-select"
+									class="select select-bordered select-sm sm:select-md" 
+									bind:value={selectedType}
+								>
+									<option value="members">{$t('member.members')}</option>
+									<option value="staff">{$t('member.staff')}</option>
+								</select>
+							</div>
 						</div>
 						
 						<button 
@@ -231,11 +264,11 @@
 				<div class="card-body p-4 sm:p-6">
 					<div class="mb-4 flex items-center justify-between">
 						<h3 class="font-semibold text-lg">
-							{$t(`member.categories.${category}`)} ({members.length})
+							{$t(`member.categories.${category}`)} - {selectedType === 'members' ? $t('member.members') : $t('member.staff')} ({currentList.length})
 						</h3>
 					</div>
 
-					{#if members.length === 0}
+					{#if currentList.length === 0}
 						<div class="py-12 text-center">
 							<div class="mx-auto mb-4 h-16 w-16 rounded-full bg-base-200 flex items-center justify-center">
 								<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -250,7 +283,7 @@
 						<div class="w-full">
 							<!-- Mobile Cards View (hidden on tablet/desktop) -->
 							<div class="block sm:hidden space-y-3">
-								{#each members as member (member.id)}
+								{#each currentList as member (member.id)}
 									<div class="bg-gradient-to-r from-base-100 to-base-50 border border-base-300 rounded-lg p-3 shadow-sm hover:shadow-md transition-all duration-200" transition:slide={{ duration: 300 }}>
 										<div class="space-y-3">
 											<!-- Header with name and badges -->
@@ -303,7 +336,7 @@
 											</tr>
 										</thead>
 										<tbody>
-											{#each members as member (member.id)}
+											{#each currentList as member (member.id)}
 												<tr class="hover:bg-base-200/50 border-base-300" transition:slide={{ duration: 300 }}>
 													<td class="font-medium text-sm py-3">{member.fullName}</td>
 													<td class="text-sm py-3">{member.studentId}</td>

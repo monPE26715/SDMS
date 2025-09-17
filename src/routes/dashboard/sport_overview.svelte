@@ -3,7 +3,7 @@
 	import { thMonths } from '$lib/types/types';
 	import ScheduleOverviewCard from '$cmp/ScheduleOverviewCard.svelte';
 	import { deleteSportSchedule } from '$lib/utils';
-	import { schedules } from '$lib/stores';
+	import { sport_schedules } from '$lib/stores';
 
 	interface Props {
 		schedule_data: any;
@@ -30,10 +30,10 @@
 
 	let currentSchedule  :any = $state([])
 	
-	schedules.subscribe((value) => {
+	sport_schedules.subscribe((value) => {
 		currentSchedule = value
 	})
-	schedules.set(schedule_data)
+	sport_schedules.set(schedule_data)
 
 	let grouped: Record<string, any> = {};
 	for (const m of currentSchedule ?? []) {
@@ -60,8 +60,19 @@
 	}
 	function removeSportSchedule(id: string) {
 		deleteSportSchedule(id);
-		schedules.set(currentSchedule.filter((s: any) => s.$id !== id));
+		sport_schedules.set(currentSchedule.filter((s: any) => s.$id !== id));
 		console.log("Delete" + id);
+	}
+	function formatToBuddhistDateTime(isoString: string): string {
+		const date = new Date(isoString);
+
+		const day = String(date.getDate()).padStart(2, '0');         // dd
+		const month = String(date.getMonth() + 1).padStart(2, '0');  // mm
+		const buddhistYear = date.getFullYear() + 543;               // B.E. year
+		const hours = String(date.getHours()).padStart(2, '0');      // hh
+		const minutes = String(date.getMinutes()).padStart(2, '0');  // mm
+
+		return `${day}/${month}/${buddhistYear} ${hours}:${minutes} น.`;
 	}
 
 	// ✅ New helper for match time
@@ -71,7 +82,6 @@
 			minute: '2-digit'
 		});
 	}
-	console.log(schedules);
 </script>
 
 <div class="border-base-300 mb-8 rounded-2xl border bg-[var(--menu-background)] p-6">
@@ -95,7 +105,7 @@
 								{sport_type}
 								{team1}
 								{team2}
-								date = {String(getDay(date))}
+								date = {formatToBuddhistDateTime(date)}
 								startTime={getTime(date)}
 								card_status={is_ended ? 'end' : is_started ? 'started' : 'not_started'}
 								onDelete = {removeSportSchedule}

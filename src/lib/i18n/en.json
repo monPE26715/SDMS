@@ -445,10 +445,10 @@
 			"hospitality": "Hospitality",
 			"cheerleader": "Cheerleader",
 			"all_sports": "All Sports",
-			"inner_circles": "Inner Circles",
-			"inner_hospitality": "Inner Hospitality",
-			"inner_parades": "Inner Parades",
-			"inner_standcheers": "Inner Stand Cheers",
+			"head_circles": "Head Circles",
+			"head_hospitality": "Head Hospitality",
+			"head_parades": "Head Parades",
+			"head_standcheers": "Head Stand Cheers",
 			"hospitality_staff": "Hospitality Staff",
 			"parades_staff": "Parades Staff",
 			"standcheers_staff": "Stand Cheers Staff",
@@ -460,7 +460,7 @@
 			"parades": "Parades",
 			"hospitality": "Hospitality",
 			"all_sports": "All Sports",
-			"inner_circles": "Inner Circles",
+			"head_circles": "Head Circles",
 			"staff": "Staff"
 		},
 		"sport_members": {
@@ -484,8 +484,9 @@
 			"hospitality_helper": "Hospitality Helper",
 			"staff_member": "Staff Member"
 		},
-		"inner_sections": {
+		"head_sections": {
 			"hospitality_helpers": "Hospitality Helpers",
+			"hospitality_helper": "Hospitality Helper",
 			"head_cheerleader": "Head Cheerleader",
 			"parades_helper": "Parades Helper",
 			"standcheers_helpers": "Standcheers Helpers"
@@ -495,6 +496,15 @@
 		"cancel": "Cancel",
 		"add_new_member": "Search and Add Member",
 		"search_placeholder": "Search by name, student ID, class, or class number...",
+		"type": "Type",
+		"staff": "Staff",
+		"helpers": "Helpers",
+		"parades_members": "Parades Members",
+		"parades_staff": "Parades Staff",
+		"standcheers_members": "Standcheers Members",
+		"standcheers_staff": "Standcheers Staff",
+		"member_cheerleaders": "Cheerleaders Members",
+		"hospitality_staff": "Hospitality Staff",
 		"full_name": "Full Name",
 		"student_id": "Student ID",
 		"class": "Class",
@@ -533,5 +543,22 @@
 		"petanque_info_desc": "Duo categories have 2 players each, Triple categories have 3 players each.",
 		"badminton_info_title": "Badminton Singles Competition",
 		"badminton_info_desc": "Each category consists of 1 main player and 1 substitute player (2 members total per category)."
+	},
+
+	"headmaster": {
+		"title": "Color Team Headmaster Management",
+		"head_circle_selection": "Head Circle Selection",
+		"sports_management": "Sports Management",
+		"parades_management": "Parades Management",
+		"standcheers_management": "Standcheers Management",
+		"hospitality_management": "Hospitality Management",
+		"back_to_main": "Back to Main",
+		"back_to_main_member_management": "Back to Main Member Management",
+		"reserved_space": "Reserved space for future content",
+		"sports_component": "Sports Management Component",
+		"parades_component": "Parades Management Component",
+		"standcheers_component": "Standcheers Management Component",
+		"hospitality_component": "Hospitality Management Component",
+		"component_placeholder": "This would contain the exact copy of member-head-{0} functionality"
 	}
 }

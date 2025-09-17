@@ -10,7 +10,7 @@
 		class: string;
 		classNumber: string;
 		type: string;
-		section: string;
+		section?: string; // Only used for helpers
 	}
 
 	interface SearchResult {
@@ -24,13 +24,28 @@
 	}
 
 	// Props - can be passed from parent or set default
-	let category: 'inner_parades' = 'inner_parades';
+	let category: 'head_parades' = 'head_parades';
 
-	// State
-	let members: Member[] = [
-		{ id: '1', fullName: 'John Smith', studentId: 'STD001', class: '10A', classNumber: '15', type: 'senior', section: 'Head Cheerleader' },
+	// Main type selector - primary navigation
+	let selectedMainType: 'helpers' | 'parades_staff' | 'parades_members' = 'helpers';
+
+	// State - separate arrays for different types
+	let helpers: Member[] = [
+		{ id: '1', fullName: 'John Smith', studentId: 'STD001', class: '10A', classNumber: '15', type: 'senior', section: 'Parades Helper' },
 		{ id: '2', fullName: 'Emma Johnson', studentId: 'STD002', class: '10B', classNumber: '22', type: 'senior', section: 'Parades Helper' }
 	];
+
+	let parades_staff: Member[] = [
+		{ id: '3', fullName: 'Parades Staff Leader', studentId: 'STF001', class: '12A', classNumber: '01', type: 'senior' },
+	];
+
+	let parades_members: Member[] = [
+		{ id: '4', fullName: 'Parades Member', studentId: 'MBR001', class: '11C', classNumber: '12', type: 'junior' },
+		{ id: '5', fullName: 'Another Parades Member', studentId: 'MBR002', class: '10D', classNumber: '08', type: 'senior' }
+	];
+
+	// Reactive variable to get current list based on selected type
+	$: currentList = selectedMainType === 'helpers' ? helpers : selectedMainType === 'parades_staff' ? parades_staff : parades_members;
 
 	let showAddForm = false;
 	let searchQuery = '';
@@ -51,10 +66,9 @@
 		{ id: '10', fullName: 'Edward Norton', studentId: 'STD010', class: '9B', classNumber: '33', type: 'senior' }
 	];
 
-	// Define sections with limits
+	// Define sections with limits - Head Parades only has Parades Helper
 	$: sections = [
-		{ name: $t('member.inner_sections.head_cheerleader'), limit: 1, key: 'Head Cheerleader' },
-		{ name: $t('member.inner_sections.parades_helper'), limit: 1, key: 'Parades Helper' }
+		{ name: $t('member.head_sections.parades_helper'), limit: 2, key: 'Parades Helper' }
 	];
 
 	// Functions
@@ -75,7 +89,7 @@
 				person.classNumber.includes(query)
 			).map(person => ({
 				...person,
-				isAlreadyMember: members.some(member => member.id === person.id)
+				isAlreadyMember: currentList.some(member => member.id === person.id)
 			}));
 			
 			searchResults = results;
@@ -84,28 +98,52 @@
 	}
 
 	function addMemberFromSearch(searchResult: SearchResult) {
-		if (!searchResult.isAlreadyMember && currentSectionToAdd) {
-			// Check if section is full
-			const sectionMembers = members.filter(m => m.section === currentSectionToAdd);
-			const section = sections.find(s => s.key === currentSectionToAdd);
-			
-			if (section && sectionMembers.length < section.limit) {
+		if (!searchResult.isAlreadyMember) {
+			if (selectedMainType === 'helpers' && currentSectionToAdd) {
+				// Helpers logic - check section limits
+				const sectionMembers = helpers.filter(m => m.section === currentSectionToAdd);
+				const section = sections.find(s => s.key === currentSectionToAdd);
+				
+				if (section && sectionMembers.length < section.limit) {
+					const newMember: Member = {
+						id: searchResult.id,
+						fullName: searchResult.fullName,
+						studentId: searchResult.studentId,
+						class: searchResult.class,
+						classNumber: searchResult.classNumber,
+						type: searchResult.type,
+						section: currentSectionToAdd
+					};
+					helpers = [...helpers, newMember];
+				}
+			} else if (selectedMainType === 'parades_staff') {
+				// Parades Staff logic - simple add
 				const newMember: Member = {
 					id: searchResult.id,
 					fullName: searchResult.fullName,
 					studentId: searchResult.studentId,
 					class: searchResult.class,
 					classNumber: searchResult.classNumber,
-					type: searchResult.type,
-					section: currentSectionToAdd
+					type: searchResult.type
 				};
-				members = [...members, newMember];
-				
-				// Update search results to reflect the change
-				searchResults = searchResults.map(result => 
-					result.id === searchResult.id ? { ...result, isAlreadyMember: true } : result
-				);
+				parades_staff = [...parades_staff, newMember];
+			} else if (selectedMainType === 'parades_members') {
+				// Parades Members logic - simple add
+				const newMember: Member = {
+					id: searchResult.id,
+					fullName: searchResult.fullName,
+					studentId: searchResult.studentId,
+					class: searchResult.class,
+					classNumber: searchResult.classNumber,
+					type: searchResult.type
+				};
+				parades_members = [...parades_members, newMember];
 			}
+			
+			// Update search results to reflect the change
+			searchResults = searchResults.map(result => 
+				result.id === searchResult.id ? { ...result, isAlreadyMember: true } : result
+			);
 		}
 	}
 
@@ -117,7 +155,14 @@
 	function removeMember() {
 		if (memberToRemove) {
 			const memberIdToRemove = memberToRemove.id;
-			members = members.filter((m) => m.id !== memberIdToRemove);
+			
+			if (selectedMainType === 'helpers') {
+				helpers = helpers.filter((m) => m.id !== memberIdToRemove);
+			} else if (selectedMainType === 'parades_staff') {
+				parades_staff = parades_staff.filter((m) => m.id !== memberIdToRemove);
+			} else if (selectedMainType === 'parades_members') {
+				parades_members = parades_members.filter((m) => m.id !== memberIdToRemove);
+			}
 			
 			// Update search results if the removed member appears in search
 			searchResults = searchResults.map(result => 
@@ -129,22 +174,33 @@
 		}
 	}
 
-	function toggleAddForm(sectionKey: string) {
-		if (showAddForm && currentSectionToAdd === sectionKey) {
-			showAddForm = false;
-			currentSectionToAdd = '';
-			searchQuery = '';
-			searchResults = [];
+	function toggleAddForm(sectionKey?: string) {
+		if (selectedMainType === 'helpers' && sectionKey) {
+			// Helpers mode - section-specific
+			if (showAddForm && currentSectionToAdd === sectionKey) {
+				showAddForm = false;
+				currentSectionToAdd = '';
+				searchQuery = '';
+				searchResults = [];
+			} else {
+				showAddForm = true;
+				currentSectionToAdd = sectionKey;
+				searchQuery = '';
+				searchResults = [];
+			}
 		} else {
-			showAddForm = true;
-			currentSectionToAdd = sectionKey;
-			searchQuery = '';
-			searchResults = [];
+			// Staff/Members mode - simple toggle
+			showAddForm = !showAddForm;
+			if (!showAddForm) {
+				searchQuery = '';
+				searchResults = [];
+				currentSectionToAdd = '';
+			}
 		}
 	}
 
 	function getSectionMembers(sectionKey: string) {
-		return members.filter(m => m.section === sectionKey);
+		return helpers.filter(m => m.section === sectionKey);
 	}
 
 	function isSectionFull(sectionKey: string) {
@@ -175,6 +231,30 @@
 		</div>
 
 		<div class="mx-auto max-w-6xl">
+			<!-- Main Type Selector -->
+			<div class="card bg-base-100 mb-4 shadow-lg">
+				<div class="card-body p-4 sm:p-6">
+					<div class="form-control w-full max-w-xs">
+						<label class="label" for="main-type-select">
+							<span class="label-text text-sm">{$t('member.type')}</span>
+						</label>
+						<select 
+							id="main-type-select"
+							class="select select-bordered select-sm sm:select-md" 
+							bind:value={selectedMainType}
+						>
+							<option value="helpers">{$t('member.helpers')}</option>
+							<option value="parades_staff">{$t('member.parades_staff')}</option>
+							<option value="parades_members">{$t('member.parades_members')}</option>
+						</select>
+					</div>
+				</div>
+			</div>
+
+			<!-- Conditional Content Based on Selected Type -->
+
+			<!-- HELPERS MODE: Original section-based functionality -->
+			{#if selectedMainType === 'helpers'}
 			<!-- Search and Add Form -->
 			{#if showAddForm}
 				<div class="card bg-base-100 mb-4 shadow-lg" transition:slide={{ duration: 300 }}>
@@ -363,6 +443,183 @@
 					</div>
 				{/each}
 			</div>
+			
+			<!-- END HELPERS MODE -->
+			
+			<!-- STAFF/MEMBERS MODE: Simple member management -->
+			{:else}
+				<!-- Controls Card -->
+				<div class="card bg-base-100 mb-4 shadow-lg">
+					<div class="card-body p-4 sm:p-6">
+						<div class="flex justify-end">
+							<button 
+								class="btn btn-primary btn-sm sm:btn-md" 
+								on:click={() => showAddForm = !showAddForm}
+							>
+								{showAddForm ? $t('member.cancel') : $t('member.add_member')}
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<!-- Search and Add Form for Staff/Members -->
+				{#if showAddForm}
+					<div class="card bg-base-100 mb-4 shadow-lg" transition:slide={{ duration: 300 }}>
+						<div class="card-body p-4 sm:p-6">
+							<h3 class="mb-4 font-semibold text-lg">{$t('member.add_new_member')}</h3>
+
+							<!-- Search Input -->
+							<div class="form-control mb-4">
+								<label class="label" for="search-input-simple">
+									<span class="label-text text-sm">{$t('member.search_member')}</span>
+								</label>
+								<div class="relative">
+									<input
+										id="search-input-simple"
+										type="text"
+										placeholder={$t('member.search_placeholder')}
+										class="input input-bordered w-full pr-12"
+										bind:value={searchQuery}
+									/>
+									<div class="absolute inset-y-0 right-0 flex items-center pr-4">
+										{#if isSearching}
+											<span class="loading loading-spinner loading-sm"></span>
+										{:else}
+											<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+											</svg>
+										{/if}
+									</div>
+								</div>
+							</div>
+
+							<!-- Search Results -->
+							{#if searchResults.length > 0}
+								<div class="mb-4">
+									<h4 class="text-sm font-medium mb-2 opacity-70">{$t('member.search_results')} ({searchResults.length})</h4>
+									<div class="max-h-60 overflow-y-auto space-y-2 border rounded-lg p-2">
+										{#each searchResults as result}
+											<div class="flex items-center justify-between p-3 bg-base-50 rounded-lg hover:bg-base-100 transition-colors">
+												<div class="flex-1">
+													<div class="font-medium text-sm">{result.fullName}</div>
+													<div class="text-xs opacity-70 mt-1">
+														ID: {result.studentId} • {$t('member.class')}: {result.class} • #{result.classNumber} • {$t(`sport_types.${result.type}`)}
+													</div>
+												</div>
+												<button 
+													class="btn btn-success btn-xs"
+													class:btn-disabled={result.isAlreadyMember}
+													on:click={() => addMemberFromSearch(result)}
+												>
+													{result.isAlreadyMember ? 'Added' : $t('member.add_member')}
+												</button>
+											</div>
+										{/each}
+									</div>
+								</div>
+							{:else if searchQuery && !isSearching}
+								<div class="text-center py-6 text-sm opacity-60">
+									{$t('member.no_search_results')}
+								</div>
+							{/if}
+						</div>
+					</div>
+				{/if}
+
+				<!-- Simple Members List -->
+				<div class="card bg-base-100 shadow-lg">
+					<div class="card-body p-4 sm:p-6">
+						<div class="mb-4 flex items-center justify-between">
+							<h3 class="font-semibold text-lg">
+								{selectedMainType === 'parades_staff' ? $t('member.parades_staff') : $t('member.parades_members')} ({currentList.length})
+							</h3>
+						</div>
+
+						{#if currentList.length === 0}
+							<div class="py-12 text-center">
+								<div class="mx-auto mb-4 h-16 w-16 rounded-full bg-base-200 flex items-center justify-center">
+									<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+									</svg>
+								</div>
+								<p class="text-base-content/60 text-sm sm:text-base">
+									{$t('member.no_members')}
+								</p>
+							</div>
+						{:else}
+							<div class="w-full">
+								<!-- Mobile Cards View -->
+								<div class="block sm:hidden space-y-3">
+									{#each currentList as member (member.id)}
+										<div class="bg-gradient-to-r from-base-100 to-base-50 border border-base-300 rounded-lg p-3 shadow-sm hover:shadow-md transition-all duration-200" transition:slide={{ duration: 300 }}>
+											<div class="space-y-3">
+												<div class="flex items-start justify-between gap-2">
+													<div class="flex-1">
+														<h4 class="font-bold text-base text-base-content leading-tight">{member.fullName}</h4>
+														<p class="text-sm text-base-content/70 font-medium mt-0.5">ID: {member.studentId}</p>
+													</div>
+												</div>
+												<div class="bg-base-200/50 rounded-lg p-3">
+													<div class="flex justify-between items-center">
+														<div class="flex-1">
+															<p class="text-xs text-base-content/60 font-medium mb-0.5">{$t('member.class')}</p>
+															<p class="font-bold text-lg text-base-content">{member.class}</p>
+														</div>
+														<div class="text-center px-3">
+															<p class="text-xs text-base-content/60 font-medium mb-0.5">{$t('member.class_number')}</p>
+															<p class="font-bold text-lg text-base-content">#{member.classNumber}</p>
+														</div>
+													</div>
+												</div>
+												<div class="flex justify-end">
+													<button class="btn btn-error btn-sm hover:btn-outline transition-all duration-200 px-4" on:click={() => confirmRemoveMember(member)}>
+														<svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+															<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+														</svg>
+														{$t('member.remove')}
+													</button>
+												</div>
+											</div>
+										</div>
+									{/each}
+								</div>
+
+								<!-- Table View -->
+								<div class="hidden sm:block">
+									<div class="overflow-x-auto">
+										<table class="table table-sm w-full">
+											<thead>
+												<tr class="border-base-300">
+													<th class="text-xs font-semibold">{$t('member.full_name')}</th>
+													<th class="text-xs font-semibold">{$t('member.student_id')}</th>
+													<th class="text-xs font-semibold">{$t('member.class')}</th>
+													<th class="text-xs font-semibold">{$t('member.class_number')}</th>
+													<th class="text-xs font-semibold w-24">{$t('member.actions')}</th>
+												</tr>
+											</thead>
+											<tbody>
+												{#each currentList as member (member.id)}
+													<tr class="hover:bg-base-200/50 border-base-300" transition:slide={{ duration: 300 }}>
+														<td class="font-medium text-sm py-3">{member.fullName}</td>
+														<td class="text-sm py-3">{member.studentId}</td>
+														<td class="text-sm py-3">{member.class}</td>
+														<td class="text-sm py-3">#{member.classNumber}</td>
+														<td class="py-3">
+															<button class="btn btn-error btn-xs" on:click={() => confirmRemoveMember(member)}>
+																{$t('member.remove')}
+															</button>
+														</td>
+													</tr>
+												{/each}
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						{/if}
+					</div>
+				</div>
+			{/if}
 		</div>
 	</div>
 </div>
