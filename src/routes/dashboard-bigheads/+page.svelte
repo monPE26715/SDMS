@@ -1,3 +1,1 @@
-// reservation
-// view accounting
-// member management
+// reservation // view accounting // member management

@@ -18,7 +18,7 @@ export const getAllScores = async () => {
 	return data;
 };
 
-export const getAllMatches = async (nextDays : number) => {
+export const getAllMatches = async (nextDays: number) => {
 	const today = new Date();
 	today.setHours(0, 0, 0, 0); // midnight today
 
@@ -35,9 +35,9 @@ export const getAllMatches = async (nextDays : number) => {
 		databaseId: '68b6fcb40000866ffee7',
 		tableId: 'upcoming_match',
 		queries: [
-			Query.greaterThanEqual('date', isoTomorrow), // >= tomorrow
-			Query.lessThanEqual('date', isoFiveDaysLater), // <= 5 days later
-			Query.orderAsc('date') // sort chronologically
+			// Query.greaterThanEqual('date', isoTomorrow), // >= tomorrow
+			// Query.lessThanEqual('date', isoFiveDaysLater), // <= 5 days later
+			// Query.orderAsc('date') // sort chronologically
 		]
 	});
 
@@ -94,13 +94,13 @@ export const removeScore = async (color: string, category: string, score: number
 };
 
 export const dateTimeToISOString = (date: string, time: string): string => {
-  const isoDate = new Date(`${date}T${time}`).toISOString();
-  return isoDate;
+	const isoDate = new Date(`${date}T${time}`).toISOString();
+	return isoDate;
 };
 
 export const randomId = (): string => {
-	return ID.unique()
-}
+	return ID.unique();
+};
 
 export const insertSportSchedule = async (
 	id: string,
@@ -111,7 +111,6 @@ export const insertSportSchedule = async (
 	date: string,
 	location: string
 ) => {
-
 	try {
 		await tablesDB.upsertRow({
 			databaseId: '68b6fcb40000866ffee7',
@@ -132,18 +131,18 @@ export const insertSportSchedule = async (
 	}
 };
 
-export const deleteSportSchedule = async(id: string) => {
+export const deleteSportSchedule = async (id: string) => {
 	try {
 		await tablesDB.deleteRow({
 			databaseId: '68b6fcb40000866ffee7',
 			tableId: 'upcoming_match', // replace with your actual table ID
-			rowId: id, // generates a unique row ID
+			rowId: id // generates a unique row ID
 		});
 		console.log('Match delete successfully');
 	} catch (error) {
 		console.error('Error adding match:', error);
 	}
-}
+};
 
 export const getMemberCount = async (team: string) => {
 	const query = await teams.listMemberships({ teamId: team });
@@ -152,4 +151,48 @@ export const getMemberCount = async (team: string) => {
 
 export const Capitalize = (s: string) => {
 	return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+};
+
+export const startMatch = async (id: string) => {
+	try {
+		await tablesDB.updateRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'upcoming_match',
+			rowId: id,
+			data: {
+				is_started: true,
+				start_time: new Date().toISOString()
+			}
+		});
+	} catch {
+		alert('!! Failed to start the match.');
+	}
+};
+
+export const endMatch = async (id: string) => {
+	try {
+		await tablesDB.updateRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'upcoming_match',
+			rowId: id,
+			data: {
+				is_ended: true,
+				end_time: new Date().toISOString()
+			}
+		});
+	} catch {
+		alert('!! Failed to end the match.');
+	}
+};
+
+export const deleteMatch = async (id: string) => {
+	try {
+		await tablesDB.deleteRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'upcoming_match',
+			rowId: id
+		});
+	} catch {
+		alert('!! Failed to delete the match.');
+	}
 };

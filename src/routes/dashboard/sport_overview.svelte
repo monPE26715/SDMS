@@ -1,13 +1,8 @@
 <script lang="ts">
 	import { t } from '$lib/i18n';
-	import { thMonths } from '$lib/types/types';
 	import ScheduleOverviewCard from '$cmp/ScheduleOverviewCard.svelte';
-	import { deleteSportSchedule } from '$lib/utils';
-	import { sport_schedules } from '$lib/stores';
+	import { getAllMatches } from '$lib/utils';
 
-	interface Props {
-		schedule_data: any;
-	}
 	/* export type Schedule = {
 		team1: string;
 		team2: string;
@@ -26,56 +21,20 @@
 		$tableId: string;
 	}; */
 
-	let { schedule_data }: Props = $props();
+	let { matches } = $props();
 
-	let currentSchedule  :any = $state([])
-	
-	sport_schedules.subscribe((value) => {
-		currentSchedule = value
-	})
-	sport_schedules.set(schedule_data)
-
-	let grouped: Record<string, any> = {};
-	for (const m of currentSchedule ?? []) {
-		if (!m.date) continue;
-		const dateKey = new Date(m.date).toISOString().split('T')[0]; // "2025-09-13"
-		if (!grouped[dateKey]) grouped[dateKey] = [];
-		grouped[dateKey].push(m);
-	}
-
-	// Make iterable and sort by date
-	let groupedMatches = Object.entries(grouped).sort(([d1], [d2]) => {
-		return new Date(d1).getTime() - new Date(d2).getTime();
-	});
-
-	// Helper functions for rendering Thai months
-	function getDay(dateStr: string) {
-		return new Date(dateStr).getDate();
-	}
-	function getMonthName(dateStr: string) {
-		return thMonths[new Date(dateStr).getMonth()];
-	}
-	function getYear(dateStr: string) {
-		return new Date(dateStr).getFullYear(); // optionally add +543 for พ.ศ.
-	}
-	function removeSportSchedule(id: string) {
-		deleteSportSchedule(id);
-		sport_schedules.set(currentSchedule.filter((s: any) => s.$id !== id));
-		console.log("Delete" + id);
-	}
 	function formatToBuddhistDateTime(isoString: string): string {
 		const date = new Date(isoString);
 
-		const day = String(date.getDate()).padStart(2, '0');         // dd
-		const month = String(date.getMonth() + 1).padStart(2, '0');  // mm
-		const buddhistYear = date.getFullYear() + 543;               // B.E. year
-		const hours = String(date.getHours()).padStart(2, '0');      // hh
-		const minutes = String(date.getMinutes()).padStart(2, '0');  // mm
+		const day = String(date.getDate()).padStart(2, '0'); // dd
+		const month = String(date.getMonth() + 1).padStart(2, '0'); // mm
+		const buddhistYear = date.getFullYear() + 543; // B.E. year
+		const hours = String(date.getHours()).padStart(2, '0'); // hh
+		const minutes = String(date.getMinutes()).padStart(2, '0'); // mm
 
 		return `${day}/${month}/${buddhistYear} ${hours}:${minutes} น.`;
 	}
 
-	// ✅ New helper for match time
 	function getTime(iso: string) {
 		return new Date(iso).toLocaleTimeString([], {
 			hour: '2-digit',
@@ -95,21 +54,26 @@
 			></path>
 		</svg>
 		{$t('colors.overview_title')}
+		<button
+			class="btn btn-primary rounded-md"
+			onclick={async () => {
+				matches = await getAllMatches(90);
+			}}>Refresh</button
+		>
 	</h2>
 	<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-		{#each currentSchedule as { $id, name, date, team1, team2, location, sport_type, is_ended, is_started }}
-							<ScheduleOverviewCard
-								id = {$id}
-								{location}
-								{name}
-								{sport_type}
-								{team1}
-								{team2}
-								date = {formatToBuddhistDateTime(date)}
-								startTime={getTime(date)}
-								card_status={is_ended ? 'end' : is_started ? 'started' : 'not_started'}
-								onDelete = {removeSportSchedule}
-							/>
+		{#each matches as { $id, name, date, team1, team2, location, sport_type, is_ended, is_started }}
+			<ScheduleOverviewCard
+				id={$id}
+				{location}
+				{name}
+				{sport_type}
+				{team1}
+				{team2}
+				date={formatToBuddhistDateTime(date)}
+				startTime={getTime(date)}
+				card_status={is_ended ? 'end' : is_started ? 'started' : 'not_started'}
+			/>
 		{/each}
 	</div>
 </div>

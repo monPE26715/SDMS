@@ -2,7 +2,7 @@
 	import { tablesDB } from '$lib/appwrite';
 	import { t } from '$lib/i18n';
 	import { user, color, session, roles } from '$lib/user';
-	import { Query, type Models } from 'appwrite';
+	import { ID, Query, type Models } from 'appwrite';
 
 	type PageState = 'loading' | 'unauthorized' | 'loaded' | 'error';
 	let pageState = $state<PageState>('loading');
@@ -45,28 +45,85 @@
 	let expenseModal: HTMLDialogElement;
 
 	// Form data
-	let depositAmount = $state(20);
+	let depositAmount = $state(0);
 	let depositSource = $state('');
+	let depositDate = $state('');
 	let depositDescription = $state('');
 
-	let expenseAmount = $state(10);
+	let expenseAmount = $state(0);
 	let expenseCategory = $state('');
 	let expenseItem = $state('');
+	let expenseDate = $state('');
 	let expenseDescription = $state('');
 
 	// Chart data
-	let depositPercent = $state(0);
-	let expensePercent = $state(0);
+	let depositTx = $derived(
+		transactions
+			.filter((t) => (t.money as number) > 0)
+			.reduce((sum, t) => sum + (t.money as number), 0)
+	);
+	let expenseTx = $derived(
+		transactions
+			.filter((t) => (t.money as number) < 0)
+			.reduce((sum, t) => sum + Math.abs(t.money as number), 0)
+	);
+	let totalTx = $derived(transactions.reduce((sum, t) => sum + (Math.abs(t.money) as number), 0));
+	let balance = $derived(transactions.reduce((sum, t) => sum + (t.money as number), 0));
 
-	// Derived values
-	let currentBalance = $derived(depositAmount - expenseAmount);
+	let depositPercent = $derived(totalTx ? (depositTx / totalTx) * 100 : 0);
+	let expensePercent = $derived(totalTx ? (expenseTx / totalTx) * 100 : 0);
 
-	// Chart calculations
-	$effect(() => {
-		const total = depositAmount + expenseAmount;
-		depositPercent = total ? (depositAmount / total) * 100 : 0;
-		expensePercent = total ? (expenseAmount / total) * 100 : 0;
-	});
+	function deposit() {
+		if ($user && $session && $color) {
+			tablesDB
+				.createRow({
+					databaseId: $color,
+					tableId: 'accounting',
+					rowId: ID.unique(),
+					data: {
+						date: depositDate,
+						category: depositSource,
+						item: 'Income',
+						description: depositDescription,
+						money: depositAmount
+					}
+				})
+				.then(() => {
+					depositModal.close();
+					init();
+				})
+				.catch((e) => {
+					errorMessage = e.message;
+					pageState = 'error';
+				});
+		}
+	}
+
+	function expense() {
+		if ($user && $session && $color) {
+			tablesDB
+				.createRow({
+					databaseId: $color,
+					tableId: 'accounting',
+					rowId: ID.unique(),
+					data: {
+						date: expenseDate,
+						category: expenseCategory,
+						item: expenseItem,
+						description: expenseDescription,
+						money: -Math.abs(expenseAmount)
+					}
+				})
+				.then(() => {
+					expenseModal.close();
+					init();
+				})
+				.catch((e) => {
+					errorMessage = e.message;
+					pageState = 'error';
+				});
+		}
+	}
 </script>
 
 <!-- Loading State -->
@@ -166,7 +223,7 @@
 										{$t('finance.current_balance')}
 									</p>
 									<p class="text-base-content mt-1 text-3xl font-bold">
-										{currentBalance}
+										{balance}
 										{$t('finance.baht')}
 									</p>
 								</div>
@@ -193,14 +250,14 @@
 							<div class="flex items-center gap-3">
 								<div class="bg-success h-4 w-4 rounded-full"></div>
 								<span class="text-base-content font-medium">
-									{$t('finance.income')}: {depositAmount}
+									{$t('finance.income')}: {depositTx}
 									{$t('finance.baht')}
 								</span>
 							</div>
 							<div class="flex items-center gap-3">
 								<div class="bg-error h-4 w-4 rounded-full"></div>
 								<span class="text-base-content font-medium">
-									{$t('finance.expense')}: {expenseAmount}
+									{$t('finance.expense')}: {expenseTx}
 									{$t('finance.baht')}
 								</span>
 							</div>
@@ -352,27 +409,6 @@
 											<td class="font-semibold">{money}</td>
 										</tr>
 									{/each}
-
-									<tr>
-										<td>2</td>
-										<td>69 Jun 2025</td>
-										<td>Parades</td>
-										<td>Pom Pom</td>
-										<td>For cheering props</td>
-										<td>-</td>
-										<td class="text-error font-semibold">500</td>
-										<td class="text-error font-semibold">-1500</td>
-									</tr>
-									<tr>
-										<td>3</td>
-										<td>01 Jan 2025</td>
-										<td>School</td>
-										<td>-</td>
-										<td>Color's budget from school</td>
-										<td class="text-success font-semibold">25000</td>
-										<td>-</td>
-										<td class="text-success font-semibold">23500</td>
-									</tr>
 								</tbody>
 							</table>
 						</div>
@@ -398,6 +434,7 @@
 					id="deposit-amount"
 					class="input input-bordered w-full"
 					type="number"
+					min="0"
 					placeholder={$t('finance.enter_deposit_amount')}
 					bind:value={depositAmount}
 				/>
@@ -423,7 +460,12 @@
 				<label class="text-base-content mb-2 block text-sm font-medium" for="deposit-date"
 					>{$t('table.date')}</label
 				>
-				<input id="deposit-date" type="date" class="input input-bordered w-full" />
+				<input
+					id="deposit-date"
+					type="date"
+					class="input input-bordered w-full"
+					bind:value={depositDate}
+				/>
 			</div>
 
 			<div>
@@ -440,7 +482,7 @@
 		</div>
 
 		<div class="mt-8 flex gap-3">
-			<button class="btn btn-success flex-1">{$t('actions.save')}</button>
+			<button class="btn btn-success flex-1" onclick={deposit}>{$t('actions.save')}</button>
 			<button class="btn btn-ghost flex-1" onclick={() => depositModal.close()}
 				>{$t('actions.cancel')}</button
 			>
@@ -462,6 +504,7 @@
 					id="expense-amount"
 					class="input input-bordered w-full"
 					type="number"
+					min="0"
 					placeholder={$t('finance.enter_expense_amount')}
 					bind:value={expenseAmount}
 				/>
@@ -488,7 +531,12 @@
 				<label class="text-base-content mb-2 block text-sm font-medium" for="expense-date"
 					>{$t('table.date')}</label
 				>
-				<input id="expense-date" type="date" class="input input-bordered w-full" />
+				<input
+					id="expense-date"
+					type="date"
+					bind:value={expenseDate}
+					class="input input-bordered w-full"
+				/>
 			</div>
 
 			<div>
@@ -517,7 +565,7 @@
 		</div>
 
 		<div class="mt-8 flex gap-3">
-			<button class="btn btn-error flex-1">{$t('actions.save')}</button>
+			<button class="btn btn-error flex-1" onclick={expense}>{$t('actions.save')}</button>
 			<button class="btn btn-ghost flex-1" onclick={() => expenseModal.close()}
 				>{$t('actions.cancel')}</button
 			>

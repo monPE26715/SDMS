@@ -18,8 +18,8 @@
 
 	sport_schedules.subscribe((value) => {
 		currentSchedule = value;
-	})
-	
+	});
+
 	let stats = $state({
 		totalMembers: colors.reduce((sum, color) => sum + color.count, 0),
 		upcomingEvents: 8,
@@ -109,7 +109,7 @@
 		};
 
 		/* TODO: Make it update overview when add new card */
-		let id : string = randomId();
+		let id: string = randomId();
 		insertSportSchedule(
 			id,
 			scheduleData.name,
@@ -119,11 +119,11 @@
 			dateTimeToISOString(scheduleData.date, scheduleData.startTime),
 			scheduleData.location
 		);
-		
+
 		let newSchedule = [
 			...currentSchedule,
 			{
-				$id: id,              
+				$id: id,
 				name: scheduleData.name,
 				sport_type: scheduleData.type,
 				team1: scheduleData.team1,
@@ -137,14 +137,14 @@
 				$createdAt: new Date().toISOString(),
 				$updatedAt: new Date().toISOString(),
 				$permissions: [],
-				$databaseId: "local",
-				$tableId: "upcoming_match"
+				$databaseId: 'local',
+				$tableId: 'upcoming_match'
 			}
 		];
-		console.log(newSchedule)
-		sport_schedules.set(newSchedule)
-		console.log(currentSchedule)
-		
+		console.log(newSchedule);
+		sport_schedules.set(newSchedule);
+		console.log(currentSchedule);
+
 		console.log('Event added:', scheduleData);
 		alert('Event added successfully!');
 	}
@@ -329,7 +329,7 @@
 			</div>
 
 			<ScheduleCard
-				name = {dummySportSchedule.name}
+				name={dummySportSchedule.name}
 				sport_type={dummySportSchedule.type}
 				team1={dummySportSchedule.Team1}
 				team2={dummySportSchedule.Team2}

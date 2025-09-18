@@ -11,7 +11,8 @@
 		"overall_scoreboard": "Overall Scoreboard",
 		"sport_scoreboard": "Sport Scoreboard",
 		"event_calendar": "Event Calendar",
-		"sport_schedule": "Sport Schedule"
+		"sport_schedule": "Sport Schedule",
+		"accounting": "Accounting"
 	},
 
 	"actions": {
@@ -202,7 +203,7 @@
 
 	"running": {
 		"100m": "100m",
-		"200m": "200m", 
+		"200m": "200m",
 		"400m": "400m",
 		"4x100m": "4x100m",
 		"4x400m": "4x400m",
@@ -440,7 +441,7 @@
 		"title": "Team Members",
 		"categories": {
 			"sports": "Sports",
-			"standcheers": "Stand Cheers", 
+			"standcheers": "Stand Cheers",
 			"parades": "Parades",
 			"hospitality": "Hospitality",
 			"cheerleader": "Cheerleader",
@@ -456,7 +457,7 @@
 		},
 		"category": {
 			"sports": "Sports",
-			"standcheers": "Standcheers", 
+			"standcheers": "Standcheers",
 			"parades": "Parades",
 			"hospitality": "Hospitality",
 			"all_sports": "All Sports",

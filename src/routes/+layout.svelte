@@ -5,14 +5,18 @@
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 	import { t, lang, setLanguage } from '$lib/i18n';
-	import { user, login, profile } from '$lib/user';
+	import { user, login, profile, roles } from '$lib/user';
 
 	const links: Record<string, string> = {
 		'nav.home': '/',
 		'nav.scoreboard': '/scoreboard',
 		'nav.sport_event': '/sport-event'
-		/*'nav.reservation': '/reservation'*/
 	};
+
+	if ($roles) {
+		if ($roles.has('treasurer')) links['nav.accounting'] = '/accounting';
+		if ($roles.has('admin')) links['nav.dashboard'] = '/dashboard';
+	}
 
 	$effect(() => {
 		if (browser) {
