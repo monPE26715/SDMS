@@ -101,8 +101,8 @@
 		dummySportSchedule = {
 			name: 'Basketball' as SportName,
 			type: '',
-			date: '',
-			startTime: '',
+			date: dummySportSchedule.date,
+			startTime: dummySportSchedule.startTime,
 			location: 'A Building' as LocationType,
 			Team1: 'TBD' as ColorName,
 			Team2: 'TBD' as ColorName

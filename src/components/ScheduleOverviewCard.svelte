@@ -8,6 +8,7 @@
 		name: SportName;
 		sport_type: string;
 		date: string;
+		time: string
 		startTime: string;
 		location: LocationType;
 		team1: ColorName;
@@ -15,7 +16,7 @@
 		card_status: string;
 	}
 
-	let { id, name, date, location, team1, team2, card_status }: Props = $props();
+	let { id, name, date, location, time, team1, team2, card_status }: Props = $props();
 
 	let shown = $state(false);
 	let alive = $state(true);
@@ -50,6 +51,7 @@
 			gradient: 'tbd-gradient'
 		}
 	};
+	
 </script>
 
 {#if alive}
@@ -101,8 +103,8 @@
 				{@html sportIconData['Basketball'].icon}
 				<span class="text-base-content text-[clamp(0.7rem,2vw,1rem)] font-medium">{name}</span>
 			</div>
-			<span class="text-base-content text-center text-[clamp(0.7rem,2vw,1rem)] font-medium"
-				>{date}</span
+			<p class="text-base-content text-center text-[clamp(0.7rem,2vw,1rem)] font-medium"
+				>{date}<br>{time}</p
 			>
 		</div>
 

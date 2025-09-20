@@ -55,6 +55,10 @@
 	--dashboard-confirm_delete-button-text: #181922;
 	--dashboard-confirm_delete-cancel-button: #181922;
 	--dashboard-confirm_delete-cancel-button-text: #181922;
+	--dashboard-collapse-container-background: #12131a;
+	--dashboard-collapse-button-background: #323447;
+	--dashboard-collapse-background-text: #e2e2e2;
+	--dashboard-collapse-background-icon: #e2e2e2;
 }
 
 /* In case anything else references it */
