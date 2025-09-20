@@ -8,7 +8,9 @@
 		type SportName,
 		SportNames,
 		ColorNames,
-		SPORTS
+		SPORTS,
+		Locations
+
 	} from '$lib/types/types';
 	import { colors } from '$lib/types/dashboard/dashboard_types';
 	import ScheduleCard from '$cmp/ScheduleCard.svelte';
@@ -293,9 +295,10 @@
 						>{$t('event.location')}</label
 					>
 					<select bind:value={dummySportSchedule.location} class="select select-bordered w-full">
-						<option value="A Building">A Building</option>
-						<option value="B Building">B Building</option>
-						<option value="Football Field">Football Field</option>
+						{#each Locations as optionLocation}
+							<option value={optionLocation}>{optionLocation}</option>
+						{/each}
+
 					</select>
 				</div>
 			</div>
@@ -334,7 +337,8 @@
 				team1={dummySportSchedule.Team1}
 				team2={dummySportSchedule.Team2}
 				time={dummySportSchedule.startTime}
-				card_status="not_started"
+				start_time = {''}
+				is_ended = {false}
 			/>
 
 			<button

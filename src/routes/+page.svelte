@@ -2,12 +2,34 @@
 	import { thMonths } from '$lib/types/types';
 	import type { PageProps } from './$types';
 	import ScheduleCard from '$cmp/ScheduleCard.svelte';
+	import { onDestroy, onMount } from 'svelte';
+	import { getAllMatches } from '$lib/utils';
 
 	const { data }: PageProps = $props();
 
-	// Group matches by date (YYYY-MM-DD)
-	let grouped: Record<string, typeof data.matches> = {};
-	for (const m of data.matches ?? []) {
+	let intervalId: number;
+	let matches = $state(data.matches);
+
+	async function refreshSchedules() {
+		try {
+			matches = await getAllMatches(90); // fetch fresh data
+		} catch (err) {
+			console.error('Failed to refresh schedules:', err);
+		}
+	}
+
+	onMount(() => {
+		// start auto-refresh
+		intervalId = setInterval(refreshSchedules, 30_000); // every 30 sec
+	});
+
+	onDestroy(() => {
+		clearInterval(intervalId);
+	});
+
+	/* // Group matches by date (YYYY-MM-DD)
+	let grouped: Record<string, typeof matches> = {};
+	for (const m of matches ?? []) {
 		if (!m.date) continue;
 		const dateKey = new Date(m.date).toISOString().split('T')[0]; // "2025-09-13"
 		if (!grouped[dateKey]) grouped[dateKey] = [];
@@ -17,7 +39,24 @@
 	// Make iterable and sort by date
 	let groupedMatches = Object.entries(grouped).sort(([d1], [d2]) => {
 		return new Date(d1).getTime() - new Date(d2).getTime();
+	}); */
+
+	let groupedMatches = $derived.by(() => {
+	const byDate: Record<string, any[]> = {};
+
+	// Group schedules by ISO date
+	for (const sched of matches) {
+		if (!sched.date) continue;
+		const key = new Date(sched.date).toISOString().split('T')[0]; // "YYYY-MM-DD"
+		if (!byDate[key]) byDate[key] = [];
+		byDate[key].push(sched);
+	}
+
+	// Sort by actual Date
+	return Object.entries(byDate).sort(([d1], [d2]) => {
+		return new Date(d1).getTime() - new Date(d2).getTime();
 	});
+});
 
 	// Helper functions for rendering Thai months
 	function getDay(dateStr: string) {
@@ -37,6 +76,7 @@
 			minute: '2-digit'
 		});
 	}
+	console.log(groupedMatches)
 </script>
 
 <div class="mt-12">
@@ -115,14 +155,15 @@
 					<div
 						class="grid-3d mx-auto grid max-w-[700px] grid-cols-1 gap-0.5 rounded-4xl p-3 after:mt-2 sm:grid-cols-2 sm:gap-1 md:grid-cols-2 md:gap-1.5"
 					>
-						{#each matches_data as { name, date, team1, team2, sport_type, is_ended, is_started }}
+						{#each matches_data as { name, date, team1, team2, start_time, sport_type, is_ended, is_started }}
 							<ScheduleCard
 								{name}
 								{sport_type}
 								{team1}
 								{team2}
 								time={getTime(date)}
-								card_status={is_ended ? 'end' : is_started ? 'started' : 'not_started'}
+								is_ended = {is_ended}
+								start_time = {start_time}
 							/>
 						{/each}
 					</div>

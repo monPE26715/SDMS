@@ -36,16 +36,16 @@
 	};
 	const statusData: Record<Status, { html: string }> = {
 		not_started: {
-			html: `<div class="time-container center rounded-full h-3/4 w-3/4 "><div class="not_started w-full rounded-full h-full flex bg-[var(--card-status-not_start)] justify-center items-center"><div class="text text-[var(--card-status-not_start-text)]">ยังไม่เริ่ม</div></div></div>`
+			html: `<div class="time-container center rounded-full h-3/5 w-3/4 "><div class="not_started w-full rounded-full h-full flex bg-[var(--card-status-not_start)] justify-center items-center"><div class="text text-[var(--card-status-not_start-text)]">ยังไม่เริ่ม</div></div></div>`
 		},
 		starting: {
-			html: `<div class="time-container center rounded-full h-3/4 w-3/4 "><div class="not_started w-full rounded-full h-full flex bg-[var(--card-status-starting)] justify-center items-center"><div class="text text-[var(--card-status-starting-text)]">กำลังเริ่ม</div></div></div>`
+			html: `<div class="time-container center rounded-full h-3/5 w-3/4 "><div class="not_started w-full rounded-full h-full flex bg-[var(--card-status-starting)] justify-center items-center"><div class="text text-[var(--card-status-starting-text)]">กำลังเริ่ม...</div></div></div>`
 		},
 		started: {
-			html: `<div class="time-container center rounded-full h-3/4 w-3/4 "><div class="not_started w-full rounded-full h-full flex flex-row gap-2 bg-[var(--card-status-starting)] justify-center items-center"><div class="text text-[var(--card-status-starting-text)] text-[clamp(0.4rem,80%,3rem)]">เริ่มแล้ว</div><div class="time-text flex flex-col justify-center items-center gap-1"><div class="minute relative top-[0.5vh] text-[clamp(0.1rem,70%,3.5rem)] text-[var(--card-status-starting-text)]">12:00</div><div class="minute-text relative -top-[0.5vh] text-[clamp(0.1rem,70%,3.5rem)] text-[var(--card-status-starting-text)]">นาที</div></div></div></div>`
+			html: `<div class="time-container center rounded-full h-3/5 w-3/4 "><div class="not_started w-full rounded-full h-full flex flex-row gap-2 bg-[var(--card-status-starting)] justify-center items-center"><div class="text text-[var(--card-status-starting-text)] text-[clamp(0.4rem,80%,3rem)]">เริ่มแล้ว</div><div class="time-text flex flex-col justify-center items-center gap-1"><div class="minute relative top-[0.5vh] text-[clamp(0.1rem,70%,3.5rem)] text-[var(--card-status-starting-text)]">12:00</div><div class="minute-text relative -top-[0.5vh] text-[clamp(0.1rem,70%,3.5rem)] text-[var(--card-status-starting-text)]">นาที</div></div></div></div>`
 		},
 		end: {
-			html: `<div class="time-container center rounded-full h-3/4 w-3/4 "><div class="not_started w-full rounded-full h-full flex bg-[var(--card-status-end)] justify-center items-center"><div class="text text-[var(--card-status-end-text)]">จบแล้ว</div></div></div>`
+			html: `<div class="time-container center rounded-full h-3/5 w-3/4 "><div class="not_started w-full rounded-full h-full flex bg-[var(--card-status-end)] justify-center items-center"><div class="text text-[var(--card-status-end-text)]">จบแล้ว</div></div></div>`
 		}
 	};
 
@@ -55,9 +55,61 @@
 		team1: ColorName;
 		team2: ColorName;
 		time: string;
-		card_status: string;
+		start_time: string;
+		is_ended: boolean;
 	}
-	let { name, sport_type, team1, team2, time, card_status }: Props = $props();
+	let { name, sport_type, team1, team2, time, start_time, is_ended }: Props = $props();
+
+	let timerDisplay = $state('');
+	
+	function startTimer(startTime: string) {
+		const startTimeMs = new Date(startTime).getTime();
+
+		const interval = setInterval(() => {
+			const now = Date.now();
+			const diffMs = now - startTimeMs;
+
+			const totalSeconds = Math.floor(diffMs / 1000);
+			const minutes = Math.floor(totalSeconds / 60);
+			const seconds = totalSeconds % 60;
+
+			timerDisplay = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+		}, 1000);
+
+		return () => clearInterval(interval); // return cleanup function
+	}
+	function hhmmToTimestamp(timeStr: string): number {
+		const [hours, minutes] = timeStr.split(':').map(Number);
+		const now = new Date();
+
+		// Create a Date object for today at that HH:mm
+		const date = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
+
+		return date.getTime(); // timestamp in milliseconds
+	}
+	let isStarted = (startTime: string) => {
+		if (start_time && !is_ended) {
+			startTimer(startTime)
+			return 'started'
+		}
+	}
+	let card_status = (startTime: string, isEnded: boolean): Status => {
+		if (isEnded) {
+			return 'end';
+		}
+		const start = new Date(startTime).getTime();
+		const now = Date.now();
+
+		console.log(start, now);
+
+		const diff = now - start;
+		console.log(hhmmToTimestamp(time));
+		if (now - hhmmToTimestamp(time) >= 0) {
+			return 'starting';
+		}
+
+		return 'not_started';
+	};
 </script>
 
 <div
@@ -129,7 +181,27 @@
 				</div>
 			</div>
 			<div class="footer-container flex h-1/4 w-full items-center justify-center">
-				{@html statusData[card_status as Status].html}
+				{#if isStarted(start_time) == 'started'}
+					<div class="time-container center h-3/5 w-3/4 rounded-full">
+						<div
+							class="not_started flex h-full w-full flex-row items-center justify-center gap-2 rounded-full bg-[var(--card-status-starting)]"
+						>
+							<div
+								class="text text-[clamp(0.4rem,80%,3rem)] text-[var(--card-status-starting-text)]"
+							>
+								เริ่มแล้ว
+							</div>
+								<div
+									class="minute relative  text-[clamp(0.1rem,70%,3.5rem)] text-[var(--card-status-starting-text)]"
+								>
+									{timerDisplay} นาที
+								</div>
+								
+						</div>
+					</div>
+				{:else}
+					{@html statusData[card_status(start_time, is_ended)].html}
+				{/if}
 			</div>
 		</div>
 	</div>

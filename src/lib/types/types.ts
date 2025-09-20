@@ -2,6 +2,7 @@ export type ColorName = 'Red' | 'Blue' | 'Green' | 'Yellow' | 'Purple' | 'Pink' 
 export type EventType = 'Sports' | 'Parades' | 'Cheering' | 'Meeting';
 export type LocationType = 'A Building' | 'B Building' | 'Football Field';
 
+export const Locations: LocationType[] = ['A Building', 'B Building', 'Football Field']
 export type Event = {
 	id: string;
 	name: string;

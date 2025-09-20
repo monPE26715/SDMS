@@ -3,7 +3,7 @@
 	import ScheduleOverviewCard from '$cmp/ScheduleOverviewCard.svelte';
 	import { getAllMatches } from '$lib/utils';
 	import { sport_schedules } from '$lib/stores';
-	import { slide } from 'svelte/transition'
+	import { slide } from 'svelte/transition';
 
 	/* export type Schedule = {
 		team1: string;
@@ -27,7 +27,20 @@
 	let currentSchedule: any[] = $state([]);
 
 	const thaiWeekdays = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
-	const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+	const thaiMonths = [
+		'ม.ค.',
+		'ก.พ.',
+		'มี.ค.',
+		'เม.ย.',
+		'พ.ค.',
+		'มิ.ย.',
+		'ก.ค.',
+		'ส.ค.',
+		'ก.ย.',
+		'ต.ค.',
+		'พ.ย.',
+		'ธ.ค.'
+	];
 
 	function formatDateKeyToLongDate(dateKey: string) {
 		const [dd, mm, yyyyBE] = dateKey.split('/').map(Number);
@@ -39,12 +52,11 @@
 		return `วัน${weekday}ที่ ${dd} ${month} ${buddhistYear}`;
 	}
 
-
 	sport_schedules.subscribe((value) => {
 		currentSchedule = value;
 	});
 
-	sport_schedules.set(matches)
+	sport_schedules.set(matches);
 
 	function formatToBuddhistDate(isoString: string): string {
 		const date = new Date(isoString);
@@ -73,27 +85,27 @@
 		});
 	}
 	let groupedMatches = $derived.by(() => {
-    const byDate: Record<string, any[]> = {};
+		const byDate: Record<string, any[]> = {};
 
-    for (const sched of $sport_schedules) {
-      const key = formatToBuddhistDate(sched.date);
-      if (!byDate[key]) byDate[key] = [];
-      byDate[key].push(sched);
-    }
+		for (const sched of $sport_schedules) {
+			const key = formatToBuddhistDate(sched.date);
+			if (!byDate[key]) byDate[key] = [];
+			byDate[key].push(sched);
+		}
 
-    // Parse Buddhist key back into a real Date for sorting
-    const parseBuddhist = (key: string) => {
-      const [dd, mm, yyyyBE] = key.split('/').map(Number);
-      return new Date(yyyyBE - 543, mm - 1, dd).getTime();
-    };
+		// Parse Buddhist key back into a real Date for sorting
+		const parseBuddhist = (key: string) => {
+			const [dd, mm, yyyyBE] = key.split('/').map(Number);
+			return new Date(yyyyBE - 543, mm - 1, dd).getTime();
+		};
 
-    return Object.entries(byDate).sort(([d1], [d2]) => parseBuddhist(d1) - parseBuddhist(d2));
-  });
+		return Object.entries(byDate).sort(([d1], [d2]) => parseBuddhist(d1) - parseBuddhist(d2));
+	});
 
 	// Track which groups are open
 	let openGroups: Record<string, boolean> = $state({});
-	
-	console.log(groupedMatches)
+
+	console.log(groupedMatches);
 </script>
 
 <div class="border-base-300 mb-8 rounded-2xl border bg-[var(--menu-background)] p-6">
@@ -117,14 +129,16 @@
 	{#each groupedMatches as [date, curr_schedule]}
 		<div class="mb-4 rounded-3xl bg-[var(--dashboard-collapse-container-background)]">
 			<button
-				class="w-full flex justify-between items-center px-4 py-2 bg-base-300 font-bold"
-				onclick={() => {(openGroups[date] = !openGroups[date])}}
+				class="bg-base-300 flex w-full items-center justify-between px-4 py-2 font-bold"
+				onclick={() => {
+					openGroups[date] = !openGroups[date];
+				}}
 			>
 				<span>{formatDateKeyToLongDate(date)}</span>
 				<span>{openGroups[date] ? '▲' : '▼'}</span>
 			</button>
 			{#if openGroups[date]}
-				<div class="grid grid-cols-1 p-5 gap-4 md:grid-cols-2 lg:grid-cols-4" transition:slide>
+				<div class="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 lg:grid-cols-4" transition:slide>
 					{#each curr_schedule as { $id, name, date, start_time, team1, team2, location, sport_type, is_ended, is_started }}
 						<ScheduleOverviewCard
 							id={$id}
@@ -136,7 +150,8 @@
 							time={formatToTime(date)}
 							date={formatToBuddhistDate(date)}
 							startTime={getTime(date)}
-							card_status={is_ended ? 'end' : is_started ? 'started' : 'not_started'}
+							{is_started}
+							{is_ended}
 						/>
 					{/each}
 				</div>

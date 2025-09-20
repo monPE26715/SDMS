@@ -1,25 +1,48 @@
 <script lang="ts">
 	import { sportIconData } from '$lib/icon/sport_icon';
-	import type { SportName, LocationType, ColorName } from '$lib/types/types';
+	import {
+		type SportName,
+		type LocationType,
+		type ColorName,
+		SPORTS,
+		ColorNames,
+		Locations
+	} from '$lib/types/types';
 	import { deleteMatch, endMatch, startMatch } from '$lib/utils';
+	import { sineInOut } from 'svelte/easing';
+	import { fromStore } from 'svelte/store';
+	import { fade, fly, scale, slide } from 'svelte/transition';
 
 	interface Props {
 		id: string;
 		name: SportName;
 		sport_type: string;
 		date: string;
-		time: string
+		time: string;
 		startTime: string;
 		location: LocationType;
 		team1: ColorName;
 		team2: ColorName;
-		card_status: string;
+		is_started: boolean;
+		is_ended: boolean;
 	}
 
-	let { id, name, date, location, time, team1, team2, card_status }: Props = $props();
+	let dummySportSchedule = $state({
+		name: 'Football' as SportName,
+		type: '',
+		date: '',
+		startTime: '',
+		location: 'A Building' as LocationType,
+		Team1: 'TBD' as ColorName,
+		Team2: 'TBD' as ColorName
+	});
+
+	let { id, name, sport_type, date, location, time, team1, team2, is_started, is_ended }: Props =
+		$props();
 
 	let shown = $state(false);
 	let alive = $state(true);
+	let isEditting = $state(false);
 
 	const teamData: Record<ColorName, { name: string; gradient: string }> = {
 		Purple: {
@@ -51,7 +74,22 @@
 			gradient: 'tbd-gradient'
 		}
 	};
-	
+	let sportTypes: string[] = $derived.by(() => {
+		if (!dummySportSchedule.name) return [];
+
+		const value = SPORTS[dummySportSchedule.name];
+
+		if (Array.isArray(value)) {
+			return value; // string[]
+		}
+
+		return Object.keys(value);
+	});
+	function handleInput(e: InputEvent) {
+		const val = (e.target as HTMLInputElement).value; // DD/MM/YYYY
+		const [dd, mm, yyyy] = val.split('/');
+		date = `${yyyy}-${mm}-${dd}`; // convert to ISO for internal use
+	}
 </script>
 
 {#if alive}
@@ -79,6 +117,9 @@
 						<button
 							class="rounded-full bg-red-500 px-4 py-2 text-white"
 							onclick={async () => {
+								if (is_started) {
+									endMatch(id);
+								}
 								await deleteMatch(id);
 								alive = false;
 								shown = false;
@@ -97,62 +138,171 @@
 			</div>
 		{/if}
 
-		<!-- Header: Sport + Date -->
-		<div class="mb-7 flex items-center justify-evenly gap-8">
-			<div class="sportContainer flex">
-				{@html sportIconData['Basketball'].icon}
-				<span class="text-base-content text-[clamp(0.7rem,2vw,1rem)] font-medium">{name}</span>
-			</div>
-			<p class="text-base-content text-center text-[clamp(0.7rem,2vw,1rem)] font-medium"
-				>{date}<br>{time}</p
-			>
-		</div>
+		<div>
+			{#if !isEditting}
+				<div>
+					<!-- Header: Sport + Date -->
+					<div class="mb-7 flex items-center justify-evenly gap-8">
+						<div class="sportContainer flex">
+							{@html sportIconData['Basketball'].icon}
+							<span class="text-base-content text-[clamp(0.7rem,2vw,1rem)] font-medium"
+								>{name} ({sport_type})</span
+							>
+						</div>
+						<p class="text-base-content text-center text-[clamp(0.7rem,2vw,1rem)] font-medium">
+							{date}<br />{time}
+						</p>
+					</div>
 
-		<!-- Teams -->
-		<div class="mb-7 flex items-center justify-evenly gap-3">
-			<div class="team1-container flex-column items-center justify-center">
-				<div
-					class={`team1-color aspect-square w-[5cqh] rounded-full ${teamData[team1].gradient}`}
-				></div>
-				<div class="mt-2 text-center">{team1}</div>
-			</div>
-			<div class="dash">/</div>
-			<div class="team1-container flex-column items-center justify-center">
-				<div
-					class={`team1-color aspect-square w-[5cqh] rounded-full ${teamData[team2].gradient}`}
-				></div>
-				<div class="mt-2 text-center">{team2}</div>
-			</div>
-		</div>
+					<!-- Teams -->
+					<div class="mb-7 flex items-center justify-evenly gap-3">
+						<div class="team1-container flex-column items-center justify-center">
+							<div
+								class={`team1-color aspect-square w-[5cqh] rounded-full ${teamData[team1].gradient}`}
+							></div>
+							<div class="mt-2 text-center">{team1}</div>
+						</div>
+						<div class="dash">/</div>
+						<div class="team1-container flex-column items-center justify-center">
+							<div
+								class={`team1-color aspect-square w-[5cqh] rounded-full ${teamData[team2].gradient}`}
+							></div>
+							<div class="mt-2 text-center">{team2}</div>
+						</div>
+					</div>
 
-		<!-- Location -->
-		<div class="mb-2 flex items-center gap-3 pl-3">
-			<span class="text-base-content text-[clamp(0.7rem,2vw,1rem)] font-medium">สถานที่:</span>
-			<span class="text-base-content text-[clamp(0.7rem,2vw,1rem)] font-medium">{location}</span>
+					<!-- Location -->
+					<div class="mb-2 flex items-center gap-3 pl-3">
+						<span class="text-base-content text-[clamp(0.7rem,2vw,1rem)] font-medium">สถานที่:</span
+						>
+						<span class="text-base-content text-[clamp(0.7rem,2vw,1rem)] font-medium"
+							>{location}</span
+						>
+					</div>
+				</div>
+			{:else}
+				<div>
+					<!-- Header: Sport + Date -->
+					<div class="mb-4 flex items-center justify-evenly gap-2">
+						<div class="name_and_type_select flex flex-col gap-0.5">
+							<div class="">
+								<select bind:value={name} class="select select-bordered w-full rounded-4xl">
+									{#each Object.keys(SPORTS) as sport}
+										<option value={sport}>{sport}</option>
+									{:else}
+										<option disabled>No sports available</option>
+									{/each}
+								</select>
+							</div>
+							<select bind:value={sport_type} class="select select-bordered w-full rounded-4xl">
+								{#if dummySportSchedule.name.length > 0}
+									{#each sportTypes as sport_type}
+										<option value={sport_type}>{sport_type}</option>
+									{/each}
+								{:else}
+									<option disabled>No types available</option>
+								{/if}
+							</select>
+						</div>
+						<div class="name_and_type_select flex flex-col gap-0.5">
+							<div class="">
+								<input
+									type="date"
+									bind:value={date}
+									placeholder="dd/mm/yy"
+									class="input input-bordered w-full rounded-4xl"
+								/>
+							</div>
+							<input
+								type="time"
+								bind:value={time}
+								class="input input-bordered w-full rounded-4xl"
+							/>
+						</div>
+					</div>
+
+					<!-- Teams -->
+					<div class="bg mb-4 flex items-center justify-evenly gap-3">
+						<div class="team1-container flex flex-col items-center justify-center gap-1">
+							<div
+								class={`team1-color aspect-square w-[5cqh] rounded-full ${teamData[team1].gradient}`}
+							></div>
+							<select bind:value={team1} class="select w-full rounded-4xl">
+								{#each ColorNames as name}
+									<option value={name}>{name}</option>
+								{/each}
+							</select>
+						</div>
+						<div class="dash">/</div>
+						<div class="team1-container flex flex-col items-center justify-center gap-1">
+							<div
+								class={`team1-color aspect-square w-[5cqh] rounded-full ${teamData[team2].gradient}`}
+							></div>
+							<select bind:value={team2} class="select select-bordered w-full rounded-4xl">
+								{#each ColorNames as name}
+									<option value={name}>{name}</option>
+								{/each}
+							</select>
+						</div>
+					</div>
+
+					<!-- Location -->
+					<div class="mb-2 flex items-center gap-3 pl-3">
+						<span class="text-base-content text-[clamp(0.7rem,2vw,1rem)] font-medium">สถานที่:</span
+						>
+						<select
+							bind:value={dummySportSchedule.location}
+							class="select select-bordered w-2/4 rounded-4xl"
+						>
+							{#each Locations as location}
+								<option value={location}>{location}</option>
+							{/each}
+						</select>
+					</div>
+				</div>
+			{/if}
 		</div>
 
 		<!-- Buttons -->
 		<div class="flex items-center gap-1">
-			<button
-				class="btn btn-disabled ---bg-[var(--dashboard-edit-schedule-btn)] mt-4 h-7 w-2/6 rounded-full"
-			>
-				แก้ไข
-			</button>
-			{#if card_status === 'started'}
+			{#if isEditting == false}
 				<button
-					onclick={async () => await endMatch(id)}
-					class="btn mt-4 h-7 w-4/6 rounded-full bg-red-500"
+					class="mt-4 h-7 w-2/6 rounded-full bg-[var(--dashboard-edit-schedule-btn)]"
+					onclick={() => (isEditting = true)}
+				>
+					แก้ไข
+				</button>
+			{:else}
+				<button
+					class="mt-4 h-7 w-2/6 rounded-full bg-[var(--dashboard-edit-schedule-btn)]"
+					onclick={() => (isEditting = false)}
+				>
+					ตกลง
+				</button>
+			{/if}
+			{#if is_started == true && is_ended == false}
+				<button
+					onclick={async () => {
+						await endMatch(id);
+						is_ended = true;
+					}}
+					class="btn text-base-content mt-4 h-7 w-4/6 rounded-full bg-red-500 text-[clamp(0.7rem,2vw,1rem)]"
 				>
 					สิ้นสุดการแข่งขัน
 				</button>
-			{:else if card_status === 'end'}
-				<button class="btn btn-disabled mt-4 h-7 w-4/6 rounded-full bg-gray-400">
+			{:else if is_started == true && is_ended == true}
+				<button
+					class="btn btn-disabled text-base-content mt-4 h-7 w-4/6 rounded-full bg-gray-400 text-[clamp(0.5rem,1.55vw,0.8rem)]"
+				>
 					การแข่งขันสิ้นสุดแล้ว
 				</button>
 			{:else}
 				<button
-					onclick={async () => await startMatch(id)}
-					class="btn mt-4 h-7 w-4/6 rounded-full bg-[var(--dashboard-start-schedule-btn)]"
+					onclick={async () => {
+						await startMatch(id);
+						is_started = true;
+					}}
+					class="btn text-base-content mt-4 h-7 w-4/6 rounded-full bg-[var(--dashboard-start-schedule-btn)] text-[clamp(0.7rem,2vw,1rem)]"
 				>
 					เริ่มการแข่งขัน
 				</button>
