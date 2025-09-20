@@ -187,12 +187,12 @@
 							class="not_started flex h-full w-full flex-row items-center justify-center gap-2 rounded-full bg-[var(--card-status-starting)]"
 						>
 							<div
-								class="text text-[clamp(0.4rem,80%,3rem)] text-[var(--card-status-starting-text)]"
+								class="text text-[clamp(0.4rem,80%,3rem)] font-extrabold text-[var(--card-status-starting-text)]"
 							>
 								เริ่มแล้ว
 							</div>
 								<div
-									class="minute relative  text-[clamp(0.1rem,70%,3.5rem)] text-[var(--card-status-starting-text)]"
+									class="minute relative font-extrabold  text-[clamp(0.1rem,70%,3.5rem)] text-[var(--card-status-starting-text)]"
 								>
 									{timerDisplay} นาที
 								</div>

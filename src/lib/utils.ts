@@ -140,7 +140,23 @@ export const deleteSportSchedule = async (id: string) => {
 		});
 		console.log('Match delete successfully');
 	} catch (error) {
-		console.error('Error adding match:', error);
+		console.error('Error deleting match:', error);
+	}
+};
+
+export const  updateSportSchedule = async (id: string, data: any) => {
+	if (data) {
+		try {
+			await tablesDB.updateRow({
+				databaseId: '68b6fcb40000866ffee7',
+				tableId: 'upcoming_match', // replace with your actual table ID
+				rowId: id, // generates a unique row ID
+				data: data
+			});
+			console.log('Match Update successfully');
+		} catch (error) {
+			console.error('Error Updating match:', error);
+		}
 	}
 };
 
@@ -184,6 +200,25 @@ export const endMatch = async (id: string) => {
 		alert('!! Failed to end the match.');
 	}
 };
+
+export const resetMatch = async (id: string) => {
+	try {
+		await tablesDB.updateRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'upcoming_match',
+			rowId: id,
+			data: {
+				is_ended: false,
+				is_started: false,
+				start_time: null,
+				end_time: null
+			}
+		});
+	} catch {
+		alert('!! Failed to reset the match.');
+	}
+};
+
 
 export const deleteMatch = async (id: string) => {
 	try {
