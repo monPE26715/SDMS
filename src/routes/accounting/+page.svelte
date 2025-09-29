@@ -211,12 +211,17 @@
 	<div class="bg-base-100 min-h-screen py-8">
 		<div class="mx-auto max-w-6xl px-4">
 			<!-- Main Content Container -->
-			<div class="bg-base-200 border-base-300 mb-8 overflow-hidden rounded-2xl border shadow-xl">
+			<div
+				class="border-base-300 mb-8 overflow-hidden rounded-2xl border bg-[var(--accounting-bg)] shadow-xl"
+			>
+				<div class="pt-15 text-center">
+					<h1 class="text-base-content mb-2 text-4xl font-bold">การเงิน "สีแดง"</h1>
+				</div>
 				<!-- Balance Section -->
 				<div class="border-base-300 border-b p-8">
 					<div class="flex flex-col gap-8 md:flex-row md:items-center md:gap-6">
 						<!-- Current Balance Card -->
-						<div class="bg-base-300 border-base-300 flex-1 rounded-xl border p-6">
+						<div class="border-base-300 flex-1 rounded-xl border bg-[var(--accounting-bg)] p-6">
 							<div class="flex items-center justify-between">
 								<div>
 									<p class="text-base-content/70 text-sm font-medium">
@@ -373,7 +378,7 @@
 						<h2 class="text-base-content text-2xl font-bold">{$t('finance.transactions')}</h2>
 					</div>
 
-					<div class="bg-base-200 border-base-300 overflow-hidden rounded-xl border">
+					<div class="border-base-300 overflow-hidden rounded-xl border bg-[var(--accounting-bg)]">
 						<div class="overflow-x-auto">
 							<table class="table-zebra table">
 								<thead>

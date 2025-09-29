@@ -22,12 +22,12 @@
 	let currentUser: Models.User<Models.Preferences> | null = null;
 
 	user.subscribe((value) => {
-		currentUser = value
-	})
+		currentUser = value;
+	});
 	onMount(() => {
 		// start auto-refresh
 		intervalId = setInterval(refreshSchedules, 30_000); // every 30 sec
-		console.log(currentUser)
+		console.log(currentUser);
 	});
 
 	onDestroy(() => {
@@ -49,21 +49,21 @@
 	}); */
 
 	let groupedMatches = $derived.by(() => {
-	const byDate: Record<string, any[]> = {};
+		const byDate: Record<string, any[]> = {};
 
-	// Group schedules by ISO date
-	for (const sched of matches) {
-		if (!sched.date) continue;
-		const key = new Date(sched.date).toISOString().split('T')[0]; // "YYYY-MM-DD"
-		if (!byDate[key]) byDate[key] = [];
-		byDate[key].push(sched);
-	}
+		// Group schedules by ISO date
+		for (const sched of matches) {
+			if (!sched.date) continue;
+			const key = new Date(sched.date).toISOString().split('T')[0]; // "YYYY-MM-DD"
+			if (!byDate[key]) byDate[key] = [];
+			byDate[key].push(sched);
+		}
 
-	// Sort by actual Date
-	return Object.entries(byDate).sort(([d1], [d2]) => {
-		return new Date(d1).getTime() - new Date(d2).getTime();
+		// Sort by actual Date
+		return Object.entries(byDate).sort(([d1], [d2]) => {
+			return new Date(d1).getTime() - new Date(d2).getTime();
+		});
 	});
-});
 
 	// Helper functions for rendering Thai months
 	function getDay(dateStr: string) {
@@ -83,7 +83,7 @@
 			minute: '2-digit'
 		});
 	}
-	console.log(groupedMatches)
+	console.log(groupedMatches);
 </script>
 
 <div class="mt-12">
@@ -169,8 +169,8 @@
 								{team1}
 								{team2}
 								time={getTime(date)}
-								is_ended = {is_ended}
-								start_time = {start_time}
+								{is_ended}
+								{start_time}
 							/>
 						{/each}
 					</div>

@@ -52,7 +52,7 @@
 	--dashboard-reset-schedule-btn: #ff6a6a;
 	--dashboard-confirm_delete-background: #181922;
 	--dashboard-confirm_delete-text: #181922;
-	--dashboard-confirm_delete-button: #181922;
+	--dashboard-confirm_delete-button: #6c6c74;
 	--dashboard-confirm_delete-button-text: #181922;
 	--dashboard-confirm_delete-cancel-button: #181922;
 	--dashboard-confirm_delete-cancel-button-text: #181922;
@@ -60,6 +60,13 @@
 	--dashboard-collapse-button-background: #323447;
 	--dashboard-collapse-background-text: #e2e2e2;
 	--dashboard-collapse-background-icon: #e2e2e2;
+	--dashboard-btn-bg: #17181d;
+	--dashboard-btn-bg-gradient: linear-gradient(90deg, #e45d96, #308bc6);
+	--dashboard-btn-outline-color: #e2e2e2;
+
+	/*-----------------Accounting-----------------------*/
+	--accounting-bg: #181922;
+	
 }
 
 /* In case anything else references it */
@@ -117,6 +124,10 @@ html {
 
 .bg-card-menu {
 	background: var(--card-container-bg-gradient);
+}
+
+.bg-dashboard-main-btn {
+	background: var(--dashboard-btn-bg-gradient);
 }
 
 .underline {
