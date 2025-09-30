@@ -1,21 +1,16 @@
 <script lang="ts">
-	import {
-		user,
-		student,
-		color,
-		roles,
-		logout,
-		deauthorize,
-		updateSocial,
-		profile
-	} from '$lib/user';
+	import { updateSocial, logout, deauthorize } from '$lib/appwrite';
+
+	let { data } = $props();
+	const { user, color, roles, student } = data.locals;
+
 	import { Capitalize } from '$lib/utils';
 
 	let Contact = $state({
-		Phone: $student?.phone || '',
-		Line: $student?.line || '',
-		Instagram: $student?.instagram || '',
-		Facebook: $student?.facebook || ''
+		Phone: student.phone || '',
+		Line: student.line || '',
+		Instagram: student.instagram || '',
+		Facebook: student.facebook || ''
 	});
 </script>
 
@@ -51,13 +46,9 @@
 			<div class="mb-8 flex justify-center">
 				<div class="relative">
 					<div
-						class={`h-32 w-32 overflow-hidden rounded-full border-4 border-${$color}-500 shadow-lg`}
+						class={`h-32 w-32 overflow-hidden rounded-full border-4 border-${color}-500 shadow-lg`}
 					>
-						<img
-							src={$profile || '/profile.png'}
-							alt="Profile"
-							class="h-full w-full object-cover"
-						/>
+						<img src={'/profile.png'} alt="Profile" class="h-full w-full object-cover" />
 					</div>
 				</div>
 			</div>
@@ -90,7 +81,7 @@
 							<input
 								id="student-name"
 								type="text"
-								value={$user?.name}
+								value={user.name}
 								class="input input-bordered placeholder:text-base-content/60 w-full"
 								placeholder="John Doe"
 								disabled
@@ -104,7 +95,7 @@
 							<input
 								id="student-id"
 								type="text"
-								value={$student?.id}
+								value={student.id}
 								class="input input-bordered placeholder:text-base-content/60 w-full"
 								placeholder="49123"
 								disabled
@@ -118,7 +109,7 @@
 							<input
 								id="student-class"
 								type="text"
-								value={$student?.class}
+								value={student.class}
 								class="input input-bordered placeholder:text-base-content/60 w-full"
 								placeholder="1/1"
 								disabled
@@ -133,7 +124,7 @@
 							<input
 								id="student-number"
 								type="text"
-								value={$student?.number}
+								value={student.number}
 								class="input input-bordered placeholder:text-base-content/60 w-full"
 								placeholder="1"
 								disabled
@@ -161,23 +152,23 @@
 						Team & Tags
 					</h3>
 
-					{#if $color}
+					{#if color}
 						<div>
 							<p class="text-base-content/80 mb-2 block text-sm font-medium">Color Team</p>
 							<div
-								class={`bg-opacity-20 inline-flex items-center gap-3 rounded-lg border border-${$color}-500 bg-${$color}-600 px-4 py-2`}
+								class={`bg-opacity-20 inline-flex items-center gap-3 rounded-lg border border-${color}-500 bg-${color}-600 px-4 py-2`}
 							>
 								<div class={`h-4 w-4 rounded-full bg-${color}-500 ring-2 ring-white`}></div>
-								<span class="font-semibold text-${color}-400">{Capitalize($color)}</span>
+								<span class="font-semibold text-${color}-400">{Capitalize(color)}</span>
 							</div>
 						</div>
 					{/if}
 
-					{#if $roles}
+					{#if roles}
 						<div class="mt-4">
 							<p class="text-base-content/80 mb-2 block text-sm font-medium">Roles</p>
 							<div class="flex flex-wrap gap-2">
-								{#each $roles as role}
+								{#each roles as role}
 									<span
 										class="border-base-300 bg-base-200 text-base-content/80 rounded-full border px-3 py-1 text-sm"
 										>{Capitalize(role)}</span

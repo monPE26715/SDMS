@@ -18,9 +18,9 @@
 					class="relative grid w-full cursor-pointer place-items-center rounded-full
                     border-none bg-[var(--dashboard-btn-bg)] py-[2rem] text-[1.2rem] transition-colors duration-200
                     hover:bg-transparent"
-                    onclick = {() => {
-                        goto(`/accounting`)
-                    }}
+					onclick={() => {
+						goto(`/accounting`);
+					}}
 				>
 					<svg
 						class="h-6 w-6 text-white"

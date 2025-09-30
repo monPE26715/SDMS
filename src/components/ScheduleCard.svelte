@@ -61,7 +61,7 @@
 	let { name, sport_type, team1, team2, time, start_time, is_ended }: Props = $props();
 
 	let timerDisplay = $state('');
-	
+
 	function startTimer(startTime: string) {
 		const startTimeMs = new Date(startTime).getTime();
 
@@ -89,10 +89,10 @@
 	}
 	let isStarted = (startTime: string) => {
 		if (start_time && !is_ended) {
-			startTimer(startTime)
-			return 'started'
+			startTimer(startTime);
+			return 'started';
 		}
-	}
+	};
 	let card_status = (startTime: string, isEnded: boolean): Status => {
 		if (isEnded) {
 			return 'end';
@@ -191,12 +191,11 @@
 							>
 								เริ่มแล้ว
 							</div>
-								<div
-									class="minute relative font-extrabold  text-[clamp(0.1rem,70%,3.5rem)] text-[var(--card-status-starting-text)]"
-								>
-									{timerDisplay} นาที
-								</div>
-								
+							<div
+								class="minute relative text-[clamp(0.1rem,70%,3.5rem)] font-extrabold text-[var(--card-status-starting-text)]"
+							>
+								{timerDisplay} นาที
+							</div>
 						</div>
 					</div>
 				{:else}

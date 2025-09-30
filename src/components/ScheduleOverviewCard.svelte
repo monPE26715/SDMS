@@ -8,7 +8,14 @@
 		ColorNames,
 		Locations
 	} from '$lib/types/types';
-	import { dateTimeToISOString, deleteMatch, endMatch, resetMatch, startMatch, updateSportSchedule } from '$lib/utils';
+	import {
+		dateTimeToISOString,
+		deleteMatch,
+		endMatch,
+		resetMatch,
+		startMatch,
+		updateSportSchedule
+	} from '$lib/utils';
 	import { sineInOut } from 'svelte/easing';
 	import { fromStore } from 'svelte/store';
 	import { fade, fly, scale, slide } from 'svelte/transition';
@@ -43,7 +50,7 @@
 	let shown = $state(false);
 	let alive = $state(true);
 	let isEditting = $state(false);
-	let updateData : any = {};
+	let updateData: any = {};
 
 	const teamData: Record<ColorName, { name: string; gradient: string }> = {
 		Purple: {
@@ -184,7 +191,11 @@
 				<div class="mb-4 flex items-center justify-evenly gap-2">
 					<div class="name_and_type_select flex flex-col gap-0.5">
 						<div class="">
-							<select bind:value={name} onchange={() => updateData['name'] = name} class="select select-bordered w-full rounded-4xl">
+							<select
+								bind:value={name}
+								onchange={() => (updateData['name'] = name)}
+								class="select select-bordered w-full rounded-4xl"
+							>
 								{#each Object.keys(SPORTS) as sport}
 									<option value={sport}>{sport}</option>
 								{:else}
@@ -192,7 +203,11 @@
 								{/each}
 							</select>
 						</div>
-						<select bind:value={sport_type} onchange={() => updateData['sport_type'] = sport_type} class="select select-bordered w-full rounded-4xl">
+						<select
+							bind:value={sport_type}
+							onchange={() => (updateData['sport_type'] = sport_type)}
+							class="select select-bordered w-full rounded-4xl"
+						>
 							{#if dummySportSchedule.name.length > 0}
 								{#each sportTypes as sport_type}
 									<option value={sport_type}>{sport_type}</option>
@@ -207,12 +222,17 @@
 							<input
 								type="date"
 								bind:value={date}
-								onchange={() => updateData['date'] = dateTimeToISOString(date, time)}
+								onchange={() => (updateData['date'] = dateTimeToISOString(date, time))}
 								placeholder="dd/mm/yy"
 								class="input input-bordered w-full rounded-4xl"
 							/>
 						</div>
-						<input type="time" bind:value={time} onchange={() => updateData['date'] = dateTimeToISOString(date, time)} class="input input-bordered w-full rounded-4xl" />
+						<input
+							type="time"
+							bind:value={time}
+							onchange={() => (updateData['date'] = dateTimeToISOString(date, time))}
+							class="input input-bordered w-full rounded-4xl"
+						/>
 					</div>
 				</div>
 
@@ -222,7 +242,11 @@
 						<div
 							class={`team1-color aspect-square w-[5cqh] rounded-full ${teamData[team1].gradient}`}
 						></div>
-						<select bind:value={team1} onchange={() => updateData['team1'] = team1} class="select w-full rounded-4xl">
+						<select
+							bind:value={team1}
+							onchange={() => (updateData['team1'] = team1)}
+							class="select w-full rounded-4xl"
+						>
 							{#each ColorNames as name}
 								<option value={name}>{name}</option>
 							{/each}
@@ -233,7 +257,11 @@
 						<div
 							class={`team1-color aspect-square w-[5cqh] rounded-full ${teamData[team2].gradient}`}
 						></div>
-						<select bind:value={team2} onchange={() => updateData['team2'] = team2} class="select select-bordered w-full rounded-4xl">
+						<select
+							bind:value={team2}
+							onchange={() => (updateData['team2'] = team2)}
+							class="select select-bordered w-full rounded-4xl"
+						>
 							{#each ColorNames as name}
 								<option value={name}>{name}</option>
 							{/each}
@@ -246,7 +274,7 @@
 					<span class="text-base-content text-[clamp(0.7rem,2vw,1rem)] font-medium">สถานที่:</span>
 					<select
 						bind:value={location}
-						onchange={() => updateData['location'] = location}
+						onchange={() => (updateData['location'] = location)}
 						class="select select-bordered w-2/4 rounded-4xl"
 					>
 						{#each Locations as location}
@@ -262,7 +290,10 @@
 			{#if isEditting == false}
 				<button
 					class="mt-4 h-7 w-2/6 rounded-full bg-[var(--dashboard-edit-schedule-btn)]"
-					onclick={() => {(isEditting = true); updateData = {}}}
+					onclick={() => {
+						isEditting = true;
+						updateData = {};
+					}}
 				>
 					แก้ไข
 				</button>
@@ -298,22 +329,22 @@
 					class="mt-4 h-7 w-2/6 rounded-full bg-[var(--dashboard-edit-schedule-btn)]"
 					onclick={() => {
 						isEditting = false;
-						updateSportSchedule(id, updateData)
+						updateSportSchedule(id, updateData);
 					}}
 				>
 					ตกลง
 				</button>
 				<button
-						onclick={async () => {
-							await resetMatch(id);
-							is_started = false;
-							is_ended = false;
-							isEditting = false;
-						}}
-						class="btn text-base-content mt-4 h-7 w-4/6 rounded-full bg-[var(--dashboard-reset-schedule-btn)]  text-[clamp(0.7rem,2vw,1rem)]"
-					>
-						รีเซ็ตตารางนี้
-					</button>
+					onclick={async () => {
+						await resetMatch(id);
+						is_started = false;
+						is_ended = false;
+						isEditting = false;
+					}}
+					class="btn text-base-content mt-4 h-7 w-4/6 rounded-full bg-[var(--dashboard-reset-schedule-btn)] text-[clamp(0.7rem,2vw,1rem)]"
+				>
+					รีเซ็ตตารางนี้
+				</button>
 			{/if}
 		</div>
 	</div>

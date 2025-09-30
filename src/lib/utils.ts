@@ -18,31 +18,27 @@ export const getAllScores = async () => {
 	return data;
 };
 
-export const getMemberInSportBySport = async (colorName : string, sportName: string) => {
+export const getMemberInSportBySport = async (colorName: string, sportName: string) => {
 	const { rows } = await tablesDB.listRows({
 		databaseId: colorName,
-		tableId: "member",
-		queries: [
-			Query.contains("sport_name", "basketball")
-		]
+		tableId: 'member',
+		queries: [Query.contains('sport_name', 'basketball')]
 	});
 
 	return rows;
 };
-
 
 export const getRequirementBySport = async (sportName: string) => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: "68b6fcb40000866ffee7",
-		tableId: "member_requirement",
+		databaseId: '68b6fcb40000866ffee7',
+		tableId: 'member_requirement',
 		queries: [
-			Query.equal("sport_name", sportName), // filter by sport name
+			Query.equal('sport_name', sportName) // filter by sport name
 		]
 	});
 
 	return rows;
 };
-
 
 export const getAllMatches = async (nextDays: number) => {
 	const today = new Date();
@@ -170,7 +166,7 @@ export const deleteSportSchedule = async (id: string) => {
 	}
 };
 
-export const  updateSportSchedule = async (id: string, data: any) => {
+export const updateSportSchedule = async (id: string, data: any) => {
 	if (data) {
 		try {
 			await tablesDB.updateRow({
@@ -244,7 +240,6 @@ export const resetMatch = async (id: string) => {
 		alert('!! Failed to reset the match.');
 	}
 };
-
 
 export const deleteMatch = async (id: string) => {
 	try {

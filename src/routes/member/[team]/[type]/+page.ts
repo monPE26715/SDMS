@@ -18,5 +18,5 @@ export const load: PageLoad = async ({ params }) => {
 		}
 	}
 
-	return {requirement: grouped, member}
+	return { requirement: grouped, member };
 };

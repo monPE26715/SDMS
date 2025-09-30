@@ -4,7 +4,6 @@
 	import ScheduleCard from '$cmp/ScheduleCard.svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import { getAllMatches } from '$lib/utils';
-	import { user } from '$lib/user';
 	import type { Models } from 'appwrite';
 
 	const { data }: PageProps = $props();
@@ -19,15 +18,10 @@
 			console.error('Failed to refresh schedules:', err);
 		}
 	}
-	let currentUser: Models.User<Models.Preferences> | null = null;
 
-	user.subscribe((value) => {
-		currentUser = value;
-	});
 	onMount(() => {
 		// start auto-refresh
 		intervalId = setInterval(refreshSchedules, 30_000); // every 30 sec
-		console.log(currentUser);
 	});
 
 	onDestroy(() => {

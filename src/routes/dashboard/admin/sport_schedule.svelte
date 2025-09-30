@@ -10,7 +10,6 @@
 		ColorNames,
 		SPORTS,
 		Locations
-
 	} from '$lib/types/types';
 	import { colors } from '$lib/types/dashboard/dashboard_types';
 	import ScheduleCard from '$cmp/ScheduleCard.svelte';
@@ -298,7 +297,6 @@
 						{#each Locations as optionLocation}
 							<option value={optionLocation}>{optionLocation}</option>
 						{/each}
-
 					</select>
 				</div>
 			</div>
@@ -337,8 +335,8 @@
 				team1={dummySportSchedule.Team1}
 				team2={dummySportSchedule.Team2}
 				time={dummySportSchedule.startTime}
-				start_time = {''}
-				is_ended = {false}
+				start_time={''}
+				is_ended={false}
 			/>
 
 			<button
