@@ -18,6 +18,32 @@ export const getAllScores = async () => {
 	return data;
 };
 
+export const getMemberInSportBySport = async (colorName : string, sportName: string) => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: colorName,
+		tableId: "member",
+		queries: [
+			Query.contains("sport_name", "basketball")
+		]
+	});
+
+	return rows;
+};
+
+
+export const getRequirementBySport = async (sportName: string) => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: "68b6fcb40000866ffee7",
+		tableId: "member_requirement",
+		queries: [
+			Query.equal("sport_name", sportName), // filter by sport name
+		]
+	});
+
+	return rows;
+};
+
+
 export const getAllMatches = async (nextDays: number) => {
 	const today = new Date();
 	today.setHours(0, 0, 0, 0); // midnight today
@@ -35,9 +61,9 @@ export const getAllMatches = async (nextDays: number) => {
 		databaseId: '68b6fcb40000866ffee7',
 		tableId: 'upcoming_match',
 		queries: [
-			// Query.greaterThanEqual('date', isoTomorrow), // >= tomorrow
-			// Query.lessThanEqual('date', isoFiveDaysLater), // <= 5 days later
-			// Query.orderAsc('date') // sort chronologically
+			Query.greaterThanEqual('date', isoTomorrow), // >= tomorrow
+			Query.lessThanEqual('date', isoFiveDaysLater), // <= 5 days later
+			Query.orderAsc('date') // sort chronologically
 		]
 	});
 
