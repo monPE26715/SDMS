@@ -22,7 +22,7 @@ export const getMemberInSportBySport = async (colorName: string, sportName: stri
 	const { rows } = await tablesDB.listRows({
 		databaseId: colorName,
 		tableId: 'member',
-		queries: [Query.contains('sport_name', 'basketball')]
+		queries: [Query.equal("sport_name", sportName)]
 	});
 
 	return rows;

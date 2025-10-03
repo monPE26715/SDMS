@@ -66,6 +66,8 @@
 
 	/*-----------------Accounting-----------------------*/
 	--accounting-bg: #181922;
+
+	--member-btn-bg: linear-gradient(90deg, #e45d96, #308bc6);
 }
 
 /* In case anything else references it */
@@ -139,4 +141,8 @@ html {
 	background-color: aqua;
 	transition: 0.3s ease-in-out;
 	transform: scaleX(0);
+}
+
+.member-btn-bg {
+	background: var(--member-btn-bg);
 }
