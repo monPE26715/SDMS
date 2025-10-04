@@ -68,6 +68,7 @@
 	--accounting-bg: #181922;
 
 	--member-btn-bg: linear-gradient(90deg, #e45d96, #308bc6);
+	--member-card-bg: #181922;
 }
 
 /* In case anything else references it */

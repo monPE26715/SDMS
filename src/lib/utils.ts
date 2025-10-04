@@ -40,6 +40,41 @@ export const getRequirementBySport = async (sportName: string) => {
 	return rows;
 };
 
+export const searchForMemberData = async (
+  team: string,
+  classStr: string,
+  classNumber: string,
+  name: string
+) => {
+
+  const queries: string[] = [];
+  const databaseId = team;
+  const tableId = "member_list";
+
+  if (classStr != '') {
+    queries.push(Query.equal("class", classStr));
+  }
+
+  if (classNumber != '') {
+    queries.push(Query.equal("number", classNumber));
+  }
+
+  if (name != '') {
+    queries.push(Query.startsWith("name", name));
+  }
+  if (queries.length == 0) return {};
+
+  const { rows } = await tablesDB.listRows({
+    databaseId,
+    tableId,
+    queries
+  });
+  console.log(rows)
+  return rows;
+};
+
+
+
 export const getAllMatches = async (nextDays: number) => {
 	const today = new Date();
 	today.setHours(0, 0, 0, 0); // midnight today

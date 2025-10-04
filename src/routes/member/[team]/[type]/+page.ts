@@ -1,4 +1,4 @@
-import { getMemberInSportBySport, getRequirementBySport } from '$lib/utils';
+import { getMemberInSportBySport, getRequirementBySport, searchForMemberData } from '$lib/utils';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ params }) => {
@@ -29,3 +29,4 @@ export const load: PageLoad = async ({ params }) => {
 
 	return { requirement: grouped, members: grouped_memeber };
 };
+
