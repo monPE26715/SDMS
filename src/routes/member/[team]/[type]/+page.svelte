@@ -5,10 +5,11 @@
 	import { SportNames, type SportName } from '$lib/types/types';
 	import { slide } from 'svelte/transition';
 	import { goto } from '$app/navigation';
-	import { searchForMemberData } from '$lib/utils';
+	import { removeMemberData, searchForMemberData } from '$lib/utils';
 	import { teams } from '$lib/appwrite';
 	import { page } from '$app/state';
 	import { searchMember } from './search';
+	import { onMount } from 'svelte';
 
 	const { data }: PageProps = $props();
 
@@ -37,8 +38,16 @@
 	let isLimitReached = $state(false);
 	let searchQuery = $state('');
 	let searchResult = $state<Member[]>([]);
+	let showRemoveConfirm = $state(false);
+	let memberToRemove: Member | null = null;
+	let memberTypeToRemove = $state('');
 
-	$inspect(searchResult)
+	let current_members = $state(data.members);
+	onMount(() => {
+		current_members = data.members;
+	});
+
+	$inspect(searchResult);
 
 	async function handleSearch() {
 		if (!searchQuery) return;
@@ -61,20 +70,29 @@
 			}
 		}
 	}
-	
-	function confirmRemoveMember() {}
+	function confirmRemoveMember(member: any, type: string) {
+		memberToRemove = member;
+		memberTypeToRemove = type
+		showRemoveConfirm = true;
+	}
+	function removeMember() {
+		current_members[selectedType] = current_members[selectedType].filter(
+				(m) => m.$id !== memberToRemove?.$id
+		);
+		removeMemberData(page.params.team ?? '', memberToRemove?.$id ?? '');
+	}
 </script>
 
 <div class="mt-15">
 	<div
-		class="mx-auto my-4 flex max-w-[1280px] min-w-[320px] flex-col items-center justify-center gap-2 "
+		class="mx-auto my-4 flex max-w-[1280px] min-w-[320px] flex-col items-center justify-center gap-2"
 	>
 		{#if selectedType == 'all'}
-			<div class="bg-[var(--member-card-bg)] rounded-3xl w-full p-4 shadow-lg">
+			<div class="w-full rounded-3xl bg-[var(--member-card-bg)] p-4 shadow-lg">
 				สมาชิกทั้งหมด
 				<div class="grid md:grid-cols-2">
 					{#each Object.keys(data.requirement) as type}
-						{@const currentMemberInType = data.members[type].length}
+						{@const currentMemberInType = current_members[type].length}
 						{@const maxMember = data.requirement[type]}
 						{@const percentage = (currentMemberInType / maxMember) * 100}
 						{@const isNearLimit = percentage >= 50}
@@ -144,24 +162,24 @@
 			</div>
 		{:else}
 			{@const type = selectedType}
-			{@const currentMemberInType = data.members[type].length}
+			{@const currentMemberInType = current_members[type].length}
 			{@const maxMember = data.requirement[type]}
 			{@const percentage = (currentMemberInType / maxMember) * 100}
 			{@const isNearLimit = percentage >= 50}
 			{@const isAtLimit = currentMemberInType >= maxMember}
-			<div class="return_button  w-11/12 mb-7 flex justify-start">
-				<button class=" w-full rounded-4xl btn btn-soft btn-warning" onclick={() => {
-					selectedType = 'all'
-				}}>
-						ย้อนกลับ
+			<div class="return_button mb-7 flex w-11/12 justify-start">
+				<button
+					class=" btn btn-soft btn-warning w-full rounded-4xl"
+					onclick={() => {
+						selectedType = 'all';
+					}}
+				>
+					ย้อนกลับ
 				</button>
 			</div>
-			<div class="p-2 w-11/12 rounded-3xl bg-[var(--member-card-bg)]">
-				<div
-					class="bg-[var(--member-card-bg)] rounded-3xl w-full  bg-gradient-to-br"
-
-				>
-					<div class="card-body  p-6">
+			<div class="w-11/12 rounded-3xl bg-[var(--member-card-bg)] p-2">
+				<div class="w-full rounded-3xl bg-[var(--member-card-bg)] bg-gradient-to-br">
+					<div class="card-body p-6">
 						<div class="mb-4 flex items-center justify-between">
 							<h4 class="text-lg font-bold">{type}</h4>
 							<div
@@ -204,15 +222,18 @@
 					</div>
 				</div>
 			</div>
-			<div class="w-11/12 p-2 flex flex-row justify-evenly">
-				<button class=" w-full rounded-4xl btn btn-soft btn-success" onclick={() => showAddForm = !showAddForm}>
+			<div class="flex w-11/12 flex-row justify-evenly p-2">
+				<button
+					class=" btn btn-soft btn-success w-full rounded-4xl"
+					onclick={() => (showAddForm = !showAddForm)}
+				>
 					เพิ่มสมาชิก
 				</button>
 			</div>
 			<!-- Search and Add Form -->
 			{#if showAddForm}
 				<div
-					class="card w-11/12 bg-[var(--member-card-bg)] mb-4 shadow-lg"
+					class="card mb-4 w-11/12 bg-[var(--member-card-bg)] shadow-lg"
 					transition:slide={{ duration: 300 }}
 				>
 					<div class="card-body p-4 sm:p-6">
@@ -234,7 +255,7 @@
 							</div>
 						</div>
 						<button
-							class="btn btn-soft btn-info w-1/2 rounded-4xl self-center"
+							class="btn btn-soft btn-info w-1/2 self-center rounded-4xl"
 							onclick={handleSearch}
 						>
 							ค้นหา
@@ -257,9 +278,7 @@
 													เลขที่ {result.number || 'N/A'}
 												</div>
 											</div>
-											<div class="flex items-center gap-2">
-												
-											</div>
+											<div class="flex items-center gap-2"></div>
 										</div>
 									{/each}
 								</div>
@@ -272,13 +291,13 @@
 					</div>
 				</div>
 			{/if}
-			<div class="w-11/12 bg-[var(--member-card-bg)] rounded-3xl p-4">
-				<div class="text-center w-full mb-4">สมาชิกทั้งหมด ({currentMemberInType}/{maxMember})</div>
+			<div class="w-11/12 rounded-3xl bg-[var(--member-card-bg)] p-4">
+				<div class="mb-4 w-full text-center">สมาชิกทั้งหมด ({currentMemberInType}/{maxMember})</div>
 				<!-- Mobile Cards View (hidden on tablet/desktop) -->
 				<div class="block space-y-3 p-6 sm:hidden">
-					{#each data.members[selectedType] as member (member.id)}
+					{#each current_members[selectedType] as member (member.$id)}
 						<div
-							class="bg-[var(--member-card-bg)] to-base-50 border-base-300 rounded-lg border bg-gradient-to-r p-3 shadow-sm transition-all duration-200 hover:shadow-md"
+							class="to-base-50 border-base-300 rounded-lg border bg-[var(--member-card-bg)] bg-gradient-to-r p-3 shadow-sm transition-all duration-200 hover:shadow-md"
 							transition:slide={{ duration: 300 }}
 						>
 							<div class="space-y-3">
@@ -287,17 +306,15 @@
 									<div class="flex-1">
 										<h4 class="text-base-content text-base leading-tight font-bold">
 											{member.name}
-										
 										</h4>
 										<p class="text-base-content/70 mt-0.5 text-sm font-medium">
 											ID: {member.id}
 										</p>
 									</div>
-
 								</div>
 
 								<!-- Info section -->
-								<div class="bg-[var(--member-card-bg)] rounded-lg p-3">
+								<div class="rounded-lg bg-[var(--member-card-bg)] p-3">
 									<div class="flex items-center justify-between">
 										<div class="flex-1">
 											<p class="text-base-content/60 mb-0.5 text-xs font-medium">
@@ -320,7 +337,7 @@
 								<div class="flex justify-end">
 									<button
 										class="btn btn-error btn-sm hover:btn-outline px-4 transition-all duration-200"
-										onclick={() => confirmRemoveMember()}
+										onclick={() => confirmRemoveMember(member, selectedType)}
 									>
 										<svg
 											xmlns="http://www.w3.org/2000/svg"
@@ -357,7 +374,7 @@
 								</tr>
 							</thead>
 							<tbody>
-								{#each data.members[selectedType] as member (member.id)}
+								{#each current_members[selectedType] as member (member.id)}
 									<tr
 										class="hover:bg-base-200/50 border-base-300"
 										transition:slide={{ duration: 300 }}
@@ -368,7 +385,10 @@
 										<td class="py-3 text-sm">#{member.number}</td>
 
 										<td class="py-3">
-											<button class="btn btn-error btn-xs" onclick={() => confirmRemoveMember()}>
+											<button
+												class="btn btn-error btn-xs"
+												onclick={() => confirmRemoveMember(member, selectedType)}
+											>
 												{$t('member.remove')}
 											</button>
 										</td>
@@ -379,7 +399,44 @@
 					</div>
 				</div>
 			</div>
-			
 		{/if}
 	</div>
 </div>
+
+{#if showRemoveConfirm}
+	<div class="modal modal-open">
+		<div class="modal-box">
+			<h3 class="text-lg font-bold">{$t('member.confirm_remove')}</h3>
+			<p class="py-4 text-sm">
+				{$t('member.confirm_remove_message')}
+			</p>
+			{#if memberToRemove}
+				<div class="bg-base-200 mb-4 rounded-lg p-3">
+					<div class="font-medium">{memberToRemove.name}</div>
+					<div class="text-sm opacity-70">
+						รหัสนักเรียน: {memberToRemove.id} ชั้น: {memberToRemove.class} เลขที่: {memberToRemove.number}
+					</div>
+				</div>
+			{/if}
+			<div class="modal-action">
+				<button
+					class="btn btn-ghost"
+					onclick={() => {
+						showRemoveConfirm = false;
+						memberToRemove = null;
+					}}
+				>
+					{$t('member.cancel')}
+				</button>
+				<button class="btn btn-error" onclick={() => {
+					removeMember();
+					showRemoveConfirm = false
+					console.log(current_members)
+					current_members[memberTypeToRemove]
+				}}>
+					{$t('member.confirm')}
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}

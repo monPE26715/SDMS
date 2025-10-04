@@ -73,7 +73,24 @@ export const searchForMemberData = async (
   return rows;
 };
 
+export const removeMemberData = async (
+  team: string,
+  row_id: string
+) => {
 
+
+	try {
+		await tablesDB.deleteRow({
+			databaseId: team,
+			tableId: 'member', // replace with your actual table ID
+			rowId: row_id // generates a unique row ID
+		});
+		console.log('Match delete successfully');
+	} catch (error) {
+		console.error('Error deleting match:', error);
+	}
+
+};
 
 export const getAllMatches = async (nextDays: number) => {
 	const today = new Date();
