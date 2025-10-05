@@ -2,14 +2,12 @@
 	import { t } from '$lib/i18n';
 	import type { PageProps } from './$types';
 
-	import { SportNames, type SportName } from '$lib/types/types';
 	import { slide } from 'svelte/transition';
-	import { goto } from '$app/navigation';
-	import { removeMemberData, searchForMemberData } from '$lib/utils';
-	import { teams } from '$lib/appwrite';
+	import { insertMemberData, removeMemberData, searchForMemberData } from '$lib/utils';
 	import { page } from '$app/state';
 	import { searchMember } from './search';
 	import { onMount } from 'svelte';
+	import { ID } from 'node-appwrite';
 
 	const { data }: PageProps = $props();
 
@@ -23,6 +21,7 @@
 		facebook: string;
 		class: string;
 		name: string;
+		role: string;
 		number: string | null;
 		$id: string;
 		$sequence: number;
@@ -33,11 +32,12 @@
 		$tableId: string;
 	}
 
-	let selectedType = $state('senior');
+	let selectedType = $state('all');
 	let showAddForm = $state(false);
 	let isLimitReached = $state(false);
 	let searchQuery = $state('');
 	let searchResult = $state<Member[]>([]);
+	let isSearching = $state(false)
 	let showRemoveConfirm = $state(false);
 	let memberToRemove: Member | null = null;
 	let memberTypeToRemove = $state('');
@@ -46,8 +46,7 @@
 	onMount(() => {
 		current_members = data.members;
 	});
-
-	$inspect(searchResult);
+	console.log(current_members)
 
 	async function handleSearch() {
 		if (!searchQuery) return;
@@ -61,6 +60,18 @@
 		}
 	}
 
+	function isAlreadyMember(result: Member): boolean {
+		if (!current_members[selectedType] || !Array.isArray(current_members[selectedType])) {
+			return false;
+		}
+		console.log(result);
+		return current_members[selectedType].some((m) => {
+			console.log(m);
+			console.log(result);
+			return m.id === result.id;
+		});
+	}
+
 	function toggleAddForm() {
 		if (!isLimitReached) {
 			showAddForm = !showAddForm;
@@ -72,12 +83,12 @@
 	}
 	function confirmRemoveMember(member: any, type: string) {
 		memberToRemove = member;
-		memberTypeToRemove = type
+		memberTypeToRemove = type;
 		showRemoveConfirm = true;
 	}
 	function removeMember() {
 		current_members[selectedType] = current_members[selectedType].filter(
-				(m) => m.$id !== memberToRemove?.$id
+			(m) => m.$id !== memberToRemove?.$id
 		);
 		removeMemberData(page.params.team ?? '', memberToRemove?.$id ?? '');
 	}
@@ -140,7 +151,7 @@
 											</div>
 										</div>
 									{:else}
-										<div class="text-base-content/60 py-2 text-center text-sm">
+										<div class="text-base-content/60 text-center text-sm">
 											{$t('member.no_members_yet')}
 										</div>
 									{/if}
@@ -227,7 +238,7 @@
 					class=" btn btn-soft btn-success w-full rounded-4xl"
 					onclick={() => (showAddForm = !showAddForm)}
 				>
-					เพิ่มสมาชิก
+					{showAddForm ? "ยกเลิกการเพิ่มสมาชิก" : "เพิ่มสมาชิก"}
 				</button>
 			</div>
 			<!-- Search and Add Form -->
@@ -261,12 +272,12 @@
 							ค้นหา
 						</button>
 
-						{#if searchResult.length > 0}
+						{#if searchResult.length > 0 && !isSearching}
 							<div class="mb-4">
 								<h4 class="mb-2 text-sm font-medium opacity-70">
 									{$t('member.search_results')} ({searchResult.length})
 								</h4>
-								<div class="max-h-60 space-y-2 overflow-y-auto rounded-lg border p-2">
+								<div class="border-info max-h-60 space-y-2 overflow-y-auto rounded-lg border p-2">
 									{#each searchResult as result}
 										<div
 											class="bg-base-50 hover:bg-base-100 flex items-center justify-between rounded-lg p-3 transition-colors"
@@ -278,15 +289,41 @@
 													เลขที่ {result.number || 'N/A'}
 												</div>
 											</div>
-											<div class="flex items-center gap-2"></div>
+											<div class="flex items-center gap-2">
+												<button
+													class="btn btn-success btn-xs"
+													class:btn-disabled={isAlreadyMember(result) ||
+														currentMemberInType >= maxMember}
+													onclick={async () => {
+														const newMember = await insertMemberData(
+															ID.unique(),
+															page.params.team ?? '',
+															result.name,
+															page.params.type ?? '',
+															selectedType,
+															result.role,
+															result.number || '',
+															result.id,
+															result.class
+														);
+
+														 if (newMember) {
+															current_members[selectedType] = [
+															...(current_members[selectedType] ?? []),
+															newMember
+															];
+														}
+													}}
+												>
+													{isAlreadyMember(result) ? 'Added' : $t('member.add_member')}
+												</button>
+											</div>
 										</div>
 									{/each}
 								</div>
 							</div>
-						{:else if searchQuery}
-							<div class="py-6 text-center text-sm opacity-60">
-								{$t('member.no_search_results')}
-							</div>
+						{:else if searchQuery && searchResult.length <= 0 }
+							
 						{/if}
 					</div>
 				</div>
@@ -361,9 +398,9 @@
 					{/each}
 				</div>
 				<!-- Table View (hidden on mobile, visible on tablet/desktop) -->
-				<div class="hidden sm:block">
+				<div class="hidden sm:block" >
 					<div class="overflow-x-auto">
-						<table class="table-sm table w-full">
+						<table class="table-sm table w-full transition-all duration-200" transition:slide={{ duration: 300 }}>
 							<thead>
 								<tr class="border-base-300">
 									<th class="text-xs font-semibold">{$t('member.full_name')}</th>
@@ -376,7 +413,7 @@
 							<tbody>
 								{#each current_members[selectedType] as member (member.id)}
 									<tr
-										class="hover:bg-base-200/50 border-base-300"
+										class="hover:bg-base-200/50 border-base-300 transition-all duration-200"
 										transition:slide={{ duration: 300 }}
 									>
 										<td class="py-3 text-sm font-medium">{member.name}</td>
@@ -428,12 +465,15 @@
 				>
 					{$t('member.cancel')}
 				</button>
-				<button class="btn btn-error" onclick={() => {
-					removeMember();
-					showRemoveConfirm = false
-					console.log(current_members)
-					current_members[memberTypeToRemove]
-				}}>
+				<button
+					class="btn btn-error"
+					onclick={() => {
+						removeMember();
+						showRemoveConfirm = false;
+						console.log(current_members);
+						current_members[memberTypeToRemove];
+					}}
+				>
 					{$t('member.confirm')}
 				</button>
 			</div>

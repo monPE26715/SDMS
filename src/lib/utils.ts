@@ -43,7 +43,7 @@ export const getRequirementBySport = async (sportName: string) => {
 export const searchForMemberData = async (
   team: string,
   classStr: string,
-  classNumber: string,
+  student_id: string,
   name: string
 ) => {
 
@@ -55,8 +55,8 @@ export const searchForMemberData = async (
     queries.push(Query.equal("class", classStr));
   }
 
-  if (classNumber != '') {
-    queries.push(Query.equal("number", classNumber));
+  if (student_id != '') {
+    queries.push(Query.equal("id", student_id));
   }
 
   if (name != '') {
@@ -71,6 +71,42 @@ export const searchForMemberData = async (
   });
   console.log(rows)
   return rows;
+};
+
+export const insertMemberData = async (
+	row_id: string,
+	team: string,
+	name: string,
+	sport_name: string,
+	sport_type: string,
+	role: string,
+	number: string,
+	id: string,
+	classStr: string
+) => {
+	console.log(row_id, team);
+
+	try {
+		const newRow = await tablesDB.createRow({
+			databaseId: team,
+			tableId: 'member',
+			rowId: row_id,
+			data: {
+				name,
+				sport_type,
+				sport_name,
+				role,
+				number,
+				id,
+				class: classStr
+			}
+		});
+		return newRow; // ✅ success
+	} catch (err) {
+		console.error("Insert failed:", err);
+		alert("Error.");
+		return null; // ✅ failure still returns something
+	}
 };
 
 export const removeMemberData = async (

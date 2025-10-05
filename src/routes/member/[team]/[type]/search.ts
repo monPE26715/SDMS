@@ -3,14 +3,14 @@ import { searchForMemberData } from '$lib/utils';
 export const searchMember = async (team: string, str: string) => {
 	let classStr = '';
 	let name = '';
-	let classNumber = '';
+	let student_id = '';
 	const parts = str.split(',').map((p) => p.trim());
 	if (parts.length > 0) {
 		for (const part of parts) {
 			if (part.includes('/')) {
 				classStr = part;
 			} else if (!isNaN(Number(part)) && Number.isFinite(Number(part))) {
-				classNumber = part;
+				student_id = part;
 			} else {
 				name = part;
 			}
@@ -19,12 +19,13 @@ export const searchMember = async (team: string, str: string) => {
 		if (str.includes('/')) {
 			classStr = str;
 		} else if (!isNaN(Number(str)) && Number.isFinite(Number(str))) {
-			classNumber = str;
+			student_id = str;
 		} else {
 			name = str;
 		}
 	}
-    let searchResult = await searchForMemberData(team, classStr, classNumber, name)
+    console.log([classStr, student_id, name])
+    let searchResult = await searchForMemberData(team, classStr, student_id, name)
     console.log(typeof Object.values(searchResult))
 
 	return searchResult;
