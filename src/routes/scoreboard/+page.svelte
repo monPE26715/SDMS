@@ -57,6 +57,29 @@
 	});
 </script>
 
+<div class="absolute inset-0 overflow-hidden">
+		<!-- Floating orbs -->
+		<div class="floating-orb orb-1 bg-primary/30 absolute h-32 w-32 rounded-full blur-xl"></div>
+		<div class="floating-orb orb-2 bg-secondary/40 absolute h-24 w-24 rounded-full blur-xl"></div>
+		<div class="floating-orb orb-3 bg-accent/20 absolute h-40 w-40 rounded-full blur-2xl"></div>
+		<div class="floating-orb orb-4 bg-info/30 absolute h-20 w-20 rounded-full blur-xl"></div>
+		<div class="floating-orb orb-5 bg-primary/25 absolute h-28 w-28 rounded-full blur-xl"></div>
+
+		<!-- Animated grid lines -->
+		<div class="grid-lines absolute inset-0 opacity-10">
+			<div class="grid-line line-1"></div>
+			<div class="grid-line line-2"></div>
+			<div class="grid-line line-3"></div>
+		</div>
+
+		<!-- Pulsing dots -->
+		<div class="pulse-dot dot-1 bg-primary absolute h-2 w-2 rounded-full"></div>
+		<div class="pulse-dot dot-2 bg-secondary absolute h-2 w-2 rounded-full"></div>
+		<div class="pulse-dot dot-3 bg-accent absolute h-2 w-2 rounded-full"></div>
+		<div class="pulse-dot dot-4 bg-info absolute h-2 w-2 rounded-full"></div>
+	</div>
+	
+
 <div class="bg-base-100 text-base-content min-h-screen py-8">
 	<div class="mx-auto max-w-7xl px-4">
 		<!-- Navigation Buttons -->
@@ -406,3 +429,4 @@
 		</div>
 	</div>
 </div>
+

@@ -18,6 +18,174 @@ export const getAllScores = async () => {
 	return data;
 };
 
+export const getAllSports = async () => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: '68b6fcb40000866ffee7',
+		tableId: 'sport',
+		
+	});
+
+	return rows;
+};
+
+export function toIdFormat(name: string): string {
+	return name
+		.trim()                // Remove leading/trailing spaces
+		.toLowerCase()         // Make all lowercase
+		.replace(/\s+/g, '_')  // Replace spaces with underscores
+		.replace(/[^\w_]/g, ''); // Remove any non-word characters (like punctuation)
+}
+
+
+export const insertSport = async (
+	id: string,
+	sport_id: string,
+	name: string,
+	thai_name: string,
+	sport_format: string
+) => {
+	try {
+		let row = await tablesDB.upsertRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'sport', // replace with your actual table ID
+			rowId: id ? id : ID.unique(), // generates a unique row ID
+			data: {
+				sport_id: sport_id,
+				name: name,
+				thai_name: thai_name,
+				format: sport_format
+			}
+		});
+		console.log('Sport added successfully');
+		return row
+	} catch (error) {
+		console.error('Error adding Sport:', error);
+	}
+};
+
+export const updateSport = async (
+  row_id: string | null,
+  name: string,
+  thai_name: string,
+  sport_format: string
+) => {
+  if (!row_id) {
+    console.error("row_id is null, cannot update sport");
+    return;
+  }
+
+  try {
+    await tablesDB.updateRow({
+      databaseId: '68b6fcb40000866ffee7',
+      tableId: 'sport',
+      rowId: row_id, // guaranteed to be string now
+      data: {
+        name,
+        thai_name,
+        format: sport_format
+      }
+    });
+  } catch (err) {
+    console.error("Failed to update sport:", err);
+  }
+};
+
+
+export const insertSportType = async (
+	id: string,
+	name: string,
+	thai_name: string
+) => {
+	try {
+		let row = await tablesDB.upsertRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'sport_type', // replace with your actual table ID
+			rowId: id ? id : ID.unique(), // generates a unique row ID
+			data: {
+				name: name,
+				thai_name: thai_name
+			}
+		});
+		console.log('Sport added successfully');
+		return row
+	} catch (error) {
+		console.error('Error adding Sport:', error);
+	}
+};
+
+export const insertSportRequirement = async (
+	rowId: string,
+	sport_id: string,
+	sport_type: string,
+	playerCount: number,
+) => {
+	try {
+		let row = await tablesDB.upsertRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'member_requirement', // replace with your actual table ID
+			rowId: rowId ? rowId : ID.unique(), // generates a unique row ID
+			data: {
+				sport_name: sport_id,
+				type: sport_type,
+				player: playerCount
+			}
+		});
+		console.log('Sport added successfully');
+		return row
+	} catch (error) {
+		console.error('Error adding Sport:', error);
+	}
+};
+
+export const removeSportType = async (
+  row_id: string
+) => {
+	try {
+		await tablesDB.deleteRow({
+			databaseId:'68b6fcb40000866ffee7',
+			tableId: 'sport_type', // replace with your actual table ID
+			rowId: row_id // generates a unique row ID
+		});
+		console.log('Sport_Type delete successfully');
+	} catch (error) {
+		console.error('Error deleting Sport_type:', error);
+	}
+
+};
+
+export const removeSportRequirement = async (
+  row_id: string
+) => {
+	try {
+		await tablesDB.deleteRow({
+			databaseId:'68b6fcb40000866ffee7',
+			tableId: 'member_requirement', // replace with your actual table ID
+			rowId: row_id // generates a unique row ID
+		});
+		console.log('Sport_Requirement delete successfully');
+	} catch (error) {
+		console.error('Error deleting Sport_Requirement:', error);
+	}
+
+};
+
+export const removeSport = async (
+  row_id: string
+) => {
+	try {
+		await tablesDB.deleteRow({
+			databaseId:'68b6fcb40000866ffee7',
+			tableId: 'sport', // replace with your actual table ID
+			rowId: row_id // generates a unique row ID
+		});
+		console.log('Sport delete successfully');
+	} catch (error) {
+		console.error('Error deleting Sport', error);
+	}
+
+};
+
+
 export const getMemberInSportBySport = async (colorName: string, sportName: string) => {
 	const { rows } = await tablesDB.listRows({
 		databaseId: colorName,
@@ -38,6 +206,40 @@ export const getRequirementBySport = async (sportName: string) => {
 	});
 
 	return rows;
+};
+
+export const getAllSportRequirements = async () => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: '68b6fcb40000866ffee7',
+		tableId: 'member_requirement',
+		queries: [
+			Query.limit(1000)
+		]
+	});
+	console.log(rows)
+	return rows;
+};
+
+export const getAllSportType = async () => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: '68b6fcb40000866ffee7',
+		tableId: 'sport_type',
+	});
+
+	return rows;
+};
+
+export const updateSportRequirements = async (sport_type_id: string, data: any[]) => {
+	for (const dt of data) {
+		const { rows } = await tablesDB.updateRow({
+		   databaseId: '68b6fcb40000866ffee7',
+		   tableId: 'member_requirement',
+		   rowId: dt.$id,
+		   data: {
+			player: dt.player
+		   } 
+	   });
+	}
 };
 
 export const searchForMemberData = async (

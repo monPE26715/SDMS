@@ -38,6 +38,7 @@
 	"type": "module",
 	"dependencies": {
 		"appwrite": "^20.1.0",
+		"dayjs": "^1.11.18",
 		"node-appwrite": "^19.1.0",
 		"particles.js": "^2.0.0",
 		"sveaflet": "^0.1.4",

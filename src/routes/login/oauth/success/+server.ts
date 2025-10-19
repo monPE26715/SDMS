@@ -25,6 +25,7 @@ export const GET: RequestHandler = async ({ request, url, cookies, locals }) => 
 
 	const s = createSessionClient(request, cookies);
 	locals.user = await s.account.get();
+	console.log(s)
 
 	throw redirect(302, '/');
 };

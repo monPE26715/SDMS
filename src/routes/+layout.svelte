@@ -63,7 +63,16 @@
 						{$t(key)}
 					</a>
 				{/each}
-
+				<a
+						href='/dashboard/team/red'
+						class="text-base-content/70 after:bg-primary hover:text-base-content
+            relative inline-block rounded-4xl font-sans
+            text-[clamp(0.005rem,2cqw,1rem)] font-medium after:absolute after:-bottom-1 after:left-0
+            after:h-[2px] after:w-0 after:transition-all
+            after:duration-300 hover:after:w-full"
+					>
+						Team
+					</a>
 				{#if user}
 					<a href="/profile">
 						<img
