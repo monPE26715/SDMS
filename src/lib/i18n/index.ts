@@ -7,7 +7,7 @@ import th from './th.json';
 export type Lang = 'en' | 'th';
 
 // current language
-export const lang = writable<Lang>('en');
+export const lang = writable<Lang>('th');
 
 // pick the dictionary by language
 const dictionaries = { en, th } as const;

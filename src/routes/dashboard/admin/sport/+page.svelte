@@ -35,6 +35,9 @@
 	let sportId = $derived.by(() => {
 		return toIdFormat(sportEnglishName);
 	});
+	let sportTypeId = $derived.by(() => {
+		return toIdFormat(sportTypeName);
+	});
 
 	// 🎯 Selected values
 	let selectedSport = $state('');
@@ -59,7 +62,7 @@
 	let isEditSportType = $state(false);
 
 	const { data }: { data: PageData } = $props();
-
+	
 	// 🧩 Stores
 	let currentSports: any[] = $state([]);
 	let currentRequirement: Record<string, any[]> = $state({});
@@ -160,7 +163,7 @@
 	}
 
 	async function saveSportType() {
-		const newType = await insertSportType(randomId(), sportTypeName, sportTypeThaiName);
+		const newType = await insertSportType(randomId(), sportTypeId, sportTypeName, sportTypeThaiName);
 		sports_type.update((current) => [...current, newType]);
 		closeTypeModal();
 	}
@@ -179,12 +182,12 @@
 		selectedSportType: string,
 		currentRequirementData: Record<string, any>
 	) {
-		const updated = structuredClone(currentRequirement); // safely copy current data
+		const updated = currentRequirement; // safely copy current data
 
 		if (!updated[selectedSportType]) {
 			updated[selectedSportType] = [];
 		}
-
+		console.log("Updated")
 		// If currentRequirementData looks like { "junior": 12, "senior": 14 }
 		// update each requirement inside the selected sport
 		for (const [type, player] of Object.entries(currentRequirementData)) {
@@ -208,6 +211,7 @@
 		for (const req of currentRequirement[selectedSport]) {
 			currentRequirementData[req.type] = req.player; // use id as key or any field you like
 		}
+		console.log(updated[selectedSportType])
 		updateSportRequirements(selectedSportType, updated[selectedSportType]);
 	}
 	async function updateSportData() {
@@ -303,6 +307,7 @@
 			const { [sport_id]: _, ...updated } = current;
 			return updated;
 		});
+		selectedSport = '';
 
 		closeSportRemoveConfirmationModal();
 	}
@@ -317,7 +322,7 @@
 					sportTypeOpen = !sportTypeOpen;
 				}}
 			>
-				<span>จัดการประเภทย่อยของกิฬา</span>
+				<span>จัดการประเภทย่อยของกีฬา</span>
 				<span>{sportTypeOpen ? '▲' : '▼'}</span>
 			</button>
 			{#if sportTypeOpen}
@@ -370,6 +375,7 @@
 							isEditSportType = false;
 							currentRequirementData = {}; // reset
 							for (const req of currentRequirement[selectedSport]) {
+								console.log(req.type)
 								currentRequirementData[req.type] = req.player; // use id as key or any field you like
 							}
 
@@ -391,7 +397,7 @@
 			<div class="w-full rounded-4xl bg-[var(--dashboard_admin_sport-bg)]">
 				{#if selectedSport == ''}
 					<div class="flex w-full items-center justify-center p-5 text-gray-600">
-						เลือกกิฬาเพื่อทำการตั้งค่า...
+						เลือกกีฬาเพื่อทำการตั้งค่า...
 					</div>
 				{:else}
 					{@const thai_name =
@@ -414,7 +420,7 @@
 						<div class="bg rounded-4xl bg-[var(--dashboard_admin_sport-bg-2)]">
 							<div class="flex flex-wrap justify-evenly gap-5 p-5">
 								<div class="flex flex-col justify-center">
-									<div class="mb-2">ชื่อกิฬา (ภาษาอังกฤษ):</div>
+									<div class="mb-2">ชื่อกีฬา (ภาษาอังกฤษ):</div>
 									<div class="edit flex flex-row gap-2">
 										<input
 											type="text"
@@ -426,7 +432,7 @@
 									</div>
 								</div>
 								<div class="flex flex-col justify-center">
-									<div class="mb-2">ชื่อกิฬา (ภาษาไทย):</div>
+									<div class="mb-2">ชื่อกีฬา (ภาษาไทย):</div>
 									<div class="edit flex flex-row gap-2">
 										<input
 											type="text"
@@ -451,7 +457,7 @@
 									</div>
 								</div>
 								<div class="flex flex-col">
-									<div class="text-gray-500">รหัสกิฬา (ไม่สามารถแก้ไข):</div>
+									<div class="text-gray-500">รหัสกีฬา (ไม่สามารถแก้ไข):</div>
 									<div class="m-auto text-gray-500">{selectedSport}</div>
 								</div>
 							</div>
@@ -549,7 +555,7 @@
 										<thead>
 											<tr class="border-base-300">
 												<th class="text-xs font-semibold">ชื่อประเภทย่อย</th>
-												<th class="text-xs font-semibold">จำนวนนักกิฬา</th>
+												<th class="text-xs font-semibold">จำนวนนักกีฬา</th>
 											</tr>
 										</thead>
 										<tbody>
@@ -602,7 +608,7 @@
 										bind:value={currentAddedSportType}
 									>
 										<option value="" disabled>เลือกประเภทย่อย</option>
-										{#each $sports_type as type}
+										{#each currentSportType as type}
 											<option value={type.type_id}>{type.thai_name}</option>
 										{/each}
 									</select>
@@ -647,17 +653,17 @@
 {#if showSportModal}
 	<div class="modal modal-open">
 		<div class="modal-box rounded-2xl bg-[var(--menu-background)]">
-			<h3 class="mb-4 text-center text-lg font-bold">เพิ่มกิฬา</h3>
+			<h3 class="mb-4 text-center text-lg font-bold">เพิ่มกีฬา</h3>
 
 			<label class="form-control mb-3 w-full">
 				<div class="label">
-					<span class="label-text">ชื่อกิฬา (ภาษาไทย)</span>
+					<span class="label-text">ชื่อกีฬา (ภาษาไทย)</span>
 				</div>
 				<input
 					type="text"
 					class="input input-bordered w-full"
 					bind:value={sportThaiName}
-					placeholder="เช่น บาสเก็ตบอล 3x3"
+					placeholder="เช่น บาสเกตบอล 3x3"
 				/>
 			</label>
 
@@ -686,7 +692,7 @@
 					<option value="parallel">แข่งพร้อมกัน</option>
 				</select>
 				<div class="label">
-					<p>-ทีมต่อทีม เช่น บาสเก็ตบอล ฟุตบอล<br />-แข่งพร้อมกัน เช่น วิ่ง</p>
+					<p>-ทีมต่อทีม เช่น บาสเกตบอล ฟุตบอล<br />-แข่งพร้อมกัน เช่น วิ่ง</p>
 				</div>
 			</label>
 
@@ -716,11 +722,11 @@
 {#if showTypeModal}
 	<div class="modal modal-open">
 		<div class="modal-box rounded-2xl bg-[var(--menu-background)]">
-			<h3 class="mb-4 text-center text-lg font-bold">เพิ่มกิฬา</h3>
+			<h3 class="mb-4 text-center text-lg font-bold">เพิ่มกีฬา</h3>
 
 			<label class="form-control mb-3 w-full">
 				<div class="label">
-					<span class="label-text">ชื่อประเภทย่อยกิฬา (ภาษาไทย)</span>
+					<span class="label-text">ชื่อประเภทย่อยกีฬา (ภาษาไทย)</span>
 				</div>
 				<input
 					type="text"
@@ -734,7 +740,7 @@
 			<!-- Sport name -->
 			<label class="form-control mb-3 w-full">
 				<div class="label">
-					<span class="label-text">ชื่อประเภทย่อยกิฬา (ภาษาอังกฤษ)</span>
+					<span class="label-text">ชื่อประเภทย่อยกีฬา (ภาษาอังกฤษ)</span>
 				</div>
 				<input
 					type="text"
@@ -743,7 +749,12 @@
 					placeholder="เช่น M.1 - M.6"
 				/>
 			</label>
-
+			<div class="mb-2"></div>
+			<label class="form-control mb-3 w-full">
+				<div class="label">
+					<p class="text-[0.7rem]">ID: {sportTypeId}</p>
+				</div>
+			</label>
 			<!-- Actions -->
 			<div class="modal-action flex justify-end gap-3">
 				<button class="btn btn-outline btn-error" onclick={closeTypeModal}>ยกเลิก</button>
@@ -851,7 +862,7 @@
 							{selectedSport}
 						{/if}
 					{/if}
-					" หรือไม่ (การลบนี้จะไม่ล้างข้อมูลที่มีการใช้กิฬานี้ในตารางการแข่งขันหรือประวัติคะแนน)
+					" หรือไม่ (การลบนี้จะไม่ล้างข้อมูลที่มีการใช้กีฬานี้ในตารางการแข่งขันหรือประวัติคะแนน)
 				</div>
 			</div>
 

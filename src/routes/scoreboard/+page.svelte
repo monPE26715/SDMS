@@ -57,7 +57,7 @@
 	});
 </script>
 
-<div class="absolute inset-0 overflow-hidden">
+<div class="pointer-events-none absolute inset-0 overflow-hidden">
 		<!-- Floating orbs -->
 		<div class="floating-orb orb-1 bg-primary/30 absolute h-32 w-32 rounded-full blur-xl"></div>
 		<div class="floating-orb orb-2 bg-secondary/40 absolute h-24 w-24 rounded-full blur-xl"></div>

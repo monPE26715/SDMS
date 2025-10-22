@@ -44,8 +44,8 @@
 		</div>
 		<div class="grid grid-cols-2 gap-8 md:grid-cols-4 lg:grid-cols-6 p-4">
 			<NavigateButton icon={calendarIcon} name="จัดการตารางเวลา" href="admin/schedule"></NavigateButton>
-			<NavigateButton icon={scoreManagementIcon} name="จัดการคะแนน" href="admin/score"></NavigateButton>
-			<NavigateButton icon={sportManagementIcon} name="จัดการการอนุญาติ" href="admin/sport"></NavigateButton>
+			<NavigateButton icon={scoreManagementIcon} name="จัดการการแข่งขัน" href="admin/competition"></NavigateButton>
+			<NavigateButton icon={sportManagementIcon} name="จัดการการอนุญาติ" href="admin/permission"></NavigateButton>
 			<NavigateButton icon={sportManagementIcon} name="ตั้งค่ากิฬา" href="admin/sport"></NavigateButton>
 		</div>
 	</div>

@@ -93,6 +93,7 @@ export const updateSport = async (
 
 export const insertSportType = async (
 	id: string,
+	sport_id: string,
 	name: string,
 	thai_name: string
 ) => {
@@ -102,6 +103,7 @@ export const insertSportType = async (
 			tableId: 'sport_type', // replace with your actual table ID
 			rowId: id ? id : ID.unique(), // generates a unique row ID
 			data: {
+				type_id: sport_id,
 				name: name,
 				thai_name: thai_name
 			}

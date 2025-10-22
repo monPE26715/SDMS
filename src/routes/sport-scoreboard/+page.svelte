@@ -343,23 +343,23 @@
 	});
 </script>
 
-<div class="from-base-100 to-base-200 min-h-screen bg-gradient-to-br py-8">
-	<div class="mx-auto max-w-7xl px-4">
+<div class="from-base-100 to-base-200 min-h-screen bg-gradient-to-br py-4 sm:py-6 md:py-8">
+	<div class="mx-auto max-w-7xl px-2 sm:px-4">
 		<!-- Navigation Buttons -->
-		<div class="mb-6 flex justify-center gap-4">
+		<div class="mb-4 flex justify-center gap-2 sm:mb-6 sm:gap-4">
 			<a
 				href="/scoreboard"
-				class="btn {$page.url.pathname === '/scoreboard'
+				class="btn btn-sm sm:btn-md {$page.url.pathname === '/scoreboard'
 					? 'btn-primary'
-					: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
+					: 'btn-outline btn-primary'} rounded-lg px-3 py-1 sm:px-6 sm:py-2"
 			>
 				{$t('nav.overall_scoreboard')}
 			</a>
 			<a
 				href="/sport-scoreboard"
-				class="btn {$page.url.pathname === '/sport-scoreboard'
+				class="btn btn-sm sm:btn-md {$page.url.pathname === '/sport-scoreboard'
 					? 'btn-primary'
-					: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
+					: 'btn-outline btn-primary'} rounded-lg px-3 py-1 sm:px-6 sm:py-2"
 			>
 				{$t('nav.sport_scoreboard')}
 			</a>
@@ -367,27 +367,27 @@
 
 		<!-- Header -->
 		<div
-			class="card from-primary/10 to-secondary/10 border-primary/20 mb-8 rounded-3xl border-2 bg-gradient-to-r shadow-xl backdrop-blur-sm"
+			class="card from-primary/10 to-secondary/10 border-primary/20 mb-4 rounded-2xl border-2 bg-gradient-to-r shadow-xl backdrop-blur-sm sm:mb-6 md:mb-8 md:rounded-3xl"
 		>
-			<div class="card-body flex flex-col gap-6 p-8 md:flex-row md:items-center md:justify-between">
-				<div class="space-y-2">
-					<h1 class="text-base-content text-3xl font-black tracking-tight lg:text-4xl">
+			<div class="card-body flex flex-col gap-3 p-4 sm:gap-4 sm:p-6 md:flex-row md:items-center md:justify-between md:gap-6 md:p-8">
+				<div class="space-y-1 sm:space-y-2">
+					<h1 class="text-base-content text-xl font-black tracking-tight sm:text-2xl md:text-3xl lg:text-4xl">
 						🏆 {$t('scoreboard_page.title') ?? 'Sport Scoreboard'}
 					</h1>
-					<p class="text-base-content/70 text-lg font-medium">
+					<p class="text-base-content/70 text-sm font-medium sm:text-base md:text-lg">
 						{$t('scoreboard_page.subtitle') ?? 'Group standings and tournament bracket'}
 					</p>
 				</div>
 				<div
-					class="bg-base-100/80 border-base-300/50 flex flex-col items-start gap-4 rounded-2xl border p-4 backdrop-blur-sm sm:flex-row sm:items-center"
+					class="bg-base-100/80 border-base-300/50 flex flex-col items-start gap-2 rounded-xl border p-3 backdrop-blur-sm sm:flex-row sm:items-center sm:gap-4 sm:rounded-2xl sm:p-4"
 				>
-					<div class="flex items-center gap-2">
-						<label for="sport-select" class="text-base-content/80 text-sm font-semibold"
+					<div class="flex items-center gap-1.5 sm:gap-2">
+						<label for="sport-select" class="text-base-content/80 text-xs font-semibold sm:text-sm"
 							>{$t('scoreboard_page.select_sport') ?? 'Select sport'}</label
 						>
 						<select
 							id="sport-select"
-							class="select select-bordered select-primary bg-base-100"
+							class="select select-bordered select-primary select-sm bg-base-100 sm:select-md"
 							bind:value={selectedSport}
 						>
 							{#each SPORTS as sport}
@@ -398,13 +398,13 @@
 							{/each}
 						</select>
 					</div>
-					<div class="flex items-center gap-2">
-						<label for="type-select" class="text-base-content/80 text-sm font-semibold"
+					<div class="flex items-center gap-1.5 sm:gap-2">
+						<label for="type-select" class="text-base-content/80 text-xs font-semibold sm:text-sm"
 							>{$t('scoreboard_page.select_type') ?? 'Type'}</label
 						>
 						<select
 							id="type-select"
-							class="select select-bordered select-secondary bg-base-100"
+							class="select select-bordered select-secondary select-sm bg-base-100 sm:select-md"
 							bind:value={selectedType}
 						>
 							{#each availableTypes() as type}
@@ -419,20 +419,20 @@
 		</div>
 
 		<!-- Group Standings -->
-		<div class="mb-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
+		<div class="mb-6 grid grid-cols-1 gap-4 sm:mb-8 sm:gap-6 md:mb-12 md:gap-8 lg:grid-cols-2">
 			<!-- Group A -->
 			<div
-				class="from-base-100 to-base-200 border-primary/30 overflow-hidden rounded-2xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl"
+				class="from-base-100 to-base-200 border-primary/30 overflow-hidden rounded-xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl sm:rounded-2xl"
 			>
 				<div
-					class="border-primary/30 from-primary/20 to-primary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-6 py-4"
+					class="border-primary/30 from-primary/20 to-primary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-3 py-2 sm:px-4 sm:py-3 md:px-6 md:py-4"
 				>
-					<h2 class="text-base-content flex items-center gap-2 text-xl font-black">
-						<span class="bg-primary h-3 w-3 rounded-full"></span>
+					<h2 class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl">
+						<span class="bg-primary h-2 w-2 rounded-full sm:h-3 sm:w-3"></span>
 						{$t('scoreboard_page.group_a') ?? 'Group A'}
 					</h2>
 					<div
-						class="text-base-content/70 bg-base-100/50 rounded-full px-3 py-1 text-sm font-semibold"
+						class="text-base-content/70 bg-base-100/50 rounded-full px-2 py-0.5 text-xs font-semibold sm:px-3 sm:py-1 sm:text-sm"
 					>
 						{$t('scoreboard_page.top_two_advance') ?? 'Top two advance'}
 					</div>
@@ -468,11 +468,11 @@
 											</span>
 										</div>
 									</td>
-									<td class="text-center font-semibold">{r.P}</td>
-									<td class="text-success text-center font-semibold">{r.W}</td>
-									<td class="text-warning text-center font-semibold">{r.D}</td>
-									<td class="text-error text-center font-semibold">{r.L}</td>
-									<td class="text-primary text-center text-lg font-black">{r.Pts}</td>
+									<td class="text-center text-xs font-semibold sm:text-sm">{r.P}</td>
+									<td class="text-success text-center text-xs font-semibold sm:text-sm">{r.W}</td>
+									<td class="text-warning text-center text-xs font-semibold sm:text-sm">{r.D}</td>
+									<td class="text-error text-center text-xs font-semibold sm:text-sm">{r.L}</td>
+									<td class="text-primary text-center text-base font-black sm:text-lg">{r.Pts}</td>
 								</tr>
 							{/each}
 						</tbody>
@@ -482,17 +482,17 @@
 
 			<!-- Group B -->
 			<div
-				class="from-base-100 to-base-200 border-secondary/30 overflow-hidden rounded-2xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl"
+				class="from-base-100 to-base-200 border-secondary/30 overflow-hidden rounded-xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl sm:rounded-2xl"
 			>
 				<div
-					class="border-secondary/30 from-secondary/20 to-secondary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-6 py-4"
+					class="border-secondary/30 from-secondary/20 to-secondary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-3 py-2 sm:px-4 sm:py-3 md:px-6 md:py-4"
 				>
-					<h2 class="text-base-content flex items-center gap-2 text-xl font-black">
-						<span class="bg-secondary h-3 w-3 rounded-full"></span>
+					<h2 class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl">
+						<span class="bg-secondary h-2 w-2 rounded-full sm:h-3 sm:w-3"></span>
 						{$t('scoreboard_page.group_b') ?? 'Group B'}
 					</h2>
 					<div
-						class="text-base-content/70 bg-base-100/50 rounded-full px-3 py-1 text-sm font-semibold"
+						class="text-base-content/70 bg-base-100/50 rounded-full px-2 py-0.5 text-xs font-semibold sm:px-3 sm:py-1 sm:text-sm"
 					>
 						{$t('scoreboard_page.top_two_advance') ?? 'Top two advance'}
 					</div>
@@ -513,26 +513,26 @@
 							{#each tableB() as r, index (r.team.id)}
 								<tr
 									class="hover:bg-base-200/50 transition-colors duration-200 {index < 2
-										? 'bg-success/5 border-success border-l-4'
-										: 'bg-error/5 border-error border-l-4'}"
+										? 'bg-success/5 border-success border-l-2 sm:border-l-4'
+										: 'bg-error/5 border-error border-l-2 sm:border-l-4'}"
 								>
-									<td class="py-4 font-bold">
-										<div class="flex items-center gap-2">
+									<td class="py-2 font-bold sm:py-4">
+										<div class="flex items-center gap-1.5 sm:gap-2">
 											{#if index < 2}
-												<span class="bg-success h-2 w-2 rounded-full"></span>
+												<span class="bg-success h-1.5 w-1.5 rounded-full sm:h-2 sm:w-2"></span>
 											{:else}
-												<span class="bg-error h-2 w-2 rounded-full"></span>
+												<span class="bg-error h-1.5 w-1.5 rounded-full sm:h-2 sm:w-2"></span>
 											{/if}
-											<span class={r.team.badge + ' text-sm font-bold shadow-sm'}>
+											<span class={r.team.badge + ' text-xs font-bold shadow-sm sm:text-sm'}>
 												{$t(`color_names.${r.team.name.toLowerCase()}`) ?? r.team.name}
 											</span>
 										</div>
 									</td>
-									<td class="text-center font-semibold">{r.P}</td>
-									<td class="text-success text-center font-semibold">{r.W}</td>
-									<td class="text-warning text-center font-semibold">{r.D}</td>
-									<td class="text-error text-center font-semibold">{r.L}</td>
-									<td class="text-secondary text-center text-lg font-black">{r.Pts}</td>
+									<td class="text-center text-xs font-semibold sm:text-sm">{r.P}</td>
+									<td class="text-success text-center text-xs font-semibold sm:text-sm">{r.W}</td>
+									<td class="text-warning text-center text-xs font-semibold sm:text-sm">{r.D}</td>
+									<td class="text-error text-center text-xs font-semibold sm:text-sm">{r.L}</td>
+									<td class="text-secondary text-center text-base font-black sm:text-lg">{r.Pts}</td>
 								</tr>
 							{/each}
 						</tbody>
@@ -549,180 +549,151 @@
 					{$t('scoreboard_page.tournament_bracket') ?? 'Tournament Bracket'}
 				</h3>
 
-				<div class="space-y-6 sm:space-y-10">
+				<div class="space-y-4 sm:space-y-6 md:space-y-10">
 					<!-- Group Stage (3→2 Elimination) -->
 					<div class="text-center">
 						<h4
-							class="from-primary via-accent to-secondary mb-8 bg-gradient-to-r bg-clip-text text-2xl font-bold text-transparent"
+							class="from-primary via-accent to-secondary mb-4 bg-gradient-to-r bg-clip-text text-lg font-bold text-transparent sm:mb-6 sm:text-xl md:mb-8 md:text-2xl"
 						>
 							⚔️ {$t('scoreboard_page.group_stage_battle')} ⚔️
 						</h4>
 
 						<div
-							class="from-base-50 to-base-100 border-base-300 relative rounded-3xl border bg-gradient-to-br p-8 shadow-2xl"
+							class="from-base-50 to-base-100 border-base-300 relative rounded-2xl border bg-gradient-to-br p-4 shadow-2xl sm:p-6 md:rounded-3xl md:p-8"
 						>
 							<!-- Battle Arena Layout -->
-							<div class="flex flex-col items-center justify-center gap-12 lg:flex-row">
+							<div class="flex flex-row items-center justify-center gap-8 sm:gap-12 md:gap-16 lg:gap-20">
 								<!-- Group A Battle Zone -->
-								<div class="relative">
+								<div class="relative flex-1">
 									<!-- Group A Header -->
-									<div class="mb-6 text-center">
+									<div class="mb-3 text-center sm:mb-4 md:mb-6">
 										<div
-											class="bg-primary/10 border-primary/30 inline-flex items-center gap-2 rounded-full border px-4 py-2"
+											class="bg-primary/10 border-primary/30 inline-flex items-center gap-1 rounded-full border px-2 py-1 sm:gap-2 sm:px-3 sm:py-1.5 md:px-4 md:py-2"
 										>
-											<div class="bg-primary h-3 w-3 rounded-full"></div>
-											<span class="text-primary text-lg font-bold"
+											<div class="bg-primary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"></div>
+											<span class="text-primary text-sm font-bold sm:text-base md:text-lg"
 												>{$t('scoreboard_page.group_a')}</span
 											>
-											<div class="bg-primary h-3 w-3 rounded-full"></div>
+											<div class="bg-primary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"></div>
 										</div>
 									</div>
 
 									<!-- Team Battle Cards -->
-									<div class="mb-6 space-y-3">
+									<div class="mb-3 space-y-2 sm:mb-4 sm:space-y-2.5 md:mb-6 md:space-y-3">
 										{#each tableA() as team, i (team.team.id)}
 											<div class="group relative">
-												<!-- Battle Position -->
-												<div class="absolute top-1/2 -left-8 -translate-y-1/2 transform">
-													<div
-														class="h-8 w-8 rounded-full {i === 0
-															? 'bg-yellow-400 shadow-lg'
-															: i === 1
-																? 'bg-gray-300'
-																: 'bg-orange-400'} flex items-center justify-center border-2 border-white"
-													>
-														{#if i === 0}🥇{:else if i === 1}🥈{:else}🥉{/if}
-													</div>
-												</div>
-
 												<!-- Team Card -->
 												<div
 													class="bg-gradient-to-r {i < 2
 														? 'border-green-300 from-green-50 to-green-100 shadow-green-200'
-														: 'border-red-300 from-red-50 to-red-100 shadow-red-200'} min-w-[200px] transform rounded-2xl border-2 p-4 shadow-lg transition-all duration-300 group-hover:scale-105"
+														: 'border-red-300 from-red-50 to-red-100 shadow-red-200'} min-w-[120px] transform rounded-xl border-2 p-2 shadow-lg transition-all duration-300 group-hover:scale-105 sm:min-w-[150px] sm:p-3 md:min-w-[200px] md:rounded-2xl md:p-4"
 												>
 													<div class="flex items-center justify-between">
-														<div class="flex items-center gap-3">
-															<span class={team.team.badge + ' text-lg font-bold'}>
+														<div class="flex items-center gap-1 sm:gap-2 md:gap-3">
+															<span class={team.team.badge + ' text-xs font-bold sm:text-sm md:text-lg'}>
 																{$t(`color_names.${team.team.name.toLowerCase()}`) ??
 																	team.team.name}
 															</span>
 														</div>
 														<div class="text-right">
-															<div class="text-2xl font-black text-gray-700">{team.Pts}</div>
-															<div class="text-xs text-gray-500">
+															<div class="text-lg font-black text-gray-700 sm:text-xl md:text-2xl">{team.Pts}</div>
+															<div class="text-xs text-gray-500 sm:text-xs md:text-xs">
 																{$t('scoreboard_page.points')}
 															</div>
 														</div>
 													</div>
 
 													{#if i < 2}
-														<div class="mt-2 text-center">
+														<div class="mt-1 text-center sm:mt-1.5 md:mt-2">
 															<span
-																class="inline-flex items-center gap-1 rounded-full bg-green-500 px-2 py-1 text-xs font-bold text-white"
+																class="inline-flex items-center justify-center gap-0.5 rounded-full bg-green-500 px-1 py-0.5 text-xs font-bold text-white sm:gap-1 sm:px-1.5 sm:py-1 w-20 sm:w-24 md:w-28 overflow-hidden"
 															>
-																✓ {$t('scoreboard_page.advance')}
+																✓ <span class="truncate text-xs">{$t('scoreboard_page.advance')}</span>
 															</span>
 														</div>
 													{:else}
-														<div class="mt-2 text-center">
+														<div class="mt-1 text-center sm:mt-1.5 md:mt-2">
 															<span
-																class="inline-flex items-center gap-1 rounded-full bg-red-500 px-2 py-1 text-xs font-bold text-white"
+																class="inline-flex items-center justify-center gap-0.5 rounded-full bg-red-500 px-1 py-0.5 text-xs font-bold text-white sm:gap-1 sm:px-1.5 sm:py-1 w-20 sm:w-24 md:w-28 overflow-hidden"
 															>
-																✗ {$t('scoreboard_page.eliminated')}
+																✗ <span class="truncate text-xs">{$t('scoreboard_page.eliminated')}</span>
 															</span>
 														</div>
 													{/if}
 												</div>
-
-												<!-- Battle Lines for Qualified Teams -->
-												{#if i < 2}
-													<div class="absolute top-1/2 -right-6 -translate-y-1/2 transform">
-														<div
-															class="h-1 w-12 rounded-full bg-gradient-to-r from-green-400 to-transparent"
-														></div>
-													</div>
-												{/if}
 											</div>
 										{/each}
 									</div>
 								</div>
 
 								<!-- Center Battle Arena -->
-								<div class="flex flex-col items-center">
+								<div class="flex flex-col items-center justify-center w-24 sm:w-28 md:w-32 lg:w-32">
 									<!-- Qualification Gateway -->
-									<div class="relative mb-6">
+									<div class="relative mb-2 sm:mb-3 md:mb-6">
 										<div
-											class="flex h-24 w-24 animate-pulse items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-yellow-400 via-orange-400 to-red-400 shadow-2xl"
+											class="flex h-12 w-12 animate-pulse items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-yellow-400 via-orange-400 to-red-400 shadow-2xl sm:h-16 sm:w-16 sm:border-3 md:h-24 md:w-24 md:border-4"
 										>
-											<span class="text-xl font-black text-white">⚔️</span>
-										</div>
-										<div
-											class="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-green-400"
-										>
-											<span class="text-xs font-bold text-white">4</span>
+											<span class="text-sm font-black text-white sm:text-base md:text-xl">⚔️</span>
 										</div>
 									</div>
 
 									<div
-										class="rounded-xl border border-yellow-300 bg-gradient-to-r from-yellow-50 to-orange-50 p-3 text-center shadow-lg"
+										class="w-full rounded-lg border border-yellow-300 bg-gradient-to-r from-yellow-50 to-orange-50 p-2 text-center shadow-lg sm:p-2.5 md:rounded-xl md:p-3"
 									>
-										<div class="mb-1 text-sm font-bold text-orange-700">
-											{$t('scoreboard_page.knockout_qualifiers')}
+										<div class="mb-0.5 text-xs font-bold text-orange-700 sm:mb-1 sm:text-sm md:text-sm leading-tight">
+											<span class="sm:hidden">
+												<div class="flex flex-col">
+													{#if $t('scoreboard_page.knockout_qualifiers').includes('ผู้ผ่านเข้ารอบ')}
+														<span>เข้ารอบ</span>
+														<span>น็อกเอาต์</span>
+													{:else}
+														<span>Knockout</span>
+														<span>Qualifiers</span>
+													{/if}
+												</div>
+											</span>
+											<span class="hidden sm:inline">{$t('scoreboard_page.knockout_qualifiers')}</span>
 										</div>
-										<div class="text-xs text-orange-600">
+										<div class="text-xs text-orange-600 sm:block hidden">
 											{$t('scoreboard_page.group_stage_subtitle')}
 										</div>
 									</div>
 								</div>
 
 								<!-- Group B Battle Zone -->
-								<div class="relative">
+								<div class="relative flex-1">
 									<!-- Group B Header -->
-									<div class="mb-6 text-center">
+									<div class="mb-3 text-center sm:mb-4 md:mb-6">
 										<div
-											class="bg-secondary/10 border-secondary/30 inline-flex items-center gap-2 rounded-full border px-4 py-2"
+											class="bg-secondary/10 border-secondary/30 inline-flex items-center gap-1 rounded-full border px-2 py-1 sm:gap-2 sm:px-3 sm:py-1.5 md:px-4 md:py-2"
 										>
-											<div class="bg-secondary h-3 w-3 rounded-full"></div>
-											<span class="text-secondary text-lg font-bold"
+											<div class="bg-secondary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"></div>
+											<span class="text-secondary text-sm font-bold sm:text-base md:text-lg"
 												>{$t('scoreboard_page.group_b')}</span
 											>
-											<div class="bg-secondary h-3 w-3 rounded-full"></div>
+											<div class="bg-secondary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"></div>
 										</div>
 									</div>
 
 									<!-- Team Battle Cards -->
-									<div class="mb-6 space-y-3">
+									<div class="mb-3 space-y-2 sm:mb-4 sm:space-y-2.5 md:mb-6 md:space-y-3">
 										{#each tableB() as team, i (team.team.id)}
 											<div class="group relative">
-												<!-- Battle Position -->
-												<div class="absolute top-1/2 -right-8 -translate-y-1/2 transform">
-													<div
-														class="h-8 w-8 rounded-full {i === 0
-															? 'bg-yellow-400 shadow-lg'
-															: i === 1
-																? 'bg-gray-300'
-																: 'bg-orange-400'} flex items-center justify-center border-2 border-white"
-													>
-														{#if i === 0}🥇{:else if i === 1}🥈{:else}🥉{/if}
-													</div>
-												</div>
-
 												<!-- Team Card -->
 												<div
 													class="bg-gradient-to-l {i < 2
 														? 'border-green-300 from-green-50 to-green-100 shadow-green-200'
-														: 'border-red-300 from-red-50 to-red-100 shadow-red-200'} min-w-[200px] transform rounded-2xl border-2 p-4 shadow-lg transition-all duration-300 group-hover:scale-105"
+														: 'border-red-300 from-red-50 to-red-100 shadow-red-200'} min-w-[120px] transform rounded-xl border-2 p-2 shadow-lg transition-all duration-300 group-hover:scale-105 sm:min-w-[150px] sm:p-3 md:min-w-[200px] md:rounded-2xl md:p-4"
 												>
 													<div class="flex items-center justify-between">
 														<div class="text-left">
-															<div class="text-2xl font-black text-gray-700">{team.Pts}</div>
-															<div class="text-xs text-gray-500">
+															<div class="text-lg font-black text-gray-700 sm:text-xl md:text-2xl">{team.Pts}</div>
+															<div class="text-xs text-gray-500 sm:text-xs md:text-xs">
 																{$t('scoreboard_page.points')}
 															</div>
 														</div>
-														<div class="flex items-center gap-3">
-															<span class={team.team.badge + ' text-lg font-bold'}>
+														<div class="flex items-center gap-1 sm:gap-2 md:gap-3">
+															<span class={team.team.badge + ' text-xs font-bold sm:text-sm md:text-lg'}>
 																{$t(`color_names.${team.team.name.toLowerCase()}`) ??
 																	team.team.name}
 															</span>
@@ -730,32 +701,23 @@
 													</div>
 
 													{#if i < 2}
-														<div class="mt-2 text-center">
+														<div class="mt-1 text-center sm:mt-1.5 md:mt-2">
 															<span
-																class="inline-flex items-center gap-1 rounded-full bg-green-500 px-2 py-1 text-xs font-bold text-white"
+																class="inline-flex items-center justify-center gap-0.5 rounded-full bg-green-500 px-1 py-0.5 text-xs font-bold text-white sm:gap-1 sm:px-1.5 sm:py-1 w-20 sm:w-24 md:w-28 overflow-hidden"
 															>
-																✓ {$t('scoreboard_page.advance')}
+																✓ <span class="truncate text-xs">{$t('scoreboard_page.advance')}</span>
 															</span>
 														</div>
 													{:else}
-														<div class="mt-2 text-center">
+														<div class="mt-1 text-center sm:mt-1.5 md:mt-2">
 															<span
-																class="inline-flex items-center gap-1 rounded-full bg-red-500 px-2 py-1 text-xs font-bold text-white"
+																class="inline-flex items-center justify-center gap-0.5 rounded-full bg-red-500 px-1 py-0.5 text-xs font-bold text-white sm:gap-1 sm:px-1.5 sm:py-1 w-20 sm:w-24 md:w-28 overflow-hidden"
 															>
-																✗ {$t('scoreboard_page.eliminated')}
+																✗ <span class="truncate text-xs">{$t('scoreboard_page.eliminated')}</span>
 															</span>
 														</div>
 													{/if}
 												</div>
-
-												<!-- Battle Lines for Qualified Teams -->
-												{#if i < 2}
-													<div class="absolute top-1/2 -left-6 -translate-y-1/2 transform">
-														<div
-															class="h-1 w-12 rounded-full bg-gradient-to-l from-green-400 to-transparent"
-														></div>
-													</div>
-												{/if}
 											</div>
 										{/each}
 									</div>
@@ -764,9 +726,9 @@
 
 							<!-- Battle Summary -->
 							<div class="border-base-300 mt-8 border-t pt-6">
-								<div class="flex flex-wrap justify-center gap-4">
+								<div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4">
 									<div
-										class="flex items-center gap-2 rounded-lg border border-green-300 bg-green-100 p-3"
+										class="flex items-center gap-2 rounded-lg border border-green-300 bg-green-100 p-3 sm:flex-1 sm:max-w-xs"
 									>
 										<span class="text-xl text-green-600">🏆</span>
 										<div>
@@ -779,7 +741,7 @@
 										</div>
 									</div>
 									<div
-										class="flex items-center gap-2 rounded-lg border border-red-300 bg-red-100 p-3"
+										class="flex items-center gap-2 rounded-lg border border-red-300 bg-red-100 p-3 sm:flex-1 sm:max-w-xs"
 									>
 										<span class="text-xl text-red-600">💔</span>
 										<div>
@@ -799,89 +761,45 @@
 					<!-- Tournament Bracket (Like the Image) -->
 					<div class="text-center">
 						<h4
-							class="text-base-content mb-8 flex items-center justify-center gap-3 text-xl font-black sm:mb-10 sm:text-2xl"
+							class="text-base-content mb-4 flex items-center justify-center gap-2 text-base font-black sm:mb-6 sm:gap-3 sm:text-lg md:mb-8 md:text-xl lg:mb-10 lg:text-2xl"
 						>
-							<span class="bg-accent h-4 w-4 animate-pulse rounded-full"></span>
+							<span class="bg-accent h-3 w-3 animate-pulse rounded-full sm:h-4 sm:w-4"></span>
 							{$t('scoreboard_page.tournament_bracket') ?? 'Tournament Bracket'}
-							<span class="bg-accent h-4 w-4 animate-pulse rounded-full"></span>
+							<span class="bg-accent h-3 w-3 animate-pulse rounded-full sm:h-4 sm:w-4"></span>
 						</h4>
 
-						<!-- Desktop Bracket View -->
-						<div class="hidden lg:block">
+						<!-- Tournament Bracket Layout -->
+						<div class="block">
 							<div class="relative">
-								<!-- SVG for connecting lines -->
-								<svg
-									class="pointer-events-none absolute inset-0 z-10"
-									width="100%"
-									height="600"
-									viewBox="0 0 1000 600"
-									xmlns="http://www.w3.org/2000/svg"
-								>
-									<!-- Semi-Final 1 to Final -->
-									<path
-										d="M 150 150 L 250 150 L 250 200 L 450 200"
-										stroke="hsl(var(--p))"
-										stroke-width="3"
-										fill="none"
-										class="opacity-70"
-									/>
-
-									<!-- Semi-Final 2 to Final -->
-									<path
-										d="M 850 150 L 750 150 L 750 200 L 550 200"
-										stroke="hsl(var(--s))"
-										stroke-width="3"
-										fill="none"
-										class="opacity-70"
-									/>
-
-									<!-- Semi-Final 1 to 3rd Place -->
-									<path
-										d="M 150 400 L 250 400 L 250 450 L 450 450"
-										stroke="hsl(var(--p))"
-										stroke-width="3"
-										fill="none"
-										class="opacity-70"
-									/>
-
-									<!-- Semi-Final 2 to 3rd Place -->
-									<path
-										d="M 850 400 L 750 400 L 750 450 L 550 450"
-										stroke="hsl(var(--s))"
-										stroke-width="3"
-										fill="none"
-										class="opacity-70"
-									/>
-								</svg>
-
+								<!-- Desktop Layout with Mobile Responsive Sizing -->
 								<div
-									class="from-base-50 to-base-100 border-accent/20 relative flex min-h-[600px] items-center justify-center rounded-3xl border-2 bg-gradient-to-br p-8"
+									class="from-base-50 to-base-100 border-accent/20 relative flex min-h-[300px] items-center justify-center rounded-xl border-2 bg-gradient-to-br p-2 sm:min-h-[400px] sm:rounded-2xl sm:p-4 md:min-h-[500px] md:p-6 lg:min-h-[700px] lg:rounded-3xl lg:p-8"
 								>
-									<!-- Left Semi-Final -->
-									<div class="absolute top-24 left-8">
+									<!-- Left Semi-Final (centered vertically) -->
+									<div class="absolute top-1/2 left-1 -translate-y-1/2 sm:left-2 md:left-4 lg:left-8">
 										<div
-											class="from-base-100 to-base-200 border-primary/30 relative z-20 w-56 rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl"
+											class="from-base-100 to-base-200 border-primary/30 relative z-20 w-24 rounded-lg border-2 bg-gradient-to-br p-2 shadow-xl transition-all duration-300 hover:shadow-2xl sm:w-32 sm:rounded-xl sm:p-3 md:w-40 md:p-4 lg:w-64 lg:rounded-2xl lg:p-6"
 										>
 											<div
-												class="text-primary mb-4 flex items-center justify-center gap-2 text-center text-lg font-black"
+												class="text-primary mb-1 flex items-center justify-center gap-0.5 text-center text-xs font-black sm:mb-2 sm:gap-1 sm:text-xs md:mb-3 md:gap-1.5 md:text-sm lg:mb-4 lg:gap-2 lg:text-lg"
 											>
 												⚔️ {$t('scoreboard_page.semi_final') ?? 'Semi-Final'} 1
 											</div>
-											<div class="space-y-4">
+											<div class="space-y-1 sm:space-y-2 md:space-y-3 lg:space-y-4">
 												<div
-													class="bg-base-200 border-base-300 hover:bg-base-300 rounded-xl border-2 p-4 text-center transition-colors duration-200"
+													class="bg-base-200 border-base-300 hover:bg-base-300 rounded border-2 p-1 text-center transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(A1()) + ' text-base font-bold'}>
+													<span class={badge(A1()) + ' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}>
 														{A1() ? $t(`color_names.${A1()?.toLowerCase()}`) : 'A1'}
 													</span>
 												</div>
-												<div class="text-primary text-center text-lg font-black">
+												<div class="text-primary text-center text-xs font-black sm:text-xs md:text-sm lg:text-lg">
 													{$t('scoreboard_page.vs') ?? 'VS'}
 												</div>
 												<div
-													class="bg-base-200 border-base-300 hover:bg-base-300 rounded-xl border-2 p-4 text-center transition-colors duration-200"
+													class="bg-base-200 border-base-300 hover:bg-base-300 rounded border-2 p-1 text-center transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(B2()) + ' text-base font-bold'}>
+													<span class={badge(B2()) + ' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}>
 														{B2() ? $t(`color_names.${B2()?.toLowerCase()}`) : 'B2'}
 													</span>
 												</div>
@@ -889,31 +807,31 @@
 										</div>
 									</div>
 
-									<!-- Right Semi-Final -->
-									<div class="absolute top-24 right-8">
+									<!-- Right Semi-Final (centered vertically) -->
+									<div class="absolute top-1/2 right-1 -translate-y-1/2 sm:right-2 md:right-4 lg:right-8">
 										<div
-											class="from-base-100 to-base-200 border-secondary/30 relative z-20 w-56 rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl"
+											class="from-base-100 to-base-200 border-secondary/30 relative z-20 w-24 rounded-lg border-2 bg-gradient-to-br p-2 shadow-xl transition-all duration-300 hover:shadow-2xl sm:w-32 sm:rounded-xl sm:p-3 md:w-40 md:p-4 lg:w-64 lg:rounded-2xl lg:p-6"
 										>
 											<div
-												class="text-secondary mb-4 flex items-center justify-center gap-2 text-center text-lg font-black"
+												class="text-secondary mb-1 flex items-center justify-center gap-0.5 text-center text-xs font-black sm:mb-2 sm:gap-1 sm:text-xs md:mb-3 md:gap-1.5 md:text-sm lg:mb-4 lg:gap-2 lg:text-lg"
 											>
 												⚔️ {$t('scoreboard_page.semi_final') ?? 'Semi-Final'} 2
 											</div>
-											<div class="space-y-4">
+											<div class="space-y-1 sm:space-y-2 md:space-y-3 lg:space-y-4">
 												<div
-													class="bg-base-200 border-base-300 hover:bg-base-300 rounded-xl border-2 p-4 text-center transition-colors duration-200"
+													class="bg-base-200 border-base-300 hover:bg-base-300 rounded border-2 p-1 text-center transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(B1()) + ' text-base font-bold'}>
+													<span class={badge(B1()) + ' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}>
 														{B1() ? $t(`color_names.${B1()?.toLowerCase()}`) : 'B1'}
 													</span>
 												</div>
-												<div class="text-secondary text-center text-lg font-black">
+												<div class="text-secondary text-center text-xs font-black sm:text-xs md:text-sm lg:text-lg">
 													{$t('scoreboard_page.vs') ?? 'VS'}
 												</div>
 												<div
-													class="bg-base-200 border-base-300 hover:bg-base-300 rounded-xl border-2 p-4 text-center transition-colors duration-200"
+													class="bg-base-200 border-base-300 hover:bg-base-300 rounded border-2 p-1 text-center transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(A2()) + ' text-base font-bold'}>
+													<span class={badge(A2()) + ' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}>
 														{A2() ? $t(`color_names.${A2()?.toLowerCase()}`) : 'A2'}
 													</span>
 												</div>
@@ -922,39 +840,39 @@
 									</div>
 
 									<!-- Center Finals -->
-									<div class="relative z-20 flex flex-col items-center gap-20">
+									<div class="relative z-20 flex flex-col items-center gap-24 sm:gap-28 md:gap-32 lg:gap-40">
 										<!-- Grand Final (Top) -->
 										<div
-											class="from-warning/20 to-warning/10 border-warning hover:shadow-warning/25 relative mt-12 w-80 rounded-3xl border-4 bg-gradient-to-br p-8 shadow-2xl transition-all duration-300"
+											class="from-warning/20 to-warning/10 border-warning hover:shadow-warning/25 relative mt-6 w-32 rounded-xl border-2 bg-gradient-to-br p-2 shadow-2xl transition-all duration-300 sm:mt-8 sm:w-40 sm:border-3 sm:p-3 md:mt-10 md:w-56 md:rounded-2xl md:border-4 md:p-4 lg:mt-8 lg:w-80 lg:rounded-3xl lg:p-8"
 										>
 											<div
-												class="bg-warning absolute -top-3 left-1/2 -translate-x-1/2 transform rounded-full px-4 py-1 text-sm font-black text-black"
+												class="bg-warning absolute -top-7 left-1/2 -translate-x-1/2 transform rounded-full px-2 py-0.5 text-xs font-black text-black sm:-top-8 sm:px-2.5 sm:text-xs md:-top-8 md:px-3 md:py-1 md:text-sm lg:-top-5 lg:px-4 lg:text-sm"
 											>
 												{$t('scoreboard_page.grand_final') ?? 'GRAND FINAL'}
 											</div>
-											<div class="mt-2 mb-6 text-center">
+											<div class="mt-1 mb-1 text-center sm:mt-2 sm:mb-2 md:mb-3 lg:mt-2 lg:mb-6">
 												<div
-													class="text-base-content flex items-center justify-center gap-2 text-2xl font-black"
+													class="text-base-content flex items-center justify-center gap-0.5 text-xs font-black sm:gap-1 sm:text-sm md:gap-1.5 md:text-base lg:gap-2 lg:text-2xl"
 												>
 													🏆 {$t('scoreboard_page.championship') ?? 'Championship'}
 												</div>
 											</div>
-											<div class="space-y-4">
+											<div class="space-y-1 sm:space-y-2 md:space-y-3 lg:space-y-4">
 												<div
-													class="bg-base-100 border-base-300 hover:bg-base-200 rounded-xl border-2 p-4 text-center shadow-lg transition-colors duration-200"
+													class="bg-base-100 border-base-300 hover:bg-base-200 rounded border-2 p-1 text-center shadow-lg transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(ko().final.teamA) + ' text-lg font-black'}>
+													<span class={badge(ko().final.teamA) + ' text-xs font-black sm:text-sm md:text-base lg:text-lg'}>
 														{$t(`color_names.${ko().final.teamA.toLowerCase()}`) ??
 															ko().final.teamA}
 													</span>
 												</div>
-												<div class="text-warning text-center text-xl font-black">
+												<div class="text-warning text-center text-xs font-black sm:text-sm md:text-base lg:text-xl">
 													⚡ {$t('scoreboard_page.vs') ?? 'VS'} ⚡
 												</div>
 												<div
-													class="bg-base-100 border-base-300 hover:bg-base-200 rounded-xl border-2 p-4 text-center shadow-lg transition-colors duration-200"
+													class="bg-base-100 border-base-300 hover:bg-base-200 rounded border-2 p-1 text-center shadow-lg transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(ko().final.teamB) + ' text-lg font-black'}>
+													<span class={badge(ko().final.teamB) + ' text-xs font-black sm:text-sm md:text-base lg:text-lg'}>
 														{$t(`color_names.${ko().final.teamB.toLowerCase()}`) ??
 															ko().final.teamB}
 													</span>
@@ -964,36 +882,36 @@
 
 										<!-- 3rd Place (Bottom) -->
 										<div
-											class="from-secondary/20 to-secondary/10 border-secondary hover:shadow-secondary/25 relative mb-12 w-80 rounded-3xl border-4 bg-gradient-to-br p-8 shadow-2xl transition-all duration-300"
+											class="from-secondary/20 to-secondary/10 border-secondary hover:shadow-secondary/25 relative mb-6 w-32 rounded-xl border-2 bg-gradient-to-br p-2 shadow-2xl transition-all duration-300 sm:mb-8 sm:w-40 sm:border-3 sm:p-3 md:mb-10 md:w-56 md:rounded-2xl md:border-4 md:p-4 lg:mb-8 lg:w-80 lg:rounded-3xl lg:p-8"
 										>
 											<div
-												class="bg-secondary absolute -top-3 left-1/2 -translate-x-1/2 transform rounded-full px-4 py-1 text-sm font-black text-white"
+												class="bg-secondary absolute -top-7 left-1/2 -translate-x-1/2 transform rounded-full px-2 py-0.5 text-xs font-black text-white sm:-top-8 sm:px-2.5 sm:text-xs md:-top-8 md:px-3 md:py-1 md:text-sm lg:-top-5 lg:px-4 lg:text-sm"
 											>
 												{$t('scoreboard_page.third_place') ?? '3RD PLACE'}
 											</div>
-											<div class="mt-2 mb-6 text-center">
+											<div class="mt-1 mb-1 text-center sm:mt-2 sm:mb-2 md:mb-3 lg:mt-2 lg:mb-6">
 												<div
-													class="text-base-content flex items-center justify-center gap-2 text-2xl font-black"
+													class="text-base-content flex items-center justify-center gap-0.5 text-xs font-black sm:gap-1 sm:text-sm md:gap-1.5 md:text-base lg:gap-2 lg:text-2xl"
 												>
 													🥉 {$t('scoreboard_page.bronze_medal') ?? 'Bronze Medal'}
 												</div>
 											</div>
-											<div class="space-y-4">
+											<div class="space-y-1 sm:space-y-2 md:space-y-3 lg:space-y-4">
 												<div
-													class="bg-base-100 border-base-300 hover:bg-base-200 rounded-xl border-2 p-4 text-center shadow-lg transition-colors duration-200"
+													class="bg-base-100 border-base-300 hover:bg-base-200 rounded border-2 p-1 text-center shadow-lg transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(ko().third.teamA) + ' text-lg font-black'}>
+													<span class={badge(ko().third.teamA) + ' text-xs font-black sm:text-sm md:text-base lg:text-lg'}>
 														{$t(`color_names.${ko().third.teamA.toLowerCase()}`) ??
 															ko().third.teamA}
 													</span>
 												</div>
-												<div class="text-secondary text-center text-xl font-black">
+												<div class="text-secondary text-center text-xs font-black sm:text-sm md:text-base lg:text-xl">
 													⚡ {$t('scoreboard_page.vs') ?? 'VS'} ⚡
 												</div>
 												<div
-													class="bg-base-100 border-base-300 hover:bg-base-200 rounded-xl border-2 p-4 text-center shadow-lg transition-colors duration-200"
+													class="bg-base-100 border-base-300 hover:bg-base-200 rounded border-2 p-1 text-center shadow-lg transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(ko().third.teamB) + ' text-lg font-black'}>
+													<span class={badge(ko().third.teamB) + ' text-xs font-black sm:text-sm md:text-base lg:text-lg'}>
 														{$t(`color_names.${ko().third.teamB.toLowerCase()}`) ??
 															ko().third.teamB}
 													</span>
@@ -1009,9 +927,9 @@
 
 				<!-- Tournament Format -->
 				<div
-					class="from-base-100 to-base-200 border-accent/30 mt-10 rounded-2xl border-2 bg-gradient-to-r p-6 text-center shadow-xl sm:mt-12"
+					class="from-base-100 to-base-200 border-accent/30 mt-4 rounded-xl border-2 bg-gradient-to-r p-3 text-center shadow-xl sm:mt-6 sm:p-4 md:mt-8 md:rounded-2xl md:p-6 lg:mt-12"
 				>
-					<div class="text-base-content text-base font-semibold sm:text-lg">
+					<div class="text-base-content text-xs font-semibold sm:text-sm md:text-base lg:text-lg">
 						<span class="mr-2 text-2xl">📋</span>
 						<strong class="text-accent"
 							>{$t('scoreboard_page.tournament_format') ?? 'Tournament Format:'}</strong
@@ -1034,19 +952,19 @@
 		</div>
 
 		<!-- Placements -->
-		<div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+		<div class="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 md:mt-12 md:gap-6 lg:grid-cols-4">
 			<div
-				class="border-warning/50 from-warning/20 to-warning/10 relative overflow-hidden rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl"
+				class="border-warning/50 from-warning/20 to-warning/10 relative overflow-hidden rounded-xl border-2 bg-gradient-to-br p-3 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-4 md:rounded-2xl md:p-6"
 			>
 				<div
-					class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-yellow-400 to-yellow-600"
+					class="absolute top-0 left-0 h-0.5 w-full bg-gradient-to-r from-yellow-400 to-yellow-600 sm:h-1"
 				></div>
 				<div class="text-center">
-					<div class="mb-2 text-4xl">🏆</div>
-					<div class="text-base-content/70 mb-2 text-lg font-black">
+					<div class="mb-1 text-2xl sm:mb-2 sm:text-3xl md:text-4xl">🏆</div>
+					<div class="text-base-content/70 mb-1 text-sm font-black sm:mb-2 sm:text-base md:text-lg">
 						{$t('scoreboard_page.place_1') ?? '1st Place'}
 					</div>
-					<div class="text-2xl font-black">
+					<div class="text-base font-black sm:text-lg md:text-2xl">
 						<span class={badge(placements().champ) + ' shadow-lg'}>
 							{$t(`color_names.${(placements().champ ?? '').toLowerCase()}`) ??
 								placements().champ ??
@@ -1057,17 +975,17 @@
 				</div>
 			</div>
 			<div
-				class="border-base-300 from-base-200 to-base-100 relative overflow-hidden rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl"
+				class="border-base-300 from-base-200 to-base-100 relative overflow-hidden rounded-xl border-2 bg-gradient-to-br p-3 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-4 md:rounded-2xl md:p-6"
 			>
 				<div
-					class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-gray-400 to-gray-600"
+					class="absolute top-0 left-0 h-0.5 w-full bg-gradient-to-r from-gray-400 to-gray-600 sm:h-1"
 				></div>
 				<div class="text-center">
-					<div class="mb-2 text-4xl">🥈</div>
-					<div class="text-base-content/70 mb-2 text-lg font-black">
+					<div class="mb-1 text-2xl sm:mb-2 sm:text-3xl md:text-4xl">🥈</div>
+					<div class="text-base-content/70 mb-1 text-sm font-black sm:mb-2 sm:text-base md:text-lg">
 						{$t('scoreboard_page.place_2') ?? '2nd Place'}
 					</div>
-					<div class="text-2xl font-black">
+					<div class="text-base font-black sm:text-lg md:text-2xl">
 						<span class={badge(placements().second) + ' shadow-lg'}>
 							{$t(`color_names.${(placements().second ?? '').toLowerCase()}`) ??
 								placements().second ??
@@ -1078,17 +996,17 @@
 				</div>
 			</div>
 			<div
-				class="border-secondary/50 from-secondary/20 to-secondary/10 relative overflow-hidden rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl"
+				class="border-secondary/50 from-secondary/20 to-secondary/10 relative overflow-hidden rounded-xl border-2 bg-gradient-to-br p-3 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-4 md:rounded-2xl md:p-6"
 			>
 				<div
-					class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-orange-400 to-orange-600"
+					class="absolute top-0 left-0 h-0.5 w-full bg-gradient-to-r from-orange-400 to-orange-600 sm:h-1"
 				></div>
 				<div class="text-center">
-					<div class="mb-2 text-4xl">🥉</div>
-					<div class="text-base-content/70 mb-2 text-lg font-black">
+					<div class="mb-1 text-2xl sm:mb-2 sm:text-3xl md:text-4xl">🥉</div>
+					<div class="text-base-content/70 mb-1 text-sm font-black sm:mb-2 sm:text-base md:text-lg">
 						{$t('scoreboard_page.place_3') ?? '3rd Place'}
 					</div>
-					<div class="text-2xl font-black">
+					<div class="text-base font-black sm:text-lg md:text-2xl">
 						<span class={badge(placements().third) + ' shadow-lg'}>
 							{$t(`color_names.${(placements().third ?? '').toLowerCase()}`) ??
 								placements().third ??
@@ -1099,17 +1017,17 @@
 				</div>
 			</div>
 			<div
-				class="border-base-300 from-base-200 to-base-100 relative overflow-hidden rounded-2xl border-2 bg-gradient-to-br p-6 shadow-xl transition-all duration-300 hover:shadow-2xl"
+				class="border-base-300 from-base-200 to-base-100 relative overflow-hidden rounded-xl border-2 bg-gradient-to-br p-3 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-4 md:rounded-2xl md:p-6"
 			>
 				<div
-					class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-red-400 to-red-600"
+					class="absolute top-0 left-0 h-0.5 w-full bg-gradient-to-r from-red-400 to-red-600 sm:h-1"
 				></div>
 				<div class="text-center">
-					<div class="mb-2 text-4xl">4️⃣</div>
-					<div class="text-base-content/70 mb-2 text-lg font-black">
+					<div class="mb-1 text-2xl sm:mb-2 sm:text-3xl md:text-4xl">4️⃣</div>
+					<div class="text-base-content/70 mb-1 text-sm font-black sm:mb-2 sm:text-base md:text-lg">
 						{$t('scoreboard_page.place_4') ?? '4th Place'}
 					</div>
-					<div class="text-2xl font-black">
+					<div class="text-base font-black sm:text-lg md:text-2xl">
 						<span class={badge(placements().fourth) + ' shadow-lg'}>
 							{$t(`color_names.${(placements().fourth ?? '').toLowerCase()}`) ??
 								placements().fourth ??
