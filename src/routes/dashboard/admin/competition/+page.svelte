@@ -6,7 +6,7 @@
 
 	const { data }: { data: PageData } = $props();
 
-	let currentView = $state('sport');
+	let currentView = $state('schedule');
 </script>
 
 <div class="bg-base-100 min-h-screen p-5 py-8">
@@ -22,79 +22,82 @@
 		{#if currentView == 'sport'}
 			<div class="rounded-4xl bg-[var(--menu-background)] p-4">
 				<p class="mb-4 text-center text-lg font-semibold">ทีมต่อทีม</p>
-				<table
-					class="table-sm table w-full transition-all duration-200"
-					transition:slide={{ duration: 300 }}
-				>
-					<thead>
-						<tr class="border-base-300">
-							<th class="text-xs font-semibold">กิฬา</th>
-							<th class="text-xs font-semibold">ประเภทย่อย</th>
-							<th class="text-xs font-semibold">รอบ Knockout</th>
-							<th class="text-xs font-semibold">รอบคัดเลือก</th>
-							<th class="text-xs font-semibold">รอบชนะเลิศ (สายล่าง)</th>
-							<th class="text-xs font-semibold">รอบชนะเลิศ (สายบน)</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each Object.keys(data.sportType) as name}
-							<tr class="hover:bg-base-200/50 border-base-300 transition-all duration-200">
-								<td class="py-3 text-sm font-medium">
-									<button
-										onclick={() => goto(`/dashboard/admin/competition/${name}`)}
-										class="btn relative flex h-1/2 cursor-pointer flex-col place-items-center justify-center gap-1
-           rounded-full border-[0.1rem] bg-[var(--dashboard-btn-bg)] p-2 text-[clamp(0.25rem,5vw,1rem)]
-           transition-colors duration-200 hover:border-[var(--menu-background)] hover:bg-white hover:text-black"
-									>
-										{data.allSport[name]}
-									</button>
-								</td>
-								<td class="py-3 text-sm">
-									<div class="w-full bg-gray-700 py-[0.025rem]"></div>
-								</td>
-								<td class="py-3 text-sm">
-									<div class="w-full bg-gray-700 py-[0.025rem]"></div>
-								</td>
-								<td class="py-3 text-sm">
-									<div class="w-full bg-gray-700 py-[0.025rem]"></div>
-								</td>
-								<td class="py-3 text-sm">
-									<div class="w-full bg-gray-700 py-[0.025rem]"></div>
-								</td>
-								<td class="py-3 text-sm"> <div class="w-full bg-gray-700 py-[0.025rem]"></div> </td>
+				<div class="overflow-x-auto">
+
+					<table
+						class="table-sm table w-full transition-all duration-200"
+						transition:slide={{ duration: 300 }}
+					>
+						<thead>
+							<tr class="border-base-300">
+								<th class="text-xs font-semibold">กิฬา</th>
+								<th class="text-xs font-semibold">ประเภทย่อย</th>
+								<th class="text-xs font-semibold">รอบ Knockout</th>
+								<th class="text-xs font-semibold">รอบคัดเลือก</th>
+								<th class="text-xs font-semibold">รอบชนะเลิศ (สายล่าง)</th>
+								<th class="text-xs font-semibold">รอบชนะเลิศ (สายบน)</th>
 							</tr>
-							{#each data.sportType[name] as type}
+						</thead>
+						<tbody>
+							{#each Object.keys(data.sportType) as name}
 								<tr class="hover:bg-base-200/50 border-base-300 transition-all duration-200">
-									<td class="py-3 text-sm font-medium"> </td>
-									<td class="py-3 text-sm">
-										{data.allSportType[type]}
-									</td>
-									<td class="py-3 text-sm">
-										<div
-											class="bg- rounded-4xl border-2 border-emerald-500 text-center text-emerald-500"
+									<td class="py-3 text-sm font-medium">
+										<button
+											onclick={() => goto(`/dashboard/admin/competition/${name}`)}
+											class="btn relative flex h-1/2 cursor-pointer flex-col place-items-center justify-center gap-1
+			   rounded-full border-[0.1rem] bg-[var(--dashboard-btn-bg)] p-2 text-[clamp(0.25rem,5vw,1rem)]
+			   transition-colors duration-200 hover:border-[var(--menu-background)] hover:bg-white hover:text-black"
 										>
-											เสร็จสิ้น
-										</div>
+											{data.allSport[name]}
+										</button>
 									</td>
 									<td class="py-3 text-sm">
-										<div class="rounded-4xl border-2 border-amber-300 text-center text-amber-300">
-											จัดตารางแล้ว
-										</div>
+										<div class="w-full bg-gray-700 py-[0.025rem]"></div>
 									</td>
 									<td class="py-3 text-sm">
-										<div class="text-gray-500">ยังไม่ได้จัดการ</div>
+										<div class="w-full bg-gray-700 py-[0.025rem]"></div>
 									</td>
 									<td class="py-3 text-sm">
-										<div class="text-gray-500">ยังไม่ได้จัดการ</div>
+										<div class="w-full bg-gray-700 py-[0.025rem]"></div>
 									</td>
+									<td class="py-3 text-sm">
+										<div class="w-full bg-gray-700 py-[0.025rem]"></div>
+									</td>
+									<td class="py-3 text-sm"> <div class="w-full bg-gray-700 py-[0.025rem]"></div> </td>
+								</tr>
+								{#each data.sportType[name] as type}
+									<tr class="hover:bg-base-200/50 border-base-300 transition-all duration-200">
+										<td class="py-3 text-sm font-medium"> </td>
+										<td class="py-3 text-sm">
+											{data.allSportType[type]}
+										</td>
+										<td class="py-3 text-sm">
+											<div
+												class="bg- rounded-4xl border-2 border-emerald-500 text-center text-emerald-500"
+											>
+												เสร็จสิ้น
+											</div>
+										</td>
+										<td class="py-3 text-sm">
+											<div class="rounded-4xl border-2 border-amber-300 text-center text-amber-300">
+												จัดตารางแล้ว
+											</div>
+										</td>
+										<td class="py-3 text-sm">
+											<div class="text-gray-500">ยังไม่ได้จัดการ</div>
+										</td>
+										<td class="py-3 text-sm">
+											<div class="text-gray-500">ยังไม่ได้จัดการ</div>
+										</td>
+									</tr>
+								{/each}
+								<tr class=" border-base-300 transition-all duration-200">
+									<td class="py-3 text-sm"></td>
 								</tr>
 							{/each}
-                            <tr class=" border-base-300 transition-all duration-200">
-							    <td class="py-3 text-sm"></td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
+						</tbody>
+					</table>
+				</div>
 			</div>
 		{:else}
 			<div class="mb-6 text-center">
@@ -111,7 +114,7 @@
 								>
 								<th
 									class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-									>Time</th
+									>เวลา</th
 								>
 								<th
 									class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"

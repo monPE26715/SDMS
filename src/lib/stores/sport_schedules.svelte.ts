@@ -1,7 +1,9 @@
 import { ID } from 'appwrite';
+import { writable } from 'svelte/store';
 import type { ColorName, LocationType, SportName } from '$lib/types/types';
 import { insertSportSchedule, dateTimeToISOString } from '$lib/utils';
 
+// --- Types ---
 export type SportSchedule = {
 	id: string;
 	name: SportName;
@@ -13,31 +15,40 @@ export type SportSchedule = {
 	location: LocationType;
 };
 
-export let schedules = $state<SportSchedule[]>([]);
+// --- Global store ---
+export const schedules = writable<SportSchedule[]>([]);
 
+// --- Utility: Random unique ID ---
 export function randomId(): string {
 	return ID.unique();
 }
 
-// Function to add a new schedule
-export function addSportSchedule(schedule: SportSchedule) {
-	schedules = [...schedules, schedule]; // Append new schedule reactively
-	insertSportSchedule(
-		schedule.id,
-		schedule.name,
-		schedule.team1,
-		schedule.team2,
-		schedule.sport_type,
-		dateTimeToISOString(schedule.date, schedule.start_time),
-		schedule.location
-	);
+// --- Function: Add new schedule ---
+export async function addSportSchedule(schedule: SportSchedule) {
+	schedules.update((current) => [...current, schedule]);
+
+	try {
+		await insertSportSchedule(
+			schedule.id,
+			schedule.name,
+			schedule.team1,
+			schedule.team2,
+			schedule.sport_type,
+			dateTimeToISOString(schedule.date, schedule.start_time),
+			schedule.location
+		);
+		console.log('✅ Schedule inserted into Appwrite');
+	} catch (err) {
+		console.error('❌ Failed to insert schedule into Appwrite:', err);
+	}
 }
 
-// Optional: Function to delete a schedule
+// --- Function: Delete a schedule ---
 export function deleteSchedule(id: string) {
-	schedules = schedules.filter((schedule) => schedule.id !== id); // Remove schedule by ID
+	schedules.update((current) => current.filter((schedule) => schedule.id !== id));
 }
 
+// --- Function: Create a new schedule object ---
 export function createSportSchedule(
 	id: string,
 	name: SportName,
@@ -47,16 +58,15 @@ export function createSportSchedule(
 	date: string,
 	start_time: string,
 	location: LocationType
-) {
-	const newSchedule: SportSchedule = {
+): SportSchedule {
+	return {
 		id,
 		name,
 		team1,
 		team2,
 		sport_type,
 		date,
-		start_time: start_time,
+		start_time,
 		location
 	};
-	return newSchedule;
 }

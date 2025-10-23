@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { updateSocial, logout, deauthorize } from '$lib/appwrite';
+	import { t } from '$lib/i18n';
 
 	let { data } = $props();
 	const { user, color, roles, student } = data.locals;
@@ -19,8 +20,8 @@
 	<div class="mx-auto max-w-4xl px-4">
 		<!-- Header -->
 		<div class="mb-8 text-center">
-			<h1 class="text-base-content mb-2 text-4xl font-bold">Profile Settings</h1>
-			<p class="text-base-content/70">Manage your personal information and account settings</p>
+			<h1 class="text-base-content mb-2 text-4xl font-bold">{$t('profile.title')}</h1>
+			<p class="text-base-content/70">{$t('profile.subtitle')}</p>
 		</div>
 
 		<!-- Profile Information Card -->
@@ -39,7 +40,7 @@
 						d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
 					></path>
 				</svg>
-				<h2 class="text-base-content text-2xl font-bold">Profile Information</h2>
+				<h2 class="text-base-content text-2xl font-bold">{$t('profile.profile_info')}</h2>
 			</div>
 
 			<!-- Avatar Section -->
@@ -70,13 +71,13 @@
 								d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
 							></path>
 						</svg>
-						Student Information
+						{$t('profile.student_info')}
 					</h3>
 
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<div>
 							<label for="student-name" class="text-base-content/80 mb-2 block text-sm font-medium"
-								>Full Name</label
+								>{$t('profile.full_name')}</label
 							>
 							<input
 								id="student-name"
@@ -90,7 +91,7 @@
 
 						<div>
 							<label for="student-class" class="text-base-content/80 mb-2 block text-sm font-medium"
-								>Student ID</label
+								>{$t('profile.student_id')}</label
 							>
 							<input
 								id="student-id"
@@ -104,7 +105,7 @@
 
 						<div>
 							<label for="student-class" class="text-base-content/80 mb-2 block text-sm font-medium"
-								>Class</label
+								>{$t('profile.class')}</label
 							>
 							<input
 								id="student-class"
@@ -119,7 +120,7 @@
 						<div>
 							<label
 								for="student-number"
-								class="text-base-content/80 mb-2 block text-sm font-medium">Student Number</label
+								class="text-base-content/80 mb-2 block text-sm font-medium">{$t('profile.number')}</label
 							>
 							<input
 								id="student-number"
@@ -149,12 +150,12 @@
 								d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
 							></path>
 						</svg>
-						Team & Tags
+						{$t('profile.team_tags')}
 					</h3>
 
 					{#if color}
 						<div>
-							<p class="text-base-content/80 mb-2 block text-sm font-medium">Color Team</p>
+							<p class="text-base-content/80 mb-2 block text-sm font-medium">{$t('profile.color_team')}</p>
 							<div
 								class={`bg-opacity-20 inline-flex items-center gap-3 rounded-lg border border-${color}-500 bg-${color}-600 px-4 py-2`}
 							>
@@ -166,7 +167,7 @@
 
 					{#if roles}
 						<div class="mt-4">
-							<p class="text-base-content/80 mb-2 block text-sm font-medium">Roles</p>
+							<p class="text-base-content/80 mb-2 block text-sm font-medium">{$t('profile.roles')}</p>
 							<div class="flex flex-wrap gap-2">
 								{#each roles as role}
 									<span
@@ -195,13 +196,13 @@
 								d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
 							></path>
 						</svg>
-						Social Contacts
+						{$t('profile.social')}
 					</h3>
 
 					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<div>
 							<label for="contact-phone" class="text-base-content/80 mb-2 block text-sm font-medium"
-								>Phone Number</label
+								>{$t('profile.phone')}</label
 							>
 							<input
 								id="contact-phone"
@@ -214,7 +215,7 @@
 
 						<div>
 							<label for="contact-line" class="text-base-content/80 mb-2 block text-sm font-medium"
-								>LINE ID</label
+								>{$t('profile.line_id')}</label
 							>
 							<input
 								id="contact-line"
@@ -260,21 +261,21 @@
 				class="mt-8 w-full transform rounded-lg bg-green-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-green-700"
 				onclick={async () => await updateSocial(Contact)}
 			>
-				Save Profile
+				{$t('profile.save')}
 			</button>
 
 			<button
 				class="mt-4 w-full transform rounded-lg bg-red-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-red-700"
 				onclick={logout}
 			>
-				Logout
+				{$t('profile.logout')}
 			</button>
 
 			<button
 				class="mt-4 w-full transform rounded-lg bg-red-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-red-700"
 				onclick={deauthorize}
 			>
-				Deauthorize All Sessions
+				{$t('profile.deauthorize')}
 			</button>
 		</div>
 	</div>

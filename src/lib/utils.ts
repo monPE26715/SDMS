@@ -210,6 +210,9 @@ export const getRequirementBySport = async (sportName: string) => {
 	return rows;
 };
 
+
+
+
 export const getAllSportRequirements = async () => {
 	const { rows } = await tablesDB.listRows({
 		databaseId: '68b6fcb40000866ffee7',
@@ -222,10 +225,35 @@ export const getAllSportRequirements = async () => {
 	return rows;
 };
 
+export const getAllMatchesFromSportAndType = async (sport_id: string, match_type: string) => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: 'competition',
+		tableId: 'matches',
+		queries: [
+			Query.equal('sport_id', sport_id),
+			Query.equal('match_type', match_type)
+		]
+	});
+	console.log(rows)
+	return rows;
+};
+
 export const getAllSportType = async () => {
 	const { rows } = await tablesDB.listRows({
 		databaseId: '68b6fcb40000866ffee7',
 		tableId: 'sport_type',
+	});
+
+	return rows;
+};
+
+export const getAllGroupStageTeamFromSport = async (sport_id: string) => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: 'competition',
+		tableId: 'group_stage',
+		queries: [
+			Query.equal('sport_id', sport_id)
+		]
 	});
 
 	return rows;
@@ -312,6 +340,80 @@ export const insertMemberData = async (
 		return null; // ✅ failure still returns something
 	}
 };
+
+export const insertNewMatch = async (
+	row_id: string,
+	match_id: string,
+	sport_id: string,
+	type_id: string,
+	match_type: string,
+	team1: string,
+	team2: string,
+	team1_score: number,
+	team2_score: number,
+	team_win: string,
+	team_lose: string,
+	isSchedule: boolean,
+	isEnded: boolean,
+	state: string
+) => {
+	try {
+		const newRow = await tablesDB.createRow({
+			databaseId: 'competition',
+			tableId: 'matches',
+			rowId: row_id,
+			data: {
+				match_id: match_id,
+				sport_id: sport_id,
+				type_id: type_id,
+				match_type: match_type,
+				team1: team1,
+				team2: team2,
+				team1_score: team1_score,
+				team2_score: team2_score,
+				team_win: team_win,
+				team_lose: team_lose,
+				is_schedule: isSchedule,
+				is_ended: isEnded,
+				state: state
+			}
+		});
+		return newRow; // ✅ success
+	} catch (err) {
+		console.error("Insert failed:", err);
+		alert("Error.");
+		return null; // ✅ failure still returns something
+	}
+};
+
+
+
+export const insertGroupStageTeam = async (id: string, sport_id:string, sport_type: string, team: string, group:string, point: number, played: number, win: number, lose: number, draw: number ) => {
+
+	try {
+		const newRow = await tablesDB.createRow({
+			databaseId: 'competition',
+			tableId: 'group_stage',
+			rowId: id ? id : ID.unique(),
+			data: {
+				sport_id: sport_id,
+				type_id: sport_type,
+				team: team,
+				point: point,
+				group: group,
+				played: played,
+				win: win,
+				lose: lose,
+				draw: draw
+			}
+		});
+		return newRow; // ✅ success
+	} catch (err) {
+		console.error("Insert failed:", err);
+		alert("Error.");
+		return null; // ✅ failure still returns something
+	}
+}
 
 export const removeMemberData = async (
   team: string,
