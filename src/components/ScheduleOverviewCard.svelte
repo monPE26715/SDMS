@@ -22,12 +22,12 @@
 
 	interface Props {
 		id: string;
-		name: SportName;
+		name: string;
 		sport_type: string;
 		date: string;
 		time: string;
 		startTime: string;
-		location: LocationType;
+		/* location: LocationType; */
 		team1: ColorName;
 		team2: ColorName;
 		is_started: boolean;
@@ -44,7 +44,7 @@
 		Team2: 'TBD' as ColorName
 	});
 
-	let { id, name, sport_type, date, location, time, team1, team2, is_started, is_ended }: Props =
+	let { id, name, sport_type, date, time, team1, team2, is_started, is_ended }: Props =
 		$props();
 
 	let shown = $state(false);
@@ -273,7 +273,7 @@
 				<div class="mb-2 flex items-center gap-3 pl-3">
 					<span class="text-base-content text-[clamp(0.7rem,2vw,1rem)] font-medium">สถานที่:</span>
 					<select
-						bind:value={location}
+						
 						onchange={() => (updateData['location'] = location)}
 						class="select select-bordered w-2/4 rounded-4xl"
 					>

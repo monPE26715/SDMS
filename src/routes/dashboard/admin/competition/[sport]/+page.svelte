@@ -8,6 +8,8 @@
 	import type { PageData } from './$types';
 	const { data }: { data: PageData } = $props();
 
+	let showScheduleLinkModal = $state(false)
+
 	const sport_id: string = page.params.sport ?? '';
 	let sport_type: string = $state('');
 	let currentGroupStageData: Record<string, any> = $state({});
@@ -200,6 +202,10 @@
 		console.log(currentKnockoutMatches);
 	}
 	$inspect(Object.keys(currentGroupStageData[sport_type] || {}));
+
+	function openScheduleLinkModal(match_id: string, team1: string, team2: string) {
+
+	}
 </script>
 
 <div class="bg-base-100 min-h-screen py-8">
@@ -642,7 +648,13 @@
 																		>{match.team_lost}</td
 																	><td
 																		class="text-primary text-center text-base font-black sm:text-lg"
-																		>s</td
+																		>{#if match.state === 'none'}
+																			<button class="btn btn-soft btn-warning">จัดตาราง</button>
+																		{:else if match.state === 'scheduled'}
+																			<button class="btn btn-soft btn-info">ดูตาราง</button>
+																		{:else if match.state === 'finish'}
+																			<div class="text-success text-lg">เรียบร้อย</div>
+																		{/if}</td
 																	></tr
 																>
 															{/each}{/if}</tbody
@@ -842,3 +854,31 @@
 		</div>
 	</div>
 </div>
+
+{#if showScheduleLinkModal}
+	<!-- <div class="modal modal-open">
+		<div class="modal-box rounded-2xl bg-[var(--menu-background)]">
+			<h3 class="mb-4 text-center text-lg font-bold">ยืนยันการลบ</h3>
+
+			<div class="mb-5 text-center text-gray-400">
+				<!-- คุณต้องการลบ "{currentRemoveType?.thai_name}" หรือไม่
+			</div>
+
+
+			<div class=" flex w-full justify-between gap-1">
+				<button class="btn btn-soft btn-info w-1/2" onclick={() => console.log()}
+					>ยกเลิก</button
+				>
+				<button
+					class="btn btn-soft btn-error w-1/2"
+					onclick={() => {
+						removeType();
+					}}
+				>
+					ลบ
+				</button>
+			</div>
+		</div>
+		<div class="modal-backdrop" onclick={closeRemoveConfirmationModal}></div>
+	</div> --> 
+{/if}

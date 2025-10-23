@@ -47,7 +47,9 @@
 		class: string;
 		classNumber: string;
 		type: string;
+		email: string;
 		isAlreadyMember: boolean;
+		sport?: string; // For sports assignment
 	}
 
 	// Color system - main navigation
@@ -58,6 +60,9 @@
 	let currentPage = $state<'main' | 'head_circle' | 'sports' | 'parades' | 'standcheers' | 'hospitality' | 'finance'>(
 		'main'
 	);
+
+	// Sports sub-page state
+	let currentSportsPage = $state<'athletes' | 'sport_heads'>('athletes');
 
 	// Color definitions with their styling
 	const colors = [
@@ -71,7 +76,7 @@
 
 	// State for each color's management system
 	// Each color has its own separate state management
-	const colorStates: Record<
+	let colorStates: Record<
 		ColorType,
 		{
 			headCircleMembers: Member[];
@@ -93,7 +98,7 @@
 				| 'member_cheerleaders';
 			selectedHospitalityType: 'helpers' | 'hospitality_staff';
 		}
-	> = {
+	> = $state({
 		red: {
 			headCircleMembers: [],
 			sportsMembers: [],
@@ -190,14 +195,16 @@
 			selectedStandcheersType: 'helpers',
 			selectedHospitalityType: 'helpers'
 		}
-	};
+	});
 
 	// Head circle positions - same for all colors
 	const headCirclePositions = [
 		'หัวหน้ากีฬา',
 		'หัวหน้าพาเหรด',
 		'หัวหน้าสแตนเชียร์',
-		'หัวหน้าปฏิคม'
+		'หัวหน้าปฏิคม',
+		'หัวหน้าเชียร์ลีดเดอร์',
+		'หัวหน้างานทะเบียน'
 	];
 
 	// Available sports - same for all colors
@@ -215,6 +222,21 @@
 		'วิ่ง'
 	];
 
+	// Sport limits configuration
+	const sportLimits: Record<string, Record<string, number>> = {
+		ฟุตบอล: { junior: 20, senior: 20 },
+		บาสเกตบอล: { junior: 12, senior: 12 },
+		'บาสเกตบอล 3x3': { m1_6: 5, female: 5 },
+		วอลเลย์บอล: { junior: 14, senior: 14, female: 14 },
+		แชร์บอล: { female: 12 },
+		ปิงปอง: { junior: 8, senior: 8 },
+		เปตอง: { junior: 6, senior: 6 },
+		อีสปอร์ต: { junior: 7, mix: 7 },
+		แบดมินตัน: { junior: 12, senior: 12 },
+		ตะกร้อ: { junior: 6, senior: 6 },
+		วิ่ง: { events: 100 }
+	};
+
 	// Mock database for search
 	const mockDatabase = [
 		{
@@ -223,7 +245,8 @@
 			studentId: 'STD006',
 			class: '9A',
 			classNumber: '05',
-			type: 'senior'
+			type: 'senior',
+			email: 'alice.cooper@school.ac.th'
 		},
 		{
 			id: '7',
@@ -231,7 +254,8 @@
 			studentId: 'STD007',
 			class: '12B',
 			classNumber: '18',
-			type: 'senior'
+			type: 'senior',
+			email: 'bob.wilson@school.ac.th'
 		},
 		{
 			id: '8',
@@ -239,7 +263,8 @@
 			studentId: 'STD008',
 			class: '11C',
 			classNumber: '27',
-			type: 'senior'
+			type: 'senior',
+			email: 'charlie.brown@school.ac.th'
 		},
 		{
 			id: '9',
@@ -247,7 +272,8 @@
 			studentId: 'STD009',
 			class: '10D',
 			classNumber: '14',
-			type: 'senior'
+			type: 'senior',
+			email: 'diana.prince@school.ac.th'
 		},
 		{
 			id: '10',
@@ -255,7 +281,8 @@
 			studentId: 'STD010',
 			class: '9B',
 			classNumber: '33',
-			type: 'senior'
+			type: 'senior',
+			email: 'edward.norton@school.ac.th'
 		}
 	];
 
@@ -268,6 +295,11 @@
 	let showRemoveConfirm = $state(false);
 	let memberToRemove = $state<Member | null>(null);
 
+	// ===== SPORTS MANAGEMENT STATE =====
+	let selectedSportFilter = $state('all');
+	let selectedTypeFilter = $state('all');
+	let selectedSportHeadToAdd = $state<string>(''); // For sport head selection
+
 	// ===== REACTIVE COMPUTATIONS =====
 	let currentColorState = $derived.by(() => {
 		if (!selectedColor) return null;
@@ -276,32 +308,51 @@
 	let currentList = $derived(getCurrentList());
 	let sections = $derived(getCurrentSections());
 
+	// Sports management derived state
+	let availableTypesForSport = $derived(getAvailableTypes(selectedSportFilter));
+	let currentSportLimit = $derived(getCurrentSportLimit());
+	let isSportLimitReached = $derived(
+		selectedSportFilter === 'all'
+			? currentColorState && currentColorState.sportsMembers.filter((m) => m.type !== 'head').length >= currentSportLimit
+			: currentColorState &&
+			  currentColorState.sportsMembers.filter(
+					(m) =>
+						m.type !== 'head' &&
+						m.sport === selectedSportFilter &&
+						(selectedTypeFilter === 'all' || m.type === selectedTypeFilter)
+				).length >= currentSportLimit
+	);
+	let filteredSportsMembers = $derived(
+		currentColorState
+			? currentColorState.sportsMembers.filter((m) => {
+					// Exclude sport heads (type: 'head') from athlete list
+					if (m.type === 'head') return false;
+					const matchesType = selectedTypeFilter === 'all' || m.type === selectedTypeFilter;
+					const matchesSport = selectedSportFilter === 'all' || m.sport === selectedSportFilter;
+					return matchesType && matchesSport;
+				})
+			: []
+	);
+
 	function getCurrentList(): Member[] {
 		if (!currentColorState) return [];
 
 		switch (currentPage) {
+			case 'main':
+				// For president and vice president on main page
+				return currentColorState.headCircleMembers;
 			case 'head_circle':
+				return currentColorState.headCircleMembers;
+			case 'finance':
 				return currentColorState.headCircleMembers;
 			case 'sports':
 				return currentColorState.sportsMembers;
 			case 'parades':
-				return currentColorState.selectedParadesType === 'helpers'
-					? currentColorState.paradesHelpers
-					: currentColorState.selectedParadesType === 'parades_staff'
-						? currentColorState.paradesStaff
-						: currentColorState.paradesMembers;
+				return currentColorState.paradesMembers;
 			case 'standcheers':
-				return currentColorState.selectedStandcheersType === 'helpers'
-					? currentColorState.standcheersHelpers
-					: currentColorState.selectedStandcheersType === 'standcheers_staff'
-						? currentColorState.standcheersStaff
-						: currentColorState.selectedStandcheersType === 'standcheers_members'
-							? currentColorState.standcheersMembers
-							: currentColorState.memberCheerleaders;
+				return currentColorState.standcheersMembers;
 			case 'hospitality':
-				return currentColorState.selectedHospitalityType === 'helpers'
-					? currentColorState.hospitalityHelpers
-					: currentColorState.hospitalityStaff;
+				return currentColorState.hospitalityHelpers;
 			default:
 				return [];
 		}
@@ -310,9 +361,7 @@
 	function getCurrentSections() {
 		switch (currentPage) {
 			case 'parades':
-				return [
-					{ name: $t('member.head_sections.parades_helper'), limit: 2, key: 'ผู้ช่วยพาเหรด' }
-				];
+				return [];
 			case 'standcheers':
 				return [
 					{ name: $t('member.head_sections.head_cheerleader'), limit: 1, key: 'หัวหน้าสแตนเชียร์ลีดเดอร์' },
@@ -340,6 +389,46 @@
 		return currentList.find((m) => m.sport === sport) || null;
 	}
 
+	// Get available types for current sport
+	function getAvailableTypes(sport: string): string[] {
+		if (sport === 'all') {
+			return ['all', 'junior', 'senior', 'female', 'mix', 'm1_6'];
+		}
+		if (sport === 'บาสเกตบอล 3x3') {
+			return ['m1_6', 'female'];
+		}
+		if (sport === 'วอลเลย์บอล') {
+			return ['junior', 'senior', 'female'];
+		}
+		if (sport === 'แชร์บอล') {
+			return ['female'];
+		}
+		if (sport === 'อีสปอร์ต') {
+			return ['junior', 'mix'];
+		}
+		if (sport === 'วิ่ง') {
+			return ['events'];
+		}
+		// Default for most sports
+		return ['junior', 'senior'];
+	}
+
+	// Get current member limit based on selected sport and type
+	function getCurrentSportLimit(): number {
+		if (selectedSportFilter === 'all') {
+			return 500; // High limit for all sports view
+		}
+
+		const limits = sportLimits[selectedSportFilter];
+		if (!limits) return 50;
+
+		if (selectedTypeFilter === 'all') {
+			return Object.values(limits).reduce((sum, limit) => sum + limit, 0);
+		}
+
+		return limits[selectedTypeFilter] || 50;
+	}
+
 	// ===== NAVIGATION FUNCTIONS =====
 	function selectColor(color: ColorType) {
 		selectedColor = color;
@@ -356,6 +445,10 @@
 		searchQuery = '';
 		searchResults = [];
 		currentSectionToAdd = '';
+		// Reset sports sub-page when entering sports
+		if (page === 'sports') {
+			currentSportsPage = 'athletes';
+		}
 	}
 
 	function goBackToColors() {
@@ -383,7 +476,8 @@
 						person.fullName.toLowerCase().includes(query) ||
 						person.studentId.toLowerCase().includes(query) ||
 						person.class.toLowerCase().includes(query) ||
-						person.classNumber.includes(query)
+						person.classNumber.includes(query) ||
+						person.email.toLowerCase().includes(query)
 				)
 				.map((person) => ({
 					...person,
@@ -404,9 +498,16 @@
 		}
 	});
 
+	// Update selectedTypeFilter when sport changes to ensure valid combination
+	$effect(() => {
+		if (selectedSportFilter !== 'all' && !availableTypesForSport.includes(selectedTypeFilter)) {
+			selectedTypeFilter = availableTypesForSport[0] || 'junior';
+		}
+	});
+
 	// ===== ADD MEMBER FUNCTIONS =====
 	function addMemberFromSearch(searchResult: SearchResult) {
-		if (!currentColorState || searchResult.isAlreadyMember) return;
+		if (!currentColorState || !selectedColor || searchResult.isAlreadyMember) return;
 
 		const newMember: Member = {
 			id: searchResult.id,
@@ -420,17 +521,92 @@
 		// Handle different page types
 		if (currentPage === 'head_circle') {
 			newMember.sport = currentSectionToAdd;
-			currentColorState.headCircleMembers = [
-				...currentColorState.headCircleMembers.filter((m) => m.sport !== currentSectionToAdd),
+			colorStates[selectedColor].headCircleMembers = [
+				...colorStates[selectedColor].headCircleMembers.filter((m) => m.sport !== currentSectionToAdd),
 				newMember
 			];
 		} else if (currentPage === 'finance') {
 			newMember.sport = currentSectionToAdd;
-			currentColorState.headCircleMembers = [
-				...currentColorState.headCircleMembers.filter((m) => m.sport !== currentSectionToAdd),
+			colorStates[selectedColor].headCircleMembers = [
+				...colorStates[selectedColor].headCircleMembers.filter((m) => m.sport !== currentSectionToAdd),
 				newMember
 			];
+		} else if (currentPage === 'sports' && currentSportsPage === 'sport_heads') {
+			// For sport heads
+			if (selectedSportHeadToAdd) {
+				newMember.sport = selectedSportHeadToAdd;
+				newMember.type = 'head';
+				colorStates[selectedColor].sportsMembers = [
+					...colorStates[selectedColor].sportsMembers.filter((m) => m.sport !== selectedSportHeadToAdd || m.type !== 'head'),
+					newMember
+				];
+			}
+		} else if (currentPage === 'sports') {
+			// For sports, use the sport from searchResult
+			if (searchResult.sport) {
+				newMember.sport = searchResult.sport;
+				newMember.type = searchResult.type;
+				colorStates[selectedColor].sportsMembers = [...colorStates[selectedColor].sportsMembers, newMember];
+			}
+		} else if (currentPage === 'main') {
+			// For president and vice president on main page
+			newMember.sport = currentSectionToAdd; // Will be 'ประธานสี' or 'รองประธานสี'
+			colorStates[selectedColor].headCircleMembers = [
+				...colorStates[selectedColor].headCircleMembers.filter((m) => m.sport !== currentSectionToAdd),
+				newMember
+			];
+		} else if (currentPage === 'parades') {
+			// For parades members
+			colorStates[selectedColor].paradesMembers = [...colorStates[selectedColor].paradesMembers, newMember];
+		} else if (currentPage === 'standcheers') {
+			// For standcheers members
+			colorStates[selectedColor].standcheersMembers = [...colorStates[selectedColor].standcheersMembers, newMember];
+		} else if (currentPage === 'hospitality') {
+			// For hospitality members (cheerleaders)
+			colorStates[selectedColor].hospitalityHelpers = [...colorStates[selectedColor].hospitalityHelpers, newMember];
 		}
+
+		// Update search results
+		searchResults = searchResults.map((result) =>
+			result.id === searchResult.id ? { ...result, isAlreadyMember: true } : result
+		);
+
+		// Close the search form and clear search state
+		showAddForm = false;
+		currentSectionToAdd = '';
+		selectedSportHeadToAdd = '';
+		searchQuery = '';
+		searchResults = [];
+	}
+
+	function addMemberToSport(searchResult: SearchResult, sport: string) {
+		if (!currentColorState || !selectedColor || searchResult.isAlreadyMember) return;
+
+		// Check sport-specific limits
+		const limits = sportLimits[sport];
+		if (!limits) return;
+
+		const currentSportMembers = colorStates[selectedColor].sportsMembers.filter(
+			(m) => m.sport === sport && m.type === searchResult.type && m.type !== 'head'
+		);
+		const typeLimit = limits[searchResult.type] || 0;
+
+		if (currentSportMembers.length >= typeLimit) {
+			alert(`Limit reached for ${sport} ${searchResult.type}: ${typeLimit} members maximum`);
+			return;
+		}
+
+		const newMember: Member = {
+			id: searchResult.id,
+			fullName: searchResult.fullName,
+			studentId: searchResult.studentId,
+			class: searchResult.class,
+			classNumber: searchResult.classNumber,
+			type: searchResult.type,
+			sport: sport
+		};
+
+		colorStates[selectedColor].sportsMembers = [...colorStates[selectedColor].sportsMembers, newMember];
 
 		// Update search results
 		searchResults = searchResults.map((result) =>
@@ -445,12 +621,28 @@
 	}
 
 	function removeMember() {
-		if (!memberToRemove || !currentColorState) return;
+		if (!memberToRemove || !currentColorState || !selectedColor) return;
 
 		const memberIdToRemove = memberToRemove.id;
 
-		if (currentPage === 'head_circle' || currentPage === 'finance') {
-			currentColorState.headCircleMembers = currentColorState.headCircleMembers.filter(
+		if (currentPage === 'head_circle' || currentPage === 'finance' || currentPage === 'main') {
+			colorStates[selectedColor].headCircleMembers = colorStates[selectedColor].headCircleMembers.filter(
+				(m) => m.id !== memberIdToRemove
+			);
+		} else if (currentPage === 'sports') {
+			colorStates[selectedColor].sportsMembers = colorStates[selectedColor].sportsMembers.filter(
+				(m) => m.id !== memberIdToRemove
+			);
+		} else if (currentPage === 'parades') {
+			colorStates[selectedColor].paradesMembers = colorStates[selectedColor].paradesMembers.filter(
+				(m) => m.id !== memberIdToRemove
+			);
+		} else if (currentPage === 'standcheers') {
+			colorStates[selectedColor].standcheersMembers = colorStates[selectedColor].standcheersMembers.filter(
+				(m) => m.id !== memberIdToRemove
+			);
+		} else if (currentPage === 'hospitality') {
+			colorStates[selectedColor].hospitalityHelpers = colorStates[selectedColor].hospitalityHelpers.filter(
 				(m) => m.id !== memberIdToRemove
 			);
 		}
@@ -466,8 +658,8 @@
 
 	// ===== FORM TOGGLE FUNCTIONS =====
 	function toggleAddForm(sectionKey?: string) {
-		if (currentPage === 'head_circle' || currentPage === 'sports' || currentPage === 'finance') {
-			// Position/Sport specific modes
+		if (currentPage === 'head_circle' || currentPage === 'finance' || currentPage === 'main') {
+			// Position/Sport specific modes (including president/vice president on main page)
 			if (showAddForm && currentSectionToAdd === sectionKey) {
 				showAddForm = false;
 				currentSectionToAdd = '';
@@ -476,6 +668,53 @@
 			} else {
 				showAddForm = true;
 				currentSectionToAdd = sectionKey || '';
+				searchQuery = '';
+				searchResults = [];
+			}
+		} else if (currentPage === 'sports') {
+			if (currentSportsPage === 'sport_heads') {
+				// For sport heads, use sectionKey as the sport name
+				if (showAddForm && currentSectionToAdd === sectionKey) {
+					showAddForm = false;
+					currentSectionToAdd = '';
+					selectedSportHeadToAdd = '';
+					searchQuery = '';
+					searchResults = [];
+				} else {
+					showAddForm = true;
+					currentSectionToAdd = sectionKey || '';
+					selectedSportHeadToAdd = sectionKey || '';
+					searchQuery = '';
+					searchResults = [];
+				}
+			} else {
+				// For athletes
+				if (!isSportLimitReached) {
+					showAddForm = !showAddForm;
+					if (!showAddForm) {
+						searchQuery = '';
+						searchResults = [];
+					}
+				}
+			}
+		} else if (currentPage === 'parades') {
+			// For parades members
+			showAddForm = !showAddForm;
+			if (!showAddForm) {
+				searchQuery = '';
+				searchResults = [];
+			}
+		} else if (currentPage === 'standcheers') {
+			// For standcheers members
+			showAddForm = !showAddForm;
+			if (!showAddForm) {
+				searchQuery = '';
+				searchResults = [];
+			}
+		} else if (currentPage === 'hospitality') {
+			// For hospitality/cheerleader members
+			showAddForm = !showAddForm;
+			if (!showAddForm) {
 				searchQuery = '';
 				searchResults = [];
 			}
@@ -546,6 +785,280 @@
 								</svg>
 								กลับไปเลือกสี
 							</button>
+						</div>
+
+						<!-- ประธานสีและรองประธานสี -->
+						<div class="mb-8">
+							<h2 class="text-xl font-bold mb-4 text-center">ประธานสีและรองประธานสี</h2>
+							<div class="mx-auto max-w-4xl grid grid-cols-1 gap-4 sm:grid-cols-2">
+								<!-- ประธานสี -->
+								{#if true}
+									{@const presidentPosition = 'ประธานสี'}
+									{@const president = getMemberBySport(presidentPosition)}
+									<div class="card bg-base-100 shadow-lg">
+										<div class="card-body p-4 sm:p-6">
+											<div class="mb-4 flex items-center justify-between">
+												<h3 class="text-lg font-semibold">{presidentPosition}</h3>
+												{#if !president}
+													<button
+														class="btn btn-primary btn-sm"
+														on:click={() => toggleAddForm(presidentPosition)}
+													>
+														{showAddForm && currentSectionToAdd === presidentPosition
+															? $t('member.cancel')
+															: $t('member.add_member')}
+													</button>
+												{/if}
+											</div>
+
+											{#if !president}
+												{#if showAddForm && currentSectionToAdd === presidentPosition}
+													<!-- Search Form -->
+													<div class="rounded-lg bg-base-200/50 p-3" transition:slide={{ duration: 300 }}>
+														<div class="mb-3">
+															<label class="label py-1">
+																<span class="label-text text-xs font-semibold">ค้นหาสมาชิก</span>
+															</label>
+															<input
+																type="text"
+																bind:value={searchQuery}
+																placeholder="อีเมล, ชื่อ, รหัส, ห้อง, เลขที่"
+																class="input input-bordered input-sm w-full text-sm"
+															/>
+														</div>
+
+														{#if isSearching}
+															<div class="py-3 text-center">
+																<span class="loading loading-spinner loading-sm"></span>
+															</div>
+														{:else if searchResults.length > 0}
+															<div class="max-h-48 space-y-2 overflow-y-auto">
+																{#each searchResults as result}
+																	<div
+																		class="flex items-center justify-between rounded-lg bg-base-100 p-2"
+																	>
+																		<div class="flex-1">
+																			<p class="text-xs font-semibold">{result.fullName}</p>
+																			<p class="text-xs opacity-60">
+																				{result.studentId} • {result.class} • #{result.classNumber}
+																			</p>
+																		</div>
+																		{#if result.isAlreadyMember}
+																			<span class="badge badge-success badge-xs">เป็นสมาชิกแล้ว</span>
+																		{:else}
+																			<button
+																				class="btn btn-primary btn-xs"
+																				on:click={() => addMemberFromSearch(result)}
+																			>
+																				เพิ่ม
+																			</button>
+																		{/if}
+																	</div>
+																{/each}
+															</div>
+														{:else if searchQuery.trim()}
+															<div class="py-3 text-center">
+																<p class="text-xs opacity-60">ไม่พบผลการค้นหา</p>
+															</div>
+														{/if}
+													</div>
+												{:else}
+													<div class="py-8 text-center">
+														<div
+															class="bg-base-200 mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full"
+														>
+															<svg
+																xmlns="http://www.w3.org/2000/svg"
+																class="text-base-content/40 h-6 w-6"
+																fill="none"
+																viewBox="0 0 24 24"
+																stroke="currentColor"
+															>
+																<path
+																	stroke-linecap="round"
+																	stroke-linejoin="round"
+																	stroke-width="2"
+																	d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+																/>
+															</svg>
+														</div>
+														<p class="text-base-content/60 text-sm">ไม่มี{presidentPosition}ที่ได้รับมอบหมาย</p>
+													</div>
+												{/if}
+											{:else}
+												<!-- Member Details Card -->
+												<div class="space-y-4">
+													<div class="bg-gradient-to-br from-primary/10 to-primary/5 rounded-xl p-6 border border-primary/20">
+														<div class="flex items-start justify-between mb-4">
+															<div class="flex items-center gap-3">
+																<div class="avatar placeholder">
+																	<div class="bg-primary text-primary-content rounded-full w-16 h-16">
+																		<span class="text-2xl font-bold">{president.fullName.charAt(0)}</span>
+																	</div>
+																</div>
+																<div>
+																	<h4 class="text-xl font-bold text-primary">{president.fullName}</h4>
+																	<p class="text-sm opacity-70 mt-1">รหัสนักเรียน: {president.studentId}</p>
+																</div>
+															</div>
+															<button
+																class="btn btn-error btn-sm"
+																on:click={() => confirmRemoveMember(president)}
+															>
+																{$t('member.remove')}
+															</button>
+														</div>
+														<div class="grid grid-cols-2 gap-3">
+															<div class="bg-base-100 rounded-lg p-3">
+																<p class="text-xs opacity-60 mb-1">ชั้นเรียน</p>
+																<p class="font-semibold">{president.class}</p>
+															</div>
+															<div class="bg-base-100 rounded-lg p-3">
+																<p class="text-xs opacity-60 mb-1">เลขที่</p>
+																<p class="font-semibold">#{president.classNumber}</p>
+															</div>
+														</div>
+													</div>
+												</div>
+											{/if}
+										</div>
+									</div>
+								{/if}
+
+								<!-- รองประธานสี -->
+								{#if true}
+									{@const vicePresidentPosition = 'รองประธานสี'}
+									{@const vicePresident = getMemberBySport(vicePresidentPosition)}
+									<div class="card bg-base-100 shadow-lg">
+										<div class="card-body p-4 sm:p-6">
+											<div class="mb-4 flex items-center justify-between">
+												<h3 class="text-lg font-semibold">{vicePresidentPosition}</h3>
+												{#if !vicePresident}
+													<button
+														class="btn btn-primary btn-sm"
+														on:click={() => toggleAddForm(vicePresidentPosition)}
+													>
+														{showAddForm && currentSectionToAdd === vicePresidentPosition
+															? $t('member.cancel')
+															: $t('member.add_member')}
+													</button>
+												{/if}
+											</div>
+
+											{#if !vicePresident}
+												{#if showAddForm && currentSectionToAdd === vicePresidentPosition}
+													<!-- Search Form -->
+													<div class="rounded-lg bg-base-200/50 p-3" transition:slide={{ duration: 300 }}>
+														<div class="mb-3">
+															<label class="label py-1">
+																<span class="label-text text-xs font-semibold">ค้นหาสมาชิก</span>
+															</label>
+															<input
+																type="text"
+																bind:value={searchQuery}
+																placeholder="ชื่อ, รหัส, ห้อง, เลขที่, อีเมล"
+																class="input input-bordered input-sm w-full text-sm"
+															/>
+														</div>
+
+														{#if isSearching}
+															<div class="py-3 text-center">
+																<span class="loading loading-spinner loading-sm"></span>
+															</div>
+														{:else if searchResults.length > 0}
+															<div class="max-h-48 space-y-2 overflow-y-auto">
+																{#each searchResults as result}
+																	<div
+																		class="flex items-center justify-between rounded-lg bg-base-100 p-2"
+																	>
+																		<div class="flex-1">
+																			<p class="text-xs font-semibold">{result.fullName}</p>
+																			<p class="text-xs opacity-60">
+																				{result.studentId} • {result.class} • #{result.classNumber}
+																			</p>
+																		</div>
+																		{#if result.isAlreadyMember}
+																			<span class="badge badge-success badge-xs">เป็นสมาชิกแล้ว</span>
+																		{:else}
+																			<button
+																				class="btn btn-primary btn-xs"
+																				on:click={() => addMemberFromSearch(result)}
+																			>
+																				เพิ่ม
+																			</button>
+																		{/if}
+																	</div>
+																{/each}
+															</div>
+														{:else if searchQuery.trim()}
+															<div class="py-3 text-center">
+																<p class="text-xs opacity-60">ไม่พบผลการค้นหา</p>
+															</div>
+														{/if}
+													</div>
+												{:else}
+													<div class="py-8 text-center">
+														<div
+															class="bg-base-200 mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full"
+														>
+															<svg
+																xmlns="http://www.w3.org/2000/svg"
+																class="text-base-content/40 h-6 w-6"
+																fill="none"
+																viewBox="0 0 24 24"
+																stroke="currentColor"
+															>
+																<path
+																	stroke-linecap="round"
+																	stroke-linejoin="round"
+																	stroke-width="2"
+																	d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+																/>
+															</svg>
+														</div>
+														<p class="text-base-content/60 text-sm">ไม่มี{vicePresidentPosition}ที่ได้รับมอบหมาย</p>
+													</div>
+												{/if}
+											{:else}
+												<!-- Member Details Card -->
+												<div class="space-y-4">
+													<div class="bg-gradient-to-br from-secondary/10 to-secondary/5 rounded-xl p-6 border border-secondary/20">
+														<div class="flex items-start justify-between mb-4">
+															<div class="flex items-center gap-3">
+																<div class="avatar placeholder">
+																	<div class="bg-secondary text-secondary-content rounded-full w-16 h-16">
+																		<span class="text-2xl font-bold">{vicePresident.fullName.charAt(0)}</span>
+																	</div>
+																</div>
+																<div>
+																	<h4 class="text-xl font-bold text-secondary">{vicePresident.fullName}</h4>
+																	<p class="text-sm opacity-70 mt-1">รหัสนักเรียน: {vicePresident.studentId}</p>
+																</div>
+															</div>
+															<button
+																class="btn btn-error btn-sm"
+																on:click={() => confirmRemoveMember(vicePresident)}
+															>
+																{$t('member.remove')}
+															</button>
+														</div>
+														<div class="grid grid-cols-2 gap-3">
+															<div class="bg-base-100 rounded-lg p-3">
+																<p class="text-xs opacity-60 mb-1">ชั้นเรียน</p>
+																<p class="font-semibold">{vicePresident.class}</p>
+															</div>
+															<div class="bg-base-100 rounded-lg p-3">
+																<p class="text-xs opacity-60 mb-1">เลขที่</p>
+																<p class="font-semibold">#{vicePresident.classNumber}</p>
+															</div>
+														</div>
+													</div>
+												</div>
+											{/if}
+										</div>
+									</div>
+								{/if}
+							</div>
 						</div>
 
 						<!-- กริดปุ่มนำทาง -->
@@ -646,7 +1159,7 @@
 								>
 							</button>
 
-							<!-- การจัดการปฏิคม -->
+							<!-- การจัดการเชียร์ลีดเดอร์ -->
 							<button
 								class="btn btn-info btn-lg h-auto flex-col space-y-2 p-6"
 								on:click={() => goToPage('hospitality')}
@@ -719,93 +1232,6 @@
 					<!-- รวมส่วนการจัดการที่เหมาะสมตาม currentPage -->
 					{#if currentPage === 'head_circle'}
 						<!-- การจัดการหัวหน้าสี (ตำแหน่งหัวหน้า, 1 ตำแหน่งแต่ละอัน) -->
-						<!-- ฟอร์มค้นหาและเพิ่ม -->
-						{#if showAddForm}
-							<div class="card bg-base-100 mb-4 shadow-lg" transition:slide={{ duration: 300 }}>
-								<div class="card-body p-4 sm:p-6">
-									<h3 class="mb-4 text-lg font-semibold">
-										{$t('member.add_new_member')} - {currentSectionToAdd}
-									</h3>
-
-									<!-- ช่องค้นหา -->
-									<div class="form-control mb-4">
-										<label class="label" for="search-input">
-											<span class="label-text text-sm">{$t('member.search_member')}</span>
-										</label>
-										<div class="relative">
-											<input
-												id="search-input"
-												type="text"
-												placeholder={$t('member.search_placeholder')}
-												class="input input-bordered w-full pr-12"
-												bind:value={searchQuery}
-											/>
-											<div class="absolute inset-y-0 right-0 flex items-center pr-4">
-												{#if isSearching}
-													<span class="loading loading-spinner loading-sm"></span>
-												{:else}
-													<svg
-														xmlns="http://www.w3.org/2000/svg"
-														class="h-5 w-5 opacity-50"
-														fill="none"
-														viewBox="0 0 24 24"
-														stroke="currentColor"
-													>
-														<path
-															stroke-linecap="round"
-															stroke-linejoin="round"
-															stroke-width="2"
-															d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-														/>
-													</svg>
-												{/if}
-											</div>
-										</div>
-									</div>
-
-									<!-- ผลการค้นหา -->
-									{#if searchResults.length > 0}
-										<div class="mb-4">
-											<h4 class="mb-2 text-sm font-medium opacity-70">
-												{$t('member.search_results')} ({searchResults.length})
-											</h4>
-											<div class="max-h-60 space-y-2 overflow-y-auto rounded-lg border p-2">
-												{#each searchResults as result}
-													<div
-														class="bg-base-50 hover:bg-base-100 flex items-center justify-between rounded-lg p-3 transition-colors"
-													>
-														<div class="flex-1">
-															<div class="text-sm font-medium">{result.fullName}</div>
-															<div class="mt-1 text-xs opacity-70">
-																ID: {result.studentId} • {$t('member.class')}: {result.class} • #{result.classNumber}
-															</div>
-														</div>
-														<button
-															class="btn btn-success btn-xs"
-															class:btn-disabled={result.isAlreadyMember}
-															on:click={() => addMemberFromSearch(result)}
-														>
-															{result.isAlreadyMember ? 'เพิ่มแล้ว' : $t('member.add_member')}
-														</button>
-													</div>
-												{/each}
-											</div>
-										</div>
-									{:else if searchQuery && !isSearching}
-										<div class="py-6 text-center text-sm opacity-60">
-											{$t('member.no_search_results')}
-										</div>
-									{/if}
-
-									<div class="flex justify-end gap-2">
-										<button class="btn btn-ghost" on:click={() => toggleAddForm()}>
-											{$t('member.cancel')}
-										</button>
-									</div>
-								</div>
-							</div>
-						{/if}
-
 						<!-- กริดตำแหน่งหัวหน้าสี -->
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							{#each headCirclePositions as position}
@@ -814,58 +1240,125 @@
 									<div class="card-body p-4 sm:p-6">
 										<div class="mb-4 flex items-center justify-between">
 											<h3 class="text-lg font-semibold">{position} (1 ตำแหน่ง)</h3>
-											<button
-												class="btn btn-primary btn-sm"
-												class:btn-disabled={!!member}
-												on:click={() => toggleAddForm(position)}
-											>
-												{showAddForm && currentSectionToAdd === position
-													? $t('member.cancel')
-													: member
-														? 'แทนที่'
+											{#if !member}
+												<button
+													class="btn btn-primary btn-sm"
+													on:click={() => toggleAddForm(position)}
+												>
+													{showAddForm && currentSectionToAdd === position
+														? $t('member.cancel')
 														: $t('member.add_member')}
-											</button>
+												</button>
+											{/if}
 										</div>
 
 										{#if !member}
-											<div class="py-8 text-center">
-												<div
-													class="bg-base-200 mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full"
-												>
-													<svg
-														xmlns="http://www.w3.org/2000/svg"
-														class="text-base-content/40 h-6 w-6"
-														fill="none"
-														viewBox="0 0 24 24"
-														stroke="currentColor"
-													>
-														<path
-															stroke-linecap="round"
-															stroke-linejoin="round"
-															stroke-width="2"
-															d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+											{#if showAddForm && currentSectionToAdd === position}
+												<!-- Search Form -->
+												<div class="rounded-lg bg-base-200/50 p-3" transition:slide={{ duration: 300 }}>
+													<div class="mb-3">
+														<label class="label py-1">
+															<span class="label-text text-xs font-semibold">ค้นหาสมาชิก</span>
+														</label>
+														<input
+															type="text"
+															bind:value={searchQuery}
+															placeholder="ชื่อ, รหัส, ห้อง, เลขที่, อีเมล"
+															class="input input-bordered input-sm w-full text-sm"
 														/>
-													</svg>
-												</div>
-												<p class="text-base-content/60 text-sm">ไม่มี{position}ที่ได้รับมอบหมาย</p>
-											</div>
-										{:else}
-											<div
-												class="from-base-100 to-base-50 border-base-300 rounded-lg border bg-gradient-to-r p-3"
-											>
-												<div class="flex items-center justify-between">
-													<div>
-														<h4 class="text-base font-bold">{member.fullName}</h4>
-														<p class="text-sm opacity-70">
-															ID: {member.studentId} • {member.class} • #{member.classNumber}
-														</p>
 													</div>
-													<button
-														class="btn btn-error btn-xs"
-														on:click={() => confirmRemoveMember(member)}
+
+													{#if isSearching}
+														<div class="py-3 text-center">
+															<span class="loading loading-spinner loading-sm"></span>
+														</div>
+													{:else if searchResults.length > 0}
+														<div class="max-h-48 space-y-2 overflow-y-auto">
+															{#each searchResults as result}
+																<div
+																	class="flex items-center justify-between rounded-lg bg-base-100 p-2"
+																>
+																	<div class="flex-1">
+																		<p class="text-xs font-semibold">{result.fullName}</p>
+																		<p class="text-xs opacity-60">
+																			{result.studentId} • {result.class} • #{result.classNumber}
+																		</p>
+																	</div>
+																	{#if result.isAlreadyMember}
+																		<span class="badge badge-success badge-xs">เป็นสมาชิกแล้ว</span>
+																	{:else}
+																		<button
+																			class="btn btn-primary btn-xs"
+																			on:click={() => addMemberFromSearch(result)}
+																		>
+																			เพิ่ม
+																		</button>
+																	{/if}
+																</div>
+															{/each}
+														</div>
+													{:else if searchQuery.trim()}
+														<div class="py-3 text-center">
+															<p class="text-xs opacity-60">ไม่พบผลการค้นหา</p>
+														</div>
+													{/if}
+												</div>
+											{:else}
+												<div class="py-8 text-center">
+													<div
+														class="bg-base-200 mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full"
 													>
-														{$t('member.remove')}
-													</button>
+														<svg
+															xmlns="http://www.w3.org/2000/svg"
+															class="text-base-content/40 h-6 w-6"
+															fill="none"
+															viewBox="0 0 24 24"
+															stroke="currentColor"
+														>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2"
+																d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+															/>
+														</svg>
+													</div>
+													<p class="text-base-content/60 text-sm">ไม่มี{position}ที่ได้รับมอบหมาย</p>
+												</div>
+											{/if}
+										{:else}
+											<!-- Member Details Card -->
+											<div class="space-y-4">
+												<div class="bg-gradient-to-br from-accent/10 to-accent/5 rounded-xl p-6 border border-accent/20">
+													<div class="flex items-start justify-between mb-4">
+														<div class="flex items-center gap-3">
+															<div class="avatar placeholder">
+																<div class="bg-accent text-accent-content rounded-full w-16 h-16">
+																	<span class="text-2xl font-bold">{member.fullName.charAt(0)}</span>
+																</div>
+															</div>
+															<div>
+																<h4 class="text-xl font-bold text-accent">{member.fullName}</h4>
+																<p class="text-sm opacity-70 mt-1">รหัสนักเรียน: {member.studentId}</p>
+															</div>
+														</div>
+														<button
+															class="btn btn-error btn-sm"
+															on:click={() => confirmRemoveMember(member)}
+														>
+															{$t('member.remove')}
+														</button>
+													</div>
+													<div class="grid grid-cols-2 gap-3">
+														<div class="bg-base-100 rounded-lg p-3">
+															<p class="text-xs opacity-60 mb-1">ชั้นเรียน</p>
+															<p class="font-semibold">{member.class}</p>
+														</div>
+														<div class="bg-base-100 rounded-lg p-3">
+															<p class="text-xs opacity-60 mb-1">เลขที่</p>
+															<p class="font-semibold">#{member.classNumber}</p>
+														</div>
+													</div>
 												</div>
 											</div>
 										{/if}
@@ -875,93 +1368,6 @@
 						</div>
 					{:else if currentPage === 'finance'}
 						<!-- การเงิน (เหรัญญิก, 1 ตำแหน่ง) -->
-						<!-- ฟอร์มค้นหาและเพิ่ม -->
-						{#if showAddForm}
-							<div class="card bg-base-100 mb-4 shadow-lg" transition:slide={{ duration: 300 }}>
-								<div class="card-body p-4 sm:p-6">
-									<h3 class="mb-4 text-lg font-semibold">
-										{$t('member.add_new_member')} - {currentSectionToAdd}
-									</h3>
-
-									<!-- ช่องค้นหา -->
-									<div class="form-control mb-4">
-										<label class="label" for="search-input">
-											<span class="label-text text-sm">{$t('member.search_member')}</span>
-										</label>
-										<div class="relative">
-											<input
-												id="search-input"
-												type="text"
-												placeholder={$t('member.search_placeholder')}
-												class="input input-bordered w-full pr-12"
-												bind:value={searchQuery}
-											/>
-											<div class="absolute inset-y-0 right-0 flex items-center pr-4">
-												{#if isSearching}
-													<span class="loading loading-spinner loading-sm"></span>
-												{:else}
-													<svg
-														xmlns="http://www.w3.org/2000/svg"
-														class="h-5 w-5 opacity-50"
-														fill="none"
-														viewBox="0 0 24 24"
-														stroke="currentColor"
-													>
-														<path
-															stroke-linecap="round"
-															stroke-linejoin="round"
-															stroke-width="2"
-															d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-														/>
-													</svg>
-												{/if}
-											</div>
-										</div>
-									</div>
-
-									<!-- ผลการค้นหา -->
-									{#if searchResults.length > 0}
-										<div class="mb-4">
-											<h4 class="mb-2 text-sm font-medium opacity-70">
-												{$t('member.search_results')} ({searchResults.length})
-											</h4>
-											<div class="max-h-60 space-y-2 overflow-y-auto rounded-lg border p-2">
-												{#each searchResults as result}
-													<div
-														class="bg-base-50 hover:bg-base-100 flex items-center justify-between rounded-lg p-3 transition-colors"
-													>
-														<div class="flex-1">
-															<div class="text-sm font-medium">{result.fullName}</div>
-															<div class="mt-1 text-xs opacity-70">
-																ID: {result.studentId} • {$t('member.class')}: {result.class} • #{result.classNumber}
-															</div>
-														</div>
-														<button
-															class="btn btn-success btn-xs"
-															class:btn-disabled={result.isAlreadyMember}
-															on:click={() => addMemberFromSearch(result)}
-														>
-															{result.isAlreadyMember ? 'เพิ่มแล้ว' : $t('member.add_member')}
-														</button>
-													</div>
-												{/each}
-											</div>
-										</div>
-									{:else if searchQuery && !isSearching}
-										<div class="py-6 text-center text-sm opacity-60">
-											{$t('member.no_search_results')}
-										</div>
-									{/if}
-
-									<div class="flex justify-end gap-2">
-										<button class="btn btn-ghost" on:click={() => toggleAddForm()}>
-											{$t('member.cancel')}
-										</button>
-									</div>
-								</div>
-							</div>
-						{/if}
-
 						<!-- เหรัญญิก Selection -->
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							{#if true}
@@ -971,58 +1377,125 @@
 									<div class="card-body p-4 sm:p-6">
 										<div class="mb-4 flex items-center justify-between">
 											<h3 class="text-lg font-semibold">{treasurerPosition} (1 ตำแหน่ง)</h3>
-											<button
-												class="btn btn-primary btn-sm"
-												class:btn-disabled={!!member}
-												on:click={() => toggleAddForm(treasurerPosition)}
-											>
-												{showAddForm && currentSectionToAdd === treasurerPosition
-													? $t('member.cancel')
-													: member
-														? 'แทนที่'
+											{#if !member}
+												<button
+													class="btn btn-primary btn-sm"
+													on:click={() => toggleAddForm(treasurerPosition)}
+												>
+													{showAddForm && currentSectionToAdd === treasurerPosition
+														? $t('member.cancel')
 														: $t('member.add_member')}
-											</button>
+												</button>
+											{/if}
 										</div>
 
 										{#if !member}
-											<div class="py-8 text-center">
-												<div
-													class="bg-base-200 mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full"
-												>
-													<svg
-														xmlns="http://www.w3.org/2000/svg"
-														class="text-base-content/40 h-6 w-6"
-														fill="none"
-														viewBox="0 0 24 24"
-														stroke="currentColor"
-													>
-														<path
-															stroke-linecap="round"
-															stroke-linejoin="round"
-															stroke-width="2"
-															d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
+											{#if showAddForm && currentSectionToAdd === treasurerPosition}
+												<!-- Search Form -->
+												<div class="rounded-lg bg-base-200/50 p-3" transition:slide={{ duration: 300 }}>
+													<div class="mb-3">
+														<label class="label py-1">
+															<span class="label-text text-xs font-semibold">ค้นหาสมาชิก</span>
+														</label>
+														<input
+															type="text"
+															bind:value={searchQuery}
+															placeholder="ชื่อ, รหัส, ห้อง, เลขที่, อีเมล"
+															class="input input-bordered input-sm w-full text-sm"
 														/>
-													</svg>
-												</div>
-												<p class="text-base-content/60 text-sm">ไม่มี{treasurerPosition}ที่ได้รับมอบหมาย</p>
-											</div>
-										{:else}
-											<div
-												class="from-base-100 to-base-50 border-base-300 rounded-lg border bg-gradient-to-r p-3"
-											>
-												<div class="flex items-center justify-between">
-													<div>
-														<h4 class="text-base font-bold">{member.fullName}</h4>
-														<p class="text-sm opacity-70">
-															ID: {member.studentId} • {member.class} • #{member.classNumber}
-														</p>
 													</div>
-													<button
-														class="btn btn-error btn-xs"
-														on:click={() => confirmRemoveMember(member)}
+
+													{#if isSearching}
+														<div class="py-3 text-center">
+															<span class="loading loading-spinner loading-sm"></span>
+														</div>
+													{:else if searchResults.length > 0}
+														<div class="max-h-48 space-y-2 overflow-y-auto">
+															{#each searchResults as result}
+																<div
+																	class="flex items-center justify-between rounded-lg bg-base-100 p-2"
+																>
+																	<div class="flex-1">
+																		<p class="text-xs font-semibold">{result.fullName}</p>
+																		<p class="text-xs opacity-60">
+																			{result.studentId} • {result.class} • #{result.classNumber}
+																		</p>
+																	</div>
+																	{#if result.isAlreadyMember}
+																		<span class="badge badge-success badge-xs">เป็นสมาชิกแล้ว</span>
+																	{:else}
+																		<button
+																			class="btn btn-primary btn-xs"
+																			on:click={() => addMemberFromSearch(result)}
+																		>
+																			เพิ่ม
+																		</button>
+																	{/if}
+																</div>
+															{/each}
+														</div>
+													{:else if searchQuery.trim()}
+														<div class="py-3 text-center">
+															<p class="text-xs opacity-60">ไม่พบผลการค้นหา</p>
+														</div>
+													{/if}
+												</div>
+											{:else}
+												<div class="py-8 text-center">
+													<div
+														class="bg-base-200 mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full"
 													>
-														{$t('member.remove')}
-													</button>
+														<svg
+															xmlns="http://www.w3.org/2000/svg"
+															class="text-base-content/40 h-6 w-6"
+															fill="none"
+															viewBox="0 0 24 24"
+															stroke="currentColor"
+														>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2"
+																d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
+															/>
+														</svg>
+													</div>
+													<p class="text-base-content/60 text-sm">ไม่มี{treasurerPosition}ที่ได้รับมอบหมาย</p>
+												</div>
+											{/if}
+										{:else}
+											<!-- Member Details Card -->
+											<div class="space-y-4">
+												<div class="bg-gradient-to-br from-success/10 to-success/5 rounded-xl p-6 border border-success/20">
+													<div class="flex items-start justify-between mb-4">
+														<div class="flex items-center gap-3">
+															<div class="avatar placeholder">
+																<div class="bg-success text-success-content rounded-full w-16 h-16">
+																	<span class="text-2xl font-bold">{member.fullName.charAt(0)}</span>
+																</div>
+															</div>
+															<div>
+																<h4 class="text-xl font-bold text-success">{member.fullName}</h4>
+																<p class="text-sm opacity-70 mt-1">รหัสนักเรียน: {member.studentId}</p>
+															</div>
+														</div>
+														<button
+															class="btn btn-error btn-sm"
+															on:click={() => confirmRemoveMember(member)}
+														>
+															{$t('member.remove')}
+														</button>
+													</div>
+													<div class="grid grid-cols-2 gap-3">
+														<div class="bg-base-100 rounded-lg p-3">
+															<p class="text-xs opacity-60 mb-1">ชั้นเรียน</p>
+															<p class="font-semibold">{member.class}</p>
+														</div>
+														<div class="bg-base-100 rounded-lg p-3">
+															<p class="text-xs opacity-60 mb-1">เลขที่</p>
+															<p class="font-semibold">#{member.classNumber}</p>
+														</div>
+													</div>
 												</div>
 											</div>
 										{/if}
@@ -1032,23 +1505,1316 @@
 						</div>
 					{:else}
 						<!-- หน้าการจัดการอื่นๆ (กีฬา, พาเหรด, สแตนเชียร์, ปฏิคม) -->
-						<div class="py-12 text-center">
-							<p class="text-lg">
-								{#if currentPage === 'sports'}
-									{$t('headmaster.sports_component')}
-								{:else if currentPage === 'parades'}
-									{$t('headmaster.parades_component')}
-								{:else if currentPage === 'standcheers'}
-									{$t('headmaster.standcheers_component')}
-								{:else if currentPage === 'hospitality'}
-									{$t('headmaster.hospitality_component')}
-								{/if}
-							</p>
-							<p class="text-sm opacity-60">ระบบนี้จะพัฒนาในอนาคต</p>
-							<p class="mt-2 text-xs opacity-40">
-								สี: {colors.find((c) => c.id === selectedColor)?.name}
-							</p>
-						</div>
+						{#if currentPage === 'sports'}
+							<!-- Sports Management -->
+							<!-- Sub-navigation buttons -->
+							<div class="mb-4 flex justify-center gap-2">
+								<button
+									class="btn btn-sm"
+									class:btn-primary={currentSportsPage === 'athletes'}
+									class:btn-ghost={currentSportsPage !== 'athletes'}
+									on:click={() => {
+										currentSportsPage = 'athletes';
+										showAddForm = false;
+										searchQuery = '';
+										searchResults = [];
+									}}
+								>
+									รายชื่อนักกีฬา
+								</button>
+								<button
+									class="btn btn-sm"
+									class:btn-primary={currentSportsPage === 'sport_heads'}
+									class:btn-ghost={currentSportsPage !== 'sport_heads'}
+									on:click={() => {
+										currentSportsPage = 'sport_heads';
+										showAddForm = false;
+										searchQuery = '';
+										searchResults = [];
+									}}
+								>
+									หัวหน้ากีฬาต่างๆ
+								</button>
+							</div>
+
+							{#if currentSportsPage === 'athletes'}
+								<!-- Athletes List Section -->
+							<!-- Controls Card -->
+							<div class="card bg-base-100 mb-4 shadow-lg">
+								<div class="card-body p-4 sm:p-6">
+									<div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+										<div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+											<!-- Sport Filter -->
+											<div class="form-control">
+												<label class="label" for="sport-select">
+													<span class="label-text text-xs font-medium">กีฬา</span>
+												</label>
+												<select
+													id="sport-select"
+													class="select select-bordered select-sm sm:select-md w-full sm:w-auto"
+													bind:value={selectedSportFilter}
+												>
+													<option value="all">ทุกกีฬา</option>
+													{#each availableSports as sport}
+														<option value={sport}>{sport}</option>
+													{/each}
+												</select>
+											</div>
+
+											<!-- Type Filter -->
+											<div class="form-control">
+												<label class="label" for="type-select">
+													<span class="label-text text-xs font-medium">ประเภท</span>
+												</label>
+												<select
+													id="type-select"
+													class="select select-bordered select-sm sm:select-md w-full sm:w-auto"
+													bind:value={selectedTypeFilter}
+												>
+													{#each availableTypesForSport as type}
+														<option value={type}
+															>{type === 'all'
+																? 'ทุกประเภท'
+																: type === 'junior'
+																	? 'รุ่นเยาว์'
+																	: type === 'senior'
+																		? 'รุ่นอาวุโส'
+																		: type === 'female'
+																			? 'หญิง'
+																			: type === 'mix'
+																				? 'ผสม'
+																				: type === 'm1_6'
+																					? 'ม.1-6'
+																					: type === 'events'
+																						? 'เหตุการณ์'
+																						: type}</option
+														>
+													{/each}
+												</select>
+											</div>
+										</div>
+
+										<button
+											class="btn btn-primary btn-sm sm:btn-md"
+											class:btn-disabled={isSportLimitReached || selectedSportFilter === 'all'}
+											on:click={() => toggleAddForm()}
+										>
+											{showAddForm ? 'ยกเลิก' : 'เพิ่มสมาชิก'}
+										</button>
+									</div>
+
+									{#if isSportLimitReached}
+										<div class="alert alert-warning mt-4">
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												class="h-4 w-4 shrink-0 stroke-current"
+												fill="none"
+												viewBox="0 0 24 24"
+											>
+												<path
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													stroke-width="2"
+													d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.728-.833-2.498 0L3.316 16.5c-.77.833.192 2.5 1.732 2.5z"
+												/>
+											</svg>
+											<span class="text-sm">ถึงขีดจำกัดจำนวนสมาชิกแล้ว</span>
+										</div>
+									{/if}
+								</div>
+							</div>
+
+							<!-- Search and Add Form -->
+							{#if showAddForm && !isSportLimitReached}
+								<div class="card bg-base-100 mb-4 shadow-lg" transition:slide={{ duration: 300 }}>
+									<div class="card-body p-4 sm:p-6">
+										<h3 class="mb-4 text-lg font-semibold">เพิ่มสมาชิกใหม่</h3>
+
+										<!-- Search Input -->
+										<div class="form-control mb-4">
+											<label class="label" for="search-input-sports">
+												<span class="label-text text-sm">ค้นหาสมาชิก</span>
+											</label>
+											<div class="relative">
+												<input
+													id="search-input-sports"
+													type="text"
+													placeholder="ค้นหาด้วยชื่อ, รหัส, ห้องเรียน, อีเมล"
+													class="input input-bordered w-full pr-12"
+													bind:value={searchQuery}
+												/>
+												<div class="absolute inset-y-0 right-0 flex items-center pr-4">
+													{#if isSearching}
+														<span class="loading loading-spinner loading-sm"></span>
+													{:else}
+														<svg
+															xmlns="http://www.w3.org/2000/svg"
+															class="h-5 w-5 opacity-50"
+															fill="none"
+															viewBox="0 0 24 24"
+															stroke="currentColor"
+														>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2"
+																d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+															/>
+														</svg>
+													{/if}
+												</div>
+											</div>
+										</div>
+
+										<!-- Search Results -->
+										{#if searchResults.length > 0}
+											<div class="mb-4">
+												<h4 class="mb-2 text-sm font-medium opacity-70">
+													ผลการค้นหา ({searchResults.length})
+												</h4>
+												<div class="max-h-60 space-y-2 overflow-y-auto rounded-lg border p-2">
+													{#each searchResults as result}
+														<div
+															class="bg-base-50 hover:bg-base-100 flex items-center justify-between rounded-lg p-3 transition-colors"
+														>
+															<div class="flex-1">
+																<div class="text-sm font-medium">{result.fullName}</div>
+																<div class="mt-1 text-xs opacity-70">
+																	ID: {result.studentId} • ห้องเรียน: {result.class} • #{result.classNumber}
+																</div>
+															</div>
+															<div class="flex items-center gap-2">
+																{#if result.isAlreadyMember}
+																	<span class="badge badge-success badge-sm">เพิ่มแล้ว</span>
+																{:else}
+																	<button
+																		class="btn btn-primary btn-xs"
+																		on:click={() => {
+																			const sportToAdd = selectedSportFilter === 'all' ? 'ฟุตบอล' : selectedSportFilter;
+																			const typeToAdd = selectedTypeFilter === 'all' ? result.type : selectedTypeFilter;
+																			addMemberToSport({ ...result, sport: sportToAdd, type: typeToAdd }, sportToAdd);
+																		}}
+																	>
+																		เพิ่มสมาชิก
+																	</button>
+																{/if}
+															</div>
+														</div>
+													{/each}
+												</div>
+											</div>
+										{:else if searchQuery && !isSearching}
+											<div class="py-6 text-center text-sm opacity-60">ไม่พบผลการค้นหา</div>
+										{/if}
+									</div>
+								</div>
+							{/if}
+
+							<!-- Members List -->
+							<div class="card bg-base-100 shadow-lg">
+								<div class="card-body p-4 sm:p-6">
+									<div class="mb-4 flex items-center justify-between">
+										<h3 class="text-lg font-semibold">
+											{#if selectedSportFilter === 'all'}
+												{selectedTypeFilter === 'all'
+													? 'สรุปทุกกีฬา'
+													: 'ทั้งหมด ' +
+														(selectedTypeFilter === 'junior'
+															? 'รุ่นเยาว์'
+															: selectedTypeFilter === 'senior'
+																? 'รุ่นอาวุโส'
+																: selectedTypeFilter === 'female'
+																	? 'หญิง'
+																	: selectedTypeFilter === 'mix'
+																		? 'ผสม'
+																		: selectedTypeFilter === 'm1_6'
+																			? 'ม.1-6'
+																			: selectedTypeFilter) +
+														' สมาชิก (' +
+														filteredSportsMembers.length +
+														')'}
+											{:else if selectedTypeFilter === 'all'}
+												{`ทั้งหมด ${selectedSportFilter} สมาชิก (${filteredSportsMembers.length})`}
+											{:else}
+												{`${selectedSportFilter} - ${selectedTypeFilter === 'junior' ? 'รุ่นเยาว์' : selectedTypeFilter === 'senior' ? 'รุ่นอาวุโส' : selectedTypeFilter === 'female' ? 'หญิง' : selectedTypeFilter === 'mix' ? 'ผสม' : selectedTypeFilter === 'm1_6' ? 'ม.1-6' : selectedTypeFilter} (${filteredSportsMembers.length}/${currentSportLimit})`}
+											{/if}
+										</h3>
+
+										{#if selectedSportFilter !== 'all' && selectedTypeFilter !== 'all'}
+											{@const currentCount = filteredSportsMembers.length}
+											{@const limit = currentSportLimit}
+											{@const isNearLimit = currentCount >= limit * 0.8}
+											{@const isAtLimit = currentCount >= limit}
+
+											<div class="text-sm">
+												<div
+													class="badge"
+													class:badge-error={isAtLimit}
+													class:badge-warning={isNearLimit && !isAtLimit}
+													class:badge-info={!isNearLimit}
+												>
+													{currentCount}/{limit}
+												</div>
+											</div>
+										{/if}
+									</div>
+
+									{#if selectedSportFilter === 'all'}
+										<!-- Sports Summary Dashboard -->
+										<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+											{#each availableSports as sport}
+												{@const sportMembers = currentColorState
+													? currentColorState.sportsMembers.filter((m) => m.sport === sport && m.type !== 'head')
+													: []}
+												{@const sportLimitTotal = sportLimits[sport]
+													? Object.values(sportLimits[sport]).reduce((sum, limit) => sum + limit, 0)
+													: 0}
+												{@const fillPercentage =
+													sportLimitTotal > 0 ? (sportMembers.length / sportLimitTotal) * 100 : 0}
+
+												<div
+													class="from-primary/5 to-primary/10 border-primary/20 rounded-lg border bg-gradient-to-r p-4 transition-all duration-300 hover:shadow-lg"
+												>
+													<div class="mb-3 flex items-center justify-between">
+														<h4 class="text-base font-semibold">{sport}</h4>
+													</div>
+													<div class="text-primary mb-2 text-2xl font-bold">
+														{sportMembers.length} / {sportLimitTotal}
+													</div>
+													<div class="mb-3 text-sm opacity-70">
+														{sportLimitTotal - sportMembers.length} ที่ว่างเหลือ
+													</div>
+													<div class="bg-base-200 mb-3 h-2 overflow-hidden rounded-full">
+														<div
+															class="bg-primary h-full rounded-full transition-all duration-300"
+															style="width: {fillPercentage}%"
+														></div>
+													</div>
+
+													<!-- Type breakdown for this sport -->
+													{#if sportLimits[sport]}
+														<div class="space-y-1">
+															{#each Object.entries(sportLimits[sport]) as [type, limit]}
+																{@const typeCount = sportMembers.filter((m) => m.type === type).length}
+																<div class="flex justify-between text-xs">
+																	<span class="opacity-70"
+																		>{type === 'junior'
+																			? 'รุ่นเยาว์'
+																			: type === 'senior'
+																				? 'รุ่นอาวุโส'
+																				: type === 'female'
+																					? 'หญิง'
+																					: type === 'mix'
+																						? 'ผสม'
+																						: type === 'm1_6'
+																							? 'ม.1-6'
+																							: type === 'events'
+																								? 'เหตุการณ์'
+																								: type}</span
+																	>
+																	<span class="font-medium">{typeCount}/{limit}</span>
+																</div>
+															{/each}
+														</div>
+													{/if}
+												</div>
+											{/each}
+										</div>
+									{:else if filteredSportsMembers.length === 0}
+										<div class="py-12 text-center">
+											<div
+												class="bg-base-200 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full"
+											>
+												<svg
+													xmlns="http://www.w3.org/2000/svg"
+													class="text-base-content/40 h-8 w-8"
+													fill="none"
+													viewBox="0 0 24 24"
+													stroke="currentColor"
+												>
+													<path
+														stroke-linecap="round"
+														stroke-linejoin="round"
+														stroke-width="2"
+														d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+													/>
+												</svg>
+											</div>
+											<p class="text-base-content/60 text-sm sm:text-base">
+												{#if selectedSportFilter === 'all'}
+													{selectedTypeFilter === 'all' ? 'ยังไม่มีสมาชิก' : 'ไม่มีสมาชิกในประเภทนี้'}
+												{:else}
+													{`ไม่มี${selectedTypeFilter === 'all' ? selectedSportFilter : selectedSportFilter + ' ' + (selectedTypeFilter === 'junior' ? 'รุ่นเยาว์' : selectedTypeFilter === 'senior' ? 'รุ่นอาวุโส' : selectedTypeFilter === 'female' ? 'หญิง' : selectedTypeFilter === 'mix' ? 'ผสม' : selectedTypeFilter === 'm1_6' ? 'ม.1-6' : selectedTypeFilter)}สมาชิกยัง`}
+												{/if}
+											</p>
+										</div>
+									{:else}
+										<div class="w-full">
+											<!-- Mobile Cards View -->
+											<div class="block space-y-3 sm:hidden">
+												{#each filteredSportsMembers as member (member.id)}
+													<div
+														class="from-base-100 to-base-50 border-base-300 rounded-lg border bg-gradient-to-r p-3 shadow-sm transition-all duration-200 hover:shadow-md"
+														transition:slide={{ duration: 300 }}
+													>
+														<div class="space-y-3">
+															<div class="flex items-start justify-between gap-2">
+																<div class="flex-1">
+																	<h4 class="text-base-content text-base leading-tight font-bold">
+																		{member.fullName}
+																	</h4>
+																	<p class="text-base-content/70 mt-0.5 text-sm font-medium">
+																		ID: {member.studentId}
+																	</p>
+																</div>
+																<div class="flex flex-shrink-0 flex-col gap-1">
+																	<div class="badge badge-outline badge-sm font-medium">
+																		{member.type === 'junior'
+																			? 'รุ่นเยาว์'
+																			: member.type === 'senior'
+																				? 'รุ่นอาวุโส'
+																				: member.type === 'female'
+																					? 'หญิง'
+																					: member.type === 'mix'
+																						? 'ผสม'
+																						: member.type === 'm1_6'
+																							? 'ม.1-6'
+																							: member.type}
+																	</div>
+																	<div class="badge badge-primary badge-sm font-medium">
+																		{member.sport}
+																	</div>
+																</div>
+															</div>
+
+															<div class="bg-base-200/50 rounded-lg p-3">
+																<div class="flex items-center justify-between">
+																	<div class="flex-1">
+																		<p class="text-base-content/60 mb-0.5 text-xs font-medium">
+																			ห้องเรียน
+																		</p>
+																		<p class="text-base-content text-lg font-bold">{member.class}</p>
+																	</div>
+																	<div class="px-3 text-center">
+																		<p class="text-base-content/60 mb-0.5 text-xs font-medium">
+																			เลขที่
+																		</p>
+																		<p class="text-base-content text-lg font-bold">
+																			#{member.classNumber}
+																		</p>
+																	</div>
+																</div>
+															</div>
+
+															<div class="flex justify-end">
+																<button
+																	class="btn btn-error btn-sm hover:btn-outline px-4 transition-all duration-200"
+																	on:click={() => confirmRemoveMember(member)}
+																>
+																	<svg
+																		xmlns="http://www.w3.org/2000/svg"
+																		class="mr-1 h-3 w-3"
+																		fill="none"
+																		viewBox="0 0 24 24"
+																		stroke="currentColor"
+																	>
+																		<path
+																			stroke-linecap="round"
+																			stroke-linejoin="round"
+																			stroke-width="2"
+																			d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+																		/>
+																	</svg>
+																	ลบ
+																</button>
+															</div>
+														</div>
+													</div>
+												{/each}
+											</div>
+
+											<!-- Table View -->
+											<div class="hidden sm:block">
+												<div class="overflow-x-auto">
+													<table class="table-sm table w-full">
+														<thead>
+															<tr class="border-base-300">
+																<th class="text-xs font-semibold">ชื่อ-นามสกุล</th>
+																<th class="text-xs font-semibold">รหัสนักเรียน</th>
+																<th class="text-xs font-semibold">ห้องเรียน</th>
+																<th class="text-xs font-semibold">เลขที่</th>
+																<th class="text-xs font-semibold">กีฬา</th>
+																<th class="text-xs font-semibold">ประเภท</th>
+																<th class="w-24 text-xs font-semibold">การดำเนินการ</th>
+															</tr>
+														</thead>
+														<tbody>
+															{#each filteredSportsMembers as member (member.id)}
+																<tr
+																	class="hover:bg-base-200/50 border-base-300"
+																	transition:slide={{ duration: 300 }}
+																>
+																	<td class="py-3 text-sm font-medium">{member.fullName}</td>
+																	<td class="py-3 text-sm">{member.studentId}</td>
+																	<td class="py-3 text-sm">{member.class}</td>
+																	<td class="py-3 text-sm">#{member.classNumber}</td>
+																	<td class="py-3">
+																		<div class="badge badge-primary badge-xs">{member.sport}</div>
+																	</td>
+																	<td class="py-3">
+																		<div class="badge badge-outline badge-xs">
+																			{member.type === 'junior'
+																				? 'รุ่นเยาว์'
+																				: member.type === 'senior'
+																					? 'รุ่นอาวุโส'
+																					: member.type === 'female'
+																						? 'หญิง'
+																						: member.type === 'mix'
+																							? 'ผสม'
+																							: member.type === 'm1_6'
+																								? 'ม.1-6'
+																								: member.type}
+																		</div>
+																	</td>
+																	<td class="py-3">
+																		<button
+																			class="btn btn-error btn-xs"
+																			on:click={() => confirmRemoveMember(member)}
+																		>
+																			ลบ
+																		</button>
+																	</td>
+																</tr>
+															{/each}
+														</tbody>
+													</table>
+												</div>
+											</div>
+										</div>
+									{/if}
+								</div>
+							</div>
+							{:else if currentSportsPage === 'sport_heads'}
+								<!-- Sport Heads Section -->
+								<div class="card bg-base-100 shadow-lg">
+									<div class="card-body p-4 sm:p-6">
+										<h3 class="text-lg font-semibold mb-4">หัวหน้ากีฬาต่างๆ</h3>
+										<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+											{#each availableSports as sport}
+												{@const member = currentColorState
+													? currentColorState.sportsMembers.find((m) => m.sport === sport && m.type === 'head')
+													: null}
+												<div class="card bg-base-100 border shadow-sm">
+													<div class="card-body p-4">
+														<div class="mb-3 flex items-center justify-between">
+															<h4 class="text-base font-semibold">หัวหน้า{sport}</h4>
+															{#if !member}
+																<button
+																	class="btn btn-primary btn-xs"
+																	on:click={() => {
+																		toggleAddForm(sport);
+																		selectedSportHeadToAdd = sport;
+																	}}
+																>
+																	+ เพิ่มสมาชิก
+																</button>
+															{/if}
+														</div>
+
+														{#if !member}
+															<!-- Search Form -->
+															{#if showAddForm && currentSectionToAdd === sport}
+																<div class="mt-3 rounded-lg bg-base-200/50 p-3" transition:slide={{ duration: 300 }}>
+																	<div class="mb-3">
+																		<label class="label py-1">
+																			<span class="label-text text-xs font-semibold">ค้นหาสมาชิก</span>
+																		</label>
+																		<input
+																			type="text"
+																			bind:value={searchQuery}
+																			placeholder="อีเมล, ชื่อ, รหัส, ห้อง, เลขที่"
+																			class="input input-bordered input-sm w-full text-sm"
+																		/>
+																	</div>
+
+																	{#if isSearching}
+																		<div class="py-3 text-center">
+																			<span class="loading loading-spinner loading-sm"></span>
+																		</div>
+																	{:else if searchResults.length > 0}
+																		<div class="max-h-48 space-y-2 overflow-y-auto">
+																			{#each searchResults as result}
+																				<div
+																					class="flex items-center justify-between rounded-lg bg-base-100 p-2"
+																				>
+																					<div class="flex-1">
+																						<p class="text-xs font-semibold">{result.fullName}</p>
+																						<p class="text-xs opacity-60">
+																							{result.studentId} • {result.class} • #{result.classNumber}
+																						</p>
+																					</div>
+																					{#if result.isAlreadyMember}
+																						<span class="badge badge-success badge-xs">เป็นสมาชิกแล้ว</span>
+																					{:else}
+																						<button
+																							class="btn btn-primary btn-xs"
+																							on:click={() => addMemberFromSearch(result)}
+																						>
+																							เพิ่ม
+																						</button>
+																					{/if}
+																				</div>
+																			{/each}
+																		</div>
+																	{:else if searchQuery.trim()}
+																		<div class="py-3 text-center">
+																			<p class="text-xs opacity-60">ไม่พบผลการค้นหา</p>
+																		</div>
+																	{/if}
+																</div>
+															{:else}
+																<div class="py-6 text-center">
+																	<div
+																		class="bg-base-200 mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full"
+																	>
+																		<svg
+																			xmlns="http://www.w3.org/2000/svg"
+																			class="text-base-content/40 h-5 w-5"
+																			fill="none"
+																			viewBox="0 0 24 24"
+																			stroke="currentColor"
+																		>
+																			<path
+																				stroke-linecap="round"
+																				stroke-linejoin="round"
+																				stroke-width="2"
+																				d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+																			/>
+																		</svg>
+																	</div>
+																	<p class="text-base-content/60 text-xs">ยังไม่มีหัวหน้า</p>
+																</div>
+															{/if}
+														{:else}
+															<!-- Member Details Card -->
+															<div class="bg-gradient-to-br from-info/10 to-info/5 rounded-xl p-4 border border-info/20">
+																<div class="flex items-start justify-between mb-3">
+																	<div class="flex items-center gap-2">
+																		<div class="avatar placeholder">
+																			<div class="bg-info text-info-content rounded-full w-12 h-12">
+																				<span class="text-lg font-bold">{member.fullName.charAt(0)}</span>
+																			</div>
+																		</div>
+																		<div>
+																			<h5 class="text-base font-bold text-info">{member.fullName}</h5>
+																			<p class="text-xs opacity-70">รหัส: {member.studentId}</p>
+																		</div>
+																	</div>
+																	<button
+																		class="btn btn-error btn-xs"
+																		on:click={() => confirmRemoveMember(member)}
+																	>
+																		ลบ
+																	</button>
+																</div>
+																<div class="grid grid-cols-2 gap-2">
+																	<div class="bg-base-100 rounded-lg p-2">
+																		<p class="text-xs opacity-60">ชั้น</p>
+																		<p class="text-sm font-semibold">{member.class}</p>
+																	</div>
+																	<div class="bg-base-100 rounded-lg p-2">
+																		<p class="text-xs opacity-60">เลขที่</p>
+																		<p class="text-sm font-semibold">#{member.classNumber}</p>
+																	</div>
+																</div>
+															</div>
+														{/if}
+													</div>
+												</div>
+											{/each}
+										</div>
+									</div>
+								</div>
+							{/if}
+						{:else if currentPage === 'parades'}
+							<!-- Parades Management -->
+							<div class="card bg-base-100 mb-4 shadow-lg">
+								<div class="card-body p-4 sm:p-6">
+									<div class="flex items-center justify-between">
+										<h3 class="text-lg font-semibold">ขบวนพาเหรด - สมาชิก ({currentColorState?.paradesMembers.length || 0})</h3>
+										<button
+											class="btn btn-primary btn-sm"
+											on:click={() => toggleAddForm()}
+										>
+											{showAddForm ? 'ยกเลิก' : 'เพิ่มสมาชิก'}
+										</button>
+									</div>
+								</div>
+							</div>
+
+							<!-- Search and Add Form -->
+							{#if showAddForm}
+								<div class="card bg-base-100 mb-4 shadow-lg" transition:slide={{ duration: 300 }}>
+									<div class="card-body p-4 sm:p-6">
+										<h3 class="mb-4 text-lg font-semibold">เพิ่มสมาชิกใหม่</h3>
+
+										<!-- Search Input -->
+										<div class="form-control mb-4">
+											<label class="label" for="search-input-parades">
+												<span class="label-text text-sm">ค้นหาสมาชิก</span>
+											</label>
+											<div class="relative">
+												<input
+													id="search-input-parades"
+													type="text"
+													placeholder="ค้นหาด้วยชื่อ, รหัส, ห้องเรียน, อีเมล..."
+													class="input input-bordered w-full pr-12"
+													bind:value={searchQuery}
+												/>
+												<div class="absolute inset-y-0 right-0 flex items-center pr-4">
+													{#if isSearching}
+														<span class="loading loading-spinner loading-sm"></span>
+													{:else}
+														<svg
+															xmlns="http://www.w3.org/2000/svg"
+															class="h-5 w-5 opacity-50"
+															fill="none"
+															viewBox="0 0 24 24"
+															stroke="currentColor"
+														>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2"
+																d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+															/>
+														</svg>
+													{/if}
+												</div>
+											</div>
+										</div>
+
+										<!-- Search Results -->
+										{#if searchResults.length > 0}
+											<div class="mb-4">
+												<h4 class="mb-2 text-sm font-medium opacity-70">
+													ผลการค้นหา ({searchResults.length})
+												</h4>
+												<div class="max-h-60 space-y-2 overflow-y-auto rounded-lg border p-2">
+													{#each searchResults as result}
+														<div
+															class="bg-base-50 hover:bg-base-100 flex items-center justify-between rounded-lg p-3 transition-colors"
+														>
+															<div class="flex-1">
+																<div class="text-sm font-medium">{result.fullName}</div>
+																<div class="mt-1 text-xs opacity-70">
+																	ID: {result.studentId} • ห้องเรียน: {result.class} • #{result.classNumber}
+																</div>
+															</div>
+															<button
+																class="btn btn-success btn-xs"
+																class:btn-disabled={result.isAlreadyMember}
+																on:click={() => addMemberFromSearch(result)}
+															>
+																{result.isAlreadyMember ? 'เพิ่มแล้ว' : 'เพิ่มสมาชิก'}
+															</button>
+														</div>
+													{/each}
+												</div>
+											</div>
+										{:else if searchQuery && !isSearching}
+											<div class="py-6 text-center text-sm opacity-60">ไม่พบผลการค้นหา</div>
+										{/if}
+									</div>
+								</div>
+							{/if}
+
+							<!-- Members List -->
+							<div class="card bg-base-100 shadow-lg">
+								<div class="card-body p-4 sm:p-6">
+									{#if currentColorState && currentColorState.paradesMembers.length === 0}
+										<div class="py-12 text-center">
+											<div
+												class="bg-base-200 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full"
+											>
+												<svg
+													xmlns="http://www.w3.org/2000/svg"
+													class="text-base-content/40 h-8 w-8"
+													fill="none"
+													viewBox="0 0 24 24"
+													stroke="currentColor"
+												>
+													<path
+														stroke-linecap="round"
+														stroke-linejoin="round"
+														stroke-width="2"
+														d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+													/>
+												</svg>
+											</div>
+											<p class="text-base-content/60 text-sm sm:text-base">ยังไม่มีสมาชิก</p>
+										</div>
+									{:else if currentColorState}
+										<div class="w-full">
+											<!-- Mobile Cards View -->
+											<div class="block space-y-3 sm:hidden">
+												{#each currentColorState.paradesMembers as member (member.id)}
+													<div
+														class="from-base-100 to-base-50 border-base-300 rounded-lg border bg-gradient-to-r p-3 shadow-sm transition-all duration-200 hover:shadow-md"
+														transition:slide={{ duration: 300 }}
+													>
+														<div class="space-y-3">
+															<div class="flex items-start justify-between gap-2">
+																<div class="flex-1">
+																	<h4 class="text-base-content text-base leading-tight font-bold">
+																		{member.fullName}
+																	</h4>
+																	<p class="text-base-content/70 mt-0.5 text-sm font-medium">
+																		ID: {member.studentId}
+																	</p>
+																</div>
+															</div>
+
+															<div class="bg-base-200/50 rounded-lg p-3">
+																<div class="flex items-center justify-between">
+																	<div class="flex-1">
+																		<p class="text-base-content/60 mb-0.5 text-xs font-medium">
+																			ห้องเรียน
+																		</p>
+																		<p class="text-base-content text-lg font-bold">{member.class}</p>
+																	</div>
+																	<div class="px-3 text-center">
+																		<p class="text-base-content/60 mb-0.5 text-xs font-medium">
+																			เลขที่
+																		</p>
+																		<p class="text-base-content text-lg font-bold">
+																			#{member.classNumber}
+																		</p>
+																	</div>
+																</div>
+															</div>
+
+															<div class="flex justify-end">
+																<button
+																	class="btn btn-error btn-sm hover:btn-outline px-4 transition-all duration-200"
+																	on:click={() => confirmRemoveMember(member)}
+																>
+																	<svg
+																		xmlns="http://www.w3.org/2000/svg"
+																		class="mr-1 h-3 w-3"
+																		fill="none"
+																		viewBox="0 0 24 24"
+																		stroke="currentColor"
+																	>
+																		<path
+																			stroke-linecap="round"
+																			stroke-linejoin="round"
+																			stroke-width="2"
+																			d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+																		/>
+																	</svg>
+																	ลบ
+																</button>
+															</div>
+														</div>
+													</div>
+												{/each}
+											</div>
+
+											<!-- Table View -->
+											<div class="hidden sm:block">
+												<div class="overflow-x-auto">
+													<table class="table-sm table w-full">
+														<thead>
+															<tr class="border-base-300">
+																<th class="text-xs font-semibold">ชื่อ-นามสกุล</th>
+																<th class="text-xs font-semibold">รหัสนักเรียน</th>
+																<th class="text-xs font-semibold">ห้องเรียน</th>
+																<th class="text-xs font-semibold">เลขที่</th>
+																<th class="w-24 text-xs font-semibold">การดำเนินการ</th>
+															</tr>
+														</thead>
+														<tbody>
+															{#each currentColorState.paradesMembers as member (member.id)}
+																<tr
+																	class="hover:bg-base-200/50 border-base-300"
+																	transition:slide={{ duration: 300 }}
+																>
+																	<td class="py-3 text-sm font-medium">{member.fullName}</td>
+																	<td class="py-3 text-sm">{member.studentId}</td>
+																	<td class="py-3 text-sm">{member.class}</td>
+																	<td class="py-3 text-sm">#{member.classNumber}</td>
+																	<td class="py-3">
+																		<button
+																			class="btn btn-error btn-xs"
+																			on:click={() => confirmRemoveMember(member)}
+																		>
+																			ลบ
+																		</button>
+																	</td>
+																</tr>
+															{/each}
+														</tbody>
+													</table>
+												</div>
+											</div>
+										</div>
+									{/if}
+								</div>
+							</div>
+						{:else if currentPage === 'standcheers'}
+							<!-- Standcheers Management -->
+							<div class="card bg-base-100 mb-4 shadow-lg">
+								<div class="card-body p-4 sm:p-6">
+									<div class="flex items-center justify-between">
+										<h3 class="text-lg font-semibold">สแตนด์เชียร์ - สมาชิก ({currentColorState?.standcheersMembers.length || 0})</h3>
+										<button
+											class="btn btn-primary btn-sm"
+											on:click={() => toggleAddForm()}
+										>
+											{showAddForm ? 'ยกเลิก' : 'เพิ่มสมาชิก'}
+										</button>
+									</div>
+								</div>
+							</div>
+
+							<!-- Search and Add Form -->
+							{#if showAddForm}
+								<div class="card bg-base-100 mb-4 shadow-lg" transition:slide={{ duration: 300 }}>
+									<div class="card-body p-4 sm:p-6">
+										<h3 class="mb-4 text-lg font-semibold">เพิ่มสมาชิกใหม่</h3>
+
+										<!-- Search Input -->
+										<div class="form-control mb-4">
+											<label class="label" for="search-input-standcheers">
+												<span class="label-text text-sm">ค้นหาสมาชิก</span>
+											</label>
+											<div class="relative">
+												<input
+													id="search-input-standcheers"
+													type="text"
+													placeholder="ค้นหาด้วยชื่อ, รหัส, ห้องเรียน, อีเมล..."
+													class="input input-bordered w-full pr-12"
+													bind:value={searchQuery}
+												/>
+												<div class="absolute inset-y-0 right-0 flex items-center pr-4">
+													{#if isSearching}
+														<span class="loading loading-spinner loading-sm"></span>
+													{:else}
+														<svg
+															xmlns="http://www.w3.org/2000/svg"
+															class="h-5 w-5 opacity-50"
+															fill="none"
+															viewBox="0 0 24 24"
+															stroke="currentColor"
+														>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2"
+																d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+															/>
+														</svg>
+													{/if}
+												</div>
+											</div>
+										</div>
+
+										<!-- Search Results -->
+										{#if searchResults.length > 0}
+											<div class="mb-4">
+												<h4 class="mb-2 text-sm font-medium opacity-70">
+													ผลการค้นหา ({searchResults.length})
+												</h4>
+												<div class="max-h-60 space-y-2 overflow-y-auto rounded-lg border p-2">
+													{#each searchResults as result}
+														<div
+															class="bg-base-50 hover:bg-base-100 flex items-center justify-between rounded-lg p-3 transition-colors"
+														>
+															<div class="flex-1">
+																<div class="text-sm font-medium">{result.fullName}</div>
+																<div class="mt-1 text-xs opacity-70">
+																	ID: {result.studentId} • ห้องเรียน: {result.class} • #{result.classNumber}
+																</div>
+															</div>
+															<button
+																class="btn btn-success btn-xs"
+																class:btn-disabled={result.isAlreadyMember}
+																on:click={() => addMemberFromSearch(result)}
+															>
+																{result.isAlreadyMember ? 'เพิ่มแล้ว' : 'เพิ่มสมาชิก'}
+															</button>
+														</div>
+													{/each}
+												</div>
+											</div>
+										{:else if searchQuery && !isSearching}
+											<div class="py-6 text-center text-sm opacity-60">ไม่พบผลการค้นหา</div>
+										{/if}
+									</div>
+								</div>
+							{/if}
+
+							<!-- Members List -->
+							<div class="card bg-base-100 shadow-lg">
+								<div class="card-body p-4 sm:p-6">
+									{#if currentColorState && currentColorState.standcheersMembers.length === 0}
+										<div class="py-12 text-center">
+											<div
+												class="bg-base-200 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full"
+											>
+												<svg
+													xmlns="http://www.w3.org/2000/svg"
+													class="text-base-content/40 h-8 w-8"
+													fill="none"
+													viewBox="0 0 24 24"
+													stroke="currentColor"
+												>
+													<path
+														stroke-linecap="round"
+														stroke-linejoin="round"
+														stroke-width="2"
+														d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+													/>
+												</svg>
+											</div>
+											<p class="text-base-content/60 text-sm sm:text-base">ยังไม่มีสมาชิก</p>
+										</div>
+									{:else if currentColorState}
+										<div class="w-full">
+											<!-- Mobile Cards View -->
+											<div class="block space-y-3 sm:hidden">
+												{#each currentColorState.standcheersMembers as member (member.id)}
+													<div
+														class="from-base-100 to-base-50 border-base-300 rounded-lg border bg-gradient-to-r p-3 shadow-sm transition-all duration-200 hover:shadow-md"
+														transition:slide={{ duration: 300 }}
+													>
+														<div class="space-y-3">
+															<div class="flex items-start justify-between gap-2">
+																<div class="flex-1">
+																	<h4 class="text-base-content text-base leading-tight font-bold">
+																		{member.fullName}
+																	</h4>
+																	<p class="text-base-content/70 mt-0.5 text-sm font-medium">
+																		ID: {member.studentId}
+																	</p>
+																</div>
+															</div>
+
+															<div class="bg-base-200/50 rounded-lg p-3">
+																<div class="flex items-center justify-between">
+																	<div class="flex-1">
+																		<p class="text-base-content/60 mb-0.5 text-xs font-medium">
+																			ห้องเรียน
+																		</p>
+																		<p class="text-base-content text-lg font-bold">{member.class}</p>
+																	</div>
+																	<div class="px-3 text-center">
+																		<p class="text-base-content/60 mb-0.5 text-xs font-medium">
+																			เลขที่
+																		</p>
+																		<p class="text-base-content text-lg font-bold">
+																			#{member.classNumber}
+																		</p>
+																	</div>
+																</div>
+															</div>
+
+															<div class="flex justify-end">
+																<button
+																	class="btn btn-error btn-sm hover:btn-outline px-4 transition-all duration-200"
+																	on:click={() => confirmRemoveMember(member)}
+																>
+																	<svg
+																		xmlns="http://www.w3.org/2000/svg"
+																		class="mr-1 h-3 w-3"
+																		fill="none"
+																		viewBox="0 0 24 24"
+																		stroke="currentColor"
+																	>
+																		<path
+																			stroke-linecap="round"
+																			stroke-linejoin="round"
+																			stroke-width="2"
+																			d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+																		/>
+																	</svg>
+																	ลบ
+																</button>
+															</div>
+														</div>
+													</div>
+												{/each}
+											</div>
+
+											<!-- Table View -->
+											<div class="hidden sm:block">
+												<div class="overflow-x-auto">
+													<table class="table-sm table w-full">
+														<thead>
+															<tr class="border-base-300">
+																<th class="text-xs font-semibold">ชื่อ-นามสกุล</th>
+																<th class="text-xs font-semibold">รหัสนักเรียน</th>
+																<th class="text-xs font-semibold">ห้องเรียน</th>
+																<th class="text-xs font-semibold">เลขที่</th>
+																<th class="w-24 text-xs font-semibold">การดำเนินการ</th>
+															</tr>
+														</thead>
+														<tbody>
+															{#each currentColorState.standcheersMembers as member (member.id)}
+																<tr
+																	class="hover:bg-base-200/50 border-base-300"
+																	transition:slide={{ duration: 300 }}
+																>
+																	<td class="py-3 text-sm font-medium">{member.fullName}</td>
+																	<td class="py-3 text-sm">{member.studentId}</td>
+																	<td class="py-3 text-sm">{member.class}</td>
+																	<td class="py-3 text-sm">#{member.classNumber}</td>
+																	<td class="py-3">
+																		<button
+																			class="btn btn-error btn-xs"
+																			on:click={() => confirmRemoveMember(member)}
+																		>
+																			ลบ
+																		</button>
+																	</td>
+																</tr>
+															{/each}
+														</tbody>
+													</table>
+												</div>
+											</div>
+										</div>
+									{/if}
+								</div>
+							</div>
+						{:else if currentPage === 'hospitality'}
+							<!-- Hospitality/Cheerleader Management -->
+							<div class="card bg-base-100 mb-4 shadow-lg">
+								<div class="card-body p-4 sm:p-6">
+									<div class="flex items-center justify-between">
+										<h3 class="text-lg font-semibold">เชียร์ลีดเดอร์ - สมาชิก ({currentColorState?.hospitalityHelpers.length || 0})</h3>
+										<button
+											class="btn btn-primary btn-sm"
+											on:click={() => toggleAddForm()}
+										>
+											{showAddForm ? 'ยกเลิก' : 'เพิ่มสมาชิก'}
+										</button>
+									</div>
+								</div>
+							</div>
+
+							<!-- Search and Add Form -->
+							{#if showAddForm}
+								<div class="card bg-base-100 mb-4 shadow-lg" transition:slide={{ duration: 300 }}>
+									<div class="card-body p-4 sm:p-6">
+										<h3 class="mb-4 text-lg font-semibold">เพิ่มสมาชิกใหม่</h3>
+
+										<!-- Search Input -->
+										<div class="form-control mb-4">
+											<label class="label" for="search-input-hospitality">
+												<span class="label-text text-sm">ค้นหาสมาชิก</span>
+											</label>
+											<div class="relative">
+												<input
+													id="search-input-hospitality"
+													type="text"
+													placeholder="ค้นหาด้วยชื่อ, รหัส, ห้องเรียน, อีเมล..."
+													class="input input-bordered w-full pr-12"
+													bind:value={searchQuery}
+												/>
+												<div class="absolute inset-y-0 right-0 flex items-center pr-4">
+													{#if isSearching}
+														<span class="loading loading-spinner loading-sm"></span>
+													{:else}
+														<svg
+															xmlns="http://www.w3.org/2000/svg"
+															class="h-5 w-5 opacity-50"
+															fill="none"
+															viewBox="0 0 24 24"
+															stroke="currentColor"
+														>
+															<path
+																stroke-linecap="round"
+																stroke-linejoin="round"
+																stroke-width="2"
+																d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+															/>
+														</svg>
+													{/if}
+												</div>
+											</div>
+										</div>
+
+										<!-- Search Results -->
+										{#if searchResults.length > 0}
+											<div class="mb-4">
+												<h4 class="mb-2 text-sm font-medium opacity-70">
+													ผลการค้นหา ({searchResults.length})
+												</h4>
+												<div class="max-h-60 space-y-2 overflow-y-auto rounded-lg border p-2">
+													{#each searchResults as result}
+														<div
+															class="bg-base-50 hover:bg-base-100 flex items-center justify-between rounded-lg p-3 transition-colors"
+														>
+															<div class="flex-1">
+																<div class="text-sm font-medium">{result.fullName}</div>
+																<div class="mt-1 text-xs opacity-70">
+																	ID: {result.studentId} • ห้องเรียน: {result.class} • #{result.classNumber}
+																</div>
+															</div>
+															<button
+																class="btn btn-success btn-xs"
+																class:btn-disabled={result.isAlreadyMember}
+																on:click={() => addMemberFromSearch(result)}
+															>
+																{result.isAlreadyMember ? 'เพิ่มแล้ว' : 'เพิ่มสมาชิก'}
+															</button>
+														</div>
+													{/each}
+												</div>
+											</div>
+										{:else if searchQuery && !isSearching}
+											<div class="py-6 text-center text-sm opacity-60">ไม่พบผลการค้นหา</div>
+										{/if}
+									</div>
+								</div>
+							{/if}
+
+							<!-- Members List -->
+							<div class="card bg-base-100 shadow-lg">
+								<div class="card-body p-4 sm:p-6">
+									{#if currentColorState && currentColorState.hospitalityHelpers.length === 0}
+										<div class="py-12 text-center">
+											<div
+												class="bg-base-200 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full"
+											>
+												<svg
+													xmlns="http://www.w3.org/2000/svg"
+													class="text-base-content/40 h-8 w-8"
+													fill="none"
+													viewBox="0 0 24 24"
+													stroke="currentColor"
+												>
+													<path
+														stroke-linecap="round"
+														stroke-linejoin="round"
+														stroke-width="2"
+														d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+													/>
+												</svg>
+											</div>
+											<p class="text-base-content/60 text-sm sm:text-base">ยังไม่มีสมาชิก</p>
+										</div>
+									{:else if currentColorState}
+										<div class="w-full">
+											<!-- Mobile Cards View -->
+											<div class="block space-y-3 sm:hidden">
+												{#each currentColorState.hospitalityHelpers as member (member.id)}
+													<div
+														class="from-base-100 to-base-50 border-base-300 rounded-lg border bg-gradient-to-r p-3 shadow-sm transition-all duration-200 hover:shadow-md"
+														transition:slide={{ duration: 300 }}
+													>
+														<div class="space-y-3">
+															<div class="flex items-start justify-between gap-2">
+																<div class="flex-1">
+																	<h4 class="text-base-content text-base leading-tight font-bold">
+																		{member.fullName}
+																	</h4>
+																	<p class="text-base-content/70 mt-0.5 text-sm font-medium">
+																		ID: {member.studentId}
+																	</p>
+																</div>
+															</div>
+
+															<div class="bg-base-200/50 rounded-lg p-3">
+																<div class="flex items-center justify-between">
+																	<div class="flex-1">
+																		<p class="text-base-content/60 mb-0.5 text-xs font-medium">
+																			ห้องเรียน
+																		</p>
+																		<p class="text-base-content text-lg font-bold">{member.class}</p>
+																	</div>
+																	<div class="px-3 text-center">
+																		<p class="text-base-content/60 mb-0.5 text-xs font-medium">
+																			เลขที่
+																		</p>
+																		<p class="text-base-content text-lg font-bold">
+																			#{member.classNumber}
+																		</p>
+																	</div>
+																</div>
+															</div>
+
+															<div class="flex justify-end">
+																<button
+																	class="btn btn-error btn-sm hover:btn-outline px-4 transition-all duration-200"
+																	on:click={() => confirmRemoveMember(member)}
+																>
+																	<svg
+																		xmlns="http://www.w3.org/2000/svg"
+																		class="mr-1 h-3 w-3"
+																		fill="none"
+																		viewBox="0 0 24 24"
+																		stroke="currentColor"
+																	>
+																		<path
+																			stroke-linecap="round"
+																			stroke-linejoin="round"
+																			stroke-width="2"
+																			d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+																		/>
+																	</svg>
+																	ลบ
+																</button>
+															</div>
+														</div>
+													</div>
+												{/each}
+											</div>
+
+											<!-- Table View -->
+											<div class="hidden sm:block">
+												<div class="overflow-x-auto">
+													<table class="table-sm table w-full">
+														<thead>
+															<tr class="border-base-300">
+																<th class="text-xs font-semibold">ชื่อ-นามสกุล</th>
+																<th class="text-xs font-semibold">รหัสนักเรียน</th>
+																<th class="text-xs font-semibold">ห้องเรียน</th>
+																<th class="text-xs font-semibold">เลขที่</th>
+																<th class="w-24 text-xs font-semibold">การดำเนินการ</th>
+															</tr>
+														</thead>
+														<tbody>
+															{#each currentColorState.hospitalityHelpers as member (member.id)}
+																<tr
+																	class="hover:bg-base-200/50 border-base-300"
+																	transition:slide={{ duration: 300 }}
+																>
+																	<td class="py-3 text-sm font-medium">{member.fullName}</td>
+																	<td class="py-3 text-sm">{member.studentId}</td>
+																	<td class="py-3 text-sm">{member.class}</td>
+																	<td class="py-3 text-sm">#{member.classNumber}</td>
+																	<td class="py-3">
+																		<button
+																			class="btn btn-error btn-xs"
+																			on:click={() => confirmRemoveMember(member)}
+																		>
+																			ลบ
+																		</button>
+																	</td>
+																</tr>
+															{/each}
+														</tbody>
+													</table>
+												</div>
+											</div>
+										</div>
+									{/if}
+								</div>
+							</div>
+						{/if}
 					{/if}
 				{/if}
 			</div>
@@ -1068,6 +2834,19 @@
 						<div class="font-medium">{memberToRemove.fullName}</div>
 						<div class="text-sm opacity-70">
 							ID: {memberToRemove.studentId} • {$t('member.class')}: {memberToRemove.class} • #{memberToRemove.classNumber}
+							{#if memberToRemove.sport && currentPage === 'sports'}
+								• {memberToRemove.sport} • {memberToRemove.type === 'junior'
+									? 'รุ่นเยาว์'
+									: memberToRemove.type === 'senior'
+										? 'รุ่นอาวุโส'
+										: memberToRemove.type === 'female'
+											? 'หญิง'
+											: memberToRemove.type === 'mix'
+												? 'ผสม'
+												: memberToRemove.type === 'm1_6'
+													? 'ม.1-6'
+													: memberToRemove.type}
+							{/if}
 						</div>
 					</div>
 				{/if}
@@ -1129,13 +2908,15 @@
 			
 			<div class="grid grid-cols-1 gap-8 lg:grid-cols-2 mb-4">
 				<ScoreManagement />
-				<MemberManagement />
-			</div>
-			<div class="grid grid-cols-2 gap-8 md:grid-cols-4 lg:grid-cols-6 p-4">
-				<!-- <NavigateButton icon={calendarIcon} name="จัดการตารางเวลา" href="admin/schedule"></NavigateButton> -->
-				<NavigateButton icon={scoreManagementIcon} name="จัดการการแข่งขัน" href="admin/competition"></NavigateButton>
-				<NavigateButton icon={permissionIcon} name="จัดการการอนุญาติ" href="admin/permission"></NavigateButton>
-				<NavigateButton icon={sportManagementIcon} name="ตั้งค่ากิฬา" href="admin/sport"></NavigateButton>
+				<div class="space-y-4">
+					<MemberManagement />
+					<div class="grid grid-cols-3 gap-4">
+						<!-- <NavigateButton icon={calendarIcon} name="จัดการตารางเวลา" href="admin/schedule"></NavigateButton> -->
+						<NavigateButton icon={scoreManagementIcon} name="จัดการการแข่งขัน" href="admin/competition"></NavigateButton>
+						<NavigateButton icon={permissionIcon} name="จัดการการอนุญาติ" href="admin/permission"></NavigateButton>
+						<NavigateButton icon={sportManagementIcon} name="ตั้งค่ากิฬา" href="admin/sport"></NavigateButton>
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>

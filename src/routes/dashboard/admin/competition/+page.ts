@@ -31,7 +31,7 @@ export const load: PageLoad = async () => {
     for (const sport of allSportType_raw) {
         allSportType[sport.type_id] = sport.thai_name;
     }
-    console.log(allSportType)
+
 
     return {sportType, allSport, allSportType}
 };

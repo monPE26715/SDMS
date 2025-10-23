@@ -560,15 +560,15 @@
 		"head_circle_selection": "เลือกวงหัวหน้า",
 		"sports_management": "การจัดการกีฬา",
 		"parades_management": "การจัดการขบวนพาเหรด",
-		"standcheers_management": "การจัดการแสตนด์เชียร์",
-		"hospitality_management": "การจัดการปฏิคม",
+		"standcheers_management": "การจัดการสแตนด์เชียร์",
+		"hospitality_management": "การจัดการเชียร์ลีดเดอร์",
 		"back_to_main": "กลับไปหลัก",
 		"back_to_main_member_management": "กลับไปการจัดการสมาชิกหลัก",
 		"reserved_space": "พื้นที่สำรองสำหรับเนื้อหาในอนาคต",
 		"sports_component": "คอมโพเนนต์การจัดการกีฬา",
 		"parades_component": "คอมโพเนนต์การจัดการขบวนพาเหรด",
-		"standcheers_component": "คอมโพเนนต์การจัดการแสตนด์เชียร์",
-		"hospitality_component": "คอมโพเนนต์การจัดการปฏิคม",
+		"standcheers_component": "คอมโพเนนต์การจัดการสแตนด์เชียร์",
+		"hospitality_component": "คอมโพเนนต์การจัดการเชียร์ลีดเดอร์",
 		"component_placeholder": "นี่จะประกอบด้วยฟังก์ชันการทำงานเหมือนกับ member-head-{0} ทุกประการ"
 	}
 }
