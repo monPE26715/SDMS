@@ -25,7 +25,45 @@ export const GET: RequestHandler = async ({ request, url, cookies, locals }) => 
 
 	const s = createSessionClient(request, cookies);
 	locals.user = await s.account.get();
-	console.log(s)
+	
+	// Try to get and save Google profile picture
+	try {
+		const user = await s.account.get();
+		const prefs = user.prefs || {};
+		
+		// Fetch user identities to get OAuth provider data
+		if (!prefs.avatar) {
+			const identities = await a.users.listIdentities({ queries: [`equal("userId", ["${user.$id}"])`] });
+			
+			// Look for Google OAuth identity which contains the profile picture
+			const googleIdentity = identities.identities.find((id: any) => id.provider === 'google');
+			
+			if (googleIdentity && googleIdentity.providerAccessToken) {
+				// Fetch user info from Google using the access token
+				const googleResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+					headers: {
+						'Authorization': `Bearer ${googleIdentity.providerAccessToken}`
+					}
+				});
+				
+				if (googleResponse.ok) {
+					const googleUser = await googleResponse.json();
+					if (googleUser.picture) {
+						// Save the Google profile picture URL
+						await a.users.updatePrefs({
+							userId: user.$id,
+							prefs: {
+								...prefs,
+								avatar: googleUser.picture
+							}
+						});
+					}
+				}
+			}
+		}
+	} catch (error) {
+		console.log('Could not save profile picture:', error);
+	}
 
 	throw redirect(302, '/');
 };

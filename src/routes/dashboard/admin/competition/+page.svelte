@@ -341,10 +341,7 @@
 											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
 											>ประเภท</th
 										>
-										<th
-											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-											>วันที่</th
-										>
+										
 										<th
 											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
 											>เวลา</th
@@ -373,9 +370,7 @@
 									<tr class="hover:bg-base-300">
 										<td class=" py-4 text-sm font-medium whitespace-nowrap">{data.allSport[match.sport_id]}</td>
 										<td class=" py-4 text-sm font-medium whitespace-nowrap">{data.allSportType[match.type_id]}</td>
-										<td class=" py-4 text-sm font-medium whitespace-nowrap"
-											>{isoStringToThaiDateAndTime(dateTimeToISOString(date, "00:00")).date}</td
-										>
+										
 										<td class=" py-4 text-sm font-medium whitespace-nowrap">{isoStringToThaiDateAndTime(match.datetime).time} น.</td>
 										<td class=" py-4 text-sm font-medium whitespace-nowrap">
 											<div class="flex flex-row">
@@ -394,10 +389,20 @@
 											</div>
 										</td>
 										<td class=" py-4 text-sm font-medium whitespace-nowrap">{match.team1_score} - {match.team2_score}</td>
-										<td class="text-success px-6 py-4 text-sm font-medium whitespace-nowrap"
-											>{$t('status.finished')}</td
+										<td class=" px-6 py-4 font-medium whitespace-nowrap"
+											>
+											{#if match.match_id == ''}
+												<div class="text-gray-700 text-sm font-medium">ยังไม่ได้เชื่อมต่อ</div>
+											{:else if match.match_id != '' && (match.team1 == 'TBD' || match.team2 == 'TBD')}
+												<div class="text-success text-sm font-medium">เชื่อมต่อแล้ว แสดงผลผิดพลาด</div>
+											{:else if match.match_id != '' && (match.team1 == 'TBD' || match.team2 == 'TBD')}
+											
+											{/if}
+											</td
 										>
-										<td class=" py-4 text-sm font-medium whitespace-nowrap">2 - 1</td>
+										<td class=" py-4 text-sm font-medium whitespace-nowrap">
+											<button class="btn btn-soft btn-info">เชื่อมต่อการแข่งขัน</button>
+										</td>
 									</tr>
 									{/each}
 								</tbody>

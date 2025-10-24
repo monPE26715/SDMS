@@ -5,6 +5,12 @@
 	const { user, color, roles, student } = data;
 
 	import { Capitalize } from '$lib/utils';
+
+	// Get profile picture - check if stored in prefs, otherwise use default
+	const avatarUrl = $derived(
+		user.prefs?.avatar || 
+		`https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&size=128&background=random&color=fff`
+	);
 </script>
 
 <!-- Profile Page -->
@@ -35,7 +41,11 @@
 					<div
 						class={`h-32 w-32 overflow-hidden rounded-full border-4 border-${color}-500 shadow-lg`}
 					>
-						<img src={'/profile.png'} alt="Profile" class="h-full w-full object-cover" />
+						<img 
+							src={avatarUrl}
+							alt={user.name}
+							class="h-full w-full object-cover" 
+						/>
 					</div>
 				</div>
 			</div>
