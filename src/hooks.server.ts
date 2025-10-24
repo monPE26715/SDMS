@@ -1,18 +1,27 @@
 import { createSessionClient } from '$lib/server/appwrite';
 import { redirect, type Handle } from '@sveltejs/kit';
+import { Query } from 'node-appwrite';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const p = event.route.id;
 
 	try {
-		const { client, account } = createSessionClient(event.request, event.cookies);
+		const { client, account, teams } = createSessionClient(event.request, event.cookies);
 		const u = await account.get();
+		const c = u.prefs.color || 'gray'
+		const t = await teams.listMemberships({
+			teamId: c,
+			queries: [
+				Query.equal("userId", u.$id)
+			]
+		})
+		const r = t.memberships[0].roles
 
 		event.locals = {
 			client,
 			user: u,
-			color: u.prefs.color || 'gray',
-			roles: new Set(u.labels),
+			color: c,
+			roles: r,
 			student: {
 				id: u.$id,
 				class: u.prefs.class || 'Missing Data',

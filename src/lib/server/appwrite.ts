@@ -1,4 +1,4 @@
-import { Account, Client } from 'node-appwrite';
+import { Account, Client, Teams, Users } from 'node-appwrite';
 import type { Cookies } from '@sveltejs/kit';
 import {
 	PUBLIC_APPWRITE_ENDPOINT,
@@ -7,18 +7,22 @@ import {
 } from '$env/static/public';
 import { ADMIN_KEY } from '$env/static/private';
 
-export function createAdminClient(request: Request) {
-	if (ADMIN_KEY === 'GRAB_THIS_FROM_APPWRITE_CONSOLE') {
-		throw new Error('Grab the admin key (API Key) from Appwrite Console and put it in .env file.')
-	}
-
+export function createAdminClient(request?: Request) {
 	const client = new Client()
 		.setEndpoint(PUBLIC_APPWRITE_ENDPOINT)
 		.setProject(PUBLIC_APPWRITE_PROJECT)
-		.setForwardedUserAgent(request.headers.get('User-Agent') ?? '')
+		.setForwardedUserAgent(request ? request.headers.get('User-Agent') ?? '' : '')
 		.setKey(ADMIN_KEY);
 
 	return {
+		get teams() {
+			return new Teams(client);
+		},
+
+		get users() {
+			return new Users(client);
+		},
+
 		get account() {
 			return new Account(client);
 		},
@@ -41,6 +45,10 @@ export function createSessionClient(request: Request, cookies: Cookies) {
 	client.setSession(session);
 
 	return {
+		get teams() {
+			return new Teams(client);
+		},
+
 		get account() {
 			return new Account(client);
 		},
