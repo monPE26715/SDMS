@@ -204,7 +204,7 @@
 	$inspect(Object.keys(currentGroupStageData[sport_type] || {}));
 
 	function openScheduleLinkModal(match_id: string, team1: string, team2: string) {
-
+		
 	}
 </script>
 

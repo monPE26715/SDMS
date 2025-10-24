@@ -4,15 +4,152 @@
 	import { t } from '$lib/i18n';
 	import type { PageData } from './$types';
 	import ScheduleOverviewCard from '$cmp/ScheduleOverviewCard.svelte';
+	import { ColorNames, colorThaiName } from '$lib/types/types';
+	import {
+	dateTimeToISOString,
+	formatThaiDate,
+		getAllMatches,
+		getAllMatchSchedule,
+		insertMatchSchedule,
+		insertNewMatch,
+		isoStringToDateTime,
+		isoStringToThaiDateAndTime,
+		randomId
+	} from '$lib/utils';
+	import { logout } from '$lib/appwrite';
+	import { derived } from 'svelte/store';
+	import { sports_type } from '$lib/stores';
 
 	let currentSport = $state('all');
 	let currentSportType = $state('all');
+	let startDate = $state('');
+	let endDate = $state('');
+	let invalidDateField = $state(false);
 
-	let isInsertScheduleModal = $state(true);
+	let isInsertScheduleModal = $state(false);
 	let scheduleModalCurrentSport = $state('');
 	let scheduleModalCurrentType = $state('');
-	let scheduleModalState = $state('empty'); //empty, match_base
+	let scheduleModalCurrentDate = $state('');
+	let scheduleModalCurrentTime = $state('');
+	let scheduleModalCurrentMatch_Id = $state('');
+	let scheduleModalCurrentTeam1 = $state('TBD');
+	let scheduleModalCurrentTeam2 = $state('TBD');
+	let isScheduleModalMatchBased = $state(false);
 
+	let openGroups: Record<string, boolean> = $state({});
+
+	let currentFetchMatchSchedule_Raw: any = $state([]);
+	let filteredMatches = $derived.by(() => {
+		let filtered = [];
+
+		// 1️⃣ Apply filters by sport and type
+		if (currentSport !== 'all') {
+			if (currentSportType !== 'all') {
+				filtered = currentFetchMatchSchedule_Raw.filter(
+					(s: any) => s.sport_id === currentSport && s.type_id === currentSportType
+				);
+			} else {
+				filtered = currentFetchMatchSchedule_Raw.filter((s: any) => s.sport_id === currentSport);
+			}
+		} else {
+			filtered = currentFetchMatchSchedule_Raw;
+		}
+
+		// 2️⃣ Sort by datetime
+		  filtered = filtered.slice().sort(
+				(a: any, b: any) => new Date(a.datetime).getTime() - new Date(b.datetime).getTime()
+			);
+
+		// 3️⃣ Group by date (YYYY-MM-DD)
+		const grouped = filtered.reduce((acc: any, match: any) => {
+			const date = new Date(match.datetime).toISOString().split('T')[0];
+			if (!acc[date]) acc[date] = [];
+			acc[date].push(match);
+			return acc;
+		}, {});
+
+		return grouped;
+	});
+
+	$inspect(filteredMatches);
+
+	const gradientClasses: Record<string, string> = $state({
+		Red: 'red-gradient',
+		Blue: 'blue-gradient',
+		Green: 'green-gradient',
+		Yellow: 'yellow-gradient',
+		Purple: 'purple-gradient',
+		Pink: 'pink-gradient',
+		TBD: 'tbd-gradient'
+	});
+
+	let invalidFields: Record<string, boolean> = $state({
+		sport: false,
+		type: false,
+		date: false,
+		time: false,
+		match_based_no_team: false
+	});
+
+	async function addNewSchedule(
+		sport: string,
+		type: string,
+		date: string,
+		time: string,
+		team1: string,
+		team2: string,
+		match_id: string
+	) {
+		let dataValid = true;
+		if (scheduleModalCurrentSport == '') {
+			invalidFields['sport'] = true;
+			dataValid = false;
+		} else invalidFields['sport'] = false;
+		if (scheduleModalCurrentDate == '') {
+			invalidFields['date'] = true;
+			dataValid = false;
+		} else invalidFields['date'] = false;
+		if (scheduleModalCurrentType == '') {
+			invalidFields['type'] = true;
+			dataValid = false;
+		} else invalidFields['type'] = false;
+		if (scheduleModalCurrentTime == '') {
+			invalidFields['time'] = true;
+			dataValid = false;
+		} else invalidFields['time'] = false;
+		if (match_id != '') {
+			if (team1 == 'TBD' || team2 == 'TBD') {
+				invalidFields['match_based_no_team'] = true;
+				dataValid = false;
+			} else {
+				invalidFields['match_based_no_team'] = false;
+			}
+		}
+		console.log(scheduleModalCurrentDate);
+		console.log(scheduleModalCurrentTime);
+		if ((dataValid = false)) return;
+		let isParallel = data.allSportFormat[sport] == 'parallel';
+		let newMatch = await insertMatchSchedule(
+			randomId(),
+			match_id,
+			sport,
+			type,
+			date,
+			time,
+			isParallel,
+			scheduleModalCurrentTeam1,
+			scheduleModalCurrentTeam2,
+			0,
+			0,
+			false
+		);
+		currentFetchMatchSchedule_Raw.push(newMatch)
+	}
+
+	async function getSpecificMatchesByDate(startDate: string, endDate: string) {
+		return await getAllMatchSchedule(startDate, endDate);
+	}
+	
 	const { data }: { data: PageData } = $props();
 
 	let currentView = $state('schedule');
@@ -114,19 +251,46 @@
 				<div class="mb-6 text-center">
 					<h2 class="mb-2 text-3xl font-bold">ตาราง</h2>
 				</div>
-				<div
-					class="mb-20 flex flex-row flex-wrap items-center justify-center gap-5 px-5 text-center"
-				>
+				
+				<div class="flex flex-row flex-wrap items-center justify-center gap-5 px-5 text-center">
 					<div class="flex flex-row items-center gap-5">
 						<div class="">ตั้งแต่วันที่</div>
-						<input class="rounded-full border p-3" type="date" id="start" name="trip-start" />
+						<input
+							bind:value={startDate}
+							class="rounded-full border p-3"
+							type="date"
+							id="start"
+							name="trip-start"
+						/>
 					</div>
 					<div class="flex flex-row items-center gap-5">
 						<div class="">ถึง</div>
-						<input class="rounded-full border p-3" type="date" id="start" name="trip-start" />
+						<input
+							bind:value={endDate}
+							class="rounded-full border p-3"
+							type="date"
+							id="start"
+							name="trip-start"
+						/>
 					</div>
-					<button class="btn btn-soft btn-success rounded-full">ค้นหา</button>
+					<button
+						class="btn btn-soft btn-success rounded-full"
+						onclick={async () => {
+							if (startDate == '' || endDate == '') {
+								invalidDateField = true;
+								return;
+							} else {
+								invalidDateField = false;
+								currentFetchMatchSchedule_Raw = await getSpecificMatchesByDate(startDate, endDate);
+							}
+						}}>ค้นหา</button
+					>
 				</div>
+		
+				{#if invalidDateField}
+					<div class="text-error text-center">กรุณากรอกข้อมูลให้ครบ</div>
+				{/if}
+				<div class="mb-16"></div>
 				<div
 					class="mb-3 flex flex-row flex-wrap items-center justify-center gap-5 px-5 text-center"
 				>
@@ -150,91 +314,99 @@
 						</select>
 					</div>
 				</div>
-				<div class="border-base-300 bg-base-100 mb-5 overflow-hidden rounded-xl border">
-					<div class="overflow-x-auto">
-						<table class="table w-full">
-							<thead class="bg-base-300">
-								<tr>
-									<th
-										class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-										>กิฬา</th
-									>
-									<th
-										class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-										>ประเภท</th
-									>
-									<th
-										class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-										>วันที่</th
-									>
-									<th
-										class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-										>เวลา</th
-									>
-									<th
-										class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-										>ทีม</th
-									>
-									<th
-										class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-										>คะแนน</th
-									>
-									<th
-										class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-										>สถานะ</th
-									>
-									<th
-										class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-										>การตัดสิน</th
-									>
-								</tr>
-							</thead>
-							<tbody class="divide-base-300 divide-y">
-								<tr class="hover:bg-base-300">
-									<td class=" py-4 text-sm font-medium whitespace-nowrap">บาสเก็ตบอล</td>
-									<td class=" py-4 text-sm font-medium whitespace-nowrap">ม.1 - ม.6</td>
-									<td class=" py-4 text-sm font-medium whitespace-nowrap"
-										>วันจันทร์ที่ 13 ก.ค. 2568</td
-									>
-									<td class=" py-4 text-sm font-medium whitespace-nowrap">13:00 น. - 15:00 น.</td>
-									<td class=" py-4 text-sm font-medium whitespace-nowrap">
-										<div class="flex flex-row">
-											<div class="flex items-center gap-2">
-												<span
-													class="badge purple-gradient aspect-square w-1/4 rounded-4xl text-lg font-bold text-white"
-												></span> <span class="w-3/4 text-[1rem] font-bold text-white">ม่วง</span>
-											</div>
-											<span class="w-1/12 text-[1rem] font-bold text-white"></span>
-											<span class="w-1/12 text-[1rem] font-bold text-white">-</span>
-											<div class="flex items-center gap-2">
-												<span
-													class="badge purple-gradient aspect-square w-1/4 rounded-4xl text-lg font-bold text-white"
-												></span> <span class="w-3/4 text-[1rem] font-bold text-white">ม่วง</span>
-											</div>
-										</div>
 
-										<!-- <span
-											class={`badge  aspect-square w-1/4 rounded-4xl text-lg red-gradient font-bold text-white`}
+				{#each Object.keys(filteredMatches) as date}
+				<div class="border-base-300  mb-5 overflow-hidden rounded-xl border">
+					<button
+						class="bg-base-300 flex w-full items-center justify-between px-4 py-2 font-bold"
+						onclick={() => {
+							openGroups[date] = !openGroups[date];
+						}}
+					>
+						<span>{isoStringToThaiDateAndTime(dateTimeToISOString(date, "00:00")).date}</span>
+						<span>{openGroups[date] ? '▲' : '▼'}</span>
+					</button>
+					{#if openGroups[date]}
+					<div class="overflow-x-auto" transition:slide>
+						<div class="mb-4 rounded-b-3xl bg-base-300 p-4">
+							
+							<table class="table w-full">
+								<thead class="bg-base-300">
+									<tr>
+										<th
+											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
+											>กิฬา</th
 										>
-										</span>
-										<span class="w-3/4 text-[1rem] font-bold text-white">แดง</span> -->
-										<!-- <span class=" text-[1rem] font-bold text-white">-</span>
-										<span
-											class={`badge  aspect-square w-1/4 rounded-4xl text-lg red-gradient font-bold text-white`}
+										<th
+											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
+											>ประเภท</th
 										>
-										</span>
-										<span class="w-2/4 text-[1rem] font-bold text-white">แดง</span> -->
-									</td>
-									<td class=" py-4 text-sm font-medium whitespace-nowrap">2 - 1</td>
-									<td class="text-success px-6 py-4 text-sm font-medium whitespace-nowrap"
-										>{$t('status.finished')}</td
-									>
-									<td class=" py-4 text-sm font-medium whitespace-nowrap">2 - 1</td>
-								</tr>
-							</tbody>
-						</table>
+										<th
+											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
+											>วันที่</th
+										>
+										<th
+											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
+											>เวลา</th
+										>
+										<th
+											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
+											>ทีม</th
+										>
+										<th
+											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
+											>คะแนน</th
+										>
+										<th
+											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
+											>สถานะ</th
+										>
+										<th
+											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
+											>การตัดสิน</th
+										>
+									</tr>
+								</thead>
+								<tbody class="divide-base-300 divide-y">
+									{#each filteredMatches[date] as match }
+										
+									<tr class="hover:bg-base-300">
+										<td class=" py-4 text-sm font-medium whitespace-nowrap">{data.allSport[match.sport_id]}</td>
+										<td class=" py-4 text-sm font-medium whitespace-nowrap">{data.allSportType[match.type_id]}</td>
+										<td class=" py-4 text-sm font-medium whitespace-nowrap"
+											>{isoStringToThaiDateAndTime(dateTimeToISOString(date, "00:00")).date}</td
+										>
+										<td class=" py-4 text-sm font-medium whitespace-nowrap">{isoStringToThaiDateAndTime(match.datetime).time} น.</td>
+										<td class=" py-4 text-sm font-medium whitespace-nowrap">
+											<div class="flex flex-row">
+												<div class="flex items-center gap-2">
+													<span
+														class={`badge ${gradientClasses[match.team2]} aspect-square w-1/4 rounded-4xl text-lg font-bold text-white`}
+													></span> <span class="w-3/4 text-[1rem] font-bold text-white">{colorThaiName[match.team1]}</span>
+												</div>
+												<span class="w-1/12 text-[1rem] font-bold text-white"></span>
+												<span class="w-1/12 text-[1rem] font-bold text-white">-</span>
+												<div class="flex items-center gap-2">
+													<span
+														class={`badge ${gradientClasses[match.team1]} aspect-square w-1/4 rounded-4xl text-lg font-bold text-white`}
+													></span> <span class="w-3/4 text-[1rem] font-bold text-white">{colorThaiName[match.team2]}</span>
+												</div>
+											</div>
+										</td>
+										<td class=" py-4 text-sm font-medium whitespace-nowrap">{match.team1_score} - {match.team2_score}</td>
+										<td class="text-success px-6 py-4 text-sm font-medium whitespace-nowrap"
+											>{$t('status.finished')}</td
+										>
+										<td class=" py-4 text-sm font-medium whitespace-nowrap">2 - 1</td>
+									</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
 					</div>
+					{/if}
 				</div>
+				{/each}
 				<button
 					class="btn btn-soft btn-success w-full rounded-4xl"
 					onclick={() => (isInsertScheduleModal = !isInsertScheduleModal)}>เพิ่ม</button
@@ -246,42 +418,83 @@
 
 {#if isInsertScheduleModal}
 	<div class="modal modal-open">
-		<div class="modal-box rounded-2xl bg-[var(--menu-background)]">
-			<h2 class="text-base-content mb-6 flex items-center gap-3 text-2xl font-bold">
-				<svg
-					class="text-base-content/70 h-6 w-6"
-					fill="none"
-					stroke="currentColor"
-					viewBox="0 0 24 24"
-				>
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						stroke-width="2"
-						d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-					></path>
-				</svg>
-				Sport Schedule
-			</h2>
-			<button class="btn btn-soft btn-warning">สร้างตารางเวลาเปล่า</button>
+		<div class="modal-box overflow-auto rounded-2xl bg-[var(--menu-background)]">
+			<div class="flex flex-row justify-between items-center">
+				<h2 class="text-base-content m-6 mb-6 flex items-center gap-3 text-2xl font-bold">
+					<svg
+						class="text-base-content/70 h-6 w-6"
+						fill="none"
+						stroke="currentColor"
+						viewBox="0 0 24 24"
+					>
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+						></path>
+					</svg>
+					สร้างตารางเวลา
+				</h2>
+				<button class="btn btn-error btn-soft" onclick={() => {
+					scheduleModalCurrentDate = ''
+					scheduleModalCurrentMatch_Id = ''
+					scheduleModalCurrentSport = ''
+					scheduleModalCurrentTeam1 = ''
+					scheduleModalCurrentTeam2 = ''
+					scheduleModalCurrentTime = ''
+					scheduleModalCurrentType = ''
+					isInsertScheduleModal = false
+				}}>ปิด</button>
+			</div>
+			<button
+				class="btn btn-soft btn-warning"
+				onclick={() => {
+					scheduleModalCurrentTeam1 = 'TBD';
+					scheduleModalCurrentTeam2 = 'TBD';
+					isScheduleModalMatchBased = false;
+				}}>สร้างตารางเวลาเปล่า</button
+			>
 			<div class="mb-3"></div>
-			<button class="btn btn-soft btn-warning">สร้างตารางเวลาจากแมตช์</button>
+			<button
+				class="btn btn-soft btn-warning"
+				onclick={() => {
+					isScheduleModalMatchBased = true;
+				}}>สร้างตารางเวลาจากแมตช์</button
+			>
 			<div class="mb-3"></div>
-			<div class="border-base-300 mb-6 rounded-4xl border bg-[var(--dashboard_admin_sport-bg)] p-10">
-				<h3 class="text-base-content mb-4 text-lg font-semibold">เพิ่มตารางเวลาเปล่า</h3>
+			<div
+				class="border-base-300 mb-6 rounded-4xl border bg-[var(--dashboard_admin_sport-bg)] p-10"
+			>
+				<h3 class="text-base-content mb-4 text-lg font-semibold">
+					{#if !isScheduleModalMatchBased}
+						เพิ่มตารางเวลาเปล่า
+					{:else}
+						เพิ่มตารางจากแมตช์
+					{/if}
+				</h3>
 
 				<div class="space-y-4">
 					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 						<div>
-							<label class="text-base-content/80 mb-2 block  text-sm font-medium">ชนิดกิฬา</label>
-							<select bind:value={scheduleModalCurrentSport} class="select overflow-y-auto select-bordered w-full">
-								{#each Object.keys(data.sportType) as sport}
-									<option value={sport}>{data.allSport[sport]}</option>
-								{:else}
-									<option disabled>No sports available</option>
-								{/each}
-							</select>
+							<label class="text-base-content/80 mb-2 block text-sm font-medium">ชนิดกิฬา</label>
+							<div class="">
+								<select
+									bind:value={scheduleModalCurrentSport}
+									class="select select-bordered w-full overflow-y-auto"
+								>
+									{#each Object.keys(data.sportType) as sport}
+										<option value={sport}>{data.allSport[sport]}</option>
+									{:else}
+										<option disabled>No sports available</option>
+									{/each}
+								</select>
+								{#if invalidFields.sport}
+									<p class="text-sm text-red-500">กรุณากรอกชนิดกิฬา</p>
+								{/if}
+							</div>
 						</div>
+
 						<div>
 							<label class="text-base-content/80 mb-2 block text-sm font-medium">ประเภทย่อย</label>
 							<select bind:value={scheduleModalCurrentType} class="select select-bordered w-full">
@@ -291,66 +504,116 @@
 									<option disabled>No sports available</option>
 								{/each}
 							</select>
-							<!-- {#if invalidFields.type}
-								<p class="text-sm text-red-500">Sport Type is required</p>
-							{/if} -->
+							{#if invalidFields.type}
+								<p class="text-sm text-red-500">กรุณากรอกประเภทย่อยกิฬา</p>
+							{/if}
 						</div>
 					</div>
 
+					<label class="text-base-content/80 mb-2 block pb-8 text-sm font-medium"
+						>หากไม่พบกิฬาที่ต้องการสามารถไปเพิ่มได้ที่หมวด "ตั้งค่ากิฬา"</label
+					>
+					{#if isScheduleModalMatchBased}
+						<div>
+							<label class="text-base-content/80 mb-2 block text-sm font-medium"
+								>ไอดีของการแข่งขัน (ไม่จำเป็นต้องใส่หากต้องการสร้างตารางเวลาแบบเปล่า)</label
+							>
+							<div class="flex flex-row gap-3">
+								<input
+									bind:value={scheduleModalCurrentMatch_Id}
+									class="input input-bordered w-full flex-2 gap-3"
+								/>
+								<button class="btn btn-soft btn-info flex-1">ดึงข้อมูล</button>
+							</div>
+						</div>
+					{/if}
+					<div class="pb-8"></div>
 					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 						<div>
 							<label class="text-base-content/80 mb-2 block text-sm font-medium"
 								>{$t('event.date')}</label
 							>
-							<input type="date" class="input input-bordered w-full" />
-							<!-- {#if invalidFields.date}
-								<p class="text-sm text-red-500">Date is required</p>
-							{/if} -->
+							<input
+								bind:value={scheduleModalCurrentDate}
+								type="date"
+								class="input input-bordered w-full"
+							/>
+							{#if invalidFields.date}
+								<p class="text-sm text-red-500">กรุณากรอกวันที่เริ่มการแข่งขัน</p>
+							{/if}
 						</div>
 						<div>
 							<label class="text-base-content/80 mb-2 block text-sm font-medium"
 								>{$t('event.start_time')}</label
 							>
-							<input type="time" class="input input-bordered w-full" />
-							<!-- {#if invalidFields.startTime}
-								<p class="text-sm text-red-500">Start time is required</p>
-							{/if} -->
+							<input
+								bind:value={scheduleModalCurrentTime}
+								type="time"
+								class="input input-bordered w-full"
+							/>
+							{#if invalidFields.time}
+								<p class="text-sm text-red-500">กรุณากรอกเวลาเริ่มการแข่งขัน</p>
+							{/if}
 						</div>
 					</div>
 
 					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-						<div>
-							
-						</div>
+						<div></div>
 					</div>
 					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 						<div>
 							<label class="text-base-content/80 mb-2 block text-sm font-medium">Team1</label>
-							<select class="select select-bordered w-full">
-								<!-- {#each ColorNames as name}
-									<option value={name}>{name}</option>
+							<select
+								bind:value={scheduleModalCurrentTeam1}
+								disabled={true}
+								class="select select-bordered w-full"
+							>
+								{#each ColorNames as name}
+									<option value={name}>{colorThaiName[name]}</option>
 								{:else}
 									<option disabled>No sports available</option>
 								{/each}
-								{#if invalidFields.Team1}
-									<p class="text-sm text-red-500">Team 1 is required</p>
-								{/if} -->
 							</select>
 						</div>
 						<div>
 							<label class="text-base-content/80 mb-2 block text-sm font-medium">Team2</label>
-							<select class="select select-bordered w-full">
-								<!-- {#each ColorNames as name}
-									<option value={name}>{name}</option>
+							<select
+								bind:value={scheduleModalCurrentTeam2}
+								disabled={true}
+								class="select select-bordered w-full"
+							>
+								{#each ColorNames as name}
+									<option value={name}>{colorThaiName[name]}</option>
 								{:else}
 									<option disabled>No sports available</option>
 								{/each}
-								{#if invalidFields.Team2}
-									<p class="text-sm text-red-500">Team 2 is required</p>
-								{/if} -->
 							</select>
 						</div>
+						{#if invalidFields.match_based_no_team}
+							<p class="text-sm text-red-500">
+								พบเลขไอดี แต่ไม่พบการใส่ทีม 1 และทีม 2 ที่ถูกต้อง กรุณากดปุ่ม "ดึงข้อมูล"
+								ข้างช่องสำหรับกรอกไอดีการแข่งขัน เพื่อความถูกต้อง
+							</p>
+						{/if}
 					</div>
+					<button
+						class="btn btn-soft btn-success w-full"
+						onclick={() =>
+							addNewSchedule(
+								scheduleModalCurrentSport,
+								scheduleModalCurrentType,
+								scheduleModalCurrentDate,
+								scheduleModalCurrentTime,
+								scheduleModalCurrentTeam1,
+								scheduleModalCurrentTeam2,
+								scheduleModalCurrentMatch_Id
+							)}
+						>{#if !isScheduleModalMatchBased}
+							สร้างตารางเวลาเปล่า
+						{:else}
+							สร้างตารางจากแมตช์
+						{/if}</button
+					>
 				</div>
 			</div>
 		</div>

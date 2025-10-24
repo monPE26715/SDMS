@@ -28,6 +28,30 @@ export const getAllSports = async () => {
 	return rows;
 };
 
+export const sportTypes = async () => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: '68b6fcb40000866ffee7',
+		tableId: 'sport_type',
+	});
+
+	return rows;
+
+};
+
+export function formatThaiDate(dateStr: string): string {
+  const date = new Date(dateStr);
+
+  const thaiDays = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+  const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+  const dayOfWeek = thaiDays[date.getDay()];
+  const day = date.getDate();
+  const month = thaiMonths[date.getMonth()];
+  const yearBE = date.getFullYear() + 543; // Convert to Buddhist Era
+
+  return `วัน${dayOfWeek}ที่ ${day} ${month} ${yearBE}`;
+}
+
 export function toIdFormat(name: string): string {
 	return name
 		.trim()                // Remove leading/trailing spaces
@@ -64,6 +88,63 @@ export const insertSport = async (
 };
 
 
+
+export const insertMatchSchedule = async (
+	id: string,
+	match_id: string,
+	sport_id: string,
+	type_id: string,
+	date: string,
+	time: string,
+	isParallel: boolean,
+	team1: string,
+	team2: string,
+	team1_score: number,
+	team2_score: number,
+	isEnded: boolean
+) => {
+	try {
+		let row = await tablesDB.upsertRow({
+			databaseId: 'competition',
+			tableId: 'schedules', // replace with your actual table ID
+			rowId: id ? id : ID.unique(), // generates a unique row ID
+			data: {
+				sport_id: sport_id,
+				type_id: type_id,
+				datetime: dateTimeToISOString(date, time),
+				isParallel: isParallel,
+				team1: team1,
+				team2: team2,
+				team1_score: team1_score,
+				team2_score: team2_score,
+				match_id: match_id,
+				isEnded: isEnded
+			}
+		});
+		console.log('Sport added successfully');
+		return row
+	} catch (error) {
+		console.error('Error adding Sport:', error);
+	}
+};
+
+export const getAllMatchSchedule = async (startDate: string, endDate: string) => {
+	try {
+		const { rows } = await tablesDB.listRows({
+			databaseId: 'competition',
+			tableId: 'schedules',
+			queries: [
+				Query.greaterThanEqual('datetime', dateTimeToISOString(startDate, "00:00")),
+				Query.lessThanEqual('datetime', dateTimeToISOString(endDate, "23:59"))
+			]
+		});
+
+		return rows;
+	} catch (error) {
+		console.error('Error fetching match schedules:', error);
+		return [];
+	}
+};
 
 export const updateSport = async (
   row_id: string | null,
@@ -515,6 +596,43 @@ export const dateTimeToISOString = (date: string, time: string): string => {
 	const isoDate = new Date(`${date}T${time}`).toISOString();
 	return isoDate;
 };
+
+export function isoStringToDateTime(isoString: string): { date: string; time: string } {
+	const dateObj = new Date(isoString);
+	  const options: Intl.DateTimeFormatOptions = {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'short',
+			year: 'numeric',
+			timeZone: 'Asia/Bangkok'
+		};
+	const newFormat = dateObj.toLocaleTimeString("th-TH", options)
+	console.log(newFormat)
+	const date = dateObj.toISOString().split("T")[0]; // "2025-10-25"
+	const time = dateObj.toISOString().split("T")[1].slice(0, 5); // "18:17"
+	return { date, time };
+}
+
+export function isoStringToThaiDateAndTime(isoString: string): { date: string; time: string } {
+	const dateObj = new Date(isoString);
+	  const options: Intl.DateTimeFormatOptions = {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'short',
+			year: 'numeric',
+			timeZone: 'Asia/Bangkok'
+		};
+		const options_time: Intl.DateTimeFormatOptions = {
+			hour: "2-digit",
+			minute: "2-digit",
+			hour12: false,         // use 24-hour format
+			timeZone: "Asia/Bangkok" // convert to Thai local time
+		};
+	const date = dateObj.toLocaleDateString("th-TH", options) // "2025-10-25"
+	const time = dateObj.toLocaleTimeString("th-TH", options_time); // "18:17"
+	return { date, time };
+}
+
 
 export const randomId = (): string => {
 	return ID.unique();

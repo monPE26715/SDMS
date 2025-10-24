@@ -1,5 +1,5 @@
 // +page.ts
-import { getAllSportRequirements, getAllSports, getAllSportType } from '$lib/utils';
+import { getAllMatchSchedule, getAllSportRequirements, getAllSports, getAllSportType } from '$lib/utils';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async () => {
@@ -19,10 +19,16 @@ export const load: PageLoad = async () => {
             sportType[row.sport_name].push(row.type);
         }
     });
+    console.log(allSport_raw)
 
     const allSport: Record<string, string> = {};
     for (const sport of allSport_raw) {
         allSport[sport.sport_id] = sport.thai_name;
+    }
+
+    const allSportFormat: Record<string, string> = {};
+    for (const sport of allSport_raw) {
+        allSportFormat[sport.sport_id] = sport.format;
     }
 
     console.log(allSportType_raw)
@@ -33,5 +39,5 @@ export const load: PageLoad = async () => {
     }
 
 
-    return {sportType, allSport, allSportType}
+    return {sportType, allSport, allSportType, allSportFormat}
 };

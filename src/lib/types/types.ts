@@ -53,6 +53,16 @@ export const SportNames: SportName[] = [
 	'Sepaktakraw'
 ];
 
+export const colorThaiName: Record<string, string> = {
+		Red: 'แดง',
+		Blue: 'น้ำเงิน',
+		Green: 'เขียว',
+		Yellow: 'เหลือง',
+		Purple: 'ม่วง',
+		Pink: 'ชมพู',
+		TBD: 'ไม่มี'
+	};
+
 export const ColorNames: ColorName[] = ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Pink', 'TBD'];
 
 // src/lib/constants/sports.ts

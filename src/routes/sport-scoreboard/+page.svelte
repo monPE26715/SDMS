@@ -3,6 +3,9 @@
 	import { t } from '$lib/i18n';
 	import { page } from '$app/stores';
 
+	import type { PageData } from './$types';
+	const { data }: { data: PageData } = $props();
+
 	// ---------- Types ----------
 	type ColorName = 'Red' | 'Blue' | 'Green' | 'Yellow' | 'Purple' | 'Pink';
 	type GroupName = 'A' | 'B';
@@ -87,8 +90,8 @@
 	];
 
 	// ---------- State ----------
-	let selectedSport: string = $state(SPORTS[0].name);
-	let selectedType: string = $state(SPORTS[0].types[0]);
+	let selectedSport: string = $state('none');
+	let selectedType: string = $state('none');
 
 	// Get available types for selected sport
 	let availableTypes = $derived(() => {
@@ -369,9 +372,13 @@
 		<div
 			class="card from-primary/10 to-secondary/10 border-primary/20 mb-4 rounded-2xl border-2 bg-gradient-to-r shadow-xl backdrop-blur-sm sm:mb-6 md:mb-8 md:rounded-3xl"
 		>
-			<div class="card-body flex flex-col gap-3 p-4 sm:gap-4 sm:p-6 md:flex-row md:items-center md:justify-between md:gap-6 md:p-8">
+			<div
+				class="card-body flex flex-col gap-3 p-4 sm:gap-4 sm:p-6 md:flex-row md:items-center md:justify-between md:gap-6 md:p-8"
+			>
 				<div class="space-y-1 sm:space-y-2">
-					<h1 class="text-base-content text-xl font-black tracking-tight sm:text-2xl md:text-3xl lg:text-4xl">
+					<h1
+						class="text-base-content text-xl font-black tracking-tight sm:text-2xl md:text-3xl lg:text-4xl"
+					>
 						🏆 {$t('scoreboard_page.title') ?? 'Sport Scoreboard'}
 					</h1>
 					<p class="text-base-content/70 text-sm font-medium sm:text-base md:text-lg">
@@ -390,11 +397,9 @@
 							class="select select-bordered select-primary select-sm bg-base-100 sm:select-md"
 							bind:value={selectedSport}
 						>
-							{#each SPORTS as sport}
-								<option value={sport.name}
-									>{$t(`sports.${sport.name.toLowerCase().replace(/\s+/g, '_')}`) ??
-										sport.name}</option
-								>
+								<option value='none' disabled={true}>โปรดเลือกกีฬา</option>
+							{#each data.sportname as sport}
+								<option value={sport.sport_id}>{sport.thai_name}</option>
 							{/each}
 						</select>
 					</div>
@@ -407,10 +412,9 @@
 							class="select select-bordered select-secondary select-sm bg-base-100 sm:select-md"
 							bind:value={selectedType}
 						>
-							{#each availableTypes() as type}
-								<option value={type}
-									>{$t(`sport_types.${type.toLowerCase().replace(/[\s-]/g, '_')}`) ?? type}</option
-								>
+								<option value='none' disabled={true}>โปรดเลือกประเภท</option>
+							{#each data.allSportType[selectedSport] as type}
+								<option value={type}>{data.typeThaiName[type]}</option>
 							{/each}
 						</select>
 					</div>
@@ -427,7 +431,9 @@
 				<div
 					class="border-primary/30 from-primary/20 to-primary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-3 py-2 sm:px-4 sm:py-3 md:px-6 md:py-4"
 				>
-					<h2 class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl">
+					<h2
+						class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl"
+					>
 						<span class="bg-primary h-2 w-2 rounded-full sm:h-3 sm:w-3"></span>
 						{$t('scoreboard_page.group_a') ?? 'Group A'}
 					</h2>
@@ -487,7 +493,9 @@
 				<div
 					class="border-secondary/30 from-secondary/20 to-secondary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-3 py-2 sm:px-4 sm:py-3 md:px-6 md:py-4"
 				>
-					<h2 class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl">
+					<h2
+						class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl"
+					>
 						<span class="bg-secondary h-2 w-2 rounded-full sm:h-3 sm:w-3"></span>
 						{$t('scoreboard_page.group_b') ?? 'Group B'}
 					</h2>
@@ -532,7 +540,8 @@
 									<td class="text-success text-center text-xs font-semibold sm:text-sm">{r.W}</td>
 									<td class="text-warning text-center text-xs font-semibold sm:text-sm">{r.D}</td>
 									<td class="text-error text-center text-xs font-semibold sm:text-sm">{r.L}</td>
-									<td class="text-secondary text-center text-base font-black sm:text-lg">{r.Pts}</td>
+									<td class="text-secondary text-center text-base font-black sm:text-lg">{r.Pts}</td
+									>
 								</tr>
 							{/each}
 						</tbody>
@@ -562,7 +571,9 @@
 							class="from-base-50 to-base-100 border-base-300 relative rounded-2xl border bg-gradient-to-br p-4 shadow-2xl sm:p-6 md:rounded-3xl md:p-8"
 						>
 							<!-- Battle Arena Layout -->
-							<div class="flex flex-row items-center justify-center gap-8 sm:gap-12 md:gap-16 lg:gap-20">
+							<div
+								class="flex flex-row items-center justify-center gap-8 sm:gap-12 md:gap-16 lg:gap-20"
+							>
 								<!-- Group A Battle Zone -->
 								<div class="relative flex-1">
 									<!-- Group A Header -->
@@ -570,11 +581,15 @@
 										<div
 											class="bg-primary/10 border-primary/30 inline-flex items-center gap-1 rounded-full border px-2 py-1 sm:gap-2 sm:px-3 sm:py-1.5 md:px-4 md:py-2"
 										>
-											<div class="bg-primary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"></div>
+											<div
+												class="bg-primary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"
+											></div>
 											<span class="text-primary text-sm font-bold sm:text-base md:text-lg"
 												>{$t('scoreboard_page.group_a')}</span
 											>
-											<div class="bg-primary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"></div>
+											<div
+												class="bg-primary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"
+											></div>
 										</div>
 									</div>
 
@@ -590,13 +605,17 @@
 												>
 													<div class="flex items-center justify-between">
 														<div class="flex items-center gap-1 sm:gap-2 md:gap-3">
-															<span class={team.team.badge + ' text-xs font-bold sm:text-sm md:text-lg'}>
+															<span
+																class={team.team.badge + ' text-xs font-bold sm:text-sm md:text-lg'}
+															>
 																{$t(`color_names.${team.team.name.toLowerCase()}`) ??
 																	team.team.name}
 															</span>
 														</div>
 														<div class="text-right">
-															<div class="text-lg font-black text-gray-700 sm:text-xl md:text-2xl">{team.Pts}</div>
+															<div class="text-lg font-black text-gray-700 sm:text-xl md:text-2xl">
+																{team.Pts}
+															</div>
 															<div class="text-xs text-gray-500 sm:text-xs md:text-xs">
 																{$t('scoreboard_page.points')}
 															</div>
@@ -606,17 +625,21 @@
 													{#if i < 2}
 														<div class="mt-1 text-center sm:mt-1.5 md:mt-2">
 															<span
-																class="inline-flex items-center justify-center gap-0.5 rounded-full bg-green-500 px-1 py-0.5 text-xs font-bold text-white sm:gap-1 sm:px-1.5 sm:py-1 w-20 sm:w-24 md:w-28 overflow-hidden"
+																class="inline-flex w-20 items-center justify-center gap-0.5 overflow-hidden rounded-full bg-green-500 px-1 py-0.5 text-xs font-bold text-white sm:w-24 sm:gap-1 sm:px-1.5 sm:py-1 md:w-28"
 															>
-																✓ <span class="truncate text-xs">{$t('scoreboard_page.advance')}</span>
+																✓ <span class="truncate text-xs"
+																	>{$t('scoreboard_page.advance')}</span
+																>
 															</span>
 														</div>
 													{:else}
 														<div class="mt-1 text-center sm:mt-1.5 md:mt-2">
 															<span
-																class="inline-flex items-center justify-center gap-0.5 rounded-full bg-red-500 px-1 py-0.5 text-xs font-bold text-white sm:gap-1 sm:px-1.5 sm:py-1 w-20 sm:w-24 md:w-28 overflow-hidden"
+																class="inline-flex w-20 items-center justify-center gap-0.5 overflow-hidden rounded-full bg-red-500 px-1 py-0.5 text-xs font-bold text-white sm:w-24 sm:gap-1 sm:px-1.5 sm:py-1 md:w-28"
 															>
-																✗ <span class="truncate text-xs">{$t('scoreboard_page.eliminated')}</span>
+																✗ <span class="truncate text-xs"
+																	>{$t('scoreboard_page.eliminated')}</span
+																>
 															</span>
 														</div>
 													{/if}
@@ -627,7 +650,7 @@
 								</div>
 
 								<!-- Center Battle Arena -->
-								<div class="flex flex-col items-center justify-center w-24 sm:w-28 md:w-32 lg:w-32">
+								<div class="flex w-24 flex-col items-center justify-center sm:w-28 md:w-32 lg:w-32">
 									<!-- Qualification Gateway -->
 									<div class="relative mb-2 sm:mb-3 md:mb-6">
 										<div
@@ -640,7 +663,9 @@
 									<div
 										class="w-full rounded-lg border border-yellow-300 bg-gradient-to-r from-yellow-50 to-orange-50 p-2 text-center shadow-lg sm:p-2.5 md:rounded-xl md:p-3"
 									>
-										<div class="mb-0.5 text-xs font-bold text-orange-700 sm:mb-1 sm:text-sm md:text-sm leading-tight">
+										<div
+											class="mb-0.5 text-xs leading-tight font-bold text-orange-700 sm:mb-1 sm:text-sm md:text-sm"
+										>
 											<span class="sm:hidden">
 												<div class="flex flex-col">
 													{#if $t('scoreboard_page.knockout_qualifiers').includes('ผู้ผ่านเข้ารอบ')}
@@ -652,9 +677,11 @@
 													{/if}
 												</div>
 											</span>
-											<span class="hidden sm:inline">{$t('scoreboard_page.knockout_qualifiers')}</span>
+											<span class="hidden sm:inline"
+												>{$t('scoreboard_page.knockout_qualifiers')}</span
+											>
 										</div>
-										<div class="text-xs text-orange-600 sm:block hidden">
+										<div class="hidden text-xs text-orange-600 sm:block">
 											{$t('scoreboard_page.group_stage_subtitle')}
 										</div>
 									</div>
@@ -667,11 +694,15 @@
 										<div
 											class="bg-secondary/10 border-secondary/30 inline-flex items-center gap-1 rounded-full border px-2 py-1 sm:gap-2 sm:px-3 sm:py-1.5 md:px-4 md:py-2"
 										>
-											<div class="bg-secondary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"></div>
+											<div
+												class="bg-secondary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"
+											></div>
 											<span class="text-secondary text-sm font-bold sm:text-base md:text-lg"
 												>{$t('scoreboard_page.group_b')}</span
 											>
-											<div class="bg-secondary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"></div>
+											<div
+												class="bg-secondary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"
+											></div>
 										</div>
 									</div>
 
@@ -687,13 +718,17 @@
 												>
 													<div class="flex items-center justify-between">
 														<div class="text-left">
-															<div class="text-lg font-black text-gray-700 sm:text-xl md:text-2xl">{team.Pts}</div>
+															<div class="text-lg font-black text-gray-700 sm:text-xl md:text-2xl">
+																{team.Pts}
+															</div>
 															<div class="text-xs text-gray-500 sm:text-xs md:text-xs">
 																{$t('scoreboard_page.points')}
 															</div>
 														</div>
 														<div class="flex items-center gap-1 sm:gap-2 md:gap-3">
-															<span class={team.team.badge + ' text-xs font-bold sm:text-sm md:text-lg'}>
+															<span
+																class={team.team.badge + ' text-xs font-bold sm:text-sm md:text-lg'}
+															>
 																{$t(`color_names.${team.team.name.toLowerCase()}`) ??
 																	team.team.name}
 															</span>
@@ -703,17 +738,21 @@
 													{#if i < 2}
 														<div class="mt-1 text-center sm:mt-1.5 md:mt-2">
 															<span
-																class="inline-flex items-center justify-center gap-0.5 rounded-full bg-green-500 px-1 py-0.5 text-xs font-bold text-white sm:gap-1 sm:px-1.5 sm:py-1 w-20 sm:w-24 md:w-28 overflow-hidden"
+																class="inline-flex w-20 items-center justify-center gap-0.5 overflow-hidden rounded-full bg-green-500 px-1 py-0.5 text-xs font-bold text-white sm:w-24 sm:gap-1 sm:px-1.5 sm:py-1 md:w-28"
 															>
-																✓ <span class="truncate text-xs">{$t('scoreboard_page.advance')}</span>
+																✓ <span class="truncate text-xs"
+																	>{$t('scoreboard_page.advance')}</span
+																>
 															</span>
 														</div>
 													{:else}
 														<div class="mt-1 text-center sm:mt-1.5 md:mt-2">
 															<span
-																class="inline-flex items-center justify-center gap-0.5 rounded-full bg-red-500 px-1 py-0.5 text-xs font-bold text-white sm:gap-1 sm:px-1.5 sm:py-1 w-20 sm:w-24 md:w-28 overflow-hidden"
+																class="inline-flex w-20 items-center justify-center gap-0.5 overflow-hidden rounded-full bg-red-500 px-1 py-0.5 text-xs font-bold text-white sm:w-24 sm:gap-1 sm:px-1.5 sm:py-1 md:w-28"
 															>
-																✗ <span class="truncate text-xs">{$t('scoreboard_page.eliminated')}</span>
+																✗ <span class="truncate text-xs"
+																	>{$t('scoreboard_page.eliminated')}</span
+																>
 															</span>
 														</div>
 													{/if}
@@ -726,9 +765,11 @@
 
 							<!-- Battle Summary -->
 							<div class="border-base-300 mt-8 border-t pt-6">
-								<div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4">
+								<div
+									class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4"
+								>
 									<div
-										class="flex items-center gap-2 rounded-lg border border-green-300 bg-green-100 p-3 sm:flex-1 sm:max-w-xs"
+										class="flex items-center gap-2 rounded-lg border border-green-300 bg-green-100 p-3 sm:max-w-xs sm:flex-1"
 									>
 										<span class="text-xl text-green-600">🏆</span>
 										<div>
@@ -741,7 +782,7 @@
 										</div>
 									</div>
 									<div
-										class="flex items-center gap-2 rounded-lg border border-red-300 bg-red-100 p-3 sm:flex-1 sm:max-w-xs"
+										class="flex items-center gap-2 rounded-lg border border-red-300 bg-red-100 p-3 sm:max-w-xs sm:flex-1"
 									>
 										<span class="text-xl text-red-600">💔</span>
 										<div>
@@ -776,7 +817,9 @@
 									class="from-base-50 to-base-100 border-accent/20 relative flex min-h-[300px] items-center justify-center rounded-xl border-2 bg-gradient-to-br p-2 sm:min-h-[400px] sm:rounded-2xl sm:p-4 md:min-h-[500px] md:p-6 lg:min-h-[700px] lg:rounded-3xl lg:p-8"
 								>
 									<!-- Left Semi-Final (centered vertically) -->
-									<div class="absolute top-1/2 left-1 -translate-y-1/2 sm:left-2 md:left-4 lg:left-8">
+									<div
+										class="absolute top-1/2 left-1 -translate-y-1/2 sm:left-2 md:left-4 lg:left-8"
+									>
 										<div
 											class="from-base-100 to-base-200 border-primary/30 relative z-20 w-24 rounded-lg border-2 bg-gradient-to-br p-2 shadow-xl transition-all duration-300 hover:shadow-2xl sm:w-32 sm:rounded-xl sm:p-3 md:w-40 md:p-4 lg:w-64 lg:rounded-2xl lg:p-6"
 										>
@@ -789,17 +832,25 @@
 												<div
 													class="bg-base-200 border-base-300 hover:bg-base-300 rounded border-2 p-1 text-center transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(A1()) + ' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}>
+													<span
+														class={badge(A1()) +
+															' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}
+													>
 														{A1() ? $t(`color_names.${A1()?.toLowerCase()}`) : 'A1'}
 													</span>
 												</div>
-												<div class="text-primary text-center text-xs font-black sm:text-xs md:text-sm lg:text-lg">
+												<div
+													class="text-primary text-center text-xs font-black sm:text-xs md:text-sm lg:text-lg"
+												>
 													{$t('scoreboard_page.vs') ?? 'VS'}
 												</div>
 												<div
 													class="bg-base-200 border-base-300 hover:bg-base-300 rounded border-2 p-1 text-center transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(B2()) + ' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}>
+													<span
+														class={badge(B2()) +
+															' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}
+													>
 														{B2() ? $t(`color_names.${B2()?.toLowerCase()}`) : 'B2'}
 													</span>
 												</div>
@@ -808,7 +859,9 @@
 									</div>
 
 									<!-- Right Semi-Final (centered vertically) -->
-									<div class="absolute top-1/2 right-1 -translate-y-1/2 sm:right-2 md:right-4 lg:right-8">
+									<div
+										class="absolute top-1/2 right-1 -translate-y-1/2 sm:right-2 md:right-4 lg:right-8"
+									>
 										<div
 											class="from-base-100 to-base-200 border-secondary/30 relative z-20 w-24 rounded-lg border-2 bg-gradient-to-br p-2 shadow-xl transition-all duration-300 hover:shadow-2xl sm:w-32 sm:rounded-xl sm:p-3 md:w-40 md:p-4 lg:w-64 lg:rounded-2xl lg:p-6"
 										>
@@ -821,17 +874,25 @@
 												<div
 													class="bg-base-200 border-base-300 hover:bg-base-300 rounded border-2 p-1 text-center transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(B1()) + ' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}>
+													<span
+														class={badge(B1()) +
+															' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}
+													>
 														{B1() ? $t(`color_names.${B1()?.toLowerCase()}`) : 'B1'}
 													</span>
 												</div>
-												<div class="text-secondary text-center text-xs font-black sm:text-xs md:text-sm lg:text-lg">
+												<div
+													class="text-secondary text-center text-xs font-black sm:text-xs md:text-sm lg:text-lg"
+												>
 													{$t('scoreboard_page.vs') ?? 'VS'}
 												</div>
 												<div
 													class="bg-base-200 border-base-300 hover:bg-base-300 rounded border-2 p-1 text-center transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(A2()) + ' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}>
+													<span
+														class={badge(A2()) +
+															' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}
+													>
 														{A2() ? $t(`color_names.${A2()?.toLowerCase()}`) : 'A2'}
 													</span>
 												</div>
@@ -840,7 +901,9 @@
 									</div>
 
 									<!-- Center Finals -->
-									<div class="relative z-20 flex flex-col items-center gap-24 sm:gap-28 md:gap-32 lg:gap-40">
+									<div
+										class="relative z-20 flex flex-col items-center gap-24 sm:gap-28 md:gap-32 lg:gap-40"
+									>
 										<!-- Grand Final (Top) -->
 										<div
 											class="from-warning/20 to-warning/10 border-warning hover:shadow-warning/25 relative mt-6 w-32 rounded-xl border-2 bg-gradient-to-br p-2 shadow-2xl transition-all duration-300 sm:mt-8 sm:w-40 sm:border-3 sm:p-3 md:mt-10 md:w-56 md:rounded-2xl md:border-4 md:p-4 lg:mt-8 lg:w-80 lg:rounded-3xl lg:p-8"
@@ -861,18 +924,26 @@
 												<div
 													class="bg-base-100 border-base-300 hover:bg-base-200 rounded border-2 p-1 text-center shadow-lg transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(ko().final.teamA) + ' text-xs font-black sm:text-sm md:text-base lg:text-lg'}>
+													<span
+														class={badge(ko().final.teamA) +
+															' text-xs font-black sm:text-sm md:text-base lg:text-lg'}
+													>
 														{$t(`color_names.${ko().final.teamA.toLowerCase()}`) ??
 															ko().final.teamA}
 													</span>
 												</div>
-												<div class="text-warning text-center text-xs font-black sm:text-sm md:text-base lg:text-xl">
+												<div
+													class="text-warning text-center text-xs font-black sm:text-sm md:text-base lg:text-xl"
+												>
 													⚡ {$t('scoreboard_page.vs') ?? 'VS'} ⚡
 												</div>
 												<div
 													class="bg-base-100 border-base-300 hover:bg-base-200 rounded border-2 p-1 text-center shadow-lg transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(ko().final.teamB) + ' text-xs font-black sm:text-sm md:text-base lg:text-lg'}>
+													<span
+														class={badge(ko().final.teamB) +
+															' text-xs font-black sm:text-sm md:text-base lg:text-lg'}
+													>
 														{$t(`color_names.${ko().final.teamB.toLowerCase()}`) ??
 															ko().final.teamB}
 													</span>
@@ -900,18 +971,26 @@
 												<div
 													class="bg-base-100 border-base-300 hover:bg-base-200 rounded border-2 p-1 text-center shadow-lg transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(ko().third.teamA) + ' text-xs font-black sm:text-sm md:text-base lg:text-lg'}>
+													<span
+														class={badge(ko().third.teamA) +
+															' text-xs font-black sm:text-sm md:text-base lg:text-lg'}
+													>
 														{$t(`color_names.${ko().third.teamA.toLowerCase()}`) ??
 															ko().third.teamA}
 													</span>
 												</div>
-												<div class="text-secondary text-center text-xs font-black sm:text-sm md:text-base lg:text-xl">
+												<div
+													class="text-secondary text-center text-xs font-black sm:text-sm md:text-base lg:text-xl"
+												>
 													⚡ {$t('scoreboard_page.vs') ?? 'VS'} ⚡
 												</div>
 												<div
 													class="bg-base-100 border-base-300 hover:bg-base-200 rounded border-2 p-1 text-center shadow-lg transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
 												>
-													<span class={badge(ko().third.teamB) + ' text-xs font-black sm:text-sm md:text-base lg:text-lg'}>
+													<span
+														class={badge(ko().third.teamB) +
+															' text-xs font-black sm:text-sm md:text-base lg:text-lg'}
+													>
 														{$t(`color_names.${ko().third.teamB.toLowerCase()}`) ??
 															ko().third.teamB}
 													</span>

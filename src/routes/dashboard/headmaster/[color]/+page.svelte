@@ -274,10 +274,6 @@ function goToPage(page: PageType) {
     }
 }
 
-function goBackToColors() {
-    goto('/dashboard/headmaster');
-}
-
 function searchMembers() {
     if (!searchQuery.trim()) {
         searchResults = [];
