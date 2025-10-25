@@ -1,5 +1,5 @@
 // +page.ts
-import { getAllGroupStageTeamFromSport, getAllMatches, getAllMatchesFromSportAndType, getAllSportRequirements, getAllSports, getAllSportType, getRequirementBySport } from '$lib/utils';
+import { getAllGroupStageTeamFromSport, getAllMatches, getAllMatchesFromSportAndMatchType, getAllMatchesFromSportAndType, getAllSportRequirements, getAllSports, getAllSportType, getRequirementBySport } from '$lib/utils';
 import type { PageLoad } from './$types';
 
 
@@ -28,7 +28,7 @@ function groupMatchesByTypeAndGroup(matches: any) {
 
     for (const match of matches) {
         const type = match.type_id;
-        const groupChar = match.match_id.slice(-1); // last character of match_id, e.g. 'A' or 'B'
+        const groupChar = match.$id.slice(-1); // last character of match_id, e.g. 'A' or 'B'
         const group = groupChar === 'A' ? 'A' : groupChar === 'B' ? 'B' : 'Unknown';
             
         if (!result[type]) {
@@ -47,7 +47,7 @@ export const load: PageLoad = async ({params}) => {
     const allSport_raw = await getAllSports()
     const allSportType_raw = await getAllSportType()
     const allGroupStageTeam_raw = await getAllGroupStageTeamFromSport(params.sport)
-    const allSportMatches_raw = await getAllMatchesFromSportAndType(params.sport, 'knockout')
+    const allSportMatches_raw = await getAllMatchesFromSportAndMatchType(params.sport, 'knockout')
     const sport_requirement_raw = await getRequirementBySport(params.sport);
 
     const allSportMatches = groupMatchesByTypeAndGroup(allSportMatches_raw)

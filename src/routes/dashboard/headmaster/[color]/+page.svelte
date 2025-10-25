@@ -479,7 +479,7 @@ $effect(() => {
 <div class="bg-base-200 min-h-screen p-2 sm:p-4">
     <div class="mx-auto max-w-full">
         <!-- Page Header -->
-        <div class="bg-primary text-primary-content mb-4 rounded-lg p-4 shadow-lg sm:p-6">
+        <div class="{currentColor?.bgClass || 'bg-primary'} text-white mb-4 rounded-lg p-4 shadow-lg sm:p-6">
             <div class="mx-auto max-w-6xl">
                 <div class="text-center">
                     <h1 class="mb-2 text-2xl font-bold sm:text-3xl">
@@ -650,31 +650,41 @@ $effect(() => {
                                 {:else}
                                     <!-- Member Details Card -->
                                     <div class="space-y-4">
-                                        <div class="bg-gradient-to-br from-primary/10 to-primary/5 rounded-xl p-6 border border-primary/20">
-                                            <div class="flex items-start justify-between mb-4">
-                                                <div class="flex items-center gap-3">
-                                                    <div class="avatar placeholder">
-                                                        <div class="bg-primary text-primary-content rounded-full w-16 h-16">
-                                                            <span class="text-2xl font-bold">{member.fullName.charAt(0)}</span>
-                                                        </div>
-                                                    </div>
-                                                    <div>
-                                                        <h4 class="text-xl font-bold text-primary">{member.fullName}</h4>
-                                                        <p class="text-sm opacity-70 mt-1">รหัสนักเรียน: {member.studentId}</p>
+                                        <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-4 border border-slate-700 shadow-lg">
+                                            <!-- Profile Picture and Info -->
+                                            <div class="flex items-start gap-3 mb-3">
+                                                <div class="avatar placeholder flex-shrink-0">
+                                                    <div class="bg-gradient-to-br from-blue-500 to-purple-600 text-white rounded-full w-12 h-12">
+                                                        <span class="text-lg font-bold">{member.fullName.charAt(0)}</span>
                                                     </div>
                                                 </div>
-                                                <button class="btn btn-error btn-sm" onclick={() => confirmRemoveMember(member)}>
+                                                
+                                                <div class="flex-1 min-w-0">
+                                                    <h4 class="text-base font-bold text-white truncate">{member.fullName}</h4>
+                                                    <p class="text-slate-400 text-xs truncate">{mockDatabase.find(m => m.id === member.id)?.email || 'ไม่มีอีเมล'}</p>
+                                                </div>
+                                                
+                                                <button
+                                                    class="btn btn-error btn-xs"
+                                                    onclick={() => confirmRemoveMember(member)}
+                                                >
                                                     ลบ
                                                 </button>
                                             </div>
-                                            <div class="grid grid-cols-2 gap-3">
-                                                <div class="bg-base-100 rounded-lg p-3">
-                                                    <p class="text-xs opacity-60 mb-1">ชั้นเรียน</p>
-                                                    <p class="font-semibold">{member.class}</p>
+                                            
+                                            <!-- Info Display -->
+                                            <div class="grid grid-cols-3 gap-2 text-xs">
+                                                <div>
+                                                    <p class="text-slate-400 mb-0.5">รหัสนักเรียน</p>
+                                                    <p class="text-white font-semibold">{member.studentId}</p>
                                                 </div>
-                                                <div class="bg-base-100 rounded-lg p-3">
-                                                    <p class="text-xs opacity-60 mb-1">เลขที่</p>
-                                                    <p class="font-semibold">#{member.classNumber}</p>
+                                                <div>
+                                                    <p class="text-slate-400 mb-0.5">ชั้นเรียน</p>
+                                                    <p class="text-white font-semibold">{member.class}</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-slate-400 mb-0.5">เลขที่</p>
+                                                    <p class="text-white font-semibold">#{member.classNumber}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -1048,31 +1058,41 @@ $effect(() => {
                                                 {/if}
                                             {:else}
                                                 <!-- Member Details Card -->
-                                                <div class="bg-gradient-to-br from-info/10 to-info/5 rounded-xl p-4 border border-info/20">
-                                                    <div class="flex items-start justify-between mb-3">
-                                                        <div class="flex items-center gap-2">
-                                                            <div class="avatar placeholder">
-                                                                <div class="bg-info text-info-content rounded-full w-12 h-12">
-                                                                    <span class="text-lg font-bold">{member.fullName.charAt(0)}</span>
-                                                                </div>
-                                                            </div>
-                                                            <div>
-                                                                <h5 class="text-base font-bold text-info">{member.fullName}</h5>
-                                                                <p class="text-xs opacity-70">รหัส: {member.studentId}</p>
+                                                <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-4 border border-slate-700 shadow-lg">
+                                                    <!-- Profile Picture and Info -->
+                                                    <div class="flex items-start gap-3 mb-3">
+                                                        <div class="avatar placeholder flex-shrink-0">
+                                                            <div class="bg-gradient-to-br from-blue-500 to-purple-600 text-white rounded-full w-12 h-12">
+                                                                <span class="text-lg font-bold">{member.fullName.charAt(0)}</span>
                                                             </div>
                                                         </div>
-                                                        <button class="btn btn-error btn-xs" onclick={() => confirmRemoveMember(member)}>
+                                                        
+                                                        <div class="flex-1 min-w-0">
+                                                            <h4 class="text-base font-bold text-white truncate">{member.fullName}</h4>
+                                                            <p class="text-slate-400 text-xs truncate">{mockDatabase.find(m => m.id === member.id)?.email || 'ไม่มีอีเมล'}</p>
+                                                        </div>
+                                                        
+                                                        <button
+                                                            class="btn btn-error btn-xs"
+                                                            onclick={() => confirmRemoveMember(member)}
+                                                        >
                                                             ลบ
                                                         </button>
                                                     </div>
-                                                    <div class="grid grid-cols-2 gap-2">
-                                                        <div class="bg-base-100 rounded-lg p-2">
-                                                            <p class="text-xs opacity-60">ชั้น</p>
-                                                            <p class="text-sm font-semibold">{member.class}</p>
+                                                    
+                                                    <!-- Info Display -->
+                                                    <div class="grid grid-cols-3 gap-2 text-xs">
+                                                        <div>
+                                                            <p class="text-slate-400 mb-0.5">รหัสนักเรียน</p>
+                                                            <p class="text-white font-semibold">{member.studentId}</p>
                                                         </div>
-                                                        <div class="bg-base-100 rounded-lg p-2">
-                                                            <p class="text-xs opacity-60">เลขที่</p>
-                                                            <p class="text-sm font-semibold">#{member.classNumber}</p>
+                                                        <div>
+                                                            <p class="text-slate-400 mb-0.5">ชั้นเรียน</p>
+                                                            <p class="text-white font-semibold">{member.class}</p>
+                                                        </div>
+                                                        <div>
+                                                            <p class="text-slate-400 mb-0.5">เลขที่</p>
+                                                            <p class="text-white font-semibold">#{member.classNumber}</p>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1290,31 +1310,41 @@ $effect(() => {
                         {:else}
                             <!-- Member Details Card -->
                             <div class="space-y-4">
-                                <div class="bg-gradient-to-br from-success/10 to-success/5 rounded-xl p-6 border border-success/20">
-                                    <div class="flex items-start justify-between mb-4">
-                                        <div class="flex items-center gap-3">
-                                            <div class="avatar placeholder">
-                                                <div class="bg-success text-success-content rounded-full w-16 h-16">
-                                                    <span class="text-2xl font-bold">{treasurer.fullName.charAt(0)}</span>
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <h4 class="text-xl font-bold text-success">{treasurer.fullName}</h4>
-                                                <p class="text-sm opacity-70 mt-1">รหัสนักเรียน: {treasurer.studentId}</p>
+                                <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-4 border border-slate-700 shadow-lg">
+                                    <!-- Profile Picture and Info -->
+                                    <div class="flex items-start gap-3 mb-3">
+                                        <div class="avatar placeholder flex-shrink-0">
+                                            <div class="bg-gradient-to-br from-blue-500 to-purple-600 text-white rounded-full w-12 h-12">
+                                                <span class="text-lg font-bold">{treasurer.fullName.charAt(0)}</span>
                                             </div>
                                         </div>
-                                        <button class="btn btn-error btn-sm" onclick={() => confirmRemoveMember(treasurer)}>
+                                        
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-base font-bold text-white truncate">{treasurer.fullName}</h4>
+                                            <p class="text-slate-400 text-xs truncate">{mockDatabase.find(m => m.id === treasurer.id)?.email || 'ไม่มีอีเมล'}</p>
+                                        </div>
+                                        
+                                        <button
+                                            class="btn btn-error btn-xs"
+                                            onclick={() => confirmRemoveMember(treasurer)}
+                                        >
                                             ลบ
                                         </button>
                                     </div>
-                                    <div class="grid grid-cols-2 gap-3">
-                                        <div class="bg-base-100 rounded-lg p-3">
-                                            <p class="text-xs opacity-60 mb-1">ชั้นเรียน</p>
-                                            <p class="font-semibold">{treasurer.class}</p>
+                                    
+                                    <!-- Info Display -->
+                                    <div class="grid grid-cols-3 gap-2 text-xs">
+                                        <div>
+                                            <p class="text-slate-400 mb-0.5">รหัสนักเรียน</p>
+                                            <p class="text-white font-semibold">{treasurer.studentId}</p>
                                         </div>
-                                        <div class="bg-base-100 rounded-lg p-3">
-                                            <p class="text-xs opacity-60 mb-1">เลขที่</p>
-                                            <p class="font-semibold">#{treasurer.classNumber}</p>
+                                        <div>
+                                            <p class="text-slate-400 mb-0.5">ชั้นเรียน</p>
+                                            <p class="text-white font-semibold">{treasurer.class}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-slate-400 mb-0.5">เลขที่</p>
+                                            <p class="text-white font-semibold">#{treasurer.classNumber}</p>
                                         </div>
                                     </div>
                                 </div>

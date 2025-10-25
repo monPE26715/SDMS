@@ -8,7 +8,7 @@
 	import type { PageData } from './$types';
 	const { data }: { data: PageData } = $props();
 
-	let showScheduleLinkModal = $state(false)
+	let showScheduleLinkModal = $state(false);
 
 	const sport_id: string = page.params.sport ?? '';
 	let sport_type: string = $state('');
@@ -26,6 +26,8 @@
 
 	let groupAMatches = $derived.by(() => currentKnockoutMatches[sport_type]?.['A'] ?? []);
 	let groupBMatches = $derived.by(() => currentKnockoutMatches[sport_type]?.['B'] ?? []);
+
+	$inspect(currentKnockoutMatches);
 
 	let colorThaiName: Record<string, string> = {
 		Red: 'แดง',
@@ -79,9 +81,6 @@
 
 		return group;
 	}
-
-
-	
 
 	let isDuplicated = $state(false);
 
@@ -147,8 +146,7 @@
 					state: 'none'
 				};
 				let match = await insertNewMatch(
-					randomId(),
-					`${sportId}_${sportType}_${randomId()}_${GroupName}`,
+					`${randomId()}_${GroupName}`,
 					sportId,
 					sportType,
 					'knockout',
@@ -203,9 +201,7 @@
 	}
 	$inspect(Object.keys(currentGroupStageData[sport_type] || {}));
 
-	function openScheduleLinkModal(match_id: string, team1: string, team2: string) {
-		
-	}
+	function openScheduleLinkModal(match_id: string, team1: string, team2: string) {}
 </script>
 
 <div class="bg-base-100 min-h-screen py-8">
@@ -246,6 +242,30 @@
 										slot3: currentGroupStageData[selected]?.['B'][2]?.team ?? 'TBD'
 									};
 								}
+								if (Object.keys(currentGroupStageData[selected]).length === 0) {
+									groupA = {
+										slot1: 'TBD',
+										slot2: 'TBD',
+										slot3: 'TBD'
+									};
+									groupB = {
+										slot1: 'TBD',
+										slot2: 'TBD',
+										slot3: 'TBD'
+									};
+								} else {
+									groupA = {
+										slot1: currentGroupStageData[selected]?.['A'][0]?.team ?? 'TBD',
+										slot2: currentGroupStageData[selected]?.['A'][1]?.team ?? 'TBD',
+										slot3: currentGroupStageData[selected]?.['A'][2]?.team ?? 'TBD'
+									};
+									groupB = {
+										slot1: currentGroupStageData[selected]?.['B'][0]?.team ?? 'TBD',
+										slot2: currentGroupStageData[selected]?.['B'][1]?.team ?? 'TBD',
+										slot3: currentGroupStageData[selected]?.['B'][2]?.team ?? 'TBD'
+									};
+								}
+								console.log(currentKnockoutMatches);
 							}}
 							bind:value={sport_type}
 						>
@@ -581,12 +601,16 @@
 																	><td
 																		class="text-primary text-center text-base font-black sm:text-lg"
 																	>
-																		{#if match.state === 'none'}
-																			<button class="btn btn-soft btn-warning">จัดตาราง</button>
-																		{:else if match.state === 'scheduled'}
-																			<button class="btn btn-soft btn-info">ดูตาราง</button>
-																		{:else if match.state === 'finish'}
-																			<div class="text-success text-lg">เรียบร้อย</div>
+																		{#if match.is_ended == true}
+																			<div class="text-success">เสร็จสิ้น</div>
+																		{:else}
+																			<button class="btn btn-soft btn-warning"
+																				>{#if match.schedules}
+																					เชื่อมต่อแล้ว
+																				{:else}
+																					จัดการ
+																				{/if}</button
+																			>
 																		{/if}
 																	</td></tr
 																>
@@ -646,15 +670,13 @@
 																	><td
 																		class="text-warning text-center text-xs font-semibold sm:text-sm"
 																		>{match.team_lost}</td
-																	><td
-																		class="text-primary text-center text-base font-black sm:text-lg"
-																		>{#if match.state === 'none'}
-																			<button class="btn btn-soft btn-warning">จัดตาราง</button>
-																		{:else if match.state === 'scheduled'}
-																			<button class="btn btn-soft btn-info">ดูตาราง</button>
-																		{:else if match.state === 'finish'}
-																			<div class="text-success text-lg">เรียบร้อย</div>
-																		{/if}</td
+																	><td>
+																		<button class="btn btn-soft btn-warning"
+																		>{#if match.schedules}
+																			เชื่อมต่อแล้ว
+																		{:else}
+																			จัดการ
+																		{/if}</button></td
 																	></tr
 																>
 															{/each}{/if}</tbody
@@ -880,5 +902,5 @@
 			</div>
 		</div>
 		<div class="modal-backdrop" onclick={closeRemoveConfirmationModal}></div>
-	</div> --> 
+	</div> -->
 {/if}

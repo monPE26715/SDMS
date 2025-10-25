@@ -1,12 +1,11 @@
 // +page.ts
-import { getAllMatchSchedule, getAllSportRequirements, getAllSports, getAllSportType } from '$lib/utils';
+import { getAllMatchSchedule, getAllSportRequirements, getAllSports, getAllSportType,  getAllSportRequirementOnlyType, getAllMatchesFromSport } from '$lib/utils';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async () => {
     const allSport_raw = await getAllSports()
     const allSportType_raw = await getAllSportType()
-	const sport_requirement_raw = await getAllSportRequirements();
-	console.log(sport_requirement_raw)
+	const sport_requirement_raw = await getAllSportRequirementOnlyType();
 	
     // Suppose your data is in a variable called `rows`
     const sportType: Record<string, string[]> = {};

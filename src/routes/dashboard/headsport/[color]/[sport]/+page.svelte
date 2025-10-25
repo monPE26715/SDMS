@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { slide } from 'svelte/transition';
 	import type { PageData } from './$types';
+	import { goto } from '$app/navigation';
 
 	const { data }: { data: PageData } = $props();
 
 	const colorParam = data.color;
 	const sportParam = data.sport;
+	const sportData = data.sportData;
 
 	// Types
 	interface Member {
@@ -19,8 +21,13 @@
 		sport: string;
 	}
 
-	// TODO: Replace with actual database fetch
-	// This will come from your database based on colorParam and sportParam
+	// Get data from database via +page.ts
+	let availableTypes = $state<string[]>(data.availableTypes || ['all']);
+	let sportLimit = $state<Record<string, number>>(data.sportLimit || {});
+	let typeThaiName = $state<Record<string, string>>(data.typeThaiName || {});
+
+	// TODO: Replace with actual member database fetch later
+	// Using mockup data for now
 	let members = $state<Member[]>([
 		{
 			id: '1',
@@ -28,24 +35,20 @@
 			studentId: 'STD001',
 			class: '10A',
 			classNumber: '15',
-			type: 'junior',
+			type: availableTypes[1] || 'junior', // Use first available type from database
 			color: colorParam,
 			sport: sportParam
 		}
 	]);
 
-	// TODO: Fetch available types from database based on sport
-	// Different sports may have different types (junior/senior/female/mix/etc)
-	let availableTypes = $state<string[]>(['all', 'junior', 'senior']);
-
-	// TODO: Fetch sport limit from database
-	let sportLimit = $state<Record<string, number>>({
-		junior: 20,
-		senior: 20
-	});
-
 	// State
 	let selectedType = $state<string>('all');
+
+	// Helper function to get Thai name for type
+	const getTypeThaiName = (type: string): string => {
+		if (type === 'all') return 'ทั้งหมด';
+		return typeThaiName[type] || type;
+	};
 
 	// Computed
 	const totalLimit = $derived(
@@ -61,28 +64,9 @@
 		})
 	);
 
-	// TODO: Add database fetch functions
-	/*
-	async function fetchMembers() {
-		// Fetch members from database where color = colorParam and sport = sportParam
-		const response = await fetch(`/api/members?color=${colorParam}&sport=${sportParam}`);
-		members = await response.json();
+	function goBack() {
+		goto(`/dashboard/headsport/${colorParam}`);
 	}
-
-	async function fetchSportConfig() {
-		// Fetch sport configuration (available types and limits) from database
-		const response = await fetch(`/api/sports/${sportParam}/config`);
-		const config = await response.json();
-		availableTypes = config.types;
-		sportLimit = config.limits;
-	}
-
-	// Call on mount
-	$effect(() => {
-		fetchMembers();
-		fetchSportConfig();
-	});
-	*/
 </script>
 
 <div class="bg-base-200 min-h-screen p-2 sm:p-4">
@@ -90,12 +74,23 @@
 		<!-- Main Content Card -->
 		<div class="card bg-base-100 shadow-xl">
 			<div class="card-body p-3 sm:p-6">
+				<!-- Back Button -->
+				<button onclick={goBack} class="btn btn-ghost btn-sm mb-2 w-fit">
+					<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+					</svg>
+					กลับ
+				</button>
+
 				<!-- Header Section -->
 				<div class="mb-4">
 					<h1 class="text-xl font-bold sm:text-2xl">
-						{sportParam} - {selectedType === 'all' ? 'ทั้งหมด' : selectedType === 'junior' ? 'ม.ต้น' : selectedType === 'senior' ? 'ม.ปลาย' : selectedType}
+						{sportData?.thai_name || sportParam} - {getTypeThaiName(selectedType)}
 						({filteredMembers.length}/{totalLimit})
 					</h1>
+					{#if sportData?.english_name}
+						<p class="text-base-content/60 text-sm mt-1">{sportData.english_name}</p>
+					{/if}
 				</div>
 
 				<!-- Filters Section -->
@@ -114,21 +109,7 @@
 								>
 									{#each availableTypes as type}
 										<option value={type}>
-											{type === 'all'
-												? 'ทั้งหมด'
-												: type === 'junior'
-													? 'ม.ต้น'
-													: type === 'senior'
-														? 'ม.ปลาย'
-														: type === 'female'
-															? 'หญิง'
-															: type === 'mix'
-																? 'ผสม'
-																: type === 'm1_6'
-																	? 'ม.1-6'
-																	: type === 'events'
-																		? 'เหตุการณ์'
-																		: type}
+											{getTypeThaiName(type)}
 										</option>
 									{/each}
 								</select>
@@ -145,11 +126,7 @@
 								{#if selectedType === 'all'}
 									รายชื่อสมาชิกทั้งหมด ({filteredMembers.length})
 								{:else}
-									รายชื่อสมาชิก {selectedType === 'junior'
-										? 'ม.ต้น'
-										: selectedType === 'senior'
-											? 'ม.ปลาย'
-											: selectedType} ({filteredMembers.length}/{sportLimit[selectedType] || 0})
+									รายชื่อสมาชิก {getTypeThaiName(selectedType)} ({filteredMembers.length}/{sportLimit[selectedType] || 0})
 								{/if}
 							</h3>
 						</div>
@@ -202,11 +179,7 @@
 														</p>
 													</div>
 													<div class="badge badge-outline badge-sm">
-														{member.type === 'junior'
-															? 'ม.ต้น'
-															: member.type === 'senior'
-																? 'ม.ปลาย'
-																: member.type}
+														{getTypeThaiName(member.type)}
 													</div>
 												</div>
 												<div class="grid grid-cols-2 gap-2">
@@ -249,11 +222,7 @@
 														<td class="py-3 text-sm">#{member.classNumber}</td>
 														<td class="py-3">
 															<div class="badge badge-outline badge-xs">
-																{member.type === 'junior'
-																	? 'ม.ต้น'
-																	: member.type === 'senior'
-																		? 'ม.ปลาย'
-																		: member.type}
+																{getTypeThaiName(member.type)}
 															</div>
 														</td>
 													</tr>

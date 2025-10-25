@@ -194,7 +194,7 @@ $effect(() => {
 <div class="bg-base-200 min-h-screen p-2 sm:p-4">
     <div class="mx-auto max-w-full">
         <!-- Page Header -->
-        <div class="bg-primary text-primary-content mb-4 rounded-lg p-4 shadow-lg sm:p-6">
+        <div class="{currentColor?.bgClass || 'bg-primary'} text-white mb-4 rounded-lg p-4 shadow-lg sm:p-6">
             <div class="mx-auto max-w-6xl">
                 <div class="text-center">
                     <h1 class="mb-2 text-2xl font-bold sm:text-3xl">

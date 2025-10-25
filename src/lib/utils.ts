@@ -28,6 +28,20 @@ export const getAllSports = async () => {
 	return rows;
 };
 
+export const getMatchesBySportAndSportType = async (sport_id : string, sport_type: string) => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: '68b6fcb40000866ffee7',
+		tableId: 'sport',
+		queries: [
+			Query.equal('sport_id', sport_id),
+			Query.equal('type_id', sport_type)
+		]
+	});
+
+	return rows;
+};
+
+
 export const sportTypes = async () => {
 	const { rows } = await tablesDB.listRows({
 		databaseId: '68b6fcb40000866ffee7',
@@ -90,7 +104,7 @@ export const insertSport = async (
 
 
 export const insertMatchSchedule = async (
-	id: string,
+	schedule_id: string,
 	match_id: string,
 	sport_id: string,
 	type_id: string,
@@ -101,13 +115,14 @@ export const insertMatchSchedule = async (
 	team2: string,
 	team1_score: number,
 	team2_score: number,
-	isEnded: boolean
+	isEnded: boolean,
+
 ) => {
 	try {
 		let row = await tablesDB.upsertRow({
 			databaseId: 'competition',
 			tableId: 'schedules', // replace with your actual table ID
-			rowId: id ? id : ID.unique(), // generates a unique row ID
+			rowId: schedule_id ? schedule_id : ID.unique(), // generates a unique row ID
 			data: {
 				sport_id: sport_id,
 				type_id: type_id,
@@ -117,8 +132,8 @@ export const insertMatchSchedule = async (
 				team2: team2,
 				team1_score: team1_score,
 				team2_score: team2_score,
-				match_id: match_id,
-				isEnded: isEnded
+				isEnded: isEnded,
+				matches: match_id
 			}
 		});
 		console.log('Sport added successfully');
@@ -135,7 +150,8 @@ export const getAllMatchSchedule = async (startDate: string, endDate: string) =>
 			tableId: 'schedules',
 			queries: [
 				Query.greaterThanEqual('datetime', dateTimeToISOString(startDate, "00:00")),
-				Query.lessThanEqual('datetime', dateTimeToISOString(endDate, "23:59"))
+				Query.lessThanEqual('datetime', dateTimeToISOString(endDate, "23:59")),
+				Query.select(['*','matches.team1','matches.team2','matches.team1_score','matches.team2_score', 'matches.match_type'])
 			]
 		});
 
@@ -145,6 +161,8 @@ export const getAllMatchSchedule = async (startDate: string, endDate: string) =>
 		return [];
 	}
 };
+
+
 
 export const updateSport = async (
   row_id: string | null,
@@ -171,6 +189,36 @@ export const updateSport = async (
   } catch (err) {
     console.error("Failed to update sport:", err);
   }
+};
+
+export const connectSportScheduleAndSportMatch = async (schedule_id: string, match_id: string) => {
+	console.log(schedule_id)
+	console.log(match_id)
+	const { rows } = await tablesDB.updateRow({
+		databaseId: 'competition',
+		tableId: 'schedules',
+		rowId: schedule_id,
+		data: { matches: match_id }
+	});
+
+	const match  = await tablesDB.getRow({
+		databaseId: 'competition',
+		tableId: 'matches',
+		rowId: match_id,
+	});
+
+	return { match };
+};
+
+export const disconnectSportScheduleAndSportMatch = async (schedule_id: string, match_id: string) => {
+	console.log(schedule_id)
+	console.log(match_id)
+	const { rows } = await tablesDB.updateRow({
+		databaseId: 'competition',
+		tableId: 'schedules',
+		rowId: schedule_id,
+		data: { matches: null }
+	});
 };
 
 
@@ -281,6 +329,17 @@ export const getMemberInSportBySport = async (colorName: string, sportName: stri
 	return rows;
 };
 
+
+export const getMatchById = async (match_id: string) => {
+	const  rows  = await tablesDB.getRow({
+		databaseId: 'competition',
+		tableId: 'matches',
+		rowId: match_id
+	});
+
+	return rows;
+};
+
 export const getRequirementBySport = async (sportName: string) => {
 	const { rows } = await tablesDB.listRows({
 		databaseId: '68b6fcb40000866ffee7',
@@ -308,13 +367,51 @@ export const getAllSportRequirements = async () => {
 	return rows;
 };
 
-export const getAllMatchesFromSportAndType = async (sport_id: string, match_type: string) => {
+export const getAllSportRequirementOnlyType = async () => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: '68b6fcb40000866ffee7',
+		tableId: 'member_requirement',
+		queries: [
+			Query.limit(1000),
+			Query.select(['sport_name', 'type'])
+		]
+	});
+	console.log(rows)
+	return rows;
+};
+
+export const getAllMatchesFromSportAndType = async (sport_id: string, type_id: string) => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: 'competition',
+		tableId: 'matches',
+		queries: [
+			Query.equal('sport_id', sport_id),
+			Query.equal('type_id', type_id)
+		]
+	});
+	console.log(rows)
+	return rows;
+};
+
+export const getAllMatchesFromSportAndMatchType = async (sport_id: string, match_type: string) => {
 	const { rows } = await tablesDB.listRows({
 		databaseId: 'competition',
 		tableId: 'matches',
 		queries: [
 			Query.equal('sport_id', sport_id),
 			Query.equal('match_type', match_type)
+		]
+	});
+	console.log(rows)
+	return rows;
+};
+
+export const getAllMatchesFromSport = async (sport_id: string) => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: 'competition',
+		tableId: 'matches',
+		queries: [
+			Query.equal('sport_id', sport_id),
 		]
 	});
 	console.log(rows)
@@ -425,7 +522,6 @@ export const insertMemberData = async (
 };
 
 export const insertNewMatch = async (
-	row_id: string,
 	match_id: string,
 	sport_id: string,
 	type_id: string,
@@ -444,9 +540,8 @@ export const insertNewMatch = async (
 		const newRow = await tablesDB.createRow({
 			databaseId: 'competition',
 			tableId: 'matches',
-			rowId: row_id,
+			rowId: match_id,
 			data: {
-				match_id: match_id,
 				sport_id: sport_id,
 				type_id: type_id,
 				match_type: match_type,
@@ -557,6 +652,77 @@ export const updateScore = async (color: string, category: string, score: number
 		alert(`Updated ${color} on ${category} to be ${score} points.`);
 	} catch {
 		alert(`!! Failed to UPDATE score for ${color}.`);
+	}
+};
+
+
+
+export const updateScoreKnockoutScoreWithMatchIdAndScheduleId = async (match_id: string, schedule_id: string, team1_score: number, team2_score: number) => {
+	console.log({match_id, team1_score, team2_score})
+	try {
+		await tablesDB.updateRow({
+			databaseId: 'competition',
+			tableId: 'matches',
+			rowId: match_id,
+			data: {
+				team1_score: team1_score,
+				team2_score: team2_score,
+				is_ended: true,
+			}
+		});
+		await tablesDB.updateRow({
+			databaseId: 'competition',
+			tableId: 'schedules',
+			rowId: schedule_id,
+			data: {
+				isEnded: true,
+			}
+		});
+	} catch {
+		alert(`!! Failed to UPDATE score.`);
+	}
+};
+
+export const updateScoreGroupStageScore = async (sport_id: string, type_id: string, team: string, updateType: string, updateColumn: string, point: number) => {
+	console.log({sport_id, type_id, team, updateType, updateColumn, point})
+	try {
+		let newRow = await tablesDB.listRows({
+			databaseId: 'competition',
+			tableId: 'group_stage',
+			queries: [
+				Query.equal("sport_id", sport_id),
+				Query.equal("type_id", type_id),
+				Query.equal("team", team)
+			]
+		})
+		if (updateType == 'set') {
+
+			await tablesDB.updateRow({
+				databaseId: 'competition',
+				tableId: 'group_stage',
+				rowId: newRow.rows[0].$id,
+				data: {
+					point: point
+				}
+			});
+		} else if (updateType == 'increment') {
+			await tablesDB.incrementRowColumn({
+				databaseId: 'competition',
+				tableId: 'group_stage',
+				rowId: newRow.rows[0].$id,
+				column: updateColumn,
+				value: point
+			})
+			await tablesDB.incrementRowColumn({
+				databaseId: 'competition',
+				tableId: 'group_stage',
+				rowId: newRow.rows[0].$id,
+				column: "played",
+				value: 1
+			})
+		}
+	} catch {
+		alert(`!! Failed to UPDATE score.`);
 	}
 };
 
