@@ -1,12 +1,8 @@
 import type { PageLoad } from './$types';
-import { getAllSports } from '$lib/utils';
+import { error } from '@sveltejs/kit';
 
 export const load: PageLoad = async ({ params }) => {
-	// Get all sports from database
-	const allSports = await getAllSports();
-	
-	return {
-		color: params.color,
-		sports: allSports
-	};
+	// This route should not be accessible directly
+	// Users must specify a sport: /dashboard/headsport/[color]/[sport]
+	throw error(404, 'Sport parameter is required. Please specify a sport.');
 };

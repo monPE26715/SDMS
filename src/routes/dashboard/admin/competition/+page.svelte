@@ -16,7 +16,9 @@
 		isoStringToThaiDateAndTime,
 		randomId,
 		updateScoreGroupStageScore,
-		updateScoreKnockoutScoreWithMatchIdAndScheduleId
+		updateScoreKnockoutScoreWithMatchIdAndScheduleId,
+		isoStringToDateTime,
+		updateMatchSportSchedule
 	} from '$lib/utils';
 	import { logout } from '$lib/appwrite';
 	import { derived } from 'svelte/store';
@@ -41,7 +43,7 @@
 	let isScheduleModalMatchBased = $state(false); // Flag for match-based schedule creation
 
 	//States for score modal
-	let isShowScoreModal = $state(true);
+	let isShowScoreModal = $state(false);
 	let currentTargetScoreSchedule: any = $state({});
 	let currentTeam1Score = $state(0);
 	let currentTeam2Score = $state(0);
@@ -53,8 +55,16 @@
 	let isSummary = $state(false);
 
 	// States for connect schedule modal
-	let isConnectScheduleModal = $state(false); // Controls visibility of connect schedule modal
+	let isConnectScheduleModal = $state(true); // Controls visibility of connect schedule modal
 	let currentTargetSchedule: any = $state({}); // Selected schedule for connection
+	let isEditing: any = $state(false); // Selected schedule for connection
+	let currentEditing: any = $state(false); // Selected schedule for connection
+	let currentEditing_sport_id: any = $state(''); // Selected schedule for connection
+	let currentEditing_type_id: any = $state(''); // Selected schedule for connection
+	let currentEditing_date: any = $state(''); // Selected schedule for connection
+	let currentEditing_time: any = $state(''); // Selected schedule for connection
+	let currentEditing_team1: any = $state(''); // Selected schedule for connection
+	let currentEditing_team2: any = $state(''); // Selected schedule for connection
 	let currentMatchState = $state(''); // Current match state (unused?)
 
 	// Loading states
@@ -167,7 +177,7 @@
 		let isParallel = data.allSportFormat[sport] == 'parallel';
 		// Insert new schedule
 		let newMatch = await insertMatchSchedule(
-			`${randomId()}`,
+			randomId(),
 			match_id,
 			sport,
 			type,
@@ -182,6 +192,7 @@
 		);
 		console.log(newMatch);
 		currentFetchMatchSchedule_Raw.push(newMatch);
+		closeInsertScheduleModal();
 	}
 
 	// Fetch match schedules by date range
@@ -219,6 +230,13 @@
 		isConnectScheduleModal = false;
 		currentFetchMatchesFromSportAndType_Raw = '';
 		currentTargetSchedule = '';
+		currentEditing_sport_id = ''; // Selected schedule for connection
+		currentEditing_type_id = ''; // Selected schedule for connection
+		currentEditing_date = ''; // Selected schedule for connection
+		currentEditing_time = ''; // Selected schedule for connection
+		currentEditing_team1 = ''; // Selected schedule for connection
+		currentEditing_team2 = ''; // Selected schedule for connection
+		isEditing = false;
 	}
 
 	function openScoreModal(targetSchedule: any) {
@@ -253,9 +271,17 @@
 
 	// Connect a schedule to a match
 	async function connectScheduleAndMatch(targetSchedule: any, match_id: string) {
-		let newRow = await connectSportScheduleAndSportMatch(targetSchedule.$id, match_id);
+		console.log(targetSchedule);
+		let newRow = await connectSportScheduleAndSportMatch(
+			targetSchedule.$id,
+			match_id,
+			targetSchedule.team1,
+			targetSchedule.team2
+		);
 		const index = currentFetchMatchSchedule_Raw.findIndex((s: any) => s.$id === targetSchedule.$id);
 		if (index !== -1) currentFetchMatchSchedule_Raw[index].matches = newRow.match;
+		if (index !== -1) currentFetchMatchSchedule_Raw[index].team1 = newRow.match.team1;
+		if (index !== -1) currentFetchMatchSchedule_Raw[index].team2 = newRow.match.team2;
 	}
 
 	// Disconnect a schedule from a match
@@ -263,6 +289,10 @@
 		let newRow = await disconnectSportScheduleAndSportMatch(targetSchedule.$id, match_id);
 		const index = currentFetchMatchSchedule_Raw.findIndex((s: any) => s.$id === targetSchedule.$id);
 		if (index !== -1) currentFetchMatchSchedule_Raw[index].matches = {};
+	}
+
+	async function update_match_sport_chedule() {
+
 	}
 </script>
 
@@ -502,21 +532,22 @@
 											<tbody class="divide-base-300 divide-y">
 												{#each filteredMatches[date] as match}
 													{@const team1 =
-														match.matches && match.matches.team1 !== undefined
+														match.matches && match.matches?.team1
 															? match.matches.team1
-															: 'TBD'}
+															: match.team1}
+
 													{@const team2 =
-														match.matches && match.matches.team2 !== undefined
+														match.matches && match.matches?.team2
 															? match.matches.team2
-															: 'TBD'}
+															: match.team2}
 													{@const team1_score =
-														match.matches && match.matches.team1_score !== undefined
+														match.matches && match.matches?.team1_score
 															? match.matches.team1_score
-															: 0}
+															: match.team1_score}
 													{@const team2_score =
-														match.matches && match.matches.team2_score !== undefined
+														match.matches && match.matches?.team2_score
 															? match.matches.team2_score
-															: 0}
+															: match.team2_score}
 													<tr class="hover:bg-base-300">
 														<td class=" py-4 text-sm font-medium whitespace-nowrap"
 															>{data.allSport[match.sport_id]}</td
@@ -574,15 +605,31 @@
 															>
 														</td>
 														<td class=" py-4 text-sm font-medium whitespace-nowrap">
-															<button
-																class="btn btn-soft btn-success"
-																disabled={!match.matches?.$id}
-																onclick={() => {
-																	openScoreModal(match);
-																}}
-															>
-																ลงคะแนน
-															</button>
+															{#if !match.isEnded}
+																<button
+																	class="btn btn-soft btn-success"
+																	disabled={(match.matches?.team1 == 'TBD' &&
+																		match.matches?.team2 == 'TBD') ||
+																		((match.team1 == 'TBD' || match.team2 == 'TBD') &&
+																			!match.matches)}
+																	onclick={() => {
+																		console.log(match);
+																		openScoreModal(match);
+																	}}
+																>
+																	บันทึกคะแนน
+																</button>
+															{:else}
+																<button
+																	class="btn btn-soft btn-warning"
+																	disabled={!match.matches?.$id}
+																	onclick={() => {
+																		openScoreModal(match);
+																	}}
+																>
+																	แก้ไขคะแนน
+																</button>
+															{/if}
 														</td>
 													</tr>
 												{/each}
@@ -776,7 +823,7 @@
 							<label class="text-base-content/80 mb-2 block text-sm font-medium">Team1</label>
 							<select
 								bind:value={scheduleModalCurrentTeam1}
-								disabled={true}
+								disabled={isScheduleModalMatchBased}
 								class="select select-bordered w-full"
 							>
 								{#each ColorNames as name}
@@ -790,7 +837,7 @@
 							<label class="text-base-content/80 mb-2 block text-sm font-medium">Team2</label>
 							<select
 								bind:value={scheduleModalCurrentTeam2}
-								disabled={true}
+								disabled={isScheduleModalMatchBased}
 								class="select select-bordered w-full"
 							>
 								{#each ColorNames as name}
@@ -819,7 +866,6 @@
 								scheduleModalCurrentTeam2,
 								scheduleModalCurrentMatch_Id
 							);
-							closeInsertScheduleModal();
 						}}
 					>
 						{#if !isScheduleModalMatchBased}
@@ -836,6 +882,7 @@
 
 <!-- Connect Schedule Modal -->
 {#if isConnectScheduleModal}
+	{@const isConnect = currentTargetSchedule.matches ? true : false}
 	<div class="modal modal-open">
 		<div class="modal-box rounded-2xl bg-[var(--menu-background)]">
 			<div class="flex flex-row items-center justify-between">
@@ -975,13 +1022,201 @@
 				{/if}
 			</div>
 			<div class="mb-3"></div>
-			<div class="btn btn-soft btn-error w-full">ลบตารางเวลานี้</div>
+			<button
+				class="btn btn-soft btn-info mb-4 w-full"
+				onclick={() => {
+					isEditing = !isEditing;
+					currentEditing_date = isoStringToDateTime(currentTargetSchedule.datetime).date;
+					currentEditing_time = isoStringToDateTime(currentTargetSchedule.datetime).time;
+					currentEditing_sport_id =
+						currentTargetSchedule.matches && currentTargetSchedule.matches?.sport_id
+							? currentTargetSchedule.matches?.sport_id
+							: currentTargetSchedule.sport_id;
+					currentEditing_type_id =
+						currentTargetSchedule.matches && currentTargetSchedule.matches?.type_id
+							? currentTargetSchedule.matches?.type_id
+							: currentTargetSchedule.type_id;
+					currentEditing_team1 =
+						currentTargetSchedule.matches && currentTargetSchedule.matches?.team1
+							? currentTargetSchedule.matches?.team1
+							: currentTargetSchedule.team1;
+					currentEditing_team2 =
+						currentTargetSchedule.matches && currentTargetSchedule.matches?.team2
+							? currentTargetSchedule.matches?.team2
+							: currentTargetSchedule.team2;
+					console.log(currentEditing_type_id);
+				}}>แก้ไขตารางเวลา</button
+			>
+			{#if isEditing}
+				<div
+					class="border-base-300 mb-6 rounded-4xl border bg-[var(--dashboard_admin_sport-bg)] p-10"
+					transition:slide={{ duration: 300 }}
+				>
+					<div class="space-y-4">
+						<!-- Sport and type selection -->
+						<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+							<div>
+								<label class="text-base-content/80 mb-2 block text-sm font-medium">ชนิดกิฬา</label>
+								<div class="">
+									<select
+										bind:value={currentEditing_sport_id}
+										disabled={isConnect}
+										class="select select-bordered w-full overflow-y-auto"
+									>
+										{#each Object.keys(data.sportType) as sport}
+											<option value={sport}>{data.allSport[sport]}</option>
+										{:else}
+											<option disabled>No sports available</option>
+										{/each}
+									</select>
+									{#if invalidFields.sport}
+										<p class="text-sm text-red-500">กรุณากรอกชนิดกิฬา</p>
+									{/if}
+								</div>
+							</div>
+							<div>
+								<label class="text-base-content/80 mb-2 block text-sm font-medium">ประเภทย่อย</label
+								>
+								<select
+									disabled={isConnect}
+									bind:value={currentEditing_type_id}
+									class="select select-bordered w-full"
+								>
+									{#each data.sportType[currentEditing_sport_id] as type}
+										<option value={type}>{data.allSportType[type]}</option>
+									{:else}
+										<option disabled>No sports available</option>
+									{/each}
+								</select>
+								{#if invalidFields.type}
+									<p class="text-sm text-red-500">กรุณากรอกประเภทย่อยกิฬา</p>
+								{/if}
+							</div>
+						</div>
+						{#if isConnect}
+							<label class="text-warning mb-2 block pb-8 text-sm font-medium"
+								>ไม่สามารถตั้งค่าชนิดและประเภทย่อยของกิฬาได้เนื่องจากตารางเวลานี้กำลังถูกเชื่อมต่ออยู่</label
+							>
+						{:else}
+							<label class="text-base-content/80 mb-2 block pb-8 text-sm font-medium"
+								>หากไม่พบกิฬาที่ต้องการสามารถไปเพิ่มได้ที่หมวด "ตั้งค่ากิฬา"</label
+							>
+						{/if}
+						<!-- Date and time inputs -->
+						<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+							<div>
+								<label class="text-base-content/80 mb-2 block text-sm font-medium"
+									>{$t('event.date')}</label
+								>
+								<input
+									bind:value={currentEditing_date}
+									type="date"
+									class="input input-bordered w-full"
+								/>
+								{#if invalidFields.date}
+									<p class="text-sm text-red-500">กรุณากรอกวันที่เริ่มการแข่งขัน</p>
+								{/if}
+							</div>
+							<div>
+								<label class="text-base-content/80 mb-2 block text-sm font-medium"
+									>{$t('event.start_time')}</label
+								>
+								<input
+									bind:value={currentEditing_time}
+									type="time"
+									class="input input-bordered w-full"
+								/>
+								{#if invalidFields.time}
+									<p class="text-sm text-red-500">กรุณากรอกเวลาเริ่มการแข่งขัน</p>
+								{/if}
+							</div>
+						</div>
+						<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+							<div></div>
+						</div>
+						<!-- Team selection -->
+						<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+							<div>
+								<label class="text-base-content/80 mb-2 block text-sm font-medium">Team1</label>
+								<select
+									bind:value={currentEditing_team1}
+									disabled={isConnect}
+									class="select select-bordered w-full"
+								>
+									{#each ColorNames as name}
+										<option value={name}>{colorThaiName[name]}</option>
+									{:else}
+										<option disabled>No sports available</option>
+									{/each}
+								</select>
+							</div>
+							<div>
+								<label class="text-base-content/80 mb-2 block text-sm font-medium">Team2</label>
+								<select
+									bind:value={currentEditing_team2}
+									disabled={isConnect}
+									class="select select-bordered w-full"
+								>
+									{#each ColorNames as name}
+										<option value={name}>{colorThaiName[name]}</option>
+									{:else}
+										<option disabled>No sports available</option>
+									{/each}
+								</select>
+							</div>
+
+							{#if invalidFields.match_based_no_team}
+								<p class="text-sm text-red-500">
+									พบเลขไอดี แต่ไม่พบการใส่ทีม 1 และทีม 2 ที่ถูกต้อง กรุณากดปุ่ม "ดึงข้อมูล"
+									ข้างช่องสำหรับกรอกไอดีการแข่งขัน เพื่อความถูกต้อง
+								</p>
+							{/if}
+						</div>
+						{#if isConnect}
+							<label class="text-warning mb-2 block pb-8 text-sm font-medium"
+								>ไม่สามารถตั้งค่าทีมที่ 1 และทีมที่ 2 ได้เนื่องจากตารางเวลานี้กำลังถูกเชื่อมต่ออยู่</label
+							>
+						{:else}
+							<label class="text-base-content/80 mb-2 block pb-8 text-sm font-medium"
+								>หากไม่พบกิฬาที่ต้องการสามารถไปเพิ่มได้ที่หมวด "ตั้งค่ากิฬา"</label
+							>
+						{/if}
+						<button
+							class="btn btn-soft btn-success w-full"
+							onclick={() => {
+								updateMatchSportSchedule(
+									currentTargetSchedule.$id,
+									currentEditing_sport_id,
+									currentEditing_type_id,
+									dateTimeToISOString(currentEditing_date, currentEditing_time),
+									currentEditing_team1,
+									currentEditing_team2
+								);
+								isEditing = false;
+							}}
+						>
+							บันทึกการแก้ไข
+						</button>
+					</div>
+				</div>
+			{/if}
+
+			<div class="btn btn-soft btn-error w-full">ลบตารางเวลา</div>
 		</div>
 	</div>
 {/if}
 
 <!-- Connect Schedule Modal -->
 {#if isShowScoreModal}
+	{@const isConnect = currentTargetScoreSchedule.matches ? true : false}
+	{@const team1 =
+		isConnect && currentTargetScoreSchedule.matches?.team1
+			? currentTargetScoreSchedule.matches?.team1
+			: currentTargetScoreSchedule.team1}
+	{@const team2 =
+		isConnect && currentTargetScoreSchedule.matches?.team2
+			? currentTargetScoreSchedule.matches?.team2
+			: currentTargetScoreSchedule.team2}
 	<div class="modal modal-open">
 		<div class="modal-box rounded-2xl bg-[var(--menu-background)]">
 			<div class="flex flex-row items-center justify-between">
@@ -1016,17 +1251,15 @@
 				<div class="mb-5 flex justify-between">
 					<div class="flex items-center gap-2">
 						<span
-							class={`badge ${gradientClasses[currentTargetScoreSchedule.matches?.team1]} aspect-square w-1/4 rounded-4xl text-lg font-bold text-white`}
+							class={`badge ${gradientClasses[team1]} aspect-square w-1/4 rounded-4xl text-lg font-bold text-white`}
 						></span>
-						<span class="w-3/4 text-[1rem] font-bold text-white"
-							>{colorThaiName[currentTargetScoreSchedule.matches?.team1]}</span
-						>
+						<span class="w-3/4 text-[1rem] font-bold text-white">{colorThaiName[team1]}</span>
 					</div>
 					<div class="flex items-center gap-2">
 						<input
 							type="text"
 							bind:value={currentTeam1Score}
-							placeholder="คะแนนทีม '{colorThaiName[currentTargetScoreSchedule.matches?.team1]}'"
+							placeholder="คะแนนทีม '{colorThaiName[team1]}'"
 							class="input"
 						/>
 					</div>
@@ -1037,17 +1270,15 @@
 				<div class="flex justify-between">
 					<div class="flex items-center gap-2">
 						<span
-							class={`badge ${gradientClasses[currentTargetScoreSchedule.matches?.team2]} aspect-square w-1/4 rounded-4xl text-lg font-bold text-white`}
+							class={`badge ${gradientClasses[team2]} aspect-square w-1/4 rounded-4xl text-lg font-bold text-white`}
 						></span>
-						<span class="w-3/4 text-[1rem] font-bold text-white"
-							>{colorThaiName[currentTargetScoreSchedule.matches?.team2]}</span
-						>
+						<span class="w-3/4 text-[1rem] font-bold text-white">{colorThaiName[team2]}</span>
 					</div>
 					<div class="flex items-center gap-2">
 						<input
 							type="text"
 							bind:value={currentTeam2Score}
-							placeholder="คะแนนทีม '{colorThaiName[currentTargetScoreSchedule.matches?.team2]}'"
+							placeholder="คะแนนทีม '{colorThaiName[team2]}'"
 							class="input"
 						/>
 					</div>
@@ -1081,7 +1312,14 @@
 				<div class="mb-4"></div>
 				{#if isSummary}
 					<div class="">
-						{#if currentTargetScoreSchedule.matches?.match_type == 'knockout'}
+						{#if !isConnect}
+							<div class="text-warning">
+								เนื่องจากท่านยังไม่ได้เชื่อมต่อตารางเวลานี้กับการแข่งขันใด ๆ
+								หากกดบันทึกผลแล้วจะเป็นการบันทึกผลแบบไม่ได้เชื่อมต่อ
+								ซึ่งจะไม่ถูกนำไปใช้งานในระบบคำนวนคะแนน หากท่านต้องการให้ระบบคำนวนคะแนนให้ด้วย
+								กรุณาเชื่อมต่อการแข่งขันก่อนกด "บันทึกคะแนน"
+							</div>
+						{:else if currentTargetScoreSchedule.matches?.match_type == 'knockout'}
 							{#if !isScoreDraw}
 								<span
 									class="badge {gradientClasses[
@@ -1120,12 +1358,12 @@
 			<button
 				class="btn btn-soft btn-success w-full"
 				onclick={() => {
-					console.log(currentTargetScoreSchedule)
+					console.log(currentTargetScoreSchedule);
 					updateScoreKnockoutScoreWithMatchIdAndScheduleId(
 						currentTargetScoreSchedule.matches?.$id,
 						currentTargetScoreSchedule.$id,
-						currentTeam1Score,
-						currentTeam2Score
+						currentTeam1Score.toString(),
+						currentTeam2Score.toString()
 					);
 					if (!isScoreDraw) {
 						if (currentTeam1Score > currentTeam2Score) {
@@ -1137,7 +1375,6 @@
 								'win',
 								3
 							);
-							
 						} else if (currentTeam1Score < currentTeam2Score) {
 							updateScoreGroupStageScore(
 								currentTargetScoreSchedule.sport_id,

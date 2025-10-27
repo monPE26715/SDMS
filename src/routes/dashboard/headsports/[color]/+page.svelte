@@ -3,10 +3,13 @@ import { t } from '$lib/i18n';
 import { slide } from 'svelte/transition';
 import { goto } from '$app/navigation';
 import type { PageData } from './$types';
+import type { Models } from 'node-appwrite';
 
 const { data }: { data: PageData } = $props();
 
 const colorParam = data.color;
+const availableUsers = data.availableUsers as Models.User<Models.Preferences>[];
+const totalUsers = data.totalUsers;
 
 // ===== TYPES =====
 interface Member {
@@ -101,73 +104,6 @@ let selectedTypeFilter = $state<string>('all');
 let showRemoveConfirm = $state(false);
 let memberToRemove = $state<Member | null>(null);
 
-// Mock database
-const mockDatabase = [
-    {
-        id: '1',
-        fullName: 'สมชาย ใจดี',
-        studentId: 'STD001',
-        class: '10A',
-        classNumber: '01',
-        type: 'junior',
-        email: 'somchai.jaidee@school.ac.th'
-    },
-    {
-        id: '2',
-        fullName: 'สมหญิง รักเรียน',
-        studentId: 'STD002',
-        class: '11B',
-        classNumber: '12',
-        type: 'senior',
-        email: 'somying.rakrian@school.ac.th'
-    },
-    {
-        id: '3',
-        fullName: 'ประยุทธ์ มั่นคง',
-        studentId: 'STD003',
-        class: '12A',
-        classNumber: '05',
-        type: 'senior',
-        email: 'prayut.mankhong@school.ac.th'
-    },
-    {
-        id: '4',
-        fullName: 'นภา สวยงาม',
-        studentId: 'STD004',
-        class: '10C',
-        classNumber: '08',
-        type: 'junior',
-        email: 'napa.suayngam@school.ac.th'
-    },
-    {
-        id: '5',
-        fullName: 'วิชัย กล้าหาญ',
-        studentId: 'STD005',
-        class: '11A',
-        classNumber: '15',
-        type: 'senior',
-        email: 'wichai.klahan@school.ac.th'
-    },
-    {
-        id: '6',
-        fullName: 'อลิส คูเปอร์',
-        studentId: 'STD006',
-        class: '9A',
-        classNumber: '05',
-        type: 'junior',
-        email: 'alice.cooper@school.ac.th'
-    },
-    {
-        id: '7',
-        fullName: 'บ็อบ วิลสัน',
-        studentId: 'STD007',
-        class: '12B',
-        classNumber: '18',
-        type: 'senior',
-        email: 'bob.wilson@school.ac.th'
-    }
-];
-
 // ===== DERIVED STATE =====
 let availableTypesForSport = $derived(getAvailableTypes(selectedSportFilter));
 
@@ -218,18 +154,25 @@ function searchMembers() {
     isSearching = true;
     setTimeout(() => {
         const query = searchQuery.toLowerCase();
-        const results = mockDatabase
-            .filter(
-                (person) =>
-                    person.fullName.toLowerCase().includes(query) ||
-                    person.studentId.toLowerCase().includes(query) ||
-                    person.class.toLowerCase().includes(query) ||
-                    person.classNumber.includes(query) ||
-                    person.email.toLowerCase().includes(query)
-            )
-            .map((person) => ({
-                ...person,
-                isAlreadyMember: colorState.sportsMembers.some((member) => member.id === person.id)
+        const results = availableUsers
+            .filter((user) => {
+                const nameMatch = user.name?.toLowerCase().includes(query);
+                const emailMatch = user.email?.toLowerCase().includes(query);
+                const idMatch = user.$id?.toLowerCase().includes(query);
+                const classMatch = (user.prefs as any)?.class?.toLowerCase().includes(query);
+                const numberMatch = (user.prefs as any)?.number?.toString().includes(query);
+
+                return nameMatch || emailMatch || idMatch || classMatch || numberMatch;
+            })
+            .map((user) => ({
+                id: user.$id,
+                fullName: user.name || 'Unknown',
+                studentId: user.$id,
+                class: (user.prefs as any)?.class || 'N/A',
+                classNumber: (user.prefs as any)?.number?.toString() || '0',
+                type: 'junior',
+                email: user.email || '',
+                isAlreadyMember: colorState.sportsMembers.some((member) => member.id === user.$id)
             }));
 
         searchResults = results;

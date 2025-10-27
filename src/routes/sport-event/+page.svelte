@@ -220,10 +220,6 @@
 										>
 										<th
 											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-											>Field</th
-										>
-										<th
-											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
 											>Score</th
 										>
 										<th
@@ -240,7 +236,6 @@
 										<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">09:00</td>
 										<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">Team A vs Team B</td
 										>
-										<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">Field 1</td>
 										<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">2 - 1</td>
 										<td class="text-success px-6 py-4 text-sm font-medium whitespace-nowrap"
 											>{$t('status.finished')}</td
