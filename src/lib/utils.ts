@@ -999,3 +999,139 @@ export const deleteScheduleMatch = async (schedule_id: string) => {
 		alert('!! Failed to delete the match.');
 	}
 };
+
+// Member storage functions
+export const addMemberToSportStorage = async (
+	colorName: string,
+	sportId: string,
+	typeId: string,
+	name: string,
+	studentId: string,
+	className: string,
+	classNumber: string,
+) => {
+	try {
+		/* console.log('addMemberToSportStorage called with:', {
+			databaseId: colorName,
+			tableId: 'member_sportstorage',
+			data: {
+				sport_id: sportId,
+				type_id: typeId,
+				name: name,
+				student_id: studentId,
+				class: className
+			}
+		}); */
+
+		const row = await tablesDB.createRow({
+			databaseId: colorName,
+			tableId: 'member_sportstorage',
+			rowId: ID.unique(),
+			data: {
+				sport_id: sportId,
+				type_id: typeId,
+				name: name,
+				student_id: studentId,
+				class: className,
+				number: classNumber
+			}
+		});
+		console.log('Member added successfully:', row);
+		return row;
+	} catch (error) {
+		console.error('Error adding member to sport storage:', error);
+		throw error;
+	}
+};
+
+export const getAllMemberSportFromAllTeamAndSportId = async (sport_id: string
+	
+) => {
+	let allTeam : Record<string, any> = {}
+	try {
+		/* console.log('addMemberToSportStorage called with:', {
+			databaseId: colorName,
+			tableId: 'member_sportstorage',
+			data: {
+				sport_id: sportId,
+				type_id: typeId,
+				name: name,
+				student_id: studentId,
+				class: className
+			}
+		}); */
+
+		allTeam["Red"] = await tablesDB.listRows({
+			databaseId: "Red",
+			tableId: 'member_sportstorage',
+			queries: [
+				Query.equal('sport_id', sport_id)
+			]
+		});
+		allTeam["Purple"] = await tablesDB.listRows({
+			databaseId: "Purple",
+			tableId: 'member_sportstorage',
+			queries: [
+				Query.equal('sport_id', sport_id)
+			]
+		});
+		return allTeam;
+	} catch (error) {
+		console.error('Error adding member to sport storage:', error);
+		throw error;
+	}
+};
+
+export const removeMemberFromSportStorage = async (colorName: string, rowId: string) => {
+	try {
+		await tablesDB.deleteRow({
+			databaseId: colorName,
+			tableId: 'member_sportstorage',
+			rowId: rowId
+		});
+		console.log('Member removed successfully');
+	} catch (error) {
+		console.error('Error removing member from sport storage:', error);
+		throw error;
+	}
+};
+
+export const getMembersFromSportStorage = async (
+	colorName: string,
+	sportId: string,
+	typeId?: string
+) => {
+	try {
+		const queries = [Query.equal('sport_id', sportId), Query.limit(1000)];
+		
+		if (typeId && typeId !== 'all') {
+			queries.push(Query.equal('type_id', typeId));
+		}
+
+		const { rows } = await tablesDB.listRows({
+			databaseId: colorName,
+			tableId: 'member_sportstorage',
+			queries: queries
+		});
+		
+		return rows;
+	} catch (error) {
+		console.error('Error getting members from sport storage:', error);
+		throw error;
+	}
+};
+
+export const getAllMembersFromSportStorage = async (colorName: string) => {
+	try {
+		const { rows } = await tablesDB.listRows({
+			databaseId: colorName,
+			tableId: 'member_sportstorage',
+			queries: [Query.limit(1000)]
+		});
+		
+		return rows;
+	} catch (error) {
+		console.error('Error getting all members from sport storage:', error);
+		throw error;
+	}
+};

@@ -1,69 +1,112 @@
-import ExcelJS from 'exceljs';
-import { saveAs } from 'file-saver'
+import ExcelJS from "exceljs";
+import pkg from "file-saver";
+const { saveAs } = pkg;
 
-export async function exportFootballExcel(players: any) {
-  // สร้าง workbook และ worksheet
+
+export interface Player {
+  team: string;
+  sport_id: string;
+  type_id: string;
+  name: string;
+  class: string;
+  student_id: string;
+  number: string;
+}
+
+export async function exportFootballExcel(players: Player[]) {
   const workbook = new ExcelJS.Workbook();
-  const sheet = workbook.addWorksheet('ฟุตบอล');
 
-  // กำหนดความกว้างของคอลัมน์
-  sheet.columns = [
-    { header: 'ทีม', key: 'team', width: 15 },
-    { header: 'ชื่อ-นามสกุล', key: 'name', width: 25 },
-    { header: 'ห้อง', key: 'class', width: 10 },
-    { header: 'เลขที่', key: 'number', width: 10 },
-    { header: 'รหัสนักเรียน', key: 'student_id', width: 15 }
-  ];
+  // 🏫 Group players by type_id
+  const types = Array.from(new Set(players.map((p) => p.type_id)));
 
-  // แถวหัวข้อใหญ่ (เช่น “การแข่งขันฟุตบอล ระดับ ม.ปลาย”)
-  const title = 'การแข่งขันฟุตบอล ระดับ ม.ปลาย';
-  sheet.mergeCells('A1:E1');
-  const titleCell = sheet.getCell('A1');
-  titleCell.value = title;
-  titleCell.font = { size: 16, bold: true };
-  titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+  for (const type of types) {
+    const sheet = workbook.addWorksheet(type); // Create new sheet per type
+    const typePlayers = players.filter((p) => p.type_id === type);
 
-  // แถวหัวตาราง
-  const headerRow = sheet.getRow(2);
-  headerRow.values = ['ทีม', 'ชื่อ-นามสกุล', 'ห้อง', 'เลขที่', 'รหัสนักเรียน'];
-  headerRow.font = { bold: true, size: 13 };
-  headerRow.alignment = { horizontal: 'center', vertical: 'middle' };
-  headerRow.eachCell((cell) => {
-    cell.fill = {
-      type: 'pattern',
-      pattern: 'solid',
-      fgColor: { argb: 'FFD9D9D9' }
-    };
-    cell.border = {
-      top: { style: 'thin' },
-      left: { style: 'thin' },
-      bottom: { style: 'thin' },
-      right: { style: 'thin' }
-    };
-  });
+    // 🏆 Title
+    sheet.mergeCells("A1:E1");
+    const titleCell = sheet.getCell("A1");
+    titleCell.value = `การแข่งขันฟุตบอล ระดับ ${type}`;
+    titleCell.font = { size: 16, bold: true };
+    titleCell.alignment = { vertical: "middle", horizontal: "center" };
 
-  // เพิ่มข้อมูลนักเรียนแต่ละแถว
-  players.forEach((player, index) => {
-    const row = sheet.addRow({
-      team: player.team,
-      name: player.name,
-      class: player.class,
-      number: player.number,
-      student_id: player.student_id
-    });
+    let currentRow = 3;
 
-    row.alignment = { vertical: 'middle', horizontal: 'center' };
-    row.eachCell((cell) => {
-      cell.border = {
-        top: { style: 'thin' },
-        left: { style: 'thin' },
-        bottom: { style: 'thin' },
-        right: { style: 'thin' }
+    // 🟢 Separate each team section
+    const teams = Array.from(new Set(typePlayers.map((p) => p.team)));
+
+    for (const team of teams) {
+      // 🟣 Team header
+      sheet.mergeCells(`A${currentRow}:E${currentRow}`);
+      const teamCell = sheet.getCell(`A${currentRow}`);
+      teamCell.value = `ทีม: ${team}`;
+      teamCell.font = { bold: true, size: 14 };
+      teamCell.alignment = { horizontal: "left", vertical: "middle" };
+      teamCell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FFF2F2F2" },
       };
-    });
-  });
+      currentRow++;
 
-  // สร้าง buffer และให้ดาวน์โหลดไฟล์
+      // 🧾 Table header
+      const headerRow = sheet.getRow(currentRow);
+      headerRow.values = ["ทีม", "ชื่อ-นามสกุล", "ห้อง", "เลขที่", "รหัสนักเรียน"];
+      headerRow.font = { bold: true };
+      headerRow.alignment = { horizontal: "center", vertical: "middle" };
+      headerRow.eachCell((cell) => {
+        cell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "FFD9D9D9" },
+        };
+        cell.border = {
+          top: { style: "thin" },
+          left: { style: "thin" },
+          bottom: { style: "thin" },
+          right: { style: "thin" },
+        };
+      });
+      currentRow++;
+
+      // 🧍 Team members
+      const teamPlayers = typePlayers.filter((p) => p.team === team);
+      for (const player of teamPlayers) {
+        const row = sheet.getRow(currentRow);
+        row.values = [
+          player.team,
+          player.name,
+          player.class,
+          player.number,
+          player.student_id,
+        ];
+        row.alignment = { vertical: "middle", horizontal: "center" };
+        row.eachCell((cell) => {
+          cell.border = {
+            top: { style: "thin" },
+            left: { style: "thin" },
+            bottom: { style: "thin" },
+            right: { style: "thin" },
+          };
+        });
+        currentRow++;
+      }
+
+      // Blank row after each team
+      currentRow++;
+    }
+
+    // Column widths
+    sheet.columns = [
+      { width: 15 },
+      { width: 25 },
+      { width: 10 },
+      { width: 10 },
+      { width: 15 },
+    ];
+  }
+
+  // 💾 Save Excel
   const buffer = await workbook.xlsx.writeBuffer();
-  saveAs(new Blob([buffer]), 'ฟุตบอล.xlsx');
+  saveAs(new Blob([buffer]), "ฟุตบอล.xlsx");
 }

@@ -4,6 +4,7 @@
 	import type { PageData } from './$types';
 	import { goto } from '$app/navigation';
 	import type { Models } from 'node-appwrite';
+	import { addMemberToSportStorage, removeMemberFromSportStorage } from '$lib/utils';
 
 	const { data }: { data: PageData } = $props();
 
@@ -26,6 +27,7 @@
 
 	// ===== TYPES =====
 	interface Member {
+		$id?: string;
 		id: string;
 		fullName: string;
 		studentId: string;
@@ -52,8 +54,18 @@
 	let memberCount = $state<Record<string, number>>(data.memberCount || {});
 	let totalMembers = $state<number>(data.totalMembers || 0);
 
-	// Member state
-	let members = $state<Member[]>([]);
+	// Member state - Load existing members from database
+	let members = $state<Member[]>(
+		((data as any).existingMembers || []).map((m: any) => ({
+			$id: m.$id,
+			id: m.student_id,
+			fullName: m.name,
+			studentId: m.student_id,
+			class: m.class,
+			classNumber: '', // Not stored in new format
+			type: m.type_id
+		}))
+	);
 
 	// State
 	let selectedType = $state<string>('all');
@@ -63,6 +75,8 @@
 	let searchResults = $state<SearchResult[]>([]);
 	let isSearching = $state(false);
 	let showAddForm = $state(false);
+	let isAddingMember = $state(false);
+	let isRemovingMember = $state(false);
 
 	// Remove modal state
 	let showRemoveConfirm = $state(false);
@@ -128,7 +142,9 @@
 	}
 
 	function addMemberFromSearch(searchResult: SearchResult) {
-		if (searchResult.isAlreadyMember) return;
+		if (searchResult.isAlreadyMember || isAddingMember) return;
+
+		isAddingMember = true;
 
 		const newMember: Member = {
 			id: searchResult.id,
@@ -139,15 +155,48 @@
 			type: searchResult.type
 		};
 
-		members = [...members, newMember];
+		// Save to database
+		// Format: sport_id, type_id, name, student_id, class
+		console.log('Adding member with params:', {
+			colorParam,
+			sportParam,
+			type: searchResult.type,
+			fullName: searchResult.fullName,
+			studentId: searchResult.studentId,
+			class: searchResult.class
+		});
 
-		searchResults = searchResults.map((result) =>
-			result.id === searchResult.id ? { ...result, isAlreadyMember: true } : result
-		);
+		addMemberToSportStorage(
+			colorParam,
+			sportParam,
+			selectedType,
+			searchResult.fullName,
+			searchResult.studentId,
+			searchResult.class,
+			searchResult.classNumber
+		)
+			.then((row) => {
+				console.log('Member added successfully, row:', row);
+				// Add $id from database response
+				newMember.$id = row.$id;
+				members = [...members, newMember];
 
-		showAddForm = false;
-		searchQuery = '';
-		searchResults = [];
+				searchResults = searchResults.map((result) =>
+					result.id === searchResult.id ? { ...result, isAlreadyMember: true } : result
+				);
+
+				showAddForm = false;
+				searchQuery = '';
+				searchResults = [];
+			})
+			.catch((error) => {
+				console.error('Failed to add member:', error);
+				console.error('Error details:', JSON.stringify(error, null, 2));
+				alert(`เกิดข้อผิดพลาดในการเพิ่มสมาชิก: ${error.message || 'กรุณาลองใหม่อีกครั้ง'}`);
+			})
+			.finally(() => {
+				isAddingMember = false;
+			});
 	}
 
 	function confirmRemoveMember(member: Member) {
@@ -156,17 +205,42 @@
 	}
 
 	function removeMember() {
-		if (!memberToRemove) return;
+		if (!memberToRemove || isRemovingMember) return;
+
+		isRemovingMember = true;
 
 		const memberIdToRemove = memberToRemove.id;
-		members = members.filter((m) => m.id !== memberIdToRemove);
+		const dbRowId = memberToRemove.$id;
 
-		searchResults = searchResults.map((result) =>
-			result.id === memberIdToRemove ? { ...result, isAlreadyMember: false } : result
-		);
+		if (!dbRowId) {
+			console.error('No database row ID found for member');
+			showRemoveConfirm = false;
+			memberToRemove = null;
+			isRemovingMember = false;
+			return;
+		}
 
-		showRemoveConfirm = false;
-		memberToRemove = null;
+		// Delete from database
+		removeMemberFromSportStorage(colorParam, dbRowId)
+			.then(() => {
+				members = members.filter((m) => m.id !== memberIdToRemove);
+
+				searchResults = searchResults.map((result) =>
+					result.id === memberIdToRemove ? { ...result, isAlreadyMember: false } : result
+				);
+
+				showRemoveConfirm = false;
+				memberToRemove = null;
+			})
+			.catch((error) => {
+				console.error('Failed to remove member:', error);
+				alert('เกิดข้อผิดพลาดในการลบสมาชิก กรุณาลองใหม่อีกครั้ง');
+				showRemoveConfirm = false;
+				memberToRemove = null;
+			})
+			.finally(() => {
+				isRemovingMember = false;
+			});
 	}
 
 	function toggleAddForm() {
@@ -310,10 +384,14 @@
 													</div>
 													<button
 														class="btn btn-success btn-xs"
-														class:btn-disabled={result.isAlreadyMember}
+														class:btn-disabled={result.isAlreadyMember || isAddingMember}
 														onclick={() => addMemberFromSearch(result)}
 													>
-														{result.isAlreadyMember ? 'เพิ่มแล้ว' : 'เพิ่มสมาชิก'}
+														{#if isAddingMember}
+															<span class="loading loading-spinner loading-xs"></span>
+														{:else}
+															{result.isAlreadyMember ? 'เพิ่มแล้ว' : 'เพิ่มสมาชิก'}
+														{/if}
 													</button>
 												</div>
 											{/each}
@@ -417,10 +495,25 @@
 								<h3 class="font-semibold mb-3">ยืนยันการลบ</h3>
 								<p class="text-sm text-muted-foreground mb-4">คุณแน่ใจที่จะลบสมาชิกนี้?</p>
 								<div class="flex justify-end gap-2">
-									<button class="btn btn-ghost" onclick={() => (showRemoveConfirm = false)}
-										>ยกเลิก</button
+									<button 
+										class="btn btn-ghost" 
+										disabled={isRemovingMember}
+										onclick={() => (showRemoveConfirm = false)}
 									>
-									<button class="btn btn-error" onclick={() => removeMember()}>ลบ</button>
+										ยกเลิก
+									</button>
+									<button 
+										class="btn btn-error" 
+										disabled={isRemovingMember}
+										onclick={() => removeMember()}
+									>
+										{#if isRemovingMember}
+											<span class="loading loading-spinner loading-sm"></span>
+											กำลังลบ...
+										{:else}
+											ลบ
+										{/if}
+									</button>
 								</div>
 							</div>
 						</div>

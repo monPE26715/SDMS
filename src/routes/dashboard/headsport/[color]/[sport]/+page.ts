@@ -1,5 +1,5 @@
 import type { PageLoad } from './$types';
-import { getAllSports, getAllSportRequirements, sportTypes, getMemberInSportBySport } from '$lib/utils';
+import { getAllSports, getAllSportRequirements, sportTypes, getMembersFromSportStorage } from '$lib/utils';
 import { error } from '@sveltejs/kit';
 
 export const load: PageLoad = async ({ params, data }) => {
@@ -48,7 +48,7 @@ export const load: PageLoad = async ({ params, data }) => {
 		// Wrap in try-catch since member database might not exist yet
 		let members: any[] = [];
 		try {
-			members = await getMemberInSportBySport(params.color, params.sport);
+			members = await getMembersFromSportStorage(params.color, params.sport);
 		} catch (error) {
 			members = [];
 		}
@@ -72,6 +72,7 @@ export const load: PageLoad = async ({ params, data }) => {
 			typeThaiName,
 			memberCount,
 			totalMembers,
+			existingMembers: members,
 			availableUsers: data.availableUsers || [],
 			totalUsers: data.totalUsers || 0
 		};
