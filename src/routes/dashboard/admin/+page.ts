@@ -1,28 +1,12 @@
 import { getAllMatches } from '$lib/utils';
 import type { PageLoad } from './$types';
 
-export const load: PageLoad = async () => {
-	// const colors = ['Red', 'Blue', 'Green', 'Yellow', 'Pink', 'Purple'];
-
-	// const counts = await Promise.all(
-	// 	colors.map(async (color) => {
-	// 		try {
-	// 			return await getMemberCount(color);
-	// 		} catch {
-	// 			return 0;
-	// 		}
-	// 	})
-	// );
-
-	// const overview = colors.reduce(
-	// 	(acc, color, index) => {
-	// 		acc[color] = counts[index];
-	// 		return acc;
-	// 	},
-	// 	{} as Record<string, number>
-	// );
-
+export const load: PageLoad = async ({ data }) => {
 	const matches = await getAllMatches(90);
 
-	return { matches };
+	return { 
+		matches,
+		availableUsers: data.availableUsers || [],
+		totalUsers: data.totalUsers || 0
+	};
 };

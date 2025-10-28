@@ -1,6 +1,7 @@
 import { Query } from 'appwrite';
 import { tablesDB, teams } from './appwrite';
 import { ID } from 'appwrite';
+import { query } from '$app/server';
 
 export const getAllScores = async () => {
 	const { rows } = await tablesDB.listRows({
@@ -419,7 +420,7 @@ export const getAllMatchesFromSportAndMatchType = async (sport_id: string, match
 	const { rows } = await tablesDB.listRows({
 		databaseId: 'competition',
 		tableId: 'matches',
-		queries: [Query.equal('sport_id', sport_id), Query.equal('match_type', match_type)]
+		queries: [Query.equal('sport_id', sport_id), Query.equal('match_type', match_type), Query.select(['*', 'schedules.*'])]
 	});
 	console.log(rows);
 	return rows;
@@ -683,7 +684,7 @@ export const updateScoreKnockoutScoreWithMatchIdAndScheduleId = async (
 	let team1_score_new = parseInt(team1_score);
 	let team2_score_new = parseInt(team2_score);
 	try {
-		if (match_id != null) {
+		if (match_id != '') {
 			await tablesDB.updateRow({
 				databaseId: 'competition',
 				tableId: 'matches',
@@ -980,6 +981,19 @@ export const deleteMatch = async (id: string) => {
 			databaseId: '68b6fcb40000866ffee7',
 			tableId: 'upcoming_match',
 			rowId: id
+		});
+	} catch {
+		alert('!! Failed to delete the match.');
+	}
+};
+
+export const deleteScheduleMatch = async (schedule_id: string) => {
+	console.log(schedule_id)
+	try {
+		await tablesDB.deleteRow({
+			databaseId: 'competition',
+			tableId: 'schedules',
+			rowId: schedule_id
 		});
 	} catch {
 		alert('!! Failed to delete the match.');

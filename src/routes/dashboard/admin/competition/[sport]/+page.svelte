@@ -3,7 +3,7 @@
 	import { sportGroupStage, sportKnockoutMatches } from '$lib/stores';
 	import { randomId } from '$lib/stores/sport_schedules.svelte';
 	import { ColorNames } from '$lib/types/types';
-	import { insertGroupStageTeam, insertNewMatch } from '$lib/utils';
+	import { insertGroupStageTeam, insertNewMatch, isoStringToThaiDateAndTime } from '$lib/utils';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 	const { data }: { data: PageData } = $props();
@@ -565,9 +565,9 @@
 														><tr class="text-base-content/80 font-bold"
 															><th class="text-base">ทีมที่ 1</th><th class="text-base">ทีมที่ 2</th
 															><th class="text-center text-sm">คะแนน</th><th
-																class="text-center text-sm">ทีมชนะ</th
+																class="text-center text-sm">วันที่</th
 															>
-															<th class="text-center text-sm">ทีมแพ้</th><th
+															<th
 																class="text-center text-sm">การแข่งขัน</th
 															></tr
 														></thead
@@ -594,15 +594,19 @@
 																		>{match.team1_score} - {match.team2_score}</td
 																	><td
 																		class="text-success text-center text-xs font-semibold sm:text-sm"
-																		>{match.team_win}</td
-																	><td
-																		class="text-warning text-center text-xs font-semibold sm:text-sm"
-																		>{match.team_lost}</td
+																		>
+																		{#if match.schedules && match.schedules?.datetime}
+																			<div class="text-gray-700 text-center text-xs font-semibold sm:text-sm">{isoStringToThaiDateAndTime(match.schedules?.datetime).date}</div>
+																		{:else}
+																			<div class="text-gray-600 text-center text-xs font-semibold sm:text-sm">ยังไม่มีกำหนดการ</div>
+																		{/if}
+																		</td
+								
 																	><td
 																		class="text-primary text-center text-base font-black sm:text-lg"
 																	>
 																		{#if match.is_ended == true}
-																			<div class="text-success">เสร็จสิ้น</div>
+																			<div class="text-success font-semibold">เสร็จสิ้น</div>
 																		{:else}
 																			<button class="btn btn-soft btn-warning"
 																				>{#if match.schedules}

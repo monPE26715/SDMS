@@ -18,7 +18,11 @@
 		updateScoreGroupStageScore,
 		updateScoreKnockoutScoreWithMatchIdAndScheduleId,
 		isoStringToDateTime,
-		updateMatchSportSchedule
+		updateMatchSportSchedule,
+		deleteMatch,
+
+		deleteScheduleMatch
+
 	} from '$lib/utils';
 	import { logout } from '$lib/appwrite';
 	import { derived } from 'svelte/store';
@@ -65,7 +69,7 @@
 	let currentEditing_time: any = $state(''); // Selected schedule for connection
 	let currentEditing_team1: any = $state(''); // Selected schedule for connection
 	let currentEditing_team2: any = $state(''); // Selected schedule for connection
-	let currentMatchState = $state(''); // Current match state (unused?)
+	let isMatchDeleteConfirm = $state(false); // Current match state (unused?)
 
 	// Loading states
 	let isLoadingSchedule = $state(false); // Loading state for schedules
@@ -236,12 +240,14 @@
 		currentEditing_time = ''; // Selected schedule for connection
 		currentEditing_team1 = ''; // Selected schedule for connection
 		currentEditing_team2 = ''; // Selected schedule for connection
+		isMatchDeleteConfirm = false;
 		isEditing = false;
 	}
 
 	function openScoreModal(targetSchedule: any) {
 		isShowScoreModal = true;
 		currentTargetScoreSchedule = targetSchedule;
+
 	}
 	function closeScoreModal() {
 		isShowScoreModal = false;
@@ -282,17 +288,73 @@
 		if (index !== -1) currentFetchMatchSchedule_Raw[index].matches = newRow.match;
 		if (index !== -1) currentFetchMatchSchedule_Raw[index].team1 = newRow.match.team1;
 		if (index !== -1) currentFetchMatchSchedule_Raw[index].team2 = newRow.match.team2;
+
+		currentEditing_date = isoStringToDateTime(currentTargetSchedule.datetime).date;
+		currentEditing_time = isoStringToDateTime(currentTargetSchedule.datetime).time;
+		currentEditing_sport_id =
+			currentTargetSchedule.matches && currentTargetSchedule.matches?.sport_id
+				? currentTargetSchedule.matches?.sport_id
+				: currentTargetSchedule.sport_id;
+		currentEditing_type_id =
+			currentTargetSchedule.matches && currentTargetSchedule.matches?.type_id
+				? currentTargetSchedule.matches?.type_id
+				: currentTargetSchedule.type_id;
+		currentEditing_team1 =
+			currentTargetSchedule.matches && currentTargetSchedule.matches?.team1
+				? currentTargetSchedule.matches?.team1
+				: currentTargetSchedule.team1;
+		currentEditing_team2 =
+			currentTargetSchedule.matches && currentTargetSchedule.matches?.team2
+				? currentTargetSchedule.matches?.team2
+				: currentTargetSchedule.team2;
+		console.log(currentTargetSchedule);
 	}
 
 	// Disconnect a schedule from a match
 	async function disconnectScheduleAndMatch(targetSchedule: any, match_id: string) {
 		let newRow = await disconnectSportScheduleAndSportMatch(targetSchedule.$id, match_id);
 		const index = currentFetchMatchSchedule_Raw.findIndex((s: any) => s.$id === targetSchedule.$id);
-		if (index !== -1) currentFetchMatchSchedule_Raw[index].matches = {};
+		if (index !== -1) currentFetchMatchSchedule_Raw[index].matches = null;
+
+		currentEditing_date = isoStringToDateTime(currentTargetSchedule.datetime).date;
+		currentEditing_time = isoStringToDateTime(currentTargetSchedule.datetime).time;
+		currentEditing_sport_id =
+			currentTargetSchedule.matches && currentTargetSchedule.matches?.sport_id
+				? currentTargetSchedule.matches?.sport_id
+				: currentTargetSchedule.sport_id;
+		currentEditing_type_id =
+			currentTargetSchedule.matches && currentTargetSchedule.matches?.type_id
+				? currentTargetSchedule.matches?.type_id
+				: currentTargetSchedule.type_id;
+		currentEditing_team1 =
+			currentTargetSchedule.matches && currentTargetSchedule.matches?.team1
+				? currentTargetSchedule.matches?.team1
+				: currentTargetSchedule.team1;
+		currentEditing_team2 =
+			currentTargetSchedule.matches && currentTargetSchedule.matches?.team2
+				? currentTargetSchedule.matches?.team2
+				: currentTargetSchedule.team2;
+		console.log(currentTargetSchedule);
 	}
 
 	async function update_match_sport_chedule() {
+		let updatedRow = await updateMatchSportSchedule(
+			currentTargetSchedule.$id,
+			currentEditing_sport_id,
+			currentEditing_type_id,
+			dateTimeToISOString(currentEditing_date, currentEditing_time),
+			currentEditing_team1,
+			currentEditing_team2
+		);
+		const index = currentFetchMatchSchedule_Raw.findIndex((s: any) => s.$id === updatedRow?.$id);
+		if (index !== -1) currentFetchMatchSchedule_Raw[index] = updatedRow;
+	}
 
+	async function delete_matches(schedule_id: string) {
+		await deleteScheduleMatch(schedule_id);
+		currentFetchMatchSchedule_Raw = currentFetchMatchSchedule_Raw.filter(
+		(s: any) => s.$id !== schedule_id
+	);
 	}
 </script>
 
@@ -622,7 +684,10 @@
 															{:else}
 																<button
 																	class="btn btn-soft btn-warning"
-																	disabled={!match.matches?.$id}
+																	disabled={(match.matches?.team1 == 'TBD' &&
+																		match.matches?.team2 == 'TBD') ||
+																		((match.team1 == 'TBD' || match.team2 == 'TBD') &&
+																			!match.matches)}
 																	onclick={() => {
 																		openScoreModal(match);
 																	}}
@@ -1044,7 +1109,7 @@
 						currentTargetSchedule.matches && currentTargetSchedule.matches?.team2
 							? currentTargetSchedule.matches?.team2
 							: currentTargetSchedule.team2;
-					console.log(currentEditing_type_id);
+					console.log(currentTargetSchedule);
 				}}>แก้ไขตารางเวลา</button
 			>
 			{#if isEditing}
@@ -1184,14 +1249,7 @@
 						<button
 							class="btn btn-soft btn-success w-full"
 							onclick={() => {
-								updateMatchSportSchedule(
-									currentTargetSchedule.$id,
-									currentEditing_sport_id,
-									currentEditing_type_id,
-									dateTimeToISOString(currentEditing_date, currentEditing_time),
-									currentEditing_team1,
-									currentEditing_team2
-								);
+								update_match_sport_chedule();
 								isEditing = false;
 							}}
 						>
@@ -1201,7 +1259,24 @@
 				</div>
 			{/if}
 
-			<div class="btn btn-soft btn-error w-full">ลบตารางเวลา</div>
+			<button
+				class={`btn btn-soft ${isMatchDeleteConfirm ? 'btn-warning' : 'btn-error'} ease-in-out" mb-1 w-full rounded-2xl transition duration-300`}
+				onclick={() => (isMatchDeleteConfirm = !isMatchDeleteConfirm)}
+				>{#if !isMatchDeleteConfirm}
+					ลบตารางเวลา
+				{:else}
+					ยกเลิกการลบตารางเวลา
+				{/if}</button
+			>
+			{#if isMatchDeleteConfirm}
+				<button
+					class="btn btn-soft btn-error w-full rounded-2xl"
+					onclick={() => {
+						delete_matches(currentTargetSchedule.$id)
+					}}
+					transition:slide={{ duration: 300 }}>ยืนยันการลบตารางเวลา</button
+				>
+			{/if}
 		</div>
 	</div>
 {/if}
@@ -1358,51 +1433,60 @@
 			<button
 				class="btn btn-soft btn-success w-full"
 				onclick={() => {
-					console.log(currentTargetScoreSchedule);
-					updateScoreKnockoutScoreWithMatchIdAndScheduleId(
-						currentTargetScoreSchedule.matches?.$id,
-						currentTargetScoreSchedule.$id,
-						currentTeam1Score.toString(),
-						currentTeam2Score.toString()
-					);
-					if (!isScoreDraw) {
-						if (currentTeam1Score > currentTeam2Score) {
+					if (isConnect) {
+						updateScoreKnockoutScoreWithMatchIdAndScheduleId(
+							currentTargetScoreSchedule.matches?.$id,
+							currentTargetScoreSchedule.$id,
+							currentTeam1Score.toString(),
+							currentTeam2Score.toString()
+						);
+						if (!isScoreDraw) {
+							if (currentTeam1Score > currentTeam2Score) {
+								updateScoreGroupStageScore(
+									currentTargetScoreSchedule.sport_id,
+									currentTargetScoreSchedule.type_id,
+									currentTargetScoreSchedule.matches?.team1,
+									'increment',
+									'win',
+									3
+								);
+							} else if (currentTeam1Score < currentTeam2Score) {
+								updateScoreGroupStageScore(
+									currentTargetScoreSchedule.sport_id,
+									currentTargetScoreSchedule.type_id,
+									currentTargetScoreSchedule.matches?.team2,
+									'increment',
+									'win',
+									3
+								);
+							}
+						} else {
 							updateScoreGroupStageScore(
 								currentTargetScoreSchedule.sport_id,
 								currentTargetScoreSchedule.type_id,
 								currentTargetScoreSchedule.matches?.team1,
 								'increment',
-								'win',
-								3
+								'draw',
+								1
 							);
-						} else if (currentTeam1Score < currentTeam2Score) {
 							updateScoreGroupStageScore(
 								currentTargetScoreSchedule.sport_id,
 								currentTargetScoreSchedule.type_id,
 								currentTargetScoreSchedule.matches?.team2,
 								'increment',
-								'win',
-								3
+								'draw',
+								1
 							);
 						}
 					} else {
-						updateScoreGroupStageScore(
-							currentTargetScoreSchedule.sport_id,
-							currentTargetScoreSchedule.type_id,
-							currentTargetScoreSchedule.matches?.team1,
-							'increment',
-							'draw',
-							1
-						);
-						updateScoreGroupStageScore(
-							currentTargetScoreSchedule.sport_id,
-							currentTargetScoreSchedule.type_id,
-							currentTargetScoreSchedule.matches?.team2,
-							'increment',
-							'draw',
-							1
+						updateScoreKnockoutScoreWithMatchIdAndScheduleId(
+							'',
+							currentTargetScoreSchedule.$id,
+							currentTeam1Score.toString(),
+							currentTeam2Score.toString()
 						);
 					}
+					console.log(currentTargetScoreSchedule);
 				}}>บันทึกคะแนน</button
 			>
 		</div>
