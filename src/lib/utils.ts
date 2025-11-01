@@ -19,10 +19,179 @@ export const getAllScores = async () => {
 	return data;
 };
 
+export const random = async () => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: 'random',
+		tableId: 'randominfo'
+	});
+
+	return rows;
+};
+
+export const updateRandomCategory = async (category: string, updateData: any) => {
+	try {
+		// First, find the row with matching category
+		const { rows } = await tablesDB.listRows({
+			databaseId: 'random',
+			tableId: 'randominfo'
+		});
+		
+		const targetRow = rows.find((row: any) => row.category === category);
+		
+		if (!targetRow) {
+			throw new Error(`Category ${category} not found`);
+		}
+		
+		// Update the row with new data
+		await tablesDB.updateRow({
+			databaseId: 'random',
+			tableId: 'randominfo',
+			rowId: targetRow.$id,
+			data: updateData
+		});
+		
+		console.log(`Successfully updated category: ${category}`, updateData);
+		return true;
+	} catch (error) {
+		console.error('Error updating random category:', error);
+		throw error;
+	}
+};
+
+export const resetRandomCategory = async (category: string) => {
+	try {
+		// First, find the row with matching category
+		const { rows } = await tablesDB.listRows({
+			databaseId: 'random',
+			tableId: 'randominfo'
+		});
+		
+		const targetRow = rows.find((row: any) => row.category === category);
+		
+		if (!targetRow) {
+			throw new Error(`Category ${category} not found`);
+		}
+		
+		// Reset all team positions to null and status to false
+		const resetData = {
+			A1: null,
+			A2: null,
+			A3: null,
+			B1: null,
+			B2: null,
+			B3: null,
+			status: false
+		};
+		
+		// Update the row with reset data
+		await tablesDB.updateRow({
+			databaseId: 'random',
+			tableId: 'randominfo',
+			rowId: targetRow.$id,
+			data: resetData
+		});
+		
+		console.log(`Successfully reset category: ${category}`);
+		return true;
+	} catch (error) {
+		console.error('Error resetting random category:', error);
+		throw error;
+	}
+};
+
+export const randomextra = async () => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: 'random',
+		tableId: 'extra'
+	});
+
+	return rows;
+};
+
+export const updateRandomExtraCategory = async (category: string, updateData: any) => {
+	try {
+		// First, find the row with matching category
+		const { rows } = await tablesDB.listRows({
+			databaseId: 'random',
+			tableId: 'extra'
+		});
+		
+		const targetRow = rows.find((row: any) => row.category === category);
+		
+		if (!targetRow) {
+			throw new Error(`Category ${category} not found`);
+		}
+		
+		// Update the row with new data
+		await tablesDB.updateRow({
+			databaseId: 'random',
+			tableId: 'extra',
+			rowId: targetRow.$id,
+			data: updateData
+		});
+		
+		console.log(`Successfully updated randomextra category: ${category}`, updateData);
+		return true;
+	} catch (error) {
+		console.error('Error updating randomextra category:', error);
+		throw error;
+	}
+};
+
+export const resetRandomExtraCategory = async (category: string) => {
+	try {
+		// First, find the row with matching category
+		const { rows } = await tablesDB.listRows({
+			databaseId: 'random',
+			tableId: 'extra'
+		});
+		
+		const targetRow = rows.find((row: any) => row.category === category);
+		
+		if (!targetRow) {
+			throw new Error(`Category ${category} not found`);
+		}
+		
+		// Reset all positions to null and status to false
+		const resetData = {
+			N1: null,
+			N2: null,
+			N3: null,
+			N4: null,
+			N5: null,
+			N6: null,
+			status: false
+		};
+		
+		// Update the row with reset data
+		await tablesDB.updateRow({
+			databaseId: 'random',
+			tableId: 'extra',
+			rowId: targetRow.$id,
+			data: resetData
+		});
+		
+		console.log(`Successfully reset randomextra category: ${category}`);
+		return true;
+	} catch (error) {
+		console.error('Error resetting randomextra category:', error);
+		throw error;
+	}
+};
+
 export const getAllSports = async () => {
 	const { rows } = await tablesDB.listRows({
 		databaseId: '68b6fcb40000866ffee7',
 		tableId: 'sport'
+	});
+
+	return rows;
+};
+
+export const eachsportheads = async () => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: '68b6fcb40000866ffee7',
+		tableId: 'eachsportheads'
 	});
 
 	return rows;

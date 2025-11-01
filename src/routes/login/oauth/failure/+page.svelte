@@ -1,1 +1,1 @@
-<p>idk lol maybe <a href="/login">try again</a></p>
+<p>เกิดข้อผิดพลาดในระบบกรุณาลองใหม่อีกครั้ง <a href="/login">ลองใหม่</a></p>

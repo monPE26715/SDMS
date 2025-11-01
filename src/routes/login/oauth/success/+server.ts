@@ -6,6 +6,7 @@ export const GET: RequestHandler = async ({ request, url, cookies, locals }) => 
 	const userId = url.searchParams.get('userId');
 	const secret = url.searchParams.get('secret');
 
+	
 	if (!userId || !secret) {
 		return new Response('Missing `userId` or `secret` query parameters', {
 			status: 400
@@ -14,6 +15,8 @@ export const GET: RequestHandler = async ({ request, url, cookies, locals }) => 
 
 	const a = createAdminClient(request);
 	const session = await a.account.createSession({ userId, secret });
+
+	console.log(session)
 
 	cookies.set(PUBLIC_SESSION_COOKIE, session.secret, {
 		sameSite: 'lax',
@@ -25,11 +28,11 @@ export const GET: RequestHandler = async ({ request, url, cookies, locals }) => 
 
 	const s = createSessionClient(request, cookies);
 	locals.user = await s.account.get();
-	
 	// Try to get and save Google profile picture
 	try {
 		const user = await s.account.get();
 		const prefs = user.prefs || {};
+		console.log(user)
 		
 		// Fetch user identities to get OAuth provider data
 		if (!prefs.avatar) {
@@ -61,6 +64,7 @@ export const GET: RequestHandler = async ({ request, url, cookies, locals }) => 
 				}
 			}
 		}
+
 	} catch (error) {
 		console.log('Could not save profile picture:', error);
 	}

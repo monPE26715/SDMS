@@ -18,14 +18,14 @@
 			console.error('Failed to refresh schedules:', err);
 		}
 	}
-
+	
 	onMount(() => {
 		// start auto-refresh
-		intervalId = setInterval(refreshSchedules, 30_000); // every 30 sec
+	/* 	intervalId = setInterval(refreshSchedules, 30_000); // every 30 sec */
 	});
 
 	onDestroy(() => {
-		clearInterval(intervalId);
+		/* clearInterval(intervalId); */
 	});
 
 	/* // Group matches by date (YYYY-MM-DD)

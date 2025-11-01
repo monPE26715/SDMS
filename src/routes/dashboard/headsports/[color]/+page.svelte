@@ -4,6 +4,7 @@ import { slide } from 'svelte/transition';
 import { goto } from '$app/navigation';
 import type { PageData } from './$types';
 import type { Models } from 'node-appwrite';
+import { addMemberToSportStorage, removeMemberFromSportStorage } from '$lib/utils';
 
 const { data }: { data: PageData } = $props();
 
@@ -11,8 +12,16 @@ const colorParam = data.color;
 const availableUsers = data.availableUsers as Models.User<Models.Preferences>[];
 const totalUsers = data.totalUsers;
 
+// Load data from database
+const availableSports = data.availableSports || [];
+const sportLimits: Record<string, Record<string, number>> = data.sportLimits || {};
+const sportThaiName: Record<string, string> = data.sportThaiName || {};
+const typeThaiName: Record<string, string> = data.typeThaiName || {};
+const sportHeads = data.sportHeads || [];
+
 // ===== TYPES =====
 interface Member {
+    $id?: string;
     id: string;
     fullName: string;
     studentId: string;
@@ -54,39 +63,10 @@ const colors = [
 
 const currentColor = colors.find((c) => c.id === colorParam);
 
-// Member state
+// Member state - Initialize from database
 let colorState = $state({
-    sportsMembers: [] as Member[]
+    sportsMembers: (data.existingMembers || []) as Member[]
 });
-
-const availableSports = [
-    'ฟุตบอล',
-    'บาสเกตบอล',
-    'บาสเกตบอล 3x3',
-    'วอลเลย์บอล',
-    'แชร์บอล',
-    'ปิงปอง',
-    'เปตอง',
-    'แบดมินตัน',
-    'วิ่ง',
-    'อีสปอร์ต',
-    'ตะกร้อ'
-];
-
-// Sport limits configuration
-const sportLimits: Record<string, Record<string, number>> = {
-    ฟุตบอล: { junior: 14, senior: 14 },
-    บาสเกตบอล: { junior: 12, senior: 12 },
-    'บาสเกตบอล 3x3': { m1_6: 5, female: 5 },
-    วอลเลย์บอล: { junior: 12, senior: 12, female: 12 },
-    แชร์บอล: { female: 12 },
-    ปิงปอง: { junior: 4, senior: 4 },
-    เปตอง: { junior: 4, senior: 4 },
-    แบดมินตัน: { junior: 8, senior: 8 },
-    วิ่ง: { events: 20 },
-    อีสปอร์ต: { junior: 6, mix: 6 },
-    ตะกร้อ: { junior: 6, senior: 6 }
-};
 
 // Search state
 let searchQuery = $state('');
@@ -128,16 +108,32 @@ let isSportLimitReached = $derived(
 );
 
 // ===== FUNCTIONS =====
+// Helper function to get Thai name for sport
+function getSportThaiName(sport: string): string {
+    if (sport === 'all') return 'ทุกกีฬา';
+    return sportThaiName[sport] || sport;
+}
+
+// Helper function to get Thai name for type
+function getTypeThaiName(type: string): string {
+    if (type === 'all') return 'ทุกประเภท';
+    return typeThaiName[type] || type;
+}
+
 function getAvailableTypes(sport: string): string[] {
     if (sport === 'all') {
-        return ['all', 'junior', 'senior', 'female', 'mix', 'm1_6', 'events'];
+        // Get all unique types from sportLimits
+        const allTypes = new Set<string>();
+        Object.values(sportLimits).forEach((limits) => {
+            Object.keys(limits).forEach((type) => allTypes.add(type));
+        });
+        return ['all', ...Array.from(allTypes)];
     }
-    if (sport === 'บาสเกตบอล 3x3') return ['m1_6', 'female'];
-    if (sport === 'วอลเลย์บอล') return ['junior', 'senior', 'female'];
-    if (sport === 'แชร์บอล') return ['female'];
-    if (sport === 'อีสปอร์ต') return ['junior', 'mix'];
-    if (sport === 'วิ่ง') return ['events'];
-    return ['junior', 'senior'];
+    // Get types for specific sport from sportLimits
+    if (sportLimits[sport]) {
+        return Object.keys(sportLimits[sport]);
+    }
+    return ['all'];
 }
 
 function getCurrentSportLimit(): number {
@@ -180,7 +176,7 @@ function searchMembers() {
     }, 500);
 }
 
-function addMemberFromSearch(searchResult: SearchResult) {
+async function addMemberFromSearch(searchResult: SearchResult) {
     if (searchResult.isAlreadyMember) return;
 
     const newMember: Member = {
@@ -196,6 +192,37 @@ function addMemberFromSearch(searchResult: SearchResult) {
         if (selectedSportHeadToAdd) {
             newMember.sport = selectedSportHeadToAdd;
             newMember.type = 'head';
+            
+            // Remove existing head for this sport if any
+            const existingHead = colorState.sportsMembers.find(
+                (m) => m.sport === selectedSportHeadToAdd && m.type === 'head'
+            );
+            if (existingHead && existingHead.$id) {
+                try {
+                    await removeMemberFromSportStorage(colorParam, existingHead.$id);
+                } catch (error) {
+                    console.error('Error removing existing head:', error);
+                }
+            }
+            
+            // Add new head to database
+            try {
+                const result = await addMemberToSportStorage(
+                    colorParam,
+                    selectedSportHeadToAdd,
+                    'head',
+                    searchResult.fullName,
+                    searchResult.studentId,
+                    searchResult.class,
+                    searchResult.classNumber
+                );
+                newMember.$id = result.$id;
+            } catch (error) {
+                console.error('Error adding member to database:', error);
+                alert('เกิดข้อผิดพลาดในการเพิ่มสมาชิก');
+                return;
+            }
+            
             colorState.sportsMembers = [
                 ...colorState.sportsMembers.filter(
                     (m) => m.sport !== selectedSportHeadToAdd || m.type !== 'head'
@@ -206,6 +233,25 @@ function addMemberFromSearch(searchResult: SearchResult) {
     } else if (selectedSportFilter !== 'all' && selectedTypeFilter !== 'all') {
         newMember.sport = selectedSportFilter;
         newMember.type = selectedTypeFilter;
+        
+        // Add member to database
+        try {
+            const result = await addMemberToSportStorage(
+                colorParam,
+                selectedSportFilter,
+                selectedTypeFilter,
+                searchResult.fullName,
+                searchResult.studentId,
+                searchResult.class,
+                searchResult.classNumber
+            );
+            newMember.$id = result.$id;
+        } catch (error) {
+            console.error('Error adding member to database:', error);
+            alert('เกิดข้อผิดพลาดในการเพิ่มสมาชิก');
+            return;
+        }
+        
         colorState.sportsMembers = [...colorState.sportsMembers, newMember];
     }
 
@@ -225,10 +271,22 @@ function confirmRemoveMember(member: Member) {
     showRemoveConfirm = true;
 }
 
-function removeMember() {
+async function removeMember() {
     if (!memberToRemove) return;
 
     const memberIdToRemove = memberToRemove.id;
+    const memberDbId = memberToRemove.$id;
+
+    // Remove from database if it has a database ID
+    if (memberDbId) {
+        try {
+            await removeMemberFromSportStorage(colorParam, memberDbId);
+        } catch (error) {
+            console.error('Error removing member from database:', error);
+            alert('เกิดข้อผิดพลาดในการลบสมาชิก');
+            return;
+        }
+    }
 
     colorState.sportsMembers = colorState.sportsMembers.filter((m) => m.id !== memberIdToRemove);
 
@@ -318,6 +376,8 @@ $effect(() => {
                         onclick={() => {
                             currentSportsPage = 'sport_heads';
                             showAddForm = false;
+                            currentSectionToAdd = '';
+                            selectedSportHeadToAdd = '';
                             searchQuery = '';
                             searchResults = [];
                         }}
@@ -341,7 +401,7 @@ $effect(() => {
                                         <select class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedSportFilter}>
                                             <option value="all">ทุกกีฬา</option>
                                             {#each availableSports as sport}
-                                                <option value={sport}>{sport}</option>
+                                                <option value={sport}>{getSportThaiName(sport)}</option>
                                             {/each}
                                         </select>
                                     </div>
@@ -351,10 +411,14 @@ $effect(() => {
                                         <label class="label">
                                             <span class="label-text text-xs font-medium">ประเภท</span>
                                         </label>
-                                        <select class="select select-bordered select-sm sm:select-md w-full sm:w-auto" bind:value={selectedTypeFilter}>
+                                        <select 
+                                            class="select select-bordered select-sm sm:select-md w-full sm:w-auto" 
+                                            bind:value={selectedTypeFilter}
+                                            disabled={selectedSportFilter === 'all'}
+                                        >
                                             {#each availableTypesForSport as type}
                                                 <option value={type}>
-                                                    {type === 'all' ? 'ทุกประเภท' : type === 'junior' ? 'รุ่นเยาว์' : type === 'senior' ? 'รุ่นอาวุโส' : type === 'female' ? 'หญิง' : type === 'mix' ? 'ผสม' : type === 'm1_6' ? 'ม.1-6' : type === 'events' ? 'เหตุการณ์' : type}
+                                                    {getTypeThaiName(type)}
                                                 </option>
                                             {/each}
                                         </select>
@@ -450,11 +514,11 @@ $effect(() => {
                             <div class="mb-4 flex items-center justify-between">
                                 <h3 class="text-lg font-semibold">
                                     {#if selectedSportFilter === 'all'}
-                                        {selectedTypeFilter === 'all' ? 'สรุปทุกกีฬา' : `ทั้งหมด ${selectedTypeFilter === 'junior' ? 'รุ่นเยาว์' : selectedTypeFilter === 'senior' ? 'รุ่นอาวุโส' : selectedTypeFilter === 'female' ? 'หญิง' : selectedTypeFilter === 'mix' ? 'ผสม' : selectedTypeFilter === 'm1_6' ? 'ม.1-6' : selectedTypeFilter} สมาชิก (${filteredSportsMembers.length})`}
+                                        {selectedTypeFilter === 'all' ? 'สรุปทุกกีฬา' : `ทั้งหมด ${getTypeThaiName(selectedTypeFilter)} สมาชิก (${filteredSportsMembers.length})`}
                                     {:else if selectedTypeFilter === 'all'}
-                                        {`ทั้งหมด ${selectedSportFilter} สมาชิก (${filteredSportsMembers.length})`}
+                                        {`ทั้งหมด ${getSportThaiName(selectedSportFilter)} สมาชิก (${filteredSportsMembers.length})`}
                                     {:else}
-                                        {`${selectedSportFilter} - ${selectedTypeFilter === 'junior' ? 'รุ่นเยาว์' : selectedTypeFilter === 'senior' ? 'รุ่นอาวุโส' : selectedTypeFilter === 'female' ? 'หญิง' : selectedTypeFilter === 'mix' ? 'ผสม' : selectedTypeFilter === 'm1_6' ? 'ม.1-6' : selectedTypeFilter} (${filteredSportsMembers.length}/${currentSportLimit})`}
+                                        {`${getSportThaiName(selectedSportFilter)} - ${getTypeThaiName(selectedTypeFilter)} (${filteredSportsMembers.length}/${currentSportLimit})`}
                                     {/if}
                                 </h3>
 
@@ -482,13 +546,17 @@ $effect(() => {
 
                                         <div class="from-primary/5 to-primary/10 border-primary/20 rounded-lg border bg-gradient-to-r p-4 transition-all duration-300 hover:shadow-lg">
                                             <div class="mb-3 flex items-center justify-between">
-                                                <h4 class="text-base font-semibold">{sport}</h4>
+                                                <h4 class="text-base font-semibold">{getSportThaiName(sport)}</h4>
                                             </div>
-                                            <div class="text-primary mb-2 text-2xl font-bold">
-                                                {sportMembers.length} / {sportLimitTotal}
+                                            <div class="mb-2 text-2xl font-bold">
+                                                {#if sportMembers.length >= sportLimitTotal}
+                                                    <span class="text-green-600">ครบ</span>
+                                                {:else}
+                                                    <span class="text-red-600">ไม่ครบ</span>
+                                                {/if}
                                             </div>
                                             <div class="mb-3 text-sm opacity-70">
-                                                {sportLimitTotal - sportMembers.length} ที่ว่างเหลือ
+                                                {sportMembers.length} / {sportLimitTotal}
                                             </div>
                                             <div class="bg-base-200 mb-3 h-2 overflow-hidden rounded-full">
                                                 <div class="bg-primary h-full rounded-full transition-all duration-300" style="width: {fillPercentage}%"></div>
@@ -501,7 +569,7 @@ $effect(() => {
                                                         {@const typeCount = sportMembers.filter((m) => m.type === type).length}
                                                         <div class="flex justify-between text-xs">
                                                             <span class="opacity-70">
-                                                                {type === 'junior' ? 'รุ่นเยาว์' : type === 'senior' ? 'รุ่นอาวุโส' : type === 'female' ? 'หญิง' : type === 'mix' ? 'ผสม' : type === 'm1_6' ? 'ม.1-6' : type === 'events' ? 'เหตุการณ์' : type}
+                                                                {getTypeThaiName(type)}
                                                             </span>
                                                             <span class="font-medium">{typeCount}/{limit}</span>
                                                         </div>
@@ -522,7 +590,7 @@ $effect(() => {
                                         {#if selectedSportFilter === 'all'}
                                             {selectedTypeFilter === 'all' ? 'ยังไม่มีสมาชิก' : 'ไม่มีสมาชิกในประเภทนี้'}
                                         {:else}
-                                            {`ไม่มี${selectedTypeFilter === 'all' ? selectedSportFilter : selectedSportFilter + ' ' + (selectedTypeFilter === 'junior' ? 'รุ่นเยาว์' : selectedTypeFilter === 'senior' ? 'รุ่นอาวุโส' : selectedTypeFilter === 'female' ? 'หญิง' : selectedTypeFilter === 'mix' ? 'ผสม' : selectedTypeFilter === 'm1_6' ? 'ม.1-6' : selectedTypeFilter)}สมาชิกยัง`}
+                                            {`ไม่มี${selectedTypeFilter === 'all' ? getSportThaiName(selectedSportFilter) : getSportThaiName(selectedSportFilter) + ' ' + getTypeThaiName(selectedTypeFilter)}สมาชิกยัง`}
                                         {/if}
                                     </p>
                                 </div>
@@ -550,11 +618,11 @@ $effect(() => {
                                                         <td class="py-3 text-sm">{member.class}</td>
                                                         <td class="py-3 text-sm">#{member.classNumber}</td>
                                                         <td class="py-3">
-                                                            <div class="badge badge-primary badge-xs">{member.sport}</div>
+                                                            <div class="badge badge-primary badge-xs">{getSportThaiName(member.sport || '')}</div>
                                                         </td>
                                                         <td class="py-3">
                                                             <div class="badge badge-outline badge-xs">
-                                                                {member.type === 'junior' ? 'รุ่นเยาว์' : member.type === 'senior' ? 'รุ่นอาวุโส' : member.type === 'female' ? 'หญิง' : member.type === 'mix' ? 'ผสม' : member.type === 'm1_6' ? 'ม.1-6' : member.type}
+                                                                {getTypeThaiName(member.type)}
                                                             </div>
                                                         </td>
                                                         <td class="py-3">
@@ -577,18 +645,18 @@ $effect(() => {
                         <div class="card-body p-4 sm:p-6">
                             <h3 class="text-lg font-semibold mb-4">หัวหน้ากีฬาต่างๆ</h3>
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                {#each availableSports as sport}
-                                    {@const member = colorState.sportsMembers.find((m) => m.sport === sport && m.type === 'head')}
+                                {#each sportHeads as sportHead}
+                                    {@const member = colorState.sportsMembers.find((m) => m.sport === sportHead.sport_id && m.type === 'head')}
                                     <div class="card bg-base-100 border shadow-sm">
                                         <div class="card-body p-4">
                                             <div class="mb-3 flex items-center justify-between">
-                                                <h4 class="text-base font-semibold">หัวหน้า{sport}</h4>
+                                                <h4 class="text-base font-semibold">{sportHead.thainame || sportHead.name}</h4>
                                                 {#if !member}
                                                     <button
                                                         class="btn btn-primary btn-xs"
                                                         onclick={() => {
-                                                            toggleAddForm(sport);
-                                                            selectedSportHeadToAdd = sport;
+                                                            toggleAddForm(sportHead.sport_id);
+                                                            selectedSportHeadToAdd = sportHead.sport_id;
                                                         }}
                                                     >
                                                         + เพิ่มสมาชิก
@@ -598,7 +666,7 @@ $effect(() => {
 
                                             {#if !member}
                                                 <!-- Search Form -->
-                                                {#if showAddForm && currentSectionToAdd === sport}
+                                                {#if showAddForm && currentSectionToAdd === sportHead.sport_id}
                                                     <div class="mt-3 rounded-lg bg-base-200/50 p-3" transition:slide={{ duration: 300 }}>
                                                         <div class="mb-3">
                                                             <label class="label py-1">
@@ -654,16 +722,16 @@ $effect(() => {
                                                 {/if}
                                             {:else}
                                                 <!-- Member Details Card -->
-                                                <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-4 border border-slate-700 shadow-lg">
+                                                <div class="bg-linear-to-br from-slate-800 to-slate-900 rounded-xl p-4 border border-slate-700 shadow-lg">
                                                     <div class="flex items-start gap-3 mb-3">
-                                                        <div class="avatar placeholder flex-shrink-0">
-                                                            <div class="bg-gradient-to-br from-blue-500 to-purple-600 text-white rounded-full w-12 h-12">
+                                                        <div class="avatar placeholder shrink-0">
+                                                            <div class="bg-linear-to-br from-blue-500 to-purple-600 text-white rounded-full w-12 h-12">
                                                                 <span class="text-lg font-bold">{member.fullName.charAt(0)}</span>
                                                             </div>
                                                         </div>
                                                         <div class="flex-1 min-w-0">
                                                             <h4 class="text-base font-bold text-white truncate">{member.fullName}</h4>
-                                                            <p class="text-slate-400 text-xs truncate">{mockDatabase.find(m => m.id === member.id)?.email || 'ไม่มีอีเมล'}</p>
+                                                            <p class="text-slate-400 text-xs truncate">{availableUsers.find((u) => u.$id === member.id)?.email || 'ไม่มีอีเมล'}</p>
                                                         </div>
                                                         <button class="btn btn-error btn-xs" onclick={() => confirmRemoveMember(member)}>
                                                             ลบ

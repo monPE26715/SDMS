@@ -1,26 +1,26 @@
 import { createAdminClient } from '$lib/server/appwrite';
 import type { PageServerLoad } from './$types';
 import { Query } from 'node-appwrite';
+import { redirect } from '@sveltejs/kit';
 
-export const load: PageServerLoad = async ({ request }) => {
-	try {
-		const { users } = createAdminClient(request);
+export const csr = false; // ⬅ force server-side load (important)
 
-		// Fetch all users (no color filtering for admin)
-		const result = await users.list({
-			queries: [Query.limit(9999)]
-		});
+export const load: PageServerLoad = async ({ request, locals }) => {
+	const user = locals.user;
+	console.log(user);
 
-		return {
-			availableUsers: result.users,
-			totalUsers: result.total
-		};
-	} catch (error) {
-		console.error(error);
-		
-		return {
-			availableUsers: [],
-			totalUsers: 0
-		};
+	if (!user || !user.labels?.includes('admin')) {
+		const pageName = 'แดชบอร์ดแอดมิน';
+		throw redirect(303, `/no-permission?name=${encodeURIComponent(pageName)}`);
 	}
+
+	const { users } = createAdminClient(request);
+	const result = await users.list({
+		queries: [Query.limit(9999)]
+	});
+
+	return {
+		availableUsers: result.users,
+		totalUsers: result.total
+	};
 };

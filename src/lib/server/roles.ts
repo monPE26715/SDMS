@@ -36,3 +36,9 @@ export async function deleteRole(userId: string, role: string) {
         roles: membership.roles.filter(r => r !== role)
     })
 }
+
+
+export async function addLabel(userId: string, label: string) {
+    const user = await users.get({ userId })
+    const promise = await users.updateLabels('', ['Hello'])
+}

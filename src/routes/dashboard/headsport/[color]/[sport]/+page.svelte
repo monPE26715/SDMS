@@ -315,7 +315,12 @@
 
 								<!-- Add Member Button -->
 								<div class="flex items-end">
-									<button class="btn btn-primary btn-sm" onclick={() => toggleAddForm()}>
+									<button 
+										class="btn btn-primary btn-sm" 
+										class:btn-disabled={selectedType === 'all'}
+										disabled={selectedType === 'all'}
+										onclick={() => toggleAddForm()}
+									>
 										{showAddForm ? 'ยกเลิก' : 'เพิ่มสมาชิก'}
 									</button>
 								</div>

@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ request, params }) => {
             ]
         })
         const r = t.memberships[0].roles
-
+        
         return {
             user: u,
             color: c,
