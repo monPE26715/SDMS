@@ -4,59 +4,64 @@ import { Query } from 'node-appwrite';
 import { redirect } from '@sveltejs/kit';
 
 export const load: PageServerLoad = async ({ request, params, locals, url }) => {
+	// User authentication check - do this FIRST before try block
+	const user = locals.user;
+	if (!user) {
+		const pageName = 'หัวหน้ากีฬา';
+		throw redirect(303, `/no-permission?name=${encodeURIComponent(pageName)}`);
+	}
+
+	const colorParam = params.color;
+	const sportParam = params.sport;
+	
+	// Get user's actual color
+	const userColor = locals.color || user.prefs?.color || 'red';
+	
+	// Color enforcement FIRST: check if user's color matches (admin and headsports bypass)
+	const canAccessAllColors = user.labels?.includes('admin');
+	
+	if (!canAccessAllColors && colorParam !== userColor) {
+		const pageName = `คุณไม่สามารถเข้าถึงสี ${colorParam} ได้ - คุณอยู่ในทีม ${userColor}`;
+		throw redirect(303, `/no-permission?name=${encodeURIComponent(pageName)}`);
+	}
+	
+	// Sport-specific permission mapping
+	const sportPermissions: Record<string, string[]> = {
+		'football': ['headfootball'],
+		'volleyball': ['headvolleyball'],
+		'basketball': ['headbasketball'],
+		'female_basketball': ['headfemalebasketball'],
+		'table_tennis': ['headtabletennis'],
+		'badminton': ['headbadminton'],
+		'sepaktakraw': ['headsepaktakraw'],
+		'esport': ['headesport'],
+		'basketball_3x3': ['headbasketball3x3'],
+		'frisbee': ['headfrisbee'],
+		'petanque_duo': ['headpetanque'],
+		'petanque_team': ['headpetanque'],
+		'running_100_meters': ['headrunning', 'viceheadrunning'],
+		'running_200_meters': ['headrunning', 'viceheadrunning'],
+		'running_400_meters': ['headrunning', 'viceheadrunning'],
+		'running_800_meters': ['headrunning', 'viceheadrunning'],
+		'running_1500_meters': ['headrunning', 'viceheadrunning'],
+		'running_4x100_meters': ['headrunning', 'viceheadrunning'],
+		'running_4x400_meters': ['headrunning', 'viceheadrunning']
+	};
+	
+	// Check if user has permission for this specific sport
+	const allowedRoles = sportPermissions[sportParam] || [];
+	const hasPermission = 
+		user.labels?.includes('admin') ||
+		user.labels?.includes('headsports') ||
+		allowedRoles.some(role => user.labels?.includes(role));
+	
+	if (!hasPermission) {
+		const pageName = `${sportParam} - คุณไม่มีสิทธิ์เข้าถึงกีฬานี้`;
+		throw redirect(303, `/no-permission?name=${encodeURIComponent(pageName)}`);
+	}
+
 	try {
 		const { users } = createAdminClient(request);
-		const colorParam = params.color;
-		const sportParam = params.sport;
-		
-		// User authentication check
-		const user = locals.user;
-		if (!user) {
-			const pageName = 'หัวหน้ากีฬา';
-			throw redirect(303, `/no-permission?name=${encodeURIComponent(pageName)}`);
-		}
-		
-		// Sport-specific permission mapping
-		const sportPermissions: Record<string, string[]> = {
-			'football': ['headfootball'],
-			'volleyball': ['headvolleyball'],
-			'basketball': ['headbasketball'],
-			'femalebasketball': ['headfemalebasketball'],
-			'tabletennis': ['headtabletennis'],
-			'badminton': ['headbadminton'],
-			'sepaktakraw': ['headsepaktakraw'],
-			'e-sport': ['headesport'],
-			'basketball3x3': ['headbasketball3x3'],
-			'frisbee': ['headfrisbee'],
-			'petanque_duo': ['headpetanque'],
-			'petanque_team': ['headpetanque'],
-			'running_100_meters': ['headrunning', 'viceheadrunning'],
-			'running_200_meters': ['headrunning', 'viceheadrunning'],
-			'running_400_meters': ['headrunning', 'viceheadrunning'],
-			'running_800_meters': ['headrunning', 'viceheadrunning'],
-			'running_1500_meters': ['headrunning', 'viceheadrunning'],
-			'running_4x100_meters': ['headrunning', 'viceheadrunning'],
-			'running_4x400_meters': ['headrunning', 'viceheadrunning']
-		};
-		
-		// Check if user has permission for this specific sport
-		const allowedRoles = sportPermissions[sportParam] || [];
-		const hasPermission = 
-			user.labels?.includes('admin') ||
-			user.labels?.includes('headsports') ||
-			allowedRoles.some(role => user.labels?.includes(role));
-		
-		if (!hasPermission) {
-			const pageName = `${sportParam} - คุณไม่มีสิทธิ์เข้าถึงหน้านี้`;
-			throw redirect(303, `/no-permission?name=${encodeURIComponent(pageName)}`);
-		}
-		
-		// Color enforcement: check if user's color matches (admin bypass)
-		const userColor = locals.color || user.prefs?.color || 'red';
-		if (!user.labels?.includes('admin') && colorParam !== userColor) {
-			const newPath = url.pathname.replace(`/dashboard/headsport/${colorParam}/`, `/dashboard/headsport/${userColor}/`);
-			throw redirect(303, newPath);
-		}
 
 		// Fetch all users
 		const result = await users.list({

@@ -4,7 +4,7 @@ import { query } from "$app/server";
 
 const { users, teams } = createAdminClient()
 
-async function getMembership(userId: string) {
+/* async function getMembership(userId: string) {
     const user = await users.get({ userId })
     const color = user.prefs.color
     const team = await teams.listMemberships({
@@ -36,12 +36,15 @@ export async function deleteRole(userId: string, role: string) {
         membershipId: membership.$id,
         roles: membership.roles.filter(r => r !== role)
     })
-}
+} */
 
 
 export async function addLabel(userId: string, label: string) {
-    const user = await users.get({ userId })
-    const promise = await users.updateLabels(userId, ['Hello'])
+    const promise = await users.updateLabels(userId, [label])
+}
+
+export async function deleteLabel(userId: string) {
+    const promise = await users.updateLabels(userId, [''])
 }
 
 
@@ -56,9 +59,13 @@ export async function findUserFromLabelAndTeam(label: string, team: string ) {
     const response : any = await users.list({
         queries: [Query.contains('labels', label)]
     })
-    console.log(response)
-    for (let user of response.users) {
+    const matched = response.users.filter((user : any) => {
+    const prefs = user.prefs as Record<string, any>;
+    return prefs?.["color"] === team;
+  });
+  return matched
+    /* for (let user of response.users) {
         let prefs : any = user.prefs
         console.log(prefs)
-    }
+    } */
 }

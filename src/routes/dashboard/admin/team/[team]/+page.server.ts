@@ -7,4 +7,5 @@ export const load: PageServerLoad = async ({ locals, params }) => {
     console.log("Running")
     let label = await findUserFromLabelAndTeam('admin', params.team)
     console.log(label)
+    return { member: label }
 }
