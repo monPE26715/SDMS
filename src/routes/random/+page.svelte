@@ -12,6 +12,16 @@
 		{ id: 6, name: '', color: '', group: 'B', position: 'B3' }
 	]);
 
+	const gradientClasses: Record<string, string> = $state({
+		Red: 'red-gradient',
+		Blue: 'blue-gradient',
+		Green: 'green-gradient',
+		Yellow: 'yellow-gradient',
+		Purple: 'purple-gradient',
+		Pink: 'pink-gradient',
+		TBD: 'tbd-gradient'
+	});
+
 	let isRandomizing = $state(false);
 	let isLoadingTeams = $state(false);
 	let isResetting = $state(false);
@@ -24,12 +34,12 @@
 	
 	// Available colors for randomization
 	const availableColors = [
-		{ name: 'ชมพู', color: '#FF1493' },
-		{ name: 'เหลือง', color: '#FFD700' },
-		{ name: 'ม่วง', color: '#FF00FF' },
-		{ name: 'เขียว', color: '#008000' },
-		{ name: 'แดง', color: '#FF0000' },
-		{ name: 'น้ำเงิน', color: '#1E90FF' }
+		{ name: 'ชมพู', color: 'Pink' },
+		{ name: 'เหลือง', color: 'Yellow' },
+		{ name: 'ม่วง', color: 'Purple' },
+		{ name: 'เขียว', color: 'Green' },
+		{ name: 'แดง', color: 'Red' },
+		{ name: 'น้ำเงิน', color: 'Blue' }
 	];
 
 	// Load categories from database
@@ -285,21 +295,21 @@
 		<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start mb-8">
 			<!-- Group A -->
 			<div class="space-y-6">
-				<div class="bg-linear-to-r from-indigo-600 via-purple-600 to-teal-600 rounded-3xl px-8 py-4 text-center shadow-2xl border border-white/20">
+				<div class="blue-gradient rounded-3xl px-8 py-4 text-center shadow-2xl border border-white/20">
 					<span class="text-white font-bold text-2xl">⭐ กลุ่ม A</span>
 				</div>
 				
 				<div class="space-y-4">
 					{#each groupA as team, index}
 						<div 
-							class="bg-linear-to-r from-gray-800 to-gray-700 border-2 border-gray-600 rounded-2xl p-6 flex items-center justify-center gap-4 transition-all duration-300 hover:border-blue-400 hover:shadow-xl transform hover:scale-105"
+							class="bg-linear-to-r from-gray-1000 to-gray-900 border-2 border-gray-600 rounded-2xl p-6 flex items-center justify-center gap-4 transition-all duration-300 hover:border-blue-400 hover:shadow-xl transform hover:scale-105"
 							class:animate-pulse={isRandomizing || isLoadingTeams}
 						>
 							{#if team.name && team.color}
 								<!-- Show actual team -->
 								<div 
-									class="w-10 h-10 rounded-full shadow-lg border-2 border-white"
-									style="background-color: {team.color};"
+									class={`w-10 h-10 rounded-full shadow-lg border-2 border-white ${gradientClasses[team.color]}`}
+							
 								></div>
 								<span class="text-white font-bold text-2xl">{team.name}</span>
 							{:else}
@@ -315,24 +325,24 @@
 			<!-- Center Control Panel -->
 			<div class="flex flex-col items-center justify-center space-y-8">
 				<!-- VS Indicator -->
-				<div class="bg-linear-to-r from-yellow-500 to-orange-500 rounded-full px-6 py-3 shadow-xl">
+				<div class="bg-gray-700 rounded-full px-6 py-3 shadow-xl">
 					<span class="text-white font-bold text-xl">⚔️ VS ⚔️</span>
 				</div>
-				<div class="bg-linear-to-br from-purple-900 to-blue-900 rounded-3xl p-8 shadow-2xl border border-purple-500 mb-20">
+				<div class="bg-linear-to-br  rounded-3xl p-8 shadow-2xl   mb-20">
 					<div class="text-center space-y-6">
 						<div class="text-6xl">🎲</div>
 						<div class="flex flex-col space-y-4">
 							<button 
 								onclick={randomizeTeams}
 								disabled={isRandomizing || isResetting}
-								class="bg-linear-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-bold px-8 py-4 rounded-2xl transition-all duration-300 transform hover:scale-110 disabled:scale-100 shadow-2xl text-xl border-2 border-white/20"
+								class="green-gradient hover:from-purple-700 hover:to-pink-700 disabled:from-gray-600 disabled:to-gray-700 text-black font-bold px-8 py-4 rounded-2xl transition-all duration-300 transform hover:scale-110 disabled:scale-100 shadow-2xl text-xl border-2 border-white/20"
 							>
 								{isRandomizing ? 'กำลังสุ่ม...' : 'สุ่มทีม'}
 							</button>
 							<button 
 								onclick={showResetConfirmation}
 								disabled={isRandomizing || isResetting}
-								class="bg-linear-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-bold px-6 py-3 rounded-2xl transition-all duration-300 transform hover:scale-110 disabled:scale-100 shadow-2xl text-lg border-2 border-white/20"
+								class="red-gradient hover:from-red-700 hover:to-orange-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-bold px-6 py-3 rounded-2xl transition-all duration-300 transform hover:scale-110 disabled:scale-100 shadow-2xl text-lg border-2 border-white/20"
 							>
 								{isResetting ? 'กำลังรีเซ็ต...' : '🗑️ รีเซ็ต'}
 							</button>
@@ -348,21 +358,20 @@
 
 			<!-- Group B -->
 			<div class="space-y-6 ">
-				<div class="bg-linear-to-r from-indigo-600 via-purple-600 to-teal-600 rounded-3xl px-8 py-4 text-center shadow-2xl border border-white/20">
+				<div class="pink-gradient rounded-3xl px-8 py-4 text-center shadow-2xl border border-white/20">
 					<span class="text-white font-bold text-2xl">⭐ กลุ่ม B</span>
 				</div>
 				
 				<div class="space-y-4">
 					{#each groupB as team, index}
 						<div 
-							class="bg-linear-to-r from-gray-800 to-gray-700 border-2 border-gray-600 rounded-2xl p-6 flex items-center justify-center gap-4 transition-all duration-300 hover:border-pink-400 hover:shadow-xl transform hover:scale-105"
+							class="bg-linear-to-r from-gray-900 to-gray-1000  border-2 border-gray-600 rounded-2xl p-6 flex items-center justify-center gap-4 transition-all duration-300 hover:border-pink-400 hover:shadow-xl transform hover:scale-105"
 							class:animate-pulse={isRandomizing || isLoadingTeams}
 						>
 							{#if team.name && team.color}
 								<!-- Show actual team -->
 								<div 
-									class="w-10 h-10 rounded-full shadow-lg border-2 border-white"
-									style="background-color: {team.color};"
+									class={`w-10 h-10 rounded-full shadow-lg border-2 border-white ${gradientClasses[team.color]}`}
 								></div>
 								<span class="text-white font-bold text-2xl">{team.name}</span>
 							{:else}

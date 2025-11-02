@@ -152,15 +152,14 @@ export const resetRandomExtraCategory = async (category: string) => {
 			throw new Error(`Category ${category} not found`);
 		}
 		
-		// Reset all positions to null and status to false
+		// Reset all positions to null (no status field for extra table)
 		const resetData = {
 			N1: null,
 			N2: null,
 			N3: null,
 			N4: null,
 			N5: null,
-			N6: null,
-			status: false
+			N6: null
 		};
 		
 		// Update the row with reset data

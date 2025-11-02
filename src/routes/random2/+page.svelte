@@ -12,6 +12,16 @@
 		{ id: 6, name: '', color: '', position: 6 }
 	]);
 
+	const gradientClasses: Record<string, string> = $state({
+		Red: 'red-gradient',
+		Blue: 'blue-gradient',
+		Green: 'green-gradient',
+		Yellow: 'yellow-gradient',
+		Purple: 'purple-gradient',
+		Pink: 'pink-gradient',
+		TBD: 'tbd-gradient'
+	});
+
 	let isRandomizing = $state(false);
 	let isLoadingTeams = $state(false);
 	let isResetting = $state(false);
@@ -24,12 +34,12 @@
 	
 	// Available colors for randomization
 	const availableColors = [
-		{ name: 'ชมพู', color: '#FF1493' },
-		{ name: 'เหลือง', color: '#FFD700' },
-		{ name: 'ม่วง', color: '#FF00FF' },
-		{ name: 'เขียว', color: '#008000' },
-		{ name: 'แดง', color: '#FF0000' },
-		{ name: 'น้ำเงิน', color: '#1E90FF' }
+		{ name: 'ชมพู', color: 'Pink' },
+		{ name: 'เหลือง', color: 'Yellow' },
+		{ name: 'ม่วง', color: 'Purple' },
+		{ name: 'เขียว', color: 'Green' },
+		{ name: 'แดง', color: 'Red' },
+		{ name: 'น้ำเงิน', color: 'Blue' }
 	];
 
 	// Load categories from database
@@ -181,6 +191,7 @@
 
 	// Show reset confirmation modal
 	function showResetConfirmation() {
+		if (!selectedCategory) return;
 		showResetModal = true;
 	}
 
@@ -205,10 +216,10 @@
 				color: ''
 			}));
 			
-			// Update local categories to reflect the reset status
+			// Update local categories to reflect the reset
 			categories = categories.map(cat => 
 				cat.category === selectedCategory 
-					? { ...cat, status: false, N1: null, N2: null, N3: null, N4: null, N5: null, N6: null }
+					? { ...cat, N1: null, N2: null, N3: null, N4: null, N5: null, N6: null }
 					: cat
 			);
 			
@@ -224,7 +235,7 @@
 
 </script>
 
-<div class="min-h-screen bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 p-6 flex items-center justify-center">
+<div class="min-h-screen bg-linear-to-br  p-6 flex items-center justify-center">
 	<div class="w-full max-w-[95vw] 2xl:max-w-[1400px]">
 		<!-- Header -->
 		<div class="text-center mb-6">
@@ -306,7 +317,7 @@
 			{#each teams as team, index}
 				<div class="flex flex-col items-center space-y-6">
 					<!-- Position Number -->
-					<div class="bg-linear-to-r from-indigo-600 via-purple-600 to-teal-600 rounded-3xl px-8 py-6 text-center shadow-2xl border-2 border-white/20 w-full">
+					<div class="gradient-logo-bg rounded-3xl px-8 py-6 text-center shadow-2xl border-2 border-white/20 w-full">
 						<div class="text-5xl font-bold text-white mb-2">
 							{team.position}
 						</div>
@@ -323,8 +334,7 @@
 						{#if team.name && team.color}
 							<!-- Show actual team -->
 							<div 
-								class="w-24 h-24 rounded-full shadow-2xl border-4 border-white"
-								style="background-color: {team.color};"
+								class={`w-24 h-24 rounded-full shadow-2xl border-4 border-white ${gradientClasses[team.color]}`}
 							></div>
 							<div class="text-center">
 								<span class="text-white font-bold text-2xl block">{team.name}</span>

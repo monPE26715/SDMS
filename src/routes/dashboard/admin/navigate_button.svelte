@@ -11,6 +11,7 @@
                     border-none bg-[var(--dashboard-btn-bg)] py-[2rem] text-[clamp(0.5rem,3vw,1rem)] transition-colors duration-200
                     hover:bg-transparent"
 		onclick={() => {
+			console.log(href)
 			goto(href);
 		}}
 	>
