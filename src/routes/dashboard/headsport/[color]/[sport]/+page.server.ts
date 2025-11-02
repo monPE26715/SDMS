@@ -2,6 +2,10 @@ import { createAdminClient } from '$lib/server/appwrite';
 import type { PageServerLoad } from './$types';
 import { Query } from 'node-appwrite';
 import { redirect } from '@sveltejs/kit';
+import type { Actions } from '@sveltejs/kit';
+import { fail } from '@sveltejs/kit';
+import { findUserWithQuery } from '$lib/server/roles.server';
+import { query } from '$app/server';
 
 export const load: PageServerLoad = async ({ request, params, locals, url }) => {
 	// User authentication check - do this FIRST before try block
@@ -65,7 +69,7 @@ export const load: PageServerLoad = async ({ request, params, locals, url }) => 
 
 		// Fetch all users
 		const result = await users.list({
-			queries: [Query.limit(9999)]
+			queries: [Query.limit(1)]
 		});
 
 		// Filter by color
@@ -85,6 +89,26 @@ export const load: PageServerLoad = async ({ request, params, locals, url }) => 
 		return {
 			availableUsers: [],
 			totalUsers: 0
+		};
+	}
+};
+
+
+
+export const actions: Actions = {
+	searching: async ({ request }) => {
+		const data = await request.formData();
+		const query = data.get('Query') as string;
+
+		if (!query) return fail(400, { error: 'Missing query' });
+		const result = await findUserWithQuery(query);
+		console.log("sadwa")
+
+		console.log(result)
+
+		return {
+			type: 'success',
+			searchingResult: result
 		};
 	}
 };

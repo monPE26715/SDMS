@@ -12,7 +12,7 @@
 		'nav.home': '/',
 		'nav.scoreboard': '/scoreboard',
 		'nav.sport_event': '/sport-event',
-		'nav.dashboard': '/dashboard/admin'
+		'nav.dashboard': '/dashboard/'
 	};
 
 	$effect(() => {
@@ -48,8 +48,8 @@
 		<div class="navbar-end gap-2">
 			<div class="hidden flex-row items-center justify-evenly gap-9 xl:flex">
 				{#each Object.entries(links) as [key, url]}
-					<a
-						href={url}
+					<button
+						onclick={() => goto(url)}
 						class="text-base-content/70 after:bg-primary hover:text-base-content
             relative inline-block rounded-4xl font-sans
             text-[clamp(0.005rem,2cqw,1rem)] font-medium after:absolute after:-bottom-1 after:left-0
@@ -57,7 +57,7 @@
             after:duration-300 hover:after:w-full"
 					>
 						{$t(key)}
-					</a>
+			</button>
 				{/each}
 				<a
 						href='/dashboard/team/red'

@@ -1,9 +1,12 @@
 import { searchForMemberData } from '$lib/utils';
 
-export const searchMember = async (team: string, str: string) => {
+export const sliceQuery = async(str: string) => {
+	if (str.length < 2) return;
 	let classStr = '';
 	let name = '';
 	let student_id = '';
+	if (str == 'นาย' || str == 'นา' || str == 'น') name = '';
+	if (str == 'น' || str == 'น.' || str == 'น.ส' || str == 'น.ส.') name = '';
 	const parts = str.split(',').map((p) => p.trim());
 	if (parts.length > 0) {
 		for (const part of parts) {
@@ -24,9 +27,14 @@ export const searchMember = async (team: string, str: string) => {
 			name = str;
 		}
 	}
+	return {classStr, name, student_id}
+}
+
+/* export const searchMember = async (team: string, str: string) => {
     console.log([classStr, student_id, name])
     let searchResult = await searchForMemberData(team, classStr, student_id, name)
     console.log(typeof Object.values(searchResult))
 
 	return searchResult;
 };
+ */

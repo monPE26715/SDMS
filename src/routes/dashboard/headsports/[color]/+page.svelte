@@ -5,6 +5,7 @@ import { goto } from '$app/navigation';
 import type { PageData } from './$types';
 import type { Models } from 'node-appwrite';
 import { addMemberToSportStorage, removeMemberFromSportStorage } from '$lib/utils';
+import { enhance } from '$app/forms';
 
 const { data }: { data: PageData } = $props();
 
@@ -200,6 +201,14 @@ async function addMemberFromSearch(searchResult: SearchResult) {
             if (existingHead && existingHead.$id) {
                 try {
                     await removeMemberFromSportStorage(colorParam, existingHead.$id);
+                    
+                    // Remove label from existing head
+                    const formData = new FormData();
+                    formData.append('userId', existingHead.id);
+                    await fetch(`?/removeSportHead`, {
+                        method: 'POST',
+                        body: formData
+                    });
                 } catch (error) {
                     console.error('Error removing existing head:', error);
                 }
@@ -217,6 +226,19 @@ async function addMemberFromSearch(searchResult: SearchResult) {
                     searchResult.classNumber
                 );
                 newMember.$id = result.$id;
+                
+                // Add label to new head
+                const formData = new FormData();
+                formData.append('userId', searchResult.id);
+                formData.append('sportId', selectedSportHeadToAdd);
+                const response = await fetch(`?/addSportHead`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    console.error('Failed to add sport head label');
+                }
             } catch (error) {
                 console.error('Error adding member to database:', error);
                 alert('เกิดข้อผิดพลาดในการเพิ่มสมาชิก');
@@ -276,11 +298,26 @@ async function removeMember() {
 
     const memberIdToRemove = memberToRemove.id;
     const memberDbId = memberToRemove.$id;
+    const isSportHead = memberToRemove.type === 'head';
 
     // Remove from database if it has a database ID
     if (memberDbId) {
         try {
             await removeMemberFromSportStorage(colorParam, memberDbId);
+            
+            // Remove label if it's a sport head
+            if (isSportHead) {
+                const formData = new FormData();
+                formData.append('userId', memberIdToRemove);
+                const response = await fetch(`?/removeSportHead`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    console.error('Failed to remove sport head label');
+                }
+            }
         } catch (error) {
             console.error('Error removing member from database:', error);
             alert('เกิดข้อผิดพลาดในการลบสมาชิก');
@@ -427,7 +464,8 @@ $effect(() => {
 
                                 <button
                                     class="btn btn-primary btn-sm sm:btn-md"
-                                    class:btn-disabled={isSportLimitReached || selectedSportFilter === 'all'}
+                                    class:btn-disabled={isSportLimitReached || selectedSportFilter === 'all' || selectedTypeFilter === 'all'}
+                                    disabled={isSportLimitReached || selectedSportFilter === 'all' || selectedTypeFilter === 'all'}
                                     onclick={() => toggleAddForm()}
                                 >
                                     {showAddForm ? 'ยกเลิก' : 'เพิ่มสมาชิก'}
@@ -493,6 +531,7 @@ $effect(() => {
                                                     <button
                                                         class="btn btn-success btn-xs"
                                                         class:btn-disabled={result.isAlreadyMember}
+                                                        disabled={result.isAlreadyMember}
                                                         onclick={() => addMemberFromSearch(result)}
                                                     >
                                                         {result.isAlreadyMember ? 'เพิ่มแล้ว' : 'เพิ่มสมาชิก'}
@@ -654,10 +693,7 @@ $effect(() => {
                                                 {#if !member}
                                                     <button
                                                         class="btn btn-primary btn-xs"
-                                                        onclick={() => {
-                                                            toggleAddForm(sportHead.sport_id);
-                                                            selectedSportHeadToAdd = sportHead.sport_id;
-                                                        }}
+                                                        onclick={() => toggleAddForm(sportHead.sport_id)}
                                                     >
                                                         + เพิ่มสมาชิก
                                                     </button>

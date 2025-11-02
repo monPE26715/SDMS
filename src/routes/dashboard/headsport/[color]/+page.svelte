@@ -5,7 +5,7 @@
 	const { data }: { data: PageData } = $props();
 
 	const colorParam = data.color;
-	const sports = data.sports;
+	const sports : any = data.sports;
 
 	// Color configuration
 	const colorConfig: Record<string, { bgClass: string; textClass: string; borderClass: string }> = {

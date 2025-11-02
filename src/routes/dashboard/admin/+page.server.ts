@@ -1,7 +1,8 @@
 import { createAdminClient } from '$lib/server/appwrite';
 import type { PageServerLoad } from './$types';
 import { Query } from 'node-appwrite';
-import { redirect } from '@sveltejs/kit';
+import { fail, redirect, type Actions } from '@sveltejs/kit';
+import { clearLabel } from '$lib/server/roles.server';
 
 
 export const load: PageServerLoad = async ({ request, locals }) => {

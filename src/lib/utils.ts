@@ -1,7 +1,8 @@
 import { Query } from 'appwrite';
-import { tablesDB, teams } from './appwrite';
+import { storage, tablesDB, teams } from './appwrite';
 import { ID } from 'appwrite';
 import { query } from '$app/server';
+import { SPORTS_WITH_SHIRT_NUMBERS } from './utils_sportextra';
 
 export const getAllScores = async () => {
 	const { rows } = await tablesDB.listRows({
@@ -642,6 +643,7 @@ export const searchForMemberData = async (
 	student_id: string,
 	name: string
 ) => {
+
 	const queries: string[] = [];
 	const databaseId = team;
 	const tableId = 'member_list';
@@ -653,12 +655,12 @@ export const searchForMemberData = async (
 	if (student_id != '') {
 		queries.push(Query.equal('id', student_id));
 	}
-
+	
 	if (name != '') {
 		queries.push(Query.startsWith('name', name));
 	}
 	if (queries.length == 0) return {};
-
+	console.log(databaseId, tableId, queries)
 	const { rows } = await tablesDB.listRows({
 		databaseId,
 		tableId,
@@ -1216,6 +1218,10 @@ export const getAllMemberSportFromAllTeamAndSportId = async (sport_id: string
 	
 ) => {
 	let allTeam : Record<string, any> = {}
+	let storage_type = "member_sportstorage"
+	if (SPORTS_WITH_SHIRT_NUMBERS.includes(sport_id)) {
+		storage_type = "member_sportextra"
+	}
 	try {
 		/* console.log('addMemberToSportStorage called with:', {
 			databaseId: colorName,
@@ -1230,19 +1236,55 @@ export const getAllMemberSportFromAllTeamAndSportId = async (sport_id: string
 		}); */
 
 		allTeam["Red"] = await tablesDB.listRows({
-			databaseId: "Red",
-			tableId: 'member_sportstorage',
+			databaseId: "red",
+			tableId: storage_type,
 			queries: [
 				Query.equal('sport_id', sport_id)
 			]
 		});
 		allTeam["Purple"] = await tablesDB.listRows({
-			databaseId: "Purple",
-			tableId: 'member_sportstorage',
+			databaseId: "purple",
+			tableId: storage_type,
 			queries: [
 				Query.equal('sport_id', sport_id)
 			]
 		});
+		allTeam["Yellow"] = await tablesDB.listRows({
+			databaseId: "yellow",
+			tableId: storage_type,
+			queries: [
+				Query.equal('sport_id', sport_id)
+			]
+		});
+		allTeam["Pink"] = await tablesDB.listRows({
+			databaseId: "pink",
+			tableId: storage_type,
+			queries: [
+				Query.equal('sport_id', sport_id)
+			]
+		});
+		allTeam["Green"] = await tablesDB.listRows({
+			databaseId: "green",
+			tableId: storage_type,
+			queries: [
+				Query.equal('sport_id', sport_id)
+			]
+		});
+		allTeam["Red"] = await tablesDB.listRows({
+			databaseId: "red",
+			tableId: storage_type,
+			queries: [
+				Query.equal('sport_id', sport_id)
+			]
+		});
+		allTeam["Blue"] = await tablesDB.listRows({
+			databaseId: "blue",
+			tableId: storage_type,
+			queries: [
+				Query.equal('sport_id', sport_id)
+			]
+		});
+		console.log(allTeam)
 		return allTeam;
 	} catch (error) {
 		console.error('Error adding member to sport storage:', error);

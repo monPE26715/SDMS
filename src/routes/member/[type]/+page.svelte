@@ -5,7 +5,7 @@
 	import { slide } from 'svelte/transition';
 	import { insertMemberData, removeMemberData, searchForMemberData } from '$lib/utils';
 	import { page } from '$app/state';
-	import { searchMember } from './search';
+	import { searchMember } from '../../../lib/search';
 	import { onMount } from 'svelte';
 	import { ID } from 'node-appwrite';
 

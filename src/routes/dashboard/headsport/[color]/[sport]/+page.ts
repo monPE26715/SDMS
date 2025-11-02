@@ -1,5 +1,6 @@
 import type { PageLoad } from './$types';
 import { getAllSports, getAllSportRequirements, sportTypes, getMembersFromSportStorage } from '$lib/utils';
+import { sportRequiresShirtNumber, getMembersFromSportExtra } from '$lib/utils_sportextra';
 import { error } from '@sveltejs/kit';
 
 export const load: PageLoad = async ({ params, data }) => {
@@ -45,10 +46,19 @@ export const load: PageLoad = async ({ params, data }) => {
 		});
 		
 		// Get members from database for this color and sport
+		// Check if this sport requires shirt numbers
+		const requiresShirtNumber = sportRequiresShirtNumber(params.sport);
+		
 		// Wrap in try-catch since member database might not exist yet
 		let members: any[] = [];
 		try {
-			members = await getMembersFromSportStorage(params.color, params.sport);
+			if (requiresShirtNumber) {
+				// For sports with shirt numbers, fetch from member_sportextra
+				members = await getMembersFromSportExtra(params.color, params.sport);
+			} else {
+				// For regular sports, fetch from member_sportstorage
+				members = await getMembersFromSportStorage(params.color, params.sport);
+			}
 		} catch (error) {
 			members = [];
 		}
@@ -74,7 +84,8 @@ export const load: PageLoad = async ({ params, data }) => {
 			totalMembers,
 			existingMembers: members,
 			availableUsers: data.availableUsers || [],
-			totalUsers: data.totalUsers || 0
+			totalUsers: data.totalUsers || 0,
+			requiresShirtNumber
 		};
 	} catch (err) {
 		throw error(500, `Failed to load sport data: ${err}`);

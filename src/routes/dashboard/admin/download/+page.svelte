@@ -151,6 +151,7 @@
 			</select>
 			<button class="btn btn-success" onclick={async () => {
 				initialData = await getAllMemberSportFromAllTeamAndSportId(currentSport)
+				console.log(initialData)
 				console.log(flattenAndMapData(initialData))
 				exportFootballExcel(flattenAndMapData(initialData))
 			}}>

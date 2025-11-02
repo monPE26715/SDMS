@@ -1,6 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
 
+export const csr = false;
 
 export const load: PageServerLoad = async ({ locals }) => {
 	
@@ -12,6 +13,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		throw redirect(303, `/no-permission?name=${encodeURIComponent(pageName)}`);
 	}
 	
+	console.log(user)
 	// Get user's color from their preferences (set in Memberships)
 	const userColor = locals.color || user.prefs?.color || 'red';
 	
@@ -21,81 +23,83 @@ export const load: PageServerLoad = async ({ locals }) => {
 	}
 	
 	// Head Master (including vice head master)
-	else if (user.labels?.includes('headmaster') || user.labels?.includes('viceheadmaster')) {
+	if (user.labels?.includes('headmaster') || user.labels?.includes('viceheadmaster')) {
 		throw redirect(303, `/dashboard/headmaster/${userColor}`);
 	}
 	
 	// Head Cheerleaders
-	else if (user.labels?.includes('headcheerleaders')) {
+	if (user.labels?.includes('headcheerleaders')) {
 		throw redirect(303, `/dashboard/headcheerleaders/${userColor}`);
 	}
 	
 	// Head Parades
-	else if (user.labels?.includes('headparades')) {
+	if (user.labels?.includes('headparades')) {
 		throw redirect(303, `/dashboard/headparades/${userColor}`);
 	}
 	
 	// Head Registration
-	else if (user.labels?.includes('headregistration')) {
+	if (user.labels?.includes('headregistration')) {
 		throw redirect(303, `/dashboard/headregistration/${userColor}`);
 	}
 	
 	// Head Sports (general)
-	else if (user.labels?.includes('headsports')) {
+	if (user.labels?.includes('headsports')) {
+		console.log("FOund")
+		console.log(`/dashboard/headsports/${userColor}`)
 		throw redirect(303, `/dashboard/headsports/${userColor}`);
 	}
 	
 	// Head Stand Cheers
-	else if (user.labels?.includes('headstandcheers')) {
+	if (user.labels?.includes('headstandcheers')) {
 		throw redirect(303, `/dashboard/headstandcheers/${userColor}`);
 	}
 	
 	// Specific sport heads - redirect to headsport with color and specific sport
-	else if (user.labels?.includes('headpetanque')) {
+	if (user.labels?.includes('headpetanque')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/petanque`);
 	}
 	
-	else if (user.labels?.includes('headrunning') || user.labels?.includes('viceheadrunning')) {
+	if (user.labels?.includes('headrunning') || user.labels?.includes('viceheadrunning')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/running`);
 	}
 	
-	else if (user.labels?.includes('headfootball')) {
+	if (user.labels?.includes('headfootball')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/football`);
 	}
 	
-	else if (user.labels?.includes('headvolleyball')) {
+	if (user.labels?.includes('headvolleyball')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/volleyball`);
 	}
 	
-	else if (user.labels?.includes('headbasketball')) {
+	 if (user.labels?.includes('headbasketball')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/basketball`);
 	}
 	
-	else if (user.labels?.includes('headfemalebasketball')) {
+	if (user.labels?.includes('headfemalebasketball')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/femalebasketball`);
 	}
 	
-	else if (user.labels?.includes('headtabletennis')) {
+	if (user.labels?.includes('headtabletennis')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/tabletennis`);
 	}
 	
-	else if (user.labels?.includes('headbadminton')) {
+	if (user.labels?.includes('headbadminton')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/badminton`);
 	}
 	
-	else if (user.labels?.includes('headsepaktakraw')) {
+	if (user.labels?.includes('headsepaktakraw')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/sepaktakraw`);
 	}
 	
-	else if (user.labels?.includes('headesport')) {
+	if (user.labels?.includes('headesport')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/e-sport`);
 	}
 	
-	else if (user.labels?.includes('headbasketball3x3')) {
+	if (user.labels?.includes('headbasketball3x3')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/basketball3x3`);
 	}
 	
-	else if (user.labels?.includes('headfrisbee')) {
+	if (user.labels?.includes('headfrisbee')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/frisbee`);
 	}
 	
