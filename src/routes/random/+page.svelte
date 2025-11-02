@@ -296,7 +296,7 @@
 			<!-- Group A -->
 			<div class="space-y-6">
 				<div class="blue-gradient rounded-3xl px-8 py-4 text-center shadow-2xl border border-white/20">
-					<span class="text-white font-bold text-2xl">⭐ กลุ่ม A</span>
+					<span class="text-gray-800 font-bold text-2xl">⭐ กลุ่ม A</span>
 				</div>
 				
 				<div class="space-y-4">
@@ -359,7 +359,7 @@
 			<!-- Group B -->
 			<div class="space-y-6 ">
 				<div class="pink-gradient rounded-3xl px-8 py-4 text-center shadow-2xl border border-white/20">
-					<span class="text-white font-bold text-2xl">⭐ กลุ่ม B</span>
+					<span class="text-gray-800 font-bold text-2xl">⭐ กลุ่ม B</span>
 				</div>
 				
 				<div class="space-y-4">

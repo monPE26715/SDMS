@@ -1,5 +1,6 @@
 import { Query } from "node-appwrite";
 import { createAdminClient } from "./appwrite";
+import { query } from "$app/server";
 
 const { users, teams } = createAdminClient()
 
@@ -40,5 +41,24 @@ export async function deleteRole(userId: string, role: string) {
 
 export async function addLabel(userId: string, label: string) {
     const user = await users.get({ userId })
-    const promise = await users.updateLabels('', ['Hello'])
+    const promise = await users.updateLabels(userId, ['Hello'])
+}
+
+
+export async function findUserFromLabel(label: string ) {
+    const user = await users.list({
+        queries: [Query.contains('labels', label)]
+    })
+    return user
+}
+
+export async function findUserFromLabelAndTeam(label: string, team: string ) {
+    const response : any = await users.list({
+        queries: [Query.contains('labels', label)]
+    })
+    console.log(response)
+    for (let user of response.users) {
+        let prefs : any = user.prefs
+        console.log(prefs)
+    }
 }

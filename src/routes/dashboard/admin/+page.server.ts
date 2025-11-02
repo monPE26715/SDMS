@@ -3,7 +3,6 @@ import type { PageServerLoad } from './$types';
 import { Query } from 'node-appwrite';
 import { redirect } from '@sveltejs/kit';
 
-export const csr = false; // ⬅ force server-side load (important)
 
 export const load: PageServerLoad = async ({ request, locals }) => {
 	
