@@ -1345,3 +1345,62 @@ export const getAllMembersFromSportStorage = async (colorName: string) => {
 		throw error;
 	}
 };
+
+// Sport Heads functions
+export const addSportHeadToStorage = async (
+	colorName: string,
+	sport: string,
+	name: string,
+	studentId: string,
+	className: string,
+	classNumber: string,
+) => {
+	try {
+		const row = await tablesDB.createRow({
+			databaseId: colorName,
+			tableId: 'sport_heads',
+			rowId: ID.unique(),
+			data: {
+				sport: sport,
+				name: name,
+				student_id: studentId,
+				class: className,
+				number: classNumber
+			}
+		});
+		console.log('Sport head added successfully:', row);
+		return row;
+	} catch (error) {
+		console.error('Error adding sport head to storage:', error);
+		throw error;
+	}
+};
+
+export const removeSportHeadFromStorage = async (colorName: string, rowId: string) => {
+	try {
+		await tablesDB.deleteRow({
+			databaseId: colorName,
+			tableId: 'sport_heads',
+			rowId: rowId
+		});
+		console.log('Sport head removed successfully');
+	} catch (error) {
+		console.error('Error removing sport head from storage:', error);
+		throw error;
+	}
+};
+
+export const getAllSportHeadsFromStorage = async (colorName: string) => {
+	try {
+		const { rows } = await tablesDB.listRows({
+			databaseId: colorName,
+			tableId: 'sport_heads',
+			queries: [Query.limit(1000)]
+		});
+		
+		return rows;
+	} catch (error) {
+		console.error('Error getting sport heads from storage:', error);
+		throw error;
+	}
+};

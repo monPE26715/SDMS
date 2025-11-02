@@ -2,7 +2,7 @@ import { createAdminClient } from '$lib/server/appwrite';
 import { Query } from 'node-appwrite';
 import type { PageServerLoad, Actions } from './$types';
 import { redirect, fail } from '@sveltejs/kit';
-import { addLabel, clearLabel } from '$lib/server/roles.server';
+import { addLabel, clearLabel, removeLabel, findUserWithQuery } from '$lib/server/roles.server';
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const { color: colorParam } = params;
@@ -55,8 +55,8 @@ export const actions: Actions = {
 				return fail(400, { error: 'Missing required fields' });
 			}
 
-			// Add label with format: head{sportId}
-			const label = `head${sportId}`;
+			// Use sportId directly (it already has "head" prefix from engname)
+			const label = sportId;
 			await addLabel(userId, label);
 
 			return { success: true };
@@ -70,18 +70,38 @@ export const actions: Actions = {
 		try {
 			const formData = await request.formData();
 			const userId = formData.get('userId') as string;
+			const sportId = formData.get('sportId') as string;
 
 			if (!userId) {
 				return fail(400, { error: 'Missing userId' });
 			}
 
-			// Clear label (reset to 'member')
-			await clearLabel(userId);
+			// If sportId is provided, remove specific label; otherwise clear all labels
+			if (sportId) {
+				// Use sportId directly (it already has "head" prefix from engname)
+				const label = sportId;
+				await removeLabel(userId, label);
+			} else {
+				await clearLabel(userId);
+			}
 
 			return { success: true };
 		} catch (error) {
 			console.error('Error removing sport head label:', error);
 			return fail(500, { error: 'Failed to remove sport head label' });
 		}
+	},
+
+	searching: async ({ request }) => {
+		const data = await request.formData();
+		const query = data.get('Query') as string;
+
+		if (!query) return fail(400, { error: 'Missing query' });
+		const result = await findUserWithQuery(query);
+
+		return {
+			type: 'success',
+			searchingResult: result
+		};
 	}
 };

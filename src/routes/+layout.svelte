@@ -10,8 +10,8 @@
 
 	const links: Record<string, string> = {
 		'nav.home': '/',
-		'nav.scoreboard': '/scoreboard',
-		'nav.sport_event': '/sport-event',
+		// 'nav.scoreboard': '/scoreboard',
+		// 'nav.sport_event': '/sport-event',
 		'nav.dashboard': '/dashboard/'
 	};
 
@@ -59,7 +59,7 @@
 						{$t(key)}
 			</button>
 				{/each}
-				<a
+				<!-- <a
 						href='/dashboard/team/red'
 						class="text-base-content/70 after:bg-primary hover:text-base-content
             relative inline-block rounded-4xl font-sans
@@ -68,7 +68,7 @@
             after:duration-300 hover:after:w-full"
 					>
 						Team
-					</a>
+					</a> -->
 				{#if user}
 					<a href="/profile">
 						<img

@@ -28,6 +28,21 @@ export const GET: RequestHandler = async ({ request, url, cookies, locals }) => 
 
 	const s = createSessionClient(request, cookies);
 	locals.user = await s.account.get();
+	
+	// Assign default "member" label if user has no labels
+	try {
+		const user = await s.account.get();
+		
+		// Check if user has any labels
+		if (!user.labels || user.labels.length === 0) {
+			// Assign default "member" label
+			await a.users.updateLabels({ userId: user.$id, labels: ['member'] });
+			console.log('Assigned default "member" label to new user:', user.$id);
+		}
+	} catch (error) {
+		console.error('Error assigning default label:', error);
+	}
+	
 	// Try to get and save Google profile picture
 	try {
 		const user = await s.account.get();

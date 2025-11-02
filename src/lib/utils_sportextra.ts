@@ -172,3 +172,19 @@ export const getMembersFromSportExtra = async (colorName: string, sportId: strin
 		return [];
 	}
 };
+
+// Get all members from member_sportextra for a color (across all sports)
+export const getAllMembersFromSportExtra = async (colorName: string) => {
+	try {
+		const { rows } = await tablesDB.listRows({
+			databaseId: colorName,
+			tableId: 'member_sportextra',
+			queries: [Query.limit(1000)]
+		});
+
+		return rows;
+	} catch (error) {
+		console.error('Error getting all members from sport extra:', error);
+		throw error;
+	}
+};

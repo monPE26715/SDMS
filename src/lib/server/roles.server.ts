@@ -47,6 +47,28 @@ export async function clearLabel(userId: string) {
 	const promise = await users.updateLabels(userId, ['member']);
 }
 
+export async function removeLabel(userId: string, labelToRemove: string) {
+	try {
+		// Get current user labels
+		const user = await users.get(userId);
+		const currentLabels = user.labels || [];
+		
+		// Remove the specific label
+		const newLabels = currentLabels.filter(label => label !== labelToRemove);
+		
+		// If no labels left, set to 'member'
+		if (newLabels.length === 0) {
+			newLabels.push('member');
+		}
+		
+		// Update labels
+		await users.updateLabels(userId, newLabels);
+	} catch (error) {
+		console.error('Error removing label:', error);
+		throw error;
+	}
+}
+
 export async function findUserFromLabel(label: string) {
 	const user = await users.list({
 		queries: [Query.contains('labels', label)]

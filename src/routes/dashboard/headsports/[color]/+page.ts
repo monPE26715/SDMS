@@ -1,16 +1,20 @@
 import type { PageLoad } from './$types';
-import { getAllSports, getAllSportRequirements, sportTypes, getAllMembersFromSportStorage, eachsportheads } from '$lib/utils';
+import { getAllSports, getAllSportRequirements, sportTypes, getAllMembersFromSportStorage, getAllSportHeadsFromStorage, eachsportheads } from '$lib/utils';
+import { getAllMembersFromSportExtra } from '$lib/utils_sportextra';
 import { error } from '@sveltejs/kit';
 
 export const load: PageLoad = async ({ params, data }) => {
 	try {
 		// Get all sports from database
-	const [allSports, sportRequirements, allSportTypes, sportHeads] = await Promise.all([
+	const [allSports, sportRequirements, allSportTypes, sportHeadPositions] = await Promise.all([
 		getAllSports(),
 		getAllSportRequirements(),
 		sportTypes(),
 		eachsportheads()
 	]);
+	
+	// Use eachsportheads as sportHeads - defines which sport head positions exist
+	const sportHeads = sportHeadPositions;
 
 		
 		// Build sport limits object grouped by sport and type
@@ -46,14 +50,22 @@ export const load: PageLoad = async ({ params, data }) => {
 		
 		// Get all members from database for this color
 		let members: any[] = [];
+		let extraMembers: any[] = [];
+		let sportHeadsMembers: any[] = [];
 		try {
-			members = await getAllMembersFromSportStorage(params.color);
+			[members, extraMembers, sportHeadsMembers] = await Promise.all([
+				getAllMembersFromSportStorage(params.color),
+				getAllMembersFromSportExtra(params.color),
+				getAllSportHeadsFromStorage(params.color)
+			]);
 		} catch (error) {
 			console.error('Error loading members:', error);
 			members = [];
+			extraMembers = [];
+			sportHeadsMembers = [];
 		}
 		
-		// Transform members to match the expected format
+		// Transform members from member_sportstorage
 		const transformedMembers = members.map((m: any) => ({
 			$id: m.$id,
 			id: m.student_id,
@@ -65,6 +77,34 @@ export const load: PageLoad = async ({ params, data }) => {
 			sport: m.sport_id
 		}));
 		
+		// Transform members from member_sportextra
+		const transformedExtraMembers = extraMembers.map((m: any) => ({
+			$id: m.$id,
+			id: m.student_id,
+			fullName: m.name,
+			studentId: m.student_id,
+			class: m.class,
+			classNumber: m.number || '',
+			type: m.type_id,
+			sport: m.sport_id,
+			shirtNumber: m.shirtnumber
+		}));
+		
+		// Transform sport heads members
+		const transformedSportHeads = sportHeadsMembers.map((m: any) => ({
+			$id: m.$id,
+			id: m.student_id,
+			fullName: m.name,
+			studentId: m.student_id,
+			class: m.class,
+			classNumber: m.number || '',
+			type: 'head',
+			sport: m.sport?.replace('head', '') || '' // Remove 'head' prefix
+		}));
+		
+		// Combine all three arrays
+		const allMembers = [...transformedMembers, ...transformedExtraMembers, ...transformedSportHeads];
+		
 		return {
 			color: params.color,
 			availableSports,
@@ -72,7 +112,7 @@ export const load: PageLoad = async ({ params, data }) => {
 			sportThaiName,
 			typeThaiName,
 			sportHeads,
-			existingMembers: transformedMembers,
+			existingMembers: allMembers,
 			availableUsers: data.availableUsers || [],
 			totalUsers: data.totalUsers || 0
 		};

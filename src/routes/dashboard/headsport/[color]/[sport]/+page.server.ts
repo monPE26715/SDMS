@@ -102,9 +102,6 @@ export const actions: Actions = {
 
 		if (!query) return fail(400, { error: 'Missing query' });
 		const result = await findUserWithQuery(query);
-		console.log("sadwa")
-
-		console.log(result)
 
 		return {
 			type: 'success',

@@ -53,7 +53,6 @@
 		classNumber: string;
 		type: string;
 		email: string;
-		isAlreadyMember: boolean;
 		shirtNumber?: string;
 	}
 
@@ -196,7 +195,7 @@
 	} */
 
 	function addMemberFromSearch(searchResult: SearchResult) {
-		if (searchResult.isAlreadyMember || isAddingMember) return;
+		if (isAddingMember) return;
 
 		// Check if already in pending additions
 		const isDuplicate = pendingAdditions.some((m) => m.id === searchResult.id);
@@ -716,7 +715,7 @@
 										<input
 											id="member-search-input"
 											type="text"
-											placeholder="ค้นหาด้วยชื่อ, รหัส"
+											placeholder="ค้นหาด้วย รหัสนักเรียน, ชื่อ"
 											class="input input-bordered w-full pr-12"
 											bind:value={searchQuery}
 										/>
@@ -766,13 +765,13 @@
 													</div>
 													<button
 														class="btn btn-success btn-xs"
-														class:btn-disabled={result.isAlreadyMember || isAddingMember}
+														class:btn-disabled={isAddingMember}
 														onclick={() => addMemberFromSearch(result)}
 													>
 														{#if isAddingMember}
 															<span class="loading loading-spinner loading-xs"></span>
 														{:else}
-															{result.isAlreadyMember ? 'เพิ่มแล้ว' : 'เพิ่มสมาชิก'}
+															เพิ่มสมาชิก
 														{/if}
 													</button>
 												</div>
