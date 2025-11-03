@@ -84,7 +84,7 @@
 			<div class="text-center">
 				<p class="text-base-content/60 text-sm leading-relaxed">
 					<span class="text-white">Only school emails are allowed! (@cru.ac.th)</span>
-					Experiencing problems? Contact LINE: @NULL
+					Experiencing problems? Contact LINE: mon26715
 				</p>
 			</div>
 		</div>

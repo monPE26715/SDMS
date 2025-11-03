@@ -2,45 +2,10 @@
 	import { thMonths } from '$lib/types/types';
 	import type { PageProps } from './$types';
 	import ScheduleCard from '$cmp/ScheduleCard.svelte';
-	import { onDestroy, onMount } from 'svelte';
-	import { getAllMatches } from '$lib/utils';
-	import type { Models } from 'appwrite';
 
 	const { data }: PageProps = $props();
 
-	let intervalId: number;
 	let matches = $state(data.matches);
-
-	async function refreshSchedules() {
-		try {
-			matches = await getAllMatches(90); // fetch fresh data
-		} catch (err) {
-			console.error('Failed to refresh schedules:', err);
-		}
-	}
-	
-	onMount(() => {
-		// start auto-refresh
-	/* 	intervalId = setInterval(refreshSchedules, 30_000); // every 30 sec */
-	});
-
-	onDestroy(() => {
-		/* clearInterval(intervalId); */
-	});
-
-	/* // Group matches by date (YYYY-MM-DD)
-	let grouped: Record<string, typeof matches> = {};
-	for (const m of matches ?? []) {
-		if (!m.date) continue;
-		const dateKey = new Date(m.date).toISOString().split('T')[0]; // "2025-09-13"
-		if (!grouped[dateKey]) grouped[dateKey] = [];
-		grouped[dateKey].push(m);
-	}
-
-	// Make iterable and sort by date
-	let groupedMatches = Object.entries(grouped).sort(([d1], [d2]) => {
-		return new Date(d1).getTime() - new Date(d2).getTime();
-	}); */
 
 	let groupedMatches = $derived.by(() => {
 		const byDate: Record<string, any[]> = {};
@@ -77,7 +42,6 @@
 			minute: '2-digit'
 		});
 	}
-	console.log(groupedMatches);
 </script>
 <div class="absolute inset-0 overflow-hidden">
 		<!-- Floating orbs -->

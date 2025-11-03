@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	let { children, data } = $props();
-	const { user, roles } = data.locals;
+	const { user } = data.locals;
 
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
@@ -179,8 +179,6 @@
 			</div>
 		</div>
 	</div>
-
-
 {/if}
 
 <main class="pb-20 xl:pb-0">

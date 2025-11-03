@@ -30,11 +30,10 @@ export const sliceQuery = async(str: string) => {
 	return {classStr, name, student_id}
 }
 
-/* export const searchMember = async (team: string, str: string) => {
+export const searchMember = async (team: string, str: string) => {
     console.log([classStr, student_id, name])
     let searchResult = await searchForMemberData(team, classStr, student_id, name)
     console.log(typeof Object.values(searchResult))
 
 	return searchResult;
 };
- */
