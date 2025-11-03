@@ -5,6 +5,7 @@
 
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
+	import { navigating } from '$app/stores';
 	import { t, lang, setLanguage } from '$lib/i18n';
 	import { goto } from '$app/navigation';
 
@@ -176,6 +177,19 @@
 						</button>
 					{/if}
 				</div>
+			</div>
+		</div>
+	</div>
+{/if}
+
+<!-- Global Loading Modal -->
+{#if $navigating}
+	<div class="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+		<div class="card bg-base-100 shadow-2xl w-80">
+			<div class="card-body items-center text-center">
+				<div class="loading loading-spinner loading-lg text-primary"></div>
+				<h3 class="text-lg font-bold mt-4">กำลังโหลด...</h3>
+				<p class="text-sm text-base-content/70">กรุณารอสักครู่</p>
 			</div>
 		</div>
 	</div>

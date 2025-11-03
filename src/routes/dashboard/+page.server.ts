@@ -59,6 +59,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		throw redirect(303, `/dashboard/headsport/${userColor}/petanque`);
 	}
 	
+	// Running has special page with subcategories
 	if (user.labels?.includes('headrunning') || user.labels?.includes('viceheadrunning')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/running`);
 	}
