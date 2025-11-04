@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { t } from '$lib/i18n';
-	import { exportFootballExcel } from './download';
+	import { exportTeamBasedExcel } from './download';
 	import type { PageData } from './$types';
 	import { getAllMemberSportFromAllTeamAndSportId } from '$lib/utils';
+	import { error } from '@sveltejs/kit';
 	const { data }: { data: PageData } = $props(); // Page data prop
 	let currentSport = $state('')
+	let errorMessage = $state('')
     // --- 1. SVELTE 5 RUNE ---
     // The reactive state variable that will hold our final, transformed player list.
     let players = $state<Player[]>([]);
@@ -65,20 +67,33 @@
         return Object.entries(data).flatMap(([teamColor, teamData]) => {
             // Get the Thai team name from our map, or use the English name as a fallback.
             const thaiTeamName = teamColorMap[teamColor] || teamColor;
-            
+			console.log(teamData)
+			console.log(teamData.rows[0])
+			console.log(teamData.rows[0] != undefined)
+			if (teamData && teamData?.rows && teamData.rows[0]?.shirtnumber != undefined) {
+				return teamData.rows.map(row => ({
+					team: teamColor,
+					sport_id: row.sport_id,
+					type_id: row.type_id,
+					name: row.name,
+					shirtnumber: row.shirtnumber,
+					class: row.class,
+					student_id: row.student_id,
+					number: row.number,
+				}));
+			} else {
+
+				return teamData.rows.map(row => ({
+					team: teamColor,
+					sport_id: row.sport_id,
+					type_id: row.type_id,
+					name: row.name,
+					class: row.class,
+					student_id: row.student_id,
+					number: row.number,
+				}));
+			}
             // Map over each player in the team's 'rows' array.
-            return teamData.rows.map(row => ({
-                team: thaiTeamName,
-                sport_id: row.sport_id,
-                // NOTE: Your input `type_id` is "all", but your example output has "senior"/"junior".
-                // We'll use the data from the input directly. You can add logic here to change it.
-                // For example: type_id: row.class.startsWith('6') ? 'senior' : 'junior',
-                type_id: row.type_id,
-                name: row.name,
-                class: row.class,
-                student_id: row.student_id,
-                number: row.number,
-            }));
         });
     }
 
@@ -136,27 +151,39 @@
 		</div>
 
 		<!-- Content Area -->
-		<div class="card bg-base-100 mb-2 shadow-xl">
+		<!-- <div class="card bg-base-100 mb-2 shadow-xl">
 			<div class="card-body">
 				<h2 class="card-title">เนื้อหาจะมาที่นี่</h2>
 				<p>หน้านี้พร้อมสำหรับการพัฒนาเพิ่มเติม</p>
 			</div>
-		</div>
-		<div class="flex flex-row gap-1.5 w-1/2">
+		</div> -->
+		<div class="flex flex-row gap-5 w-full">
 
 			<select bind:value={currentSport} class="select select-bordered w-full">
 				{#each Object.keys(data.sportType) as name}
 					<option value={name}>{data.allSport[name]}</option>
 				{/each}
 			</select>
-			<button class="btn btn-success" onclick={async () => {
-				initialData = await getAllMemberSportFromAllTeamAndSportId(currentSport)
-				console.log(initialData)
-				console.log(flattenAndMapData(initialData))
-				exportFootballExcel(flattenAndMapData(initialData))
+			<button class="btn btn-soft rounded-full btn-success" onclick={async () => {
+				if (currentSport != ''){
+					initialData = await getAllMemberSportFromAllTeamAndSportId(currentSport)
+					const flattenData = flattenAndMapData(initialData)
+					console.log(flattenData)
+					if (flattenData && flattenData.length > 0) {
+						exportTeamBasedExcel(flattenData, currentSport, data.allSport, data.allSportType)
+					} else {
+						errorMessage = 'ไม่มีข้อมูลรายชื่อของกีฬาชนิดดังกล่าว อาจเกิดจากการโหลดข้อมูลผิดพลาด หรือทีมยังไม่ได้ส่งรายชื่อมา'
+					}
+				} else {
+					errorMessage = 'กรุณาเลือกชนิดกีฬาก่อนกดดาวโหลด'
+				}
 			}}>
 				ดาวน์โหลดไฟล์ Excel
 			</button>
 		</div>
+		<div class="mb-4"></div>
+		{#if errorMessage != ''}
+		<div class="text-error">{errorMessage}</div>
+		{/if}
 	</div>
 </div>

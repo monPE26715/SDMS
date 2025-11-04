@@ -2,8 +2,7 @@ import ExcelJS from "exceljs";
 import pkg from "file-saver";
 const { saveAs } = pkg;
 
-
-export interface Player {
+/* export interface Player {
   team: string;
   sport_id: string;
   type_id: string;
@@ -11,77 +10,89 @@ export interface Player {
   class: string;
   student_id: string;
   number: string;
-}
+} */
 
-export async function exportFootballExcel(players: Player[]) {
+const teamColors: Record<string, string> = {
+  Red: "FF0000",
+  Green: "00FF95",
+  Blue: "00C8FF",
+  Pink: "FF70F1",
+  Purple: "A370FF",
+  Yellow: "FFEA70",
+};
+
+/**
+ * Export players into Excel file
+ * @param players List of all players
+ * @param fileName Custom file name (default: 'รายชื่อนักกีฬา.xlsx')
+ */
+export async function exportTeamBasedExcel(players: any[], currentSport: string, allSport : Record<string, string>, allSportType: Record<string, string>, fileName = "รายชื่อนักกีฬา.xlsx") {
   const workbook = new ExcelJS.Workbook();
 
-  // 🏫 Group players by type_id
-  const types = Array.from(new Set(players.map((p) => p.type_id)));
+  // 🏫 Group by team (each team = 1 sheet)
+  const teams = Array.from(new Set(players.map((p) => p.team)));
 
-  for (const type of types) {
-    const sheet = workbook.addWorksheet(type); // Create new sheet per type
-    const typePlayers = players.filter((p) => p.type_id === type);
+  for (const team of teams) {
+    const sheet = workbook.addWorksheet(team);
+    const teamPlayers = players.filter((p) => p.team === team);
 
-    // 🏆 Title
-    sheet.mergeCells("A1:E1");
-    const titleCell = sheet.getCell("A1");
-    titleCell.value = `การแข่งขันฟุตบอล ระดับ ${type}`;
+    let currentRow = 1;
+    console.log(players)
+    // 🏆 Header Title
+    sheet.mergeCells(`A${currentRow}:E${currentRow + 1}`);
+    const titleCell = sheet.getCell(`A${currentRow}`);
+    titleCell.value = `รายชื่อนักกีฬาประเภท "${allSport[currentSport]}"`;
     titleCell.font = { size: 16, bold: true };
     titleCell.alignment = { vertical: "middle", horizontal: "center" };
 
-    let currentRow = 3;
+    currentRow += 2;
+    sheet.mergeCells(`A${currentRow}:E${currentRow + 1}`);
+    const subtitleCell = sheet.getCell(`A${currentRow}`);
+    subtitleCell.value = `รายชื่อนักกีฬาทีม ${team}`;
+    subtitleCell.font = { size: 16, bold: true };
+    subtitleCell.alignment = { vertical: "middle", horizontal: "center" };
 
-    // 🟢 Separate each team section
-    const teams = Array.from(new Set(typePlayers.map((p) => p.team)));
+    const teamColor = teamColors[team] || "FFF2F2F2";
+    // Apply to the cell
+    subtitleCell.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: teamColor },
+    };
 
-    for (const team of teams) {
-      // 🟣 Team header
+    currentRow += 3;
+
+    // 🏅 Group players by sport type (type_id)
+    const types = Array.from(new Set(teamPlayers.map((p) => p.type_id)));
+
+    for (const type of types) {
+      const typePlayers = teamPlayers.filter((p) => p.type_id === type);
+
+      // Section header
       sheet.mergeCells(`A${currentRow}:E${currentRow}`);
-      const teamCell = sheet.getCell(`A${currentRow}`);
-      teamCell.value = `ทีม: ${team}`;
-      teamCell.font = { bold: true, size: 14 };
-      teamCell.alignment = { horizontal: "left", vertical: "middle" };
-      teamCell.fill = {
+      const typeCell = sheet.getCell(`A${currentRow}`);
+      typeCell.value = `ประเภทกีฬา: ${allSportType[type]}`;
+      typeCell.font = { bold: true, size: 14 };
+      typeCell.alignment = { horizontal: "left", vertical: "middle" };
+      typeCell.fill = {
         type: "pattern",
         pattern: "solid",
         fgColor: { argb: "FFF2F2F2" },
       };
       currentRow++;
 
-      // 🧾 Table header
+      // Table header
       const headerRow = sheet.getRow(currentRow);
-      headerRow.values = ["ทีม", "ชื่อ-นามสกุล", "ห้อง", "เลขที่", "รหัสนักเรียน"];
-      headerRow.font = { bold: true };
-      headerRow.alignment = { horizontal: "center", vertical: "middle" };
-      headerRow.eachCell((cell) => {
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: "FFD9D9D9" },
-        };
-        cell.border = {
-          top: { style: "thin" },
-          left: { style: "thin" },
-          bottom: { style: "thin" },
-          right: { style: "thin" },
-        };
-      });
-      currentRow++;
-
-      // 🧍 Team members
-      const teamPlayers = typePlayers.filter((p) => p.team === team);
-      for (const player of teamPlayers) {
-        const row = sheet.getRow(currentRow);
-        row.values = [
-          player.team,
-          player.name,
-          player.class,
-          player.number,
-          player.student_id,
-        ];
-        row.alignment = { vertical: "middle", horizontal: "center" };
-        row.eachCell((cell) => {
+      if (players && players[0].shirtnumber != undefined) {
+        headerRow.values = ["คนที่", "รหัสนักเรียน", "เบอร์เสื้อ","ชื่อ-นามสกุล", "ห้อง", "เลขที่"];
+        headerRow.font = { bold: true };
+        headerRow.alignment = { horizontal: "center", vertical: "middle" };
+        headerRow.eachCell((cell) => {
+          cell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "FFD9D9D9" },
+          };
           cell.border = {
             top: { style: "thin" },
             left: { style: "thin" },
@@ -90,23 +101,99 @@ export async function exportFootballExcel(players: Player[]) {
           };
         });
         currentRow++;
+        let rowCount = 1
+        // Rows of players
+        for (const player of typePlayers) {
+          const row = sheet.getRow(currentRow);
+          row.values = [
+            rowCount,
+            player.student_id,
+            player.shirtnumber,
+            player.name,
+            player.class,
+            player.number,
+          ];
+          row.alignment = { vertical: "middle", horizontal: "center" };
+          row.eachCell((cell) => {
+            cell.border = {
+              top: { style: "thin" },
+              left: { style: "thin" },
+              bottom: { style: "thin" },
+              right: { style: "thin" },
+            };
+          });
+          rowCount += 1
+          currentRow++;
+        }
+      } else {
+        headerRow.values = ["คนที่", "รหัสนักเรียน", "ชื่อ-นามสกุล", "ห้อง", "เลขที่"];
+        headerRow.font = { bold: true };
+        headerRow.alignment = { horizontal: "center", vertical: "middle" };
+        headerRow.eachCell((cell) => {
+          cell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "FFD9D9D9" },
+          };
+          cell.border = {
+            top: { style: "thin" },
+            left: { style: "thin" },
+            bottom: { style: "thin" },
+            right: { style: "thin" },
+          };
+        });
+        currentRow++;
+        let rowCount = 1
+        // Rows of players
+        for (const player of typePlayers) {
+          const row = sheet.getRow(currentRow);
+          row.values = [
+            rowCount,
+            player.student_id,
+            player.name,
+            player.class,
+            player.number,
+          ];
+          row.alignment = { vertical: "middle", horizontal: "center" };
+          row.eachCell((cell) => {
+            cell.border = {
+              top: { style: "thin" },
+              left: { style: "thin" },
+              bottom: { style: "thin" },
+              right: { style: "thin" },
+            };
+          });
+          rowCount += 1
+          currentRow++;
+        }
       }
 
-      // Blank row after each team
+      // Blank row after each type
       currentRow++;
     }
 
-    // Column widths
-    sheet.columns = [
-      { width: 15 },
-      { width: 25 },
-      { width: 10 },
-      { width: 10 },
-      { width: 15 },
-    ];
+    // 🧾 Column widths
+    if (players && players[0].shirtnumber != undefined) {
+      sheet.columns = [
+        { width: 15 },
+        { width: 15 },
+        { width: 8 },
+        { width: 25 },
+        { width: 10 },
+        { width: 8 },
+      ];
+    } else {
+      sheet.columns = [
+        { width: 15 },
+        { width: 15 },
+        { width: 25 },
+        { width: 10 },
+        { width: 8 },
+      ];
+    }
   }
 
-  // 💾 Save Excel
+  // 💾 Save Excel with dynamic file name
   const buffer = await workbook.xlsx.writeBuffer();
-  saveAs(new Blob([buffer]), "ฟุตบอล.xlsx");
+  saveAs(new Blob([buffer]), `${fileName}.xlsx`);
 }
