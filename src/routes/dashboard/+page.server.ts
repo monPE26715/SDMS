@@ -77,11 +77,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 	}
 	
 	if (user.labels?.includes('headfemalebasketball')) {
-		throw redirect(303, `/dashboard/headsport/${userColor}/femalebasketball`);
+		throw redirect(303, `/dashboard/headsport/${userColor}/female_basketball`);
 	}
 	
 	if (user.labels?.includes('headtabletennis')) {
-		throw redirect(303, `/dashboard/headsport/${userColor}/tabletennis`);
+		throw redirect(303, `/dashboard/headsport/${userColor}/table_tennis`);
 	}
 	
 	if (user.labels?.includes('headbadminton')) {
@@ -93,11 +93,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 	}
 	
 	if (user.labels?.includes('headesport')) {
-		throw redirect(303, `/dashboard/headsport/${userColor}/e-sport`);
+		throw redirect(303, `/dashboard/headsport/${userColor}/esport`);
 	}
 	
 	if (user.labels?.includes('headbasketball3x3')) {
-		throw redirect(303, `/dashboard/headsport/${userColor}/basketball3x3`);
+		throw redirect(303, `/dashboard/headsport/${userColor}/basketball_3x3`);
 	}
 	
 	if (user.labels?.includes('headfrisbee')) {
