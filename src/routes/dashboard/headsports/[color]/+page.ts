@@ -90,19 +90,17 @@ export const load: PageLoad = async ({ params, data }) => {
 			shirtNumber: m.shirtnumber
 		}));
 		
-		// Transform sport heads members
-		const transformedSportHeads = sportHeadsMembers.map((m: any) => ({
-			$id: m.$id,
-			id: m.student_id,
-			fullName: m.name,
-			studentId: m.student_id,
-			class: m.class,
-			classNumber: m.number || '',
-			type: 'head',
-			sport: m.sport?.replace('head', '') || '' // Remove 'head' prefix
-		}));
-		
-		// Combine all three arrays
+	// Transform sport heads members
+	const transformedSportHeads = sportHeadsMembers.map((m: any) => ({
+		$id: m.$id,
+		id: m.student_id,
+		fullName: m.name,
+		studentId: m.student_id,
+		class: m.class,
+		classNumber: m.number || '',
+		type: 'head',
+		sport: m.sport || '' // Keep the sport value as-is (with 'head' prefix)
+	}));		// Combine all three arrays
 		const allMembers = [...transformedMembers, ...transformedExtraMembers, ...transformedSportHeads];
 		
 		return {
