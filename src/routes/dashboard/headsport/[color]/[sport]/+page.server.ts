@@ -66,7 +66,7 @@ export const load: PageServerLoad = async ({ request, params, locals, url }) => 
 	try {
 		const { users } = createAdminClient(request);
 
-		// Fetch all users
+		// Fetch all users with higher limit
 		const result = await users.list({
 			queries: [Query.limit(50)]
 		});

@@ -148,7 +148,7 @@ export const sportRequiresShirtNumber = (sportId: string): boolean => {
  */
 export const getMembersFromSportExtra = async (colorName: string, sportId: string) => {
 	try {
-		const queries = [Query.equal('sport_id', sportId)];
+		const queries = [Query.equal('sport_id', sportId), Query.limit(50)];
 
 		const { rows } = await tablesDB.listRows({
 			databaseId: colorName,
