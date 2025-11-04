@@ -68,7 +68,7 @@ export const load: PageServerLoad = async ({ request, params, locals, url }) => 
 
 		// Fetch all users
 		const result = await users.list({
-			queries: [Query.limit(1)]
+			queries: [Query.limit(50)]
 		});
 
 		// Filter by color
