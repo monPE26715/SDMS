@@ -181,7 +181,7 @@ function getAvailableTypes(sport: string): string[] {
     }
     // Get types for specific sport from sportLimits
     if (sportLimits[sport]) {
-        return Object.keys(sportLimits[sport]);
+        return ['all', ...Object.keys(sportLimits[sport])];
     }
     return ['all'];
 }

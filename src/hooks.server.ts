@@ -9,13 +9,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 		const { client, account, teams } = createSessionClient(event.request, event.cookies);
 		const u = await account.get();
 		const c = u.prefs.color || 'gray'
-		const t = await teams.listMemberships({
-			teamId: c,
-			queries: [
-				Query.equal("userId", u.$id)
-			]
-		})
-		const r = t.memberships[0].roles
+		// const t = await teams.listMemberships({
+		// 	teamId: c,
+		// 	queries: [
+		// 		Query.equal("userId", u.$id)
+		// 	]
+		// })
+		// const r = t.memberships[0].roles
+		const r = u.labels
 
 		event.locals = {
 			client,
