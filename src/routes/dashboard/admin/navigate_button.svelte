@@ -2,18 +2,19 @@
 	import { goto } from '$app/navigation';
 	import { t } from '$lib/i18n';
 	import { colors } from '$lib/types/dashboard/dashboard_types';
-	const { icon, name, href } = $props();
+	const { icon, name, href, disabled } = $props();
 </script>
 
 <div class="wrapper">
 	<button
-		class="relative w-full flex flex-col justify-center gap-1 aspect-square h-full cursor-pointer place-items-center rounded-lg
+		class={`relative w-full flex flex-col justify-center gap-1 aspect-square h-full cursor-pointer place-items-center rounded-lg
                     border-none bg-[var(--dashboard-btn-bg)] py-[2rem] text-[clamp(0.5rem,3vw,1rem)] transition-colors duration-200
-                    hover:bg-transparent"
+                    hover:bg-transparent style:background-image={disabled ? 'none' : gradient}`}
 		onclick={() => {
 			console.log(href)
 			goto(href);
 		}}
+		disabled={disabled}
 	>
         {@html icon}
 		{name}
@@ -37,6 +38,11 @@
 	.btn::after {
 		z-index: -2;
 		transition: filter 0.2s ease;
+	}
+
+	.btn.disabled::before,
+	.btn.disabled::after {
+		background-image: none; /* removes gradient when disabled */
 	}
 
 	.btn:hover::after {

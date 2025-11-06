@@ -195,5 +195,21 @@ export async function exportTeamBasedExcel(players: any[], currentSport: string,
 
   // 💾 Save Excel with dynamic file name
   const buffer = await workbook.xlsx.writeBuffer();
-  saveAs(new Blob([buffer]), `${fileName}.xlsx`);
-}
+    // Get current date/time
+  const now = new Date();
+
+  // Format date/time safely
+  const hours = now.getHours().toString().padStart(2, '0');
+  const minutes = now.getMinutes().toString().padStart(2, '0');
+  const day = now.getDate().toString().padStart(2, '0');
+  const month = (now.getMonth() + 1).toString().padStart(2, '0');
+  const year = (now.getFullYear() + 543).toString(); // Thai Buddhist year
+
+  // Create valid filename (no ":" or "/")
+  const formattedTime = `${hours}-${minutes}`;
+  const formattedDate = `${day}-${month}-${year}`;
+  const filename = `${allSport[currentSport]} ${formattedTime} ${formattedDate}.xlsx`;
+
+  // Save file
+  saveAs(new Blob([buffer]), filename);
+  }

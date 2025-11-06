@@ -1239,49 +1239,48 @@ export const getAllMemberSportFromAllTeamAndSportId = async (sport_id: string
 			databaseId: "red",
 			tableId: storage_type,
 			queries: [
-				Query.equal('sport_id', sport_id)
+				Query.equal('sport_id', sport_id),
+				Query.limit(9999)
 			]
 		});
 		allTeam["Purple"] = await tablesDB.listRows({
 			databaseId: "purple",
 			tableId: storage_type,
 			queries: [
-				Query.equal('sport_id', sport_id)
+				Query.equal('sport_id', sport_id),
+				Query.limit(9999)
 			]
 		});
 		allTeam["Yellow"] = await tablesDB.listRows({
 			databaseId: "yellow",
 			tableId: storage_type,
 			queries: [
-				Query.equal('sport_id', sport_id)
+				Query.equal('sport_id', sport_id),
+				Query.limit(9999)
 			]
 		});
 		allTeam["Pink"] = await tablesDB.listRows({
 			databaseId: "pink",
 			tableId: storage_type,
 			queries: [
-				Query.equal('sport_id', sport_id)
+				Query.equal('sport_id', sport_id),
+				Query.limit(9999)
 			]
 		});
 		allTeam["Green"] = await tablesDB.listRows({
 			databaseId: "green",
 			tableId: storage_type,
 			queries: [
-				Query.equal('sport_id', sport_id)
-			]
-		});
-		allTeam["Red"] = await tablesDB.listRows({
-			databaseId: "red",
-			tableId: storage_type,
-			queries: [
-				Query.equal('sport_id', sport_id)
+				Query.equal('sport_id', sport_id),
+				Query.limit(9999)
 			]
 		});
 		allTeam["Blue"] = await tablesDB.listRows({
 			databaseId: "blue",
 			tableId: storage_type,
 			queries: [
-				Query.equal('sport_id', sport_id)
+				Query.equal('sport_id', sport_id),
+				Query.limit(9999)
 			]
 		});
 		console.log(allTeam)
