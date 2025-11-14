@@ -138,7 +138,7 @@
 				{#each sports as sport}
 					{#if activeTab === sport.sport_id}
 						<div class="mb-6 text-center">
-							<h2 class="mb-2 text-3xl font-bold">{sport.thai_name} — Schedule</h2>
+							<h2 class="mb-2 text-3xl font-bold">{sport.thai_name}</h2>
 						</div>
 						<div class="border-base-300 bg-base-200 overflow-hidden rounded-xl border">
 							<div class="overflow-x-auto">

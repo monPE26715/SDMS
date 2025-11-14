@@ -197,6 +197,83 @@ export const eachsportheads = async () => {
 	return rows;
 };
 
+export const matchmaking = async () => {
+	const { rows } = await tablesDB.listRows({
+		databaseId: '68b6fcb40000866ffee7',
+		tableId: 'matchmaking'
+	});
+
+	return rows;
+};
+
+export const createMatchmakingSchedule = async (
+	sport: string,
+	date: string,
+	number: string,
+	time: string,
+	type: string,
+	round: string,
+	group: string,
+	team1: string,
+	team2: string,
+	score1: string,
+	score2: string
+) => {
+	try {
+		const row = await tablesDB.createRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'matchmaking',
+			rowId: ID.unique(),
+			data: {
+				sport: sport,
+				date: date,
+				number: number,
+				time: time,
+				type: type,
+				round: round,
+				group: group,
+				team1: team1,
+				team2: team2,
+				score1: score1,
+				score2: score2
+			}
+		});
+		console.log('Matchmaking schedule created successfully:', row);
+		return row;
+	} catch (error) {
+		console.error('Error creating matchmaking schedule:', error);
+		throw error;
+	}
+};
+
+export const deleteMatchmakingSchedule = async (rowId: string) => {
+	try {
+		await tablesDB.deleteRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'matchmaking',
+			rowId: rowId
+		});
+		console.log('Matchmaking schedule deleted successfully');
+	} catch (error) {
+		console.error('Error deleting matchmaking schedule:', error);
+		throw error;
+	}
+};
+
+export const getMatchmakingBySport = async (sport: string) => {
+	try {
+		const { rows } = await tablesDB.listRows({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'matchmaking',
+			queries: [Query.equal('sport', sport), Query.limit(1000)]
+		});
+		return rows;
+	} catch (error) {
+		console.error('Error getting matchmaking schedules by sport:', error);
+		throw error;
+	}
+};
+
 export const sportMemberRequirement = async () => {
 	const { rows } = await tablesDB.listRows({
 		databaseId: '68b6fcb40000866ffee7',
