@@ -209,15 +209,15 @@ export const matchmaking = async () => {
 export const createMatchmakingSchedule = async (
 	sport: string,
 	date: string,
-	number: string,
+	number: number,
 	time: string,
 	type: string,
 	round: string,
 	group: string,
 	team1: string,
 	team2: string,
-	score1: string,
-	score2: string
+	score1: number | null = null,
+	score2: number | null = null
 ) => {
 	try {
 		const row = await tablesDB.createRow({
@@ -227,7 +227,7 @@ export const createMatchmakingSchedule = async (
 			data: {
 				sport: sport,
 				date: date,
-				number: number,
+				number: parseInt(number.toString()) || 0,
 				time: time,
 				type: type,
 				round: round,
@@ -248,14 +248,63 @@ export const createMatchmakingSchedule = async (
 
 export const deleteMatchmakingSchedule = async (rowId: string) => {
 	try {
+		console.log('deleteMatchmakingSchedule called with rowId:', rowId);
+		console.log('Calling tablesDB.deleteRow with:', {
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'matchmaking',
+			rowId: rowId
+		});
 		await tablesDB.deleteRow({
 			databaseId: '68b6fcb40000866ffee7',
 			tableId: 'matchmaking',
 			rowId: rowId
 		});
-		console.log('Matchmaking schedule deleted successfully');
+		console.log('Matchmaking schedule deleted successfully from database');
 	} catch (error) {
 		console.error('Error deleting matchmaking schedule:', error);
+		console.error('Error details:', JSON.stringify(error, null, 2));
+		throw error;
+	}
+};
+
+export const updateMatchmakingScore = async (
+	rowId: string,
+	score1: number | null,
+	score2: number | null
+) => {
+	try {
+		await tablesDB.updateRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'matchmaking',
+			rowId: rowId,
+			data: {
+				score1: score1,
+				score2: score2
+			}
+		});
+		console.log('Matchmaking score updated successfully');
+	} catch (error) {
+		console.error('Error updating matchmaking score:', error);
+		throw error;
+	}
+};
+
+export const updateMatchmakingOnline = async (
+	rowId: string,
+	online: boolean
+) => {
+	try {
+		await tablesDB.updateRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'matchmaking',
+			rowId: rowId,
+			data: {
+				online: online
+			}
+		});
+		console.log('Matchmaking online status updated successfully');
+	} catch (error) {
+		console.error('Error updating matchmaking online status:', error);
 		throw error;
 	}
 };

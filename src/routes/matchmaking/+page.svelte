@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { t } from '$lib/i18n';
-	import { sportTypes, getAllSports, createMatchmakingSchedule, matchmaking, deleteMatchmakingSchedule } from '$lib/utils';
+	import { sportTypes, getAllSports, createMatchmakingSchedule, matchmaking, deleteMatchmakingSchedule, updateMatchmakingScore, updateMatchmakingOnline } from '$lib/utils';
 	import type { PageData } from './$types';
 
 	const { data }: { data: PageData } = $props();
 	
 	// Get filtered and sorted sports from page data
-	const sports = data.sports || [];
+	const sports = (data as any).sports || [];
 
 	// State for modal
 	let showDateModal = $state(false);
@@ -16,6 +16,7 @@
 	let showRoundModal = $state(false);
 	let showGroupModal = $state(false);
 	let showTeamModal = $state(false);
+	let showScoreModal = $state(false);
 	
 	let showDatePicker = $state(false);
 	let showTimePicker = $state(false);
@@ -36,7 +37,9 @@
 		round: '',
 		group: '',
 		team1Color: '',
-		team2Color: ''
+		team2Color: '',
+		score1: '',
+		score2: ''
 	});
 
 	// Sport types from database
@@ -52,33 +55,49 @@
 		});
 	});
 
-	// Load saved schedules on mount
+	// Load saved schedules when sport changes
 	$effect(() => {
-		loadSavedSchedules();
+		if (selectedSport) {
+			loadSavedSchedules();
+		} else {
+			schedules = [];
+		}
 	});
 
 	async function loadSavedSchedules() {
 		try {
+			if (!selectedSport) return;
+			
 			const allSchedules = await matchmaking();
 			
-			// Group schedules by sport
-			const grouped: Record<string, any> = {};
+			// Filter schedules for current sport
+			const sportSchedules = allSchedules.filter((s: any) => s.sport === selectedSport);
 			
-			allSchedules.forEach((schedule: any) => {
-				if (!grouped[schedule.sport]) {
-					// Find sport name
-					const sport = sports.find(s => s.$id === schedule.sport);
-					grouped[schedule.sport] = {
-						sportId: schedule.sport,
-						sportName: sport?.thai_name || schedule.sport,
-						schedules: []
-					};
-				}
-				grouped[schedule.sport].schedules.push(schedule);
-			});
+			// Convert saved schedules to draft format and add to schedules array
+			const loadedSchedules = sportSchedules.map((schedule: any) => ({
+				date: schedule.date,
+				match: schedule.number,
+				time: schedule.time,
+				type: schedule.type,
+				round: schedule.round,
+				group: schedule.group,
+				team1: { 
+					name: schedule.team1, 
+					color: getColorClassByName(schedule.team1).bgClass,
+					border: getColorClassByName(schedule.team1).borderClass
+				},
+				team2: { 
+					name: schedule.team2, 
+					color: getColorClassByName(schedule.team2).bgClass,
+					border: getColorClassByName(schedule.team2).borderClass
+				},
+				score: `${schedule.score1 || '-'} : ${schedule.score2 || '-'}`,
+				saved: true,
+				online: schedule.online || false,
+				$id: schedule.$id
+			}));
 			
-			// Convert to array
-			savedSchedules = Object.values(grouped);
+			schedules = loadedSchedules;
 		} catch (error) {
 			console.error('Error loading saved schedules:', error);
 		}
@@ -96,9 +115,6 @@
 	
 	// Saved schedules from database
 	let savedSchedules = $state<any[]>([]);
-	
-	// Active section
-	let activeSection = $state<'draft' | 'saved'>('draft');
 
 	// Add new row
 	function addNewRow() {
@@ -111,7 +127,10 @@
 			group: '',
 			team1: { name: '-', color: 'bg-gray-500', border: 'border-gray-700' },
 			team2: { name: '-', color: 'bg-gray-500', border: 'border-gray-700' },
-			score: '- : -'
+			score: '- : -',
+			saved: false,
+			online: false,
+			$id: null
 		});
 		
 		// Reset form data for the new row
@@ -123,14 +142,13 @@
 			round: '',
 			group: '',
 			team1Color: '',
-			team2Color: ''
+			team2Color: '',
+			score1: '',
+			score2: ''
 		};
 	}
 
-	// Delete row
-	function deleteRow(index: number) {
-		schedules.splice(index, 1);
-	}
+
 
 	// Color options
 	const colorOptions = [
@@ -300,6 +318,16 @@
 		showTeamModal = true;
 	}
 
+	function openScoreModal(index: number) {
+		editingIndex = index;
+		const schedule = schedules[index];
+		// Parse existing scores if available
+		const scoreParts = schedule.score.split(':').map((s: string) => s.trim());
+		formData.score1 = scoreParts[0] !== '-' ? scoreParts[0] : '';
+		formData.score2 = scoreParts[1] !== '-' ? scoreParts[1] : '';
+		showScoreModal = true;
+	}
+
 	function closeAllModals() {
 		showDateModal = false;
 		showMatchModal = false;
@@ -308,6 +336,7 @@
 		showRoundModal = false;
 		showGroupModal = false;
 		showTeamModal = false;
+		showScoreModal = false;
 		showDatePicker = false;
 		showTimePicker = false;
 	}
@@ -369,6 +398,68 @@
 		}
 	}
 
+	async function saveScore() {
+		if (editingIndex === null) return;
+		
+		const schedule = schedules[editingIndex];
+		
+		// Only allow score editing for saved schedules
+		if (!schedule.saved || !schedule.$id) {
+			showAlert('กรุณาบันทึกตารางก่อนแก้ไขคะแนน');
+			return;
+		}
+		
+		try {
+			const score1Val = formData.score1 ? parseInt(formData.score1) : null;
+			const score2Val = formData.score2 ? parseInt(formData.score2) : null;
+			
+			await updateMatchmakingScore(schedule.$id, score1Val, score2Val);
+			
+			// Update local state
+			schedules[editingIndex].score = `${formData.score1 || '-'} : ${formData.score2 || '-'}`;
+			
+			showAlert('บันทึกคะแนนสำเร็จ!');
+			closeAllModals();
+		} catch (error) {
+			console.error('Error saving score:', error);
+			showAlert('เกิดข้อผิดพลาดในการบันทึกคะแนน');
+		}
+	}
+
+	// Toggle online status
+	async function toggleOnline() {
+		// Check if all schedules are saved
+		const allSaved = schedules.every(schedule => schedule.saved && schedule.$id);
+		
+		if (!allSaved) {
+			showAlert('กรุณาบันทึกตารางทั้งหมดก่อนเปลี่ยนสถานะออนไลน์');
+			return;
+		}
+		
+		if (schedules.length === 0) {
+			showAlert('ไม่มีตารางที่จะเผยแพร่');
+			return;
+		}
+		
+		// Determine new status based on first schedule (toggle all to same state)
+		const newOnlineStatus = !schedules[0].online;
+		
+		try {
+			// Update all schedules
+			for (let i = 0; i < schedules.length; i++) {
+				const schedule = schedules[i];
+				if (schedule.$id) {
+					await updateMatchmakingOnline(schedule.$id, newOnlineStatus);
+					schedules[i].online = newOnlineStatus;
+				}
+			}
+			showAlert(newOnlineStatus ? 'เผยแพร่ออนไลน์สำเร็จ' : 'ยกเลิกการเผยแพร่สำเร็จ');
+		} catch (error) {
+			console.error('Error toggling online status:', error);
+			showAlert('เกิดข้อผิดพลาดในการเปลี่ยนสถานะออนไลน์');
+		}
+	}
+
 	function formatTime(hour: number, minute: number) {
 		return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 	}
@@ -402,7 +493,7 @@
 	// Custom confirm function
 	function showConfirm(message: string, callback: () => void) {
 		confirmMessage = message;
-		confirmCallback = () => callback;
+		confirmCallback = callback;
 		showConfirmModal = true;
 	}
 	
@@ -419,115 +510,197 @@
 		confirmCallback = null;
 	}
 	
-	// Save draft to database
-	async function saveDraft() {
+	// Save individual row to database
+	async function saveRow(index: number) {
 		if (!selectedSport) {
 			showAlert('กรุณาเลือกกีฬาก่อนบันทึก');
 			return;
 		}
 		
-		if (schedules.length === 0) {
-			showAlert('กรุณาเพิ่มตารางการแข่งขันก่อนบันทึก');
-			return;
-		}
+		const schedule = schedules[index];
 		
-		// Check if all schedules are filled
-		const incompleteShedules = schedules.filter(s => 
-			!s.date || s.match === '-' || s.time === '-' || 
-			s.type === '-' || s.round === '-' || !s.group ||
-			s.team1.name === '-' || s.team2.name === '-'
-		);
-		
-		if (incompleteShedules.length > 0) {
-			showAlert('กรุณากรอกข้อมูลให้ครบทุกแถวก่อนบันทึก');
+		// Check if schedule is complete
+		if (!schedule.date || schedule.match === '-' || schedule.time === '-' || 
+			schedule.type === '-' || schedule.round === '-' || !schedule.group ||
+			schedule.team1.name === '-' || schedule.team2.name === '-') {
+			showAlert('กรุณากรอกข้อมูลให้ครบก่อนบันทึก');
 			return;
 		}
 		
 		try {
-			// Save each schedule to database
-			for (const schedule of schedules) {
-				await createMatchmakingSchedule(
-					selectedSport,
-					schedule.date,
-					schedule.number, // Convert to string
-					schedule.time,
-					schedule.type,
-					schedule.round,
-					schedule.group,
-					schedule.team1.name,
-					schedule.team2.name,
-					'0', // score1 - default initial score as string
-					'0'  // score2 - default initial score as string
-				);
-			}
+			// Get sport English name (sport_id) for storage
+			const sport = sports.find((s: any) => s.sport_id === selectedSport);
+			const sportName = sport?.sport_id || selectedSport;
 			
-			showAlert('บันทึกตารางการแข่งขันสำเร็จ!');
+			const matchNumber = schedule.match && schedule.match !== '-' ? parseInt(schedule.match) : 0;
+			const result = await createMatchmakingSchedule(
+				sportName,
+				schedule.date || '',
+				matchNumber,
+				schedule.time === '-' ? '' : (schedule.time || ''),
+				schedule.type === '-' ? '' : (schedule.type || ''),
+				schedule.round === '-' ? '' : (schedule.round || ''),
+				schedule.group || '',
+				schedule.team1.name === '-' ? '' : (schedule.team1.name || ''),
+				schedule.team2.name === '-' ? '' : (schedule.team2.name || ''),
+				null,
+				null
+			);
 			
-			// Clear draft after saving
-			schedules = [];
-			selectedSport = '';
+			// Mark as saved and store the ID
+			schedules[index].saved = true;
+			schedules[index].online = false;
+			schedules[index].$id = result.$id;
 			
-			// Reload saved schedules
-			await loadSavedSchedules();
-			
-			// Switch to saved section
-			activeSection = 'saved';
+			showAlert('บันทึกสำเร็จ!');
 		} catch (error) {
 			console.error('Error saving schedule:', error);
 			console.error('Error details:', JSON.stringify(error, null, 2));
 			showAlert('เกิดข้อผิดพลาดในการบันทึก: ' + (error as any).message);
 		}
 	}
-	
-	// Delete saved schedule (all schedules for a sport)
-	async function deleteSavedSchedule(savedSchedule: any) {
-		showConfirm(`ต้องการลบตารางการแข่งขัน ${savedSchedule.sportName} หรือไม่?`, async () => {
-			try {
-				// Delete all schedules for this sport
-				for (const schedule of savedSchedule.schedules) {
-					await deleteMatchmakingSchedule(schedule.$id);
+
+	// Save all unsaved rows to database
+	async function saveAllRows() {
+		if (!selectedSport) {
+			showAlert('กรุณาเลือกกีฬาก่อนบันทึก');
+			return;
+		}
+		
+		const unsavedSchedules = schedules.filter(s => !s.saved);
+		
+		if (unsavedSchedules.length === 0) {
+			showAlert('ไม่มีตารางที่ต้องบันทึก');
+			return;
+		}
+		
+		try {
+			const sport = sports.find((s: any) => s.sport_id === selectedSport);
+			const sportName = sport?.sport_id || selectedSport;
+			
+			let savedCount = 0;
+			let errorCount = 0;
+			
+			for (let i = 0; i < schedules.length; i++) {
+				const schedule = schedules[i];
+				
+				if (schedule.saved) continue;
+				
+				// Check if schedule is complete
+				if (!schedule.date || schedule.match === '-' || schedule.time === '-' || 
+					schedule.type === '-' || schedule.round === '-' || !schedule.group ||
+					schedule.team1.name === '-' || schedule.team2.name === '-') {
+					errorCount++;
+					continue;
 				}
 				
-				showAlert('ลบตารางการแข่งขันสำเร็จ!');
-				
-				// Reload saved schedules
-				await loadSavedSchedules();
-			} catch (error) {
-				console.error('Error deleting schedule:', error);
-				showAlert('เกิดข้อผิดพลาดในการลบ');
+				try {
+					const matchNumber = schedule.match && schedule.match !== '-' ? parseInt(schedule.match) : 0;
+					const result = await createMatchmakingSchedule(
+						sportName,
+						schedule.date || '',
+						matchNumber,
+						schedule.time === '-' ? '' : (schedule.time || ''),
+						schedule.type === '-' ? '' : (schedule.type || ''),
+						schedule.round === '-' ? '' : (schedule.round || ''),
+						schedule.group || '',
+						schedule.team1.name === '-' ? '' : (schedule.team1.name || ''),
+						schedule.team2.name === '-' ? '' : (schedule.team2.name || ''),
+						null,
+						null
+					);
+					
+					schedules[i].saved = true;
+					schedules[i].online = false;
+					schedules[i].$id = result.$id;
+					savedCount++;
+				} catch (error) {
+					console.error('Error saving schedule:', error);
+					errorCount++;
+				}
 			}
-		});
+			
+			if (savedCount > 0) {
+				showAlert(`บันทึกสำเร็จ ${savedCount} แถว${errorCount > 0 ? ` (ข้าม ${errorCount} แถว)` : ''}`);
+			} else {
+				showAlert('ไม่สามารถบันทึกได้ กรุณาตรวจสอบข้อมูลให้ครบถ้วน');
+			}
+		} catch (error) {
+			console.error('Error in saveAllRows:', error);
+			showAlert('เกิดข้อผิดพลาดในการบันทึก');
+		}
+	}
+
+	// Delete individual row
+	async function deleteRow(index: number) {
+		const schedule = schedules[index];
+		
+		console.log('Attempting to delete schedule:', { index, schedule, hasId: !!schedule.$id });
+		
+		// If has database ID, delete from database first
+		if (schedule.$id) {
+			console.log('Schedule has $id, showing confirm dialog');
+			showConfirm('ต้องการลบแถวนี้หรือไม่?', async () => {
+				try {
+					console.log('Deleting from database with ID:', schedule.$id);
+					await deleteMatchmakingSchedule(schedule.$id);
+					schedules.splice(index, 1);
+					console.log('Delete successful');
+					showAlert('ลบสำเร็จ!');
+				} catch (error) {
+					console.error('Error deleting schedule:', error);
+					showAlert('เกิดข้อผิดพลาดในการลบ');
+				}
+			});
+		} else {
+			// Just remove from array if not saved
+			console.log('No $id found, removing from array only');
+			schedules.splice(index, 1);
+		}
+	}
+
+	// Publish schedule online
+	async function publishSchedule(index: number) {
+		const schedule = schedules[index];
+		
+		// Only allow publishing for saved schedules
+		if (!schedule.saved || !schedule.$id) {
+			showAlert('กรุณาบันทึกตารางก่อนเผยแพร่');
+			return;
+		}
+		
+		try {
+			await updateMatchmakingOnline(schedule.$id, true);
+			
+			// Update local state
+			schedules[index].online = true;
+			
+			showAlert('เผยแพร่ออนไลน์สำเร็จ!');
+		} catch (error) {
+		console.error('Error publishing schedule:', error);
+		showAlert('เกิดข้อผิดพลาดในการเผยแพร่');
+	}
+}
+
+// Refresh schedules from database
+async function refreshSchedules() {
+	if (!selectedSport) {
+		showAlert('กรุณาเลือกกีฬาก่อน');
+		return;
 	}
 	
-	// Edit saved schedule (load back to draft)
-	function editSavedSchedule(savedSchedule: any) {
-		// Set the sport
-		selectedSport = savedSchedule.sportId;
-		
-		// Convert saved schedules to draft format
-		schedules = savedSchedule.schedules.map((schedule: any) => ({
-			date: schedule.date,
-			match: schedule.number,
-			time: schedule.time,
-			type: schedule.type,
-			round: schedule.round,
-			group: schedule.group,
-			team1: { 
-				name: schedule.team1, 
-				color: getColorClassByName(schedule.team1).bgClass,
-				border: getColorClassByName(schedule.team1).borderClass
-			},
-			team2: { 
-				name: schedule.team2, 
-				color: getColorClassByName(schedule.team2).bgClass,
-				border: getColorClassByName(schedule.team2).borderClass
-			},
-			score: `${schedule.score1} : ${schedule.score2}`
-		}));
-		
-		// Switch to draft section
-		activeSection = 'draft';
+	try {
+		await loadSavedSchedules();
+		showAlert('โหลดข้อมูลสำเร็จ!');
+	} catch (error) {
+		console.error('Error refreshing schedules:', error);
+		showAlert('เกิดข้อผิดพลาดในการโหลดข้อมูล');
 	}
+}
+
+
+
+
 	
 	// Helper function to get color class by Thai name
 	function getColorClassByName(thaiName: string) {
@@ -538,23 +711,6 @@
 
 <div class="bg-main bg-base-100 text-base-content min-h-screen py-8">
 	<div class="mx-auto max-w-6xl px-4">
-		<!-- Section Tabs -->
-		<div class="mb-6 flex justify-center gap-4">
-			<button
-				onclick={() => activeSection = 'draft'}
-				class="btn {activeSection === 'draft' ? 'btn-primary' : 'btn-outline btn-primary'} rounded-lg px-6 py-2"
-			>
-				สร้างตารางการแข่งขัน
-			</button>
-			<button
-				onclick={() => activeSection = 'saved'}
-				class="btn {activeSection === 'saved' ? 'btn-primary' : 'btn-outline btn-primary'} rounded-lg px-6 py-2"
-			>
-				ตารางที่บันทึกแล้ว
-			</button>
-		</div>
-
-		{#if activeSection === 'draft'}
 		<!-- Draft Section -->
 		<div class="border-base-300 bg-base-200 overflow-hidden rounded-2xl border shadow-xl">
 			<div class="bg-base-200 p-8">
@@ -575,7 +731,7 @@
 						>
 							<option value="">เลือกกีฬา</option>
 							{#each sports as sport}
-								<option value={sport.$id}>{sport.thai_name}</option>
+								<option value={sport.sport_id}>{sport.thai_name}</option>
 							{/each}
 						</select>
 					</div>
@@ -617,6 +773,10 @@
 									<th
 										class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
 										>คะแนน</th
+									>
+									<th
+										class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+										>สถานะ</th
 									>
 									<th
 										class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
@@ -711,18 +871,47 @@
 											</button>
 										</td>
 										<!-- Score Column -->
-										<td class="px-4 py-4 text-sm font-medium text-center">{schedule.score}</td>
+										<td class="px-4 py-4 text-sm font-medium text-center">
+											{#if schedule.saved}
+												<button 
+													onclick={() => openScoreModal(index)}
+													class="btn btn-sm btn-ghost w-full"
+												>
+													{schedule.score}
+												</button>
+											{:else}
+												{schedule.score}
+											{/if}
+										</td>
+										<!-- Status Column -->
+										<td class="px-4 py-4 text-sm font-medium text-center">
+											{#if schedule.online}
+												<svg class="w-6 h-6 mx-auto text-info" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+													<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+												</svg>
+											{:else if schedule.saved}
+												<svg class="w-6 h-6 mx-auto text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+													<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+												</svg>
+											{:else}
+												<svg class="w-6 h-6 mx-auto text-error" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+													<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+												</svg>
+											{/if}
+										</td>
 										<!-- Actions Column -->
 										<td class="px-4 py-4 text-sm font-medium text-center">
-											<button 
-												onclick={() => deleteRow(index)}
-												class="btn btn-error btn-sm"
-												aria-label="ลบแถว"
-											>
-												<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-													<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-												</svg>
-											</button>
+											<div class="flex gap-2 justify-center">
+												<button 
+													onclick={() => deleteRow(index)}
+													class="btn btn-error btn-sm"
+													aria-label="ลบแถว"
+												>
+													<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+														<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+													</svg>
+												</button>
+											</div>
 										</td>
 									</tr>
 								{/each}
@@ -744,111 +933,38 @@
 						เพิ่มแถว
 					</button>
 					<button 
-						onclick={saveDraft}
+						onclick={saveAllRows}
 						class="btn btn-success"
-						disabled={schedules.length === 0 || !selectedSport}
+						disabled={!selectedSport || schedules.length === 0 || schedules.every(s => s.saved)}
 					>
 						<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
 						</svg>
-						บันทึก
+						บันทึกทั้งหมด
+					</button>
+					<button 
+						onclick={toggleOnline}
+						class="btn btn-info"
+						disabled={!selectedSport || schedules.length === 0 || !schedules.every(s => s.saved && s.$id)}
+					>
+						<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+						</svg>
+						ออนไลน์ทั้งหมด
+					</button>
+					<button 
+						onclick={refreshSchedules}
+						class="btn btn-neutral"
+						disabled={!selectedSport}
+					>
+						<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+						</svg>
+						โหลดข้อมูล
 					</button>
 				</div>
 			</div>
 		</div>
-		{:else}
-		<!-- Saved Schedules Section -->
-		<div class="border-base-300 bg-base-200 overflow-hidden rounded-2xl border shadow-xl">
-			<div class="bg-base-200 p-8">
-				<div class="mb-6 text-center">
-					<h2 class="mb-2 text-3xl font-bold">ตารางที่บันทึกแล้ว</h2>
-				</div>
-				
-				{#if savedSchedules.length === 0}
-					<div class="text-center py-12">
-						<svg class="w-16 h-16 mx-auto mb-4 text-base-content/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-						</svg>
-						<p class="text-lg text-base-content/70">ยังไม่มีตารางที่บันทึกไว้</p>
-					</div>
-				{:else}
-					<!-- Display saved schedules grouped by sport -->
-					{#each savedSchedules as savedSchedule}
-						<div class="mb-8">
-							<div class="mb-4 flex items-center justify-between">
-								<h3 class="text-xl font-bold">{savedSchedule.sportName}</h3>
-								<div class="flex gap-2">
-									<button 
-										onclick={() => editSavedSchedule(savedSchedule)}
-										class="btn btn-sm btn-info"
-										aria-label="แก้ไขตารางการแข่งขัน"
-									>
-										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-										</svg>
-									</button>
-									<button 
-										onclick={() => deleteSavedSchedule(savedSchedule)}
-										class="btn btn-sm btn-error"
-										aria-label="ลบตารางการแข่งขัน"
-									>
-										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-										</svg>
-									</button>
-								</div>
-							</div>
-							
-							<div class="border-base-300 bg-base-200 overflow-hidden rounded-xl border">
-								<div class="overflow-x-auto">
-									<table class="table w-full">
-										<thead class="bg-base-300">
-											<tr>
-												<th class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase">วันที่</th>
-												<th class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase">คู่ที่</th>
-												<th class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase">เวลา</th>
-												<th class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase">ประเภท</th>
-												<th class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase">รอบ</th>
-												<th class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase">สาย</th>
-												<th class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase">การแข่งขัน</th>
-												<th class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase">คะแนน</th>
-											</tr>
-										</thead>
-										<tbody class="divide-base-300 divide-y">
-											{#each savedSchedule.schedules as schedule}
-												<tr class="hover:bg-base-300">
-													<td class="px-4 py-4 text-sm font-medium text-center">{schedule.date}</td>
-													<td class="px-4 py-4 text-sm font-medium text-center">{schedule.number}</td>
-													<td class="px-4 py-4 text-sm font-medium text-center">{schedule.time}</td>
-													<td class="px-4 py-4 text-sm font-medium text-center">{schedule.type}</td>
-													<td class="px-4 py-4 text-sm font-medium text-center">{schedule.round}</td>
-													<td class="px-4 py-4 text-sm font-medium text-center">{schedule.group}</td>
-													<td class="px-4 py-4 text-sm font-medium">
-														<div class="flex items-center gap-2 justify-center">
-															<div class="flex items-center gap-1">
-																<div class="w-6 h-6 rounded-full {getColorClassByName(schedule.team1).bgClass} border-2 {getColorClassByName(schedule.team1).borderClass}"></div>
-																<span>{schedule.team1}</span>
-															</div>
-															<span class="font-bold">VS</span>
-															<div class="flex items-center gap-1">
-																<span>{schedule.team2}</span>
-																<div class="w-6 h-6 rounded-full {getColorClassByName(schedule.team2).bgClass} border-2 {getColorClassByName(schedule.team2).borderClass}"></div>
-															</div>
-														</div>
-													</td>
-													<td class="px-4 py-4 text-sm font-medium text-center">{schedule.score1} : {schedule.score2}</td>
-												</tr>
-											{/each}
-										</tbody>
-									</table>
-								</div>
-							</div>
-						</div>
-					{/each}
-				{/if}
-			</div>
-		</div>
-		{/if}
 	</div>
 </div>
 
@@ -880,12 +996,12 @@
 					<!--     Thai Calendar -->
 					{#if showDatePicker}
 						<!-- Backdrop to close on click outside -->
-						<div 
-							class="fixed inset-0 z-10" 
-							onclick={() => showDatePicker = false}
-						></div>
+						<button class="fixed inset-0 z-10" onclick={() => showDatePicker = false} aria-label="�Դ" type="button"></button>
 						<div class="absolute top-full left-0 mt-2 bg-base-100 border border-base-300 rounded-lg shadow-xl p-4 z-20 w-80"
+							role="dialog"
+							tabindex="-1"
 							onclick={(e) => e.stopPropagation()}
+							onkeydown={(e) => e.key === 'Escape' && (showDatePicker = false)}
 						>
 							<!-- Month/Year Header -->
 							<div class="flex items-center justify-between mb-4">
@@ -1025,13 +1141,8 @@
 
 					{#if showTimePicker}
 						<!-- Backdrop to close on click outside -->
-						<div 
-							class="fixed inset-0 z-10" 
-							onclick={() => showTimePicker = false}
-						></div>
-						<div class="absolute top-full left-0 mt-2 bg-base-100 border border-base-300 rounded-lg shadow-xl p-4 z-20 w-64"
-							onclick={(e) => e.stopPropagation()}
-						>
+						<button class="fixed inset-0 z-10" onclick={() => showTimePicker = false} aria-label="�Դ" type="button"></button>
+						<div class="absolute top-full left-0 mt-2 bg-base-100 border border-base-300 rounded-lg shadow-xl p-4 z-20 w-64" role="dialog" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === 'Escape' && (showTimePicker = false)}>
 							<div class="text-center font-semibold mb-4">เลือกเวลา</div>
 							<div class="flex gap-4 items-center justify-center mb-4">
 								<div class="flex flex-col items-center">
@@ -1304,7 +1415,7 @@
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
 		<div class="bg-base-100 rounded-2xl shadow-xl p-8 max-w-md w-full mx-4">
 			<div class="flex items-center gap-3 mb-6">
-				<div class="flex-shrink-0">
+				<div class="shrink-0">
 					<svg class="w-8 h-8 text-info" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
 					</svg>
@@ -1331,7 +1442,7 @@
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
 		<div class="bg-base-100 rounded-2xl shadow-xl p-8 max-w-md w-full mx-4">
 			<div class="flex items-center gap-3 mb-6">
-				<div class="flex-shrink-0">
+				<div class="shrink-0">
 					<svg class="w-8 h-8 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
 					</svg>
@@ -1353,6 +1464,61 @@
 					class="btn btn-error px-6"
 				>
 					ยืนยัน
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}
+
+<!-- Score Modal -->
+{#if showScoreModal}
+	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+		<div class="bg-base-100 rounded-2xl shadow-xl p-8 max-w-md w-full mx-4">
+			<h3 class="text-2xl font-bold mb-6">แก้ไขคะแนน</h3>
+			
+			<div class="space-y-4">
+				<div class="grid grid-cols-2 gap-4">
+					<div class="form-control">
+						<label class="label" for="score1-input">
+							<span class="label-text font-medium">คะแนนทีม 1</span>
+						</label>
+						<input
+							id="score1-input"
+							type="number"
+							min="0"
+							bind:value={formData.score1}
+							class="input input-bordered w-full"
+							placeholder="0"
+						/>
+					</div>
+					<div class="form-control">
+						<label class="label" for="score2-input">
+							<span class="label-text font-medium">คะแนนทีม 2</span>
+						</label>
+						<input
+							id="score2-input"
+							type="number"
+							min="0"
+							bind:value={formData.score2}
+							class="input input-bordered w-full"
+							placeholder="0"
+						/>
+					</div>
+				</div>
+			</div>
+
+			<div class="flex gap-3 mt-8">
+				<button 
+					onclick={closeAllModals}
+					class="btn btn-outline flex-1"
+				>
+					ยกเลิก
+				</button>
+				<button 
+					onclick={saveScore}
+					class="btn btn-primary flex-1"
+				>
+					บันทึก
 				</button>
 			</div>
 		</div>
