@@ -1,16 +1,27 @@
 <script lang="ts">
 	import { t } from '$lib/i18n'; // t is a Svelte store whose value is a (key)=>string fn
 	import { page } from '$app/stores';
+	import type { PageData } from './$types';
 
-	type Tab = 'OV' | 'FB' | 'BB' | 'BB3' | 'VB' | 'SB' | 'TT' | 'PQ' | 'RN' | 'ES' | 'BM' | 'SPTK';
-	let activeTab: Tab = 'OV';
+	const { data }: { data: PageData } = $props();
+	
+	// Get sports from database
+	const sports = data.sports || [];
+	
+	// Create dynamic tab type based on sports from database
+	let activeTab = $state<string>('OV');
 
-	function tabBtnClass(tab: Tab) {
+	function tabBtnClass(tab: string) {
 		const base =
 			'px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap';
 		const on = 'bg-primary text-primary-content shadow-md transform scale-105';
 		const off = 'text-base-content/70 hover:text-base-content hover:bg-base-200 hover:shadow-sm';
 		return `${base} ${activeTab === tab ? on : off}`;
+	}
+	
+	// Helper function to get sport by ID
+	function getSportName(sportId: string) {
+		return sports.find((s: any) => s.sport_id === sportId);
 	}
 </script>
 
@@ -41,42 +52,16 @@
 			<div class="border-base-300 bg-tab bg-base-300 border-b px-6 py-4">
 				<div class="overflow-x-auto">
 					<div class="flex min-w-max gap-1">
+						<!-- Overall Tab -->
 						<button class={tabBtnClass('OV')} onclick={() => (activeTab = 'OV')}>
-							{$t('schedule.overall_title')}
+							วันนี้มีกีฬาอะไรแข่งบ้าง
 						</button>
-						<button class={tabBtnClass('FB')} onclick={() => (activeTab = 'FB')}>
-							{$t('schedule.football')}
-						</button>
-						<button class={tabBtnClass('BB')} onclick={() => (activeTab = 'BB')}>
-							{$t('schedule.basketball')}
-						</button>
-						<button class={tabBtnClass('BB3')} onclick={() => (activeTab = 'BB3')}>
-							{$t('schedule.basketball_3x3')}
-						</button>
-						<button class={tabBtnClass('VB')} onclick={() => (activeTab = 'VB')}>
-							{$t('schedule.volleyball')}
-						</button>
-						<button class={tabBtnClass('SB')} onclick={() => (activeTab = 'SB')}>
-							{$t('schedule.chairball')}
-						</button>
-						<button class={tabBtnClass('TT')} onclick={() => (activeTab = 'TT')}>
-							{$t('schedule.table_tennis')}
-						</button>
-						<button class={tabBtnClass('PQ')} onclick={() => (activeTab = 'PQ')}>
-							{$t('schedule.petanque')}
-						</button>
-						<button class={tabBtnClass('RN')} onclick={() => (activeTab = 'RN')}>
-							{$t('schedule.running')}
-						</button>
-						<button class={tabBtnClass('ES')} onclick={() => (activeTab = 'ES')}>
-							{$t('schedule.e_sport')}
-						</button>
-						<button class={tabBtnClass('BM')} onclick={() => (activeTab = 'BM')}>
-							{$t('schedule.badminton')}
-						</button>
-						<button class={tabBtnClass('SPTK')} onclick={() => (activeTab = 'SPTK')}>
-							{$t('schedule.sepak_takraw')}
-						</button>
+						<!-- Dynamic Sport Tabs -->
+						{#each sports as sport}
+							<button class={tabBtnClass(sport.sport_id)} onclick={() => (activeTab = sport.sport_id)}>
+								{sport.thai_name}
+							</button>
+						{/each}
 					</div>
 				</div>
 			</div>
@@ -84,7 +69,7 @@
 			<div class="bg-base-200 p-8">
 				{#if activeTab === 'OV'}
 					<div class="mb-6 text-center">
-						<h2 class="mb-2 text-3xl font-bold">{$t('schedule.overall_title')}</h2>
+						<h2 class="mb-2 text-3xl font-bold">วันนี้มีกีฬาอะไรแข่งบ้าง</h2>
 					</div>
 					<div class="border-base-300 bg-base-200 overflow-hidden rounded-xl border">
 						<div class="overflow-x-auto">
@@ -101,61 +86,14 @@
 										>
 											{$t('schedule.date')}
 										</th>
-										<th
-											class="text-base-content/70 px-6 py-4 text-center text-xs font-medium tracking-wider uppercase"
-										>
-											{$t('schedule.football')}
-										</th>
-										<th
-											class="text-base-content/70 px-6 py-4 text-center text-xs font-medium tracking-wider uppercase"
-										>
-											{$t('schedule.basketball')}
-										</th>
-										<th
-											class="text-base-content/70 px-6 py-4 text-center text-xs font-medium tracking-wider uppercase"
-										>
-											{$t('schedule.basketball_3x3')}
-										</th>
-										<th
-											class="text-base-content/70 px-6 py-4 text-center text-xs font-medium tracking-wider uppercase"
-										>
-											{$t('schedule.volleyball')}
-										</th>
-										<th
-											class="text-base-content/70 px-6 py-4 text-center text-xs font-medium tracking-wider uppercase"
-										>
-											{$t('schedule.chairball')}
-										</th>
-										<th
-											class="text-base-content/70 px-6 py-4 text-center text-xs font-medium tracking-wider uppercase"
-										>
-											{$t('schedule.table_tennis')}
-										</th>
-										<th
-											class="text-base-content/70 px-6 py-4 text-center text-xs font-medium tracking-wider uppercase"
-										>
-											{$t('schedule.petanque')}
-										</th>
-										<th
-											class="text-base-content/70 px-6 py-4 text-center text-xs font-medium tracking-wider uppercase"
-										>
-											{$t('schedule.running')}
-										</th>
-										<th
-											class="text-base-content/70 px-6 py-4 text-center text-xs font-medium tracking-wider uppercase"
-										>
-											{$t('schedule.e_sport')}
-										</th>
-										<th
-											class="text-base-content/70 px-6 py-4 text-center text-xs font-medium tracking-wider uppercase"
-										>
-											{$t('schedule.badminton')}
-										</th>
-										<th
-											class="text-base-content/70 px-6 py-4 text-center text-xs font-medium tracking-wider uppercase"
-										>
-											{$t('schedule.sepak_takraw')}
-										</th>
+										<!-- Dynamic sport columns -->
+										{#each sports as sport}
+											<th
+												class="text-base-content/70 px-6 py-4 text-center text-xs font-medium tracking-wider uppercase"
+											>
+												{sport.thai_name}
+											</th>
+										{/each}
 									</tr>
 								</thead>
 								<tbody class="divide-base-300 divide-y">
@@ -196,58 +134,80 @@
 					</div>
 				{/if}
 
-				<!-- Example of other tabs (headings literal or add keys later) -->
-				{#if activeTab === 'FB'}
-					<div class="mb-6 text-center">
-						<h2 class="mb-2 text-3xl font-bold">{$t('schedule.football')} — Schedule</h2>
-					</div>
-					<div class="border-base-300 bg-base-200 overflow-hidden rounded-xl border">
-						<div class="overflow-x-auto">
-							<table class="table w-full">
-								<thead class="bg-base-300">
-									<tr>
-										<th
-											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-											>{$t('schedule.day')}</th
-										>
-										<th
-											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-											>Time</th
-										>
-										<th
-											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-											>Match</th
-										>
-										<th
-											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-											>Score</th
-										>
-										<th
-											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-											>Status</th
-										>
-									</tr>
-								</thead>
-								<tbody class="divide-base-300 divide-y">
-									<tr class="hover:bg-base-300">
-										<td class="px-6 py-4 text-sm font-medium whitespace-nowrap"
-											>{$t('days.monday')}</td
-										>
-										<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">09:00</td>
-										<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">Team A vs Team B</td
-										>
-										<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">2 - 1</td>
-										<td class="text-success px-6 py-4 text-sm font-medium whitespace-nowrap"
-											>{$t('status.finished')}</td
-										>
-									</tr>
-								</tbody>
-							</table>
+				<!-- Dynamic sport tabs -->
+				{#each sports as sport}
+					{#if activeTab === sport.sport_id}
+						<div class="mb-6 text-center">
+							<h2 class="mb-2 text-3xl font-bold">{sport.thai_name} — Schedule</h2>
 						</div>
-					</div>
-				{/if}
-
-				<!-- Repeat the same structure for BB, BB3, VB, SB, TT, PQ, RN, ES, BM, SPTK -->
+						<div class="border-base-300 bg-base-200 overflow-hidden rounded-xl border">
+							<div class="overflow-x-auto">
+								<table class="table w-full">
+									<thead class="bg-base-300">
+										<tr>
+											<th
+												class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+												>วันที่</th
+											>
+											<th
+												class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+												>คู่ที่</th
+											>
+											<th
+												class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+												>เวลา</th
+											>
+											<th
+												class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+												>ประเภท</th
+											>
+											<th
+												class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+												>รอบ</th
+											>
+											<th
+												class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+												>สาย</th
+											>
+											<th
+												class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+												>การแข่งขัน</th
+											>
+											<th
+												class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+												>คะแนน</th
+											>
+										</tr>
+									</thead>
+									<tbody class="divide-base-300 divide-y">
+										<tr class="hover:bg-base-300">
+											<td class="px-4 py-4 text-sm font-medium text-center">จันทร์ 26 มิถุนายน 2568</td>
+											<td class="px-4 py-4 text-sm font-medium text-center">1</td>
+											<td class="px-4 py-4 text-sm font-medium text-center">09:00</td>
+											<td class="px-4 py-4 text-sm font-medium text-center">ชาย</td>
+											<td class="px-4 py-4 text-sm font-medium text-center">รอบแรก</td>
+											<td class="px-4 py-4 text-sm font-medium text-center">A</td>
+											<td class="px-4 py-4 text-sm font-medium">
+												<div class="flex items-center gap-2 justify-center">
+													<div class="flex items-center gap-1">
+														<div class="w-6 h-6 rounded-full bg-purple-500 border-2 border-purple-700"></div>
+														<span>ม่วง</span>
+													</div>
+													<span class="font-bold">VS</span>
+													<div class="flex items-center gap-1">
+														<span>แดง</span>
+														<div class="w-6 h-6 rounded-full bg-red-500 border-2 border-red-700"></div>
+													</div>
+												</div>
+											</td>
+											<td class="px-4 py-4 text-sm font-medium text-center">- : -</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					{/if}
+				{/each}
 			</div>
 		</div>
 	</div>
