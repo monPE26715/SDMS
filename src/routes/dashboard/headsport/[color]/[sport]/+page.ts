@@ -45,25 +45,29 @@ export const load: PageLoad = async ({ params, data }) => {
 			}
 		});
 		
-		// Get members from database for this color and sport
-		// Check if this sport requires shirt numbers
-		const requiresShirtNumber = sportRequiresShirtNumber(params.sport);
-		
-		// Wrap in try-catch since member database might not exist yet
-		let members: any[] = [];
+	// Get members from database for this color and sport
+	// Check if this sport requires shirt numbers
+	const requiresShirtNumber = sportRequiresShirtNumber(params.sport);
+	
+	// Wrap in try-catch since member database might not exist yet
+	let members: any[] = [];
+	try {
+		// Try loading from sport extra table first (for sports that had shirt numbers before)
+		const extraMembers = await getMembersFromSportExtra(params.color, params.sport);
+		if (extraMembers && extraMembers.length > 0) {
+			members = extraMembers;
+		} else {
+			// If no data in extra table, try regular storage
+			members = await getMembersFromSportStorage(params.color, params.sport);
+		}
+	} catch (error) {
+		// If sport extra fails, try regular storage as fallback
 		try {
-			if (requiresShirtNumber) {
-				// For sports with shirt numbers, fetch from member_sportextra
-				members = await getMembersFromSportExtra(params.color, params.sport);
-			} else {
-				// For regular sports, fetch from member_sportstorage
-				members = await getMembersFromSportStorage(params.color, params.sport);
-			}
-		} catch (error) {
+			members = await getMembersFromSportStorage(params.color, params.sport);
+		} catch (err) {
 			members = [];
 		}
-		
-		// Count members by type
+	}		// Count members by type
 		const memberCount: Record<string, number> = {};
 		let totalMembers = 0;
 		

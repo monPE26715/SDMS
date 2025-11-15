@@ -129,10 +129,8 @@ export const isShirtNumberTaken = async (
  */
 export const SPORTS_WITH_SHIRT_NUMBERS = [
 	'football',
-	'volleyball',
 	'basketball',
 	'female_basketball',
-	'basketball_3x3',
 	'frisbee'
 ];
 
