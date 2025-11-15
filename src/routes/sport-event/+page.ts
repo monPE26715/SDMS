@@ -1,10 +1,13 @@
 import type { PageLoad } from './$types';
-import { getAllSports } from '$lib/utils';
+import { getAllSports, matchmaking } from '$lib/utils';
 
 export const load: PageLoad = async () => {
 	try {
 		// Get all sports from database
 		const allSports = await getAllSports();
+		
+		// Get all matchmaking schedules (only online ones will be displayed)
+		const allMatchmaking = await matchmaking();
 		
 		// Filter out all running-related sports
 		const filteredSports = allSports.filter((sport: any) => {
@@ -34,12 +37,14 @@ export const load: PageLoad = async () => {
 		});
 		
 		return {
-			sports: sortedSports
+			sports: sortedSports,
+			matchmaking: allMatchmaking
 		};
 	} catch (error) {
 		console.error('Error loading sports:', error);
 		return {
-			sports: []
+			sports: [],
+			matchmaking: []
 		};
 	}
 };

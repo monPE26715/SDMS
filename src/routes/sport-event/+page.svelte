@@ -8,8 +8,14 @@
 	// Get sports from database
 	const sports = data.sports || [];
 	
+	// Get matchmaking schedules
+	const allMatchmaking = data.matchmaking || [];
+	
 	// Create dynamic tab type based on sports from database
 	let activeTab = $state<string>('OV');
+	
+	// Highlight filter state
+	let highlightColor = $state<string>('');
 
 	function tabBtnClass(tab: string) {
 		const base =
@@ -23,7 +29,188 @@
 	function getSportName(sportId: string) {
 		return sports.find((s: any) => s.sport_id === sportId);
 	}
+	
+	// Get all unique dates from matchmaking data (only online schedules)
+	function getAllUniqueDates() {
+		const onlineSchedules = allMatchmaking.filter((m: any) => m.online === true);
+		const dates = new Set(onlineSchedules.map((m: any) => m.date));
+		return Array.from(dates).sort((a, b) => {
+			const dateA = parseDateFromThai(a);
+			const dateB = parseDateFromThai(b);
+			return dateA.getTime() - dateB.getTime();
+		});
+	}
+	
+	// Check if a sport has a match on a specific date
+	function hasSportOnDate(sportId: string, date: string): boolean {
+		return allMatchmaking.some((m: any) => 
+			m.sport === sportId && m.date === date && m.online === true
+		);
+	}
+	
+	// Parse Thai date string to Date object for proper sorting
+	function parseDateFromThai(dateStr: string): Date {
+		if (!dateStr) return new Date(0);
+		
+		const thaiMonths: Record<string, number> = {
+			'มกราคม': 0, 'กุมภาพันธ์': 1, 'มีนาคม': 2, 'เมษายน': 3,
+			'พฤษภาคม': 4, 'มิถุนายน': 5, 'กรกฎาคม': 6, 'สิงหาคม': 7,
+			'กันยายน': 8, 'ตุลาคม': 9, 'พฤศจิกายน': 10, 'ธันวาคม': 11
+		};
+		
+		const parts = dateStr.trim().split(' ');
+		if (parts.length !== 3) return new Date(0);
+		
+		const day = parseInt(parts[0]);
+		const month = thaiMonths[parts[1]];
+		const buddhistYear = parseInt(parts[2]);
+		const christianYear = buddhistYear - 543;
+		
+		if (isNaN(day) || month === undefined || isNaN(christianYear)) {
+			return new Date(0);
+		}
+		
+		return new Date(christianYear, month, day);
+	}
+	
+	// Filter matchmaking schedules by sport and online status
+	function getMatchmakingForSport(sportId: string) {
+		return allMatchmaking
+			.filter((m: any) => m.sport === sportId && m.online === true)
+			.sort((a: any, b: any) => {
+				// Sort by date, then by time
+				const dateA = parseDateFromThai(a.date);
+				const dateB = parseDateFromThai(b.date);
+				const dateCompare = dateA.getTime() - dateB.getTime();
+				if (dateCompare !== 0) return dateCompare;
+				return a.time.localeCompare(b.time);
+			});
+	}
+	
+	// Check if a row should be highlighted based on selected color
+	function shouldHighlightRow(schedule: any): boolean {
+		if (!highlightColor) return false;
+		return schedule.team1 === highlightColor || schedule.team2 === highlightColor;
+	}
+	
+	// Get highlight class for a row
+	function getHighlightClass(schedule: any): string {
+		if (!shouldHighlightRow(schedule)) return '';
+		
+		const colorMap: Record<string, string> = {
+			'แดง': 'bg-red-100 dark:bg-red-900/30',
+			'เหลือง': 'bg-yellow-100 dark:bg-yellow-900/30',
+			'เขียว': 'bg-green-100 dark:bg-green-900/30',
+			'น้ำเงิน': 'bg-blue-100 dark:bg-blue-900/30',
+			'ชมพู': 'bg-pink-100 dark:bg-pink-900/30',
+			'ม่วง': 'bg-purple-100 dark:bg-purple-900/30'
+		};
+		
+		return colorMap[highlightColor] || '';
+	}
+	
+	// Color options for team display
+	const colorOptions: Record<string, { bgClass: string; borderClass: string }> = {
+		'แดง': { bgClass: 'bg-red-500', borderClass: 'border-red-700' },
+		'เหลือง': { bgClass: 'bg-yellow-500', borderClass: 'border-yellow-700' },
+		'เขียว': { bgClass: 'bg-green-500', borderClass: 'border-green-700' },
+		'น้ำเงิน': { bgClass: 'bg-blue-500', borderClass: 'border-blue-700' },
+		'ชมพู': { bgClass: 'bg-pink-500', borderClass: 'border-pink-700' },
+		'ม่วง': { bgClass: 'bg-purple-500', borderClass: 'border-purple-700' }
+	};
+	
+	// Helper to get color classes
+	function getColorClass(colorName: string) {
+		return colorOptions[colorName] || { bgClass: 'bg-gray-500', borderClass: 'border-gray-700' };
+	}
+	
+	// Helper function to check if date should be displayed (first occurrence or different from previous)
+	function shouldDisplayDate(schedules: any[], index: number): boolean {
+		if (index === 0) return true;
+		return schedules[index].date !== schedules[index - 1].date;
+	}
+
+	// Helper function to count consecutive rows with same date
+	function countSameDate(schedules: any[], index: number): number {
+		if (!schedules[index].date) return 1;
+		
+		let count = 1;
+		const currentDate = schedules[index].date;
+		
+		// Count forward
+		for (let i = index + 1; i < schedules.length; i++) {
+			if (schedules[i].date === currentDate) {
+				count++;
+			} else {
+				break;
+			}
+		}
+		
+		return count;
+	}
+	
+	// Helper function to get date group index for alternating backgrounds
+	function getDateGroupIndexForDisplay(schedules: any[], index: number): number {
+		let groupIndex = 0;
+		let currentDate = '';
+		
+		for (let i = 0; i < index; i++) {
+			if (schedules[i].date !== currentDate) {
+				currentDate = schedules[i].date;
+				groupIndex++;
+			}
+		}
+		
+		return groupIndex;
+	}
+
+	// Helper function to get alternating background class
+	function getDateGroupClassForDisplay(schedules: any[], index: number): string {
+		const groupIndex = getDateGroupIndexForDisplay(schedules, index);
+		return groupIndex % 2 === 0 ? '' : 'bg-base-200/50';
+	}
+	
+	// Get color indicator for dropdown
+	function getColorIndicator(colorName: string): string {
+		const colorMap: Record<string, string> = {
+			'แดง': '#ef4444',
+			'เหลือง': '#eab308',
+			'เขียว': '#22c55e',
+			'น้ำเงิน': '#3b82f6',
+			'ชมพู': '#ec4899',
+			'ม่วง': '#a855f7'
+		};
+		return colorMap[colorName] || '';
+	}
 </script>
+
+<style>
+	/* Styled color circles in dropdown options */
+	select#color-filter option[value="แดง"] {
+		padding-left: 2rem;
+		background: radial-gradient(circle at 0.75rem center, #ef4444 0.4rem, transparent 0.4rem);
+	}
+	select#color-filter option[value="เหลือง"] {
+		padding-left: 2rem;
+		background: radial-gradient(circle at 0.75rem center, #eab308 0.4rem, transparent 0.4rem);
+	}
+	select#color-filter option[value="เขียว"] {
+		padding-left: 2rem;
+		background: radial-gradient(circle at 0.75rem center, #22c55e 0.4rem, transparent 0.4rem);
+	}
+	select#color-filter option[value="น้ำเงิน"] {
+		padding-left: 2rem;
+		background: radial-gradient(circle at 0.75rem center, #3b82f6 0.4rem, transparent 0.4rem);
+	}
+	select#color-filter option[value="ชมพู"] {
+		padding-left: 2rem;
+		background: radial-gradient(circle at 0.75rem center, #ec4899 0.4rem, transparent 0.4rem);
+	}
+	select#color-filter option[value="ม่วง"] {
+		padding-left: 2rem;
+		background: radial-gradient(circle at 0.75rem center, #a855f7 0.4rem, transparent 0.4rem);
+	}
+</style>
 
 <div class="bg-main bg-base-100 text-base-content min-h-screen py-8">
 	<div class="mx-auto max-w-6xl px-4">
@@ -68,6 +255,7 @@
 
 			<div class="bg-base-200 p-8">
 				{#if activeTab === 'OV'}
+					{@const uniqueDates = getAllUniqueDates()}
 					<div class="mb-6 text-center">
 						<h2 class="mb-2 text-3xl font-bold">วันนี้มีกีฬาอะไรแข่งบ้าง</h2>
 					</div>
@@ -79,12 +267,7 @@
 										<th
 											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
 										>
-											{$t('schedule.day')}
-										</th>
-										<th
-											class="text-base-content/70 px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-										>
-											{$t('schedule.date')}
+											วันที่
 										</th>
 										<!-- Dynamic sport columns -->
 										{#each sports as sport}
@@ -97,37 +280,48 @@
 									</tr>
 								</thead>
 								<tbody class="divide-base-300 divide-y">
-									<tr class="hover:bg-base-300 transition-colors">
-										<td class="px-6 py-4 text-sm font-medium whitespace-nowrap"
-											>{$t('days.monday')}</td
-										>
-										<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">26 June 2025</td>
-										<td class="px-6 py-4 text-center whitespace-nowrap">
-											<span class="text-success inline-flex h-6 w-6 items-center justify-center">
-												<svg fill="currentColor" viewBox="0 0 20 20" class="h-5 w-5">
-													<path
-														fill-rule="evenodd"
-														d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-														clip-rule="evenodd"
-													></path>
-												</svg>
-											</span>
-										</td>
-										<td class="px-6 py-4 text-center whitespace-nowrap">
-											<span
-												class="text-base-content/40 inline-flex h-6 w-6 items-center justify-center"
-											>
-												<svg fill="currentColor" viewBox="0 0 20 20" class="h-5 w-5">
-													<path
-														fill-rule="evenodd"
-														d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-														clip-rule="evenodd"
-													></path>
-												</svg>
-											</span>
-										</td>
-										<!-- … keep the rest of your cells as needed … -->
-									</tr>
+									{#if uniqueDates.length === 0}
+										<tr>
+											<td colspan="{1 + sports.length}" class="px-6 py-8 text-center text-base-content/60">
+												ยังไม่มีตารางการแข่งขัน
+											</td>
+										</tr>
+									{:else}
+										{#each uniqueDates as date}
+											<tr class="hover:bg-base-300 transition-colors">
+												<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">
+													{date}
+												</td>
+												{#each sports as sport}
+													<td class="px-6 py-4 text-center whitespace-nowrap">
+														{#if hasSportOnDate(sport.sport_id, date)}
+															<span class="text-success inline-flex h-6 w-6 items-center justify-center">
+																<svg fill="currentColor" viewBox="0 0 20 20" class="h-5 w-5">
+																	<path
+																		fill-rule="evenodd"
+																		d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+																		clip-rule="evenodd"
+																	></path>
+																</svg>
+															</span>
+														{:else}
+															<span
+																class="text-base-content/40 inline-flex h-6 w-6 items-center justify-center"
+															>
+																<svg fill="currentColor" viewBox="0 0 20 20" class="h-5 w-5">
+																	<path
+																		fill-rule="evenodd"
+																		d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+																		clip-rule="evenodd"
+																	></path>
+																</svg>
+															</span>
+														{/if}
+													</td>
+												{/each}
+											</tr>
+										{/each}
+									{/if}
 								</tbody>
 							</table>
 						</div>
@@ -137,9 +331,42 @@
 				<!-- Dynamic sport tabs -->
 				{#each sports as sport}
 					{#if activeTab === sport.sport_id}
+						{@const sportSchedules = getMatchmakingForSport(sport.sport_id)}
 						<div class="mb-6 text-center">
 							<h2 class="mb-2 text-3xl font-bold">{sport.thai_name}</h2>
 						</div>
+						
+						<!-- Color Filter Dropdown -->
+						<div class="mb-4 flex justify-end">
+							<div class="form-control w-full max-w-xs">
+								<label class="label" for="color-filter">
+									<span class="label-text font-medium">กรองตามสีทีม</span>
+								</label>
+								<div class="relative">
+									<!-- Hidden circle indicator that overlays the select when closed -->
+									{#if highlightColor}
+										<div class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10">
+											<div class="w-5 h-5 rounded-full border-2 border-white shadow-sm" style="background-color: {getColorIndicator(highlightColor)};"></div>
+										</div>
+									{/if}
+									<select
+										id="color-filter"
+										bind:value={highlightColor}
+										class="select select-bordered w-full relative"
+										style={highlightColor ? `padding-left: 2.5rem;` : ''}
+									>
+										<option value="">ทั้งหมด</option>
+										<option value="แดง">แดง</option>
+										<option value="เหลือง">เหลือง</option>
+										<option value="เขียว">เขียว</option>
+										<option value="น้ำเงิน">น้ำเงิน</option>
+										<option value="ชมพู">ชมพู</option>
+										<option value="ม่วง">ม่วง</option>
+									</select>
+								</div>
+							</div>
+						</div>
+						
 						<div class="border-base-300 bg-base-200 overflow-hidden rounded-xl border">
 							<div class="overflow-x-auto">
 								<table class="table w-full">
@@ -180,28 +407,47 @@
 										</tr>
 									</thead>
 									<tbody class="divide-base-300 divide-y">
-										<tr class="hover:bg-base-300">
-											<td class="px-4 py-4 text-sm font-medium text-center">จันทร์ 26 มิถุนายน 2568</td>
-											<td class="px-4 py-4 text-sm font-medium text-center">1</td>
-											<td class="px-4 py-4 text-sm font-medium text-center">09:00</td>
-											<td class="px-4 py-4 text-sm font-medium text-center">ชาย</td>
-											<td class="px-4 py-4 text-sm font-medium text-center">รอบแรก</td>
-											<td class="px-4 py-4 text-sm font-medium text-center">A</td>
-											<td class="px-4 py-4 text-sm font-medium">
-												<div class="flex items-center gap-2 justify-center">
-													<div class="flex items-center gap-1">
-														<div class="w-6 h-6 rounded-full bg-purple-500 border-2 border-purple-700"></div>
-														<span>ม่วง</span>
-													</div>
-													<span class="font-bold">VS</span>
-													<div class="flex items-center gap-1">
-														<span>แดง</span>
-														<div class="w-6 h-6 rounded-full bg-red-500 border-2 border-red-700"></div>
-													</div>
-												</div>
-											</td>
-											<td class="px-4 py-4 text-sm font-medium text-center">- : -</td>
-										</tr>
+										{#if sportSchedules.length === 0}
+											<tr>
+												<td colspan="8" class="px-4 py-8 text-center text-base-content/60">
+													ยังไม่มีตารางการแข่งขัน
+												</td>
+											</tr>
+										{:else}
+											{#each sportSchedules as schedule, index}
+												<tr class="{getHighlightClass(schedule) || getDateGroupClassForDisplay(sportSchedules, index)}">
+													<!-- Date Column - Only show if first occurrence or different from previous -->
+													{#if shouldDisplayDate(sportSchedules, index)}
+														<td class="px-4 py-4 text-sm font-medium text-center align-middle {getHighlightClass(schedule) || getDateGroupClassForDisplay(sportSchedules, index)}" rowspan={countSameDate(sportSchedules, index)}>
+															{schedule.date}
+														</td>
+													{/if}
+													<td class="px-4 py-4 text-sm font-medium text-center">{schedule.number}</td>
+													<td class="px-4 py-4 text-sm font-medium text-center">{schedule.time}</td>
+													<td class="px-4 py-4 text-sm font-medium text-center">{schedule.type}</td>
+													<td class="px-4 py-4 text-sm font-medium text-center">{schedule.round}</td>
+													<td class="px-4 py-4 text-sm font-medium text-center">{schedule.group}</td>
+													<td class="px-4 py-4 text-sm font-medium">
+														<div class="flex items-center gap-2 justify-center">
+															<div class="flex items-center gap-1">
+																<div class="w-6 h-6 rounded-full {getColorClass(schedule.team1).bgClass} border-2 {getColorClass(schedule.team1).borderClass}"></div>
+																<span>{schedule.team1}</span>
+															</div>
+															<span class="font-bold">VS</span>
+															<div class="flex items-center gap-1">
+																<span>{schedule.team2}</span>
+																<div class="w-6 h-6 rounded-full {getColorClass(schedule.team2).bgClass} border-2 {getColorClass(schedule.team2).borderClass}"></div>
+															</div>
+														</div>
+													</td>
+													<td class="px-4 py-4 text-sm font-medium text-center">
+														{schedule.score1 !== null && schedule.score2 !== null 
+															? `${schedule.score1} : ${schedule.score2}` 
+															: '- : -'}
+													</td>
+												</tr>
+											{/each}
+										{/if}
 									</tbody>
 								</table>
 							</div>

@@ -267,6 +267,47 @@ export const deleteMatchmakingSchedule = async (rowId: string) => {
 	}
 };
 
+export const updateMatchmakingSchedule = async (
+	rowId: string,
+	sport: string,
+	date: string,
+	number: number,
+	time: string,
+	type: string,
+	round: string,
+	group: string,
+	team1: string,
+	team2: string,
+	score1: number | null,
+	score2: number | null
+) => {
+	try {
+		const result = await tablesDB.updateRow({
+			databaseId: '68b6fcb40000866ffee7',
+			tableId: 'matchmaking',
+			rowId: rowId,
+			data: {
+				sport: sport,
+				date: date,
+				number: number,
+				time: time,
+				type: type,
+				round: round,
+				group: group,
+				team1: team1,
+				team2: team2,
+				score1: score1,
+				score2: score2
+			}
+		});
+		console.log('Matchmaking schedule updated successfully');
+		return result;
+	} catch (error) {
+		console.error('Error updating matchmaking schedule:', error);
+		throw error;
+	}
+};
+
 export const updateMatchmakingScore = async (
 	rowId: string,
 	score1: number | null,
@@ -294,7 +335,8 @@ export const updateMatchmakingOnline = async (
 	online: boolean
 ) => {
 	try {
-		await tablesDB.updateRow({
+		console.log('Updating matchmaking online status:', { rowId, online });
+		const result = await tablesDB.updateRow({
 			databaseId: '68b6fcb40000866ffee7',
 			tableId: 'matchmaking',
 			rowId: rowId,
@@ -302,9 +344,11 @@ export const updateMatchmakingOnline = async (
 				online: online
 			}
 		});
-		console.log('Matchmaking online status updated successfully');
+		console.log('Matchmaking online status updated successfully:', result);
+		return result;
 	} catch (error) {
 		console.error('Error updating matchmaking online status:', error);
+		console.error('Error details:', { rowId, online, error });
 		throw error;
 	}
 };

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '$lib/i18n';
-	import { sportTypes, getAllSports, createMatchmakingSchedule, matchmaking, deleteMatchmakingSchedule, updateMatchmakingScore, updateMatchmakingOnline } from '$lib/utils';
+	import { sportTypes, getAllSports, createMatchmakingSchedule, matchmaking, deleteMatchmakingSchedule, updateMatchmakingScore, updateMatchmakingOnline, updateMatchmakingSchedule } from '$lib/utils';
 	import type { PageData } from './$types';
 
 	const { data }: { data: PageData } = $props();
@@ -98,6 +98,7 @@
 			}));
 			
 			schedules = loadedSchedules;
+			sortSchedules();
 		} catch (error) {
 			console.error('Error loading saved schedules:', error);
 		}
@@ -115,6 +116,57 @@
 	
 	// Saved schedules from database
 	let savedSchedules = $state<any[]>([]);
+
+	// Helper function to parse Thai date back to Date object for sorting
+	function parseDateFromThai(thaiDateString: string): Date | null {
+		if (!thaiDateString) return null;
+		
+		// Thai date format: "วันอังคาร 19 พ.ย. 67" or similar
+		const parts = thaiDateString.split(' ');
+		if (parts.length < 4) return null;
+		
+		const day = parseInt(parts[1]);
+		const monthStr = parts[2];
+		const year = parseInt(parts[3]) + 2500; // Convert BE short year to full BE year
+		
+		// Find month index
+		const monthIndex = thaiMonths.indexOf(monthStr);
+		if (monthIndex === -1) return null;
+		
+		// Convert BE to AD
+		const adYear = year - 543;
+		
+		return new Date(adYear, monthIndex, day);
+	}
+
+	// Sort schedules by date and time
+	function sortSchedules() {
+		schedules.sort((a, b) => {
+			// Parse dates
+			const dateA = parseDateFromThai(a.date);
+			const dateB = parseDateFromThai(b.date);
+			
+			// If both dates exist, compare them
+			if (dateA && dateB) {
+				const dateDiff = dateA.getTime() - dateB.getTime();
+				
+				// If dates are the same, sort by time
+				if (dateDiff === 0) {
+					const timeA = a.time !== '-' ? a.time : '99:99';
+					const timeB = b.time !== '-' ? b.time : '99:99';
+					return timeA.localeCompare(timeB);
+				}
+				
+				return dateDiff;
+			}
+			
+			// Put items without dates at the end
+			if (!dateA && dateB) return 1;
+			if (dateA && !dateB) return -1;
+			
+			return 0;
+		});
+	}
 
 	// Add new row
 	function addNewRow() {
@@ -245,6 +297,14 @@
 	}
 
 	function openDateModal(index: number) {
+		const schedule = schedules[index];
+		
+		// Prevent editing if schedule is online
+		if (schedule.online) {
+			showAlert('ไม่สามารถแก้ไขตารางที่เผยแพร่ออนไลน์แล้ว กรุณาปิดการเผยแพร่ก่อน');
+			return;
+		}
+		
 		editingIndex = index;
 		showDateModal = true;
 		const today = new Date();
@@ -255,15 +315,29 @@
 	}
 
 	function openMatchModal(index: number) {
-		editingIndex = index;
 		const schedule = schedules[index];
+		
+		// Prevent editing if schedule is online
+		if (schedule.online) {
+			showAlert('ไม่สามารถแก้ไขตารางที่เผยแพร่ออนไลน์แล้ว กรุณาปิดการเผยแพร่ก่อน');
+			return;
+		}
+		
+		editingIndex = index;
 		formData.match = schedule.match !== '-' ? schedule.match : '';
 		showMatchModal = true;
 	}
 
 	function openTimeModal(index: number) {
-		editingIndex = index;
 		const schedule = schedules[index];
+		
+		// Prevent editing if schedule is online
+		if (schedule.online) {
+			showAlert('ไม่สามารถแก้ไขตารางที่เผยแพร่ออนไลน์แล้ว กรุณาปิดการเผยแพร่ก่อน');
+			return;
+		}
+		
+		editingIndex = index;
 		if (schedule.time !== '-') {
 			formData.time = schedule.time;
 			// Parse existing time if set
@@ -279,29 +353,57 @@
 	}
 
 	function openTypeModal(index: number) {
-		editingIndex = index;
 		const schedule = schedules[index];
+		
+		// Prevent editing if schedule is online
+		if (schedule.online) {
+			showAlert('ไม่สามารถแก้ไขตารางที่เผยแพร่ออนไลน์แล้ว กรุณาปิดการเผยแพร่ก่อน');
+			return;
+		}
+		
+		editingIndex = index;
 		formData.type = schedule.type !== '-' ? schedule.type : '';
 		showTypeModal = true;
 	}
 
 	function openRoundModal(index: number) {
-		editingIndex = index;
 		const schedule = schedules[index];
+		
+		// Prevent editing if schedule is online
+		if (schedule.online) {
+			showAlert('ไม่สามารถแก้ไขตารางที่เผยแพร่ออนไลน์แล้ว กรุณาปิดการเผยแพร่ก่อน');
+			return;
+		}
+		
+		editingIndex = index;
 		formData.round = schedule.round !== '-' ? schedule.round : '';
 		showRoundModal = true;
 	}
 
 	function openGroupModal(index: number) {
-		editingIndex = index;
 		const schedule = schedules[index];
+		
+		// Prevent editing if schedule is online
+		if (schedule.online) {
+			showAlert('ไม่สามารถแก้ไขตารางที่เผยแพร่ออนไลน์แล้ว กรุณาปิดการเผยแพร่ก่อน');
+			return;
+		}
+		
+		editingIndex = index;
 		formData.group = schedule.group || '';
 		showGroupModal = true;
 	}
 
 	function openTeamModal(index: number) {
-		editingIndex = index;
 		const schedule = schedules[index];
+		
+		// Prevent editing if schedule is online
+		if (schedule.online) {
+			showAlert('ไม่สามารถแก้ไขตารางที่เผยแพร่ออนไลน์แล้ว กรุณาปิดการเผยแพร่ก่อน');
+			return;
+		}
+		
+		editingIndex = index;
 		// Load existing team colors if set
 		if (schedule.team1.name !== '-') {
 			const color1 = colorOptions.find(c => c.name === schedule.team1.name);
@@ -344,6 +446,11 @@
 	function saveDate() {
 		if (formData.date && editingIndex !== null) {
 			schedules[editingIndex].date = formatDateThai(formData.date);
+			// Mark as unsaved if it was previously saved
+			if (schedules[editingIndex].saved) {
+				schedules[editingIndex].saved = false;
+			}
+			sortSchedules();
 			closeAllModals();
 		}
 	}
@@ -351,6 +458,10 @@
 	function saveMatch() {
 		if (formData.match && editingIndex !== null) {
 			schedules[editingIndex].match = formData.match;
+			// Mark as unsaved if it was previously saved
+			if (schedules[editingIndex].saved) {
+				schedules[editingIndex].saved = false;
+			}
 			closeAllModals();
 		}
 	}
@@ -358,6 +469,11 @@
 	function saveTime() {
 		if (formData.time && editingIndex !== null) {
 			schedules[editingIndex].time = formData.time;
+			// Mark as unsaved if it was previously saved
+			if (schedules[editingIndex].saved) {
+				schedules[editingIndex].saved = false;
+			}
+			sortSchedules();
 			closeAllModals();
 		}
 	}
@@ -365,6 +481,10 @@
 	function saveType() {
 		if (formData.type && editingIndex !== null) {
 			schedules[editingIndex].type = formData.type;
+			// Mark as unsaved if it was previously saved
+			if (schedules[editingIndex].saved) {
+				schedules[editingIndex].saved = false;
+			}
 			closeAllModals();
 		}
 	}
@@ -372,6 +492,10 @@
 	function saveRound() {
 		if (formData.round && editingIndex !== null) {
 			schedules[editingIndex].round = formData.round;
+			// Mark as unsaved if it was previously saved
+			if (schedules[editingIndex].saved) {
+				schedules[editingIndex].saved = false;
+			}
 			closeAllModals();
 		}
 	}
@@ -379,6 +503,10 @@
 	function saveGroup() {
 		if (editingIndex !== null) {
 			schedules[editingIndex].group = formData.group;
+			// Mark as unsaved if it was previously saved
+			if (schedules[editingIndex].saved) {
+				schedules[editingIndex].saved = false;
+			}
 			closeAllModals();
 		}
 	}
@@ -393,6 +521,10 @@
 			}
 			if (color2) {
 				schedules[editingIndex].team2 = { name: color2.name, color: color2.bgClass, border: color2.borderClass };
+			}
+			// Mark as unsaved if it was previously saved
+			if (schedules[editingIndex].saved) {
+				schedules[editingIndex].saved = false;
 			}
 			closeAllModals();
 		}
@@ -445,18 +577,26 @@
 		const newOnlineStatus = !schedules[0].online;
 		
 		try {
+			console.log('Starting to toggle online status for', schedules.length, 'schedules');
+			console.log('New online status:', newOnlineStatus);
+			
 			// Update all schedules
 			for (let i = 0; i < schedules.length; i++) {
 				const schedule = schedules[i];
 				if (schedule.$id) {
+					console.log(`Updating schedule ${i + 1}/${schedules.length}, ID:`, schedule.$id);
 					await updateMatchmakingOnline(schedule.$id, newOnlineStatus);
 					schedules[i].online = newOnlineStatus;
+					console.log(`Successfully updated schedule ${i + 1}`);
+				} else {
+					console.warn(`Schedule ${i + 1} has no $id`);
 				}
 			}
 			showAlert(newOnlineStatus ? 'เผยแพร่ออนไลน์สำเร็จ' : 'ยกเลิกการเผยแพร่สำเร็จ');
 		} catch (error) {
 			console.error('Error toggling online status:', error);
-			showAlert('เกิดข้อผิดพลาดในการเปลี่ยนสถานะออนไลน์');
+			console.error('Error details:', JSON.stringify(error, null, 2));
+			showAlert(`เกิดข้อผิดพลาดในการเปลี่ยนสถานะออนไลน์: ${(error as any).message || 'Unknown error'}`);
 		}
 	}
 
@@ -533,24 +673,47 @@
 			const sportName = sport?.sport_id || selectedSport;
 			
 			const matchNumber = schedule.match && schedule.match !== '-' ? parseInt(schedule.match) : 0;
-			const result = await createMatchmakingSchedule(
-				sportName,
-				schedule.date || '',
-				matchNumber,
-				schedule.time === '-' ? '' : (schedule.time || ''),
-				schedule.type === '-' ? '' : (schedule.type || ''),
-				schedule.round === '-' ? '' : (schedule.round || ''),
-				schedule.group || '',
-				schedule.team1.name === '-' ? '' : (schedule.team1.name || ''),
-				schedule.team2.name === '-' ? '' : (schedule.team2.name || ''),
-				null,
-				null
-			);
 			
-			// Mark as saved and store the ID
+			// Check if this is an update (has $id) or a new record
+			if (schedule.$id) {
+				// Update existing record
+				await updateMatchmakingSchedule(
+					schedule.$id,
+					sportName,
+					schedule.date || '',
+					matchNumber,
+					schedule.time === '-' ? '' : (schedule.time || ''),
+					schedule.type === '-' ? '' : (schedule.type || ''),
+					schedule.round === '-' ? '' : (schedule.round || ''),
+					schedule.group || '',
+					schedule.team1.name === '-' ? '' : (schedule.team1.name || ''),
+					schedule.team2.name === '-' ? '' : (schedule.team2.name || ''),
+					null,
+					null
+				);
+			} else {
+				// Create new record
+				const result = await createMatchmakingSchedule(
+					sportName,
+					schedule.date || '',
+					matchNumber,
+					schedule.time === '-' ? '' : (schedule.time || ''),
+					schedule.type === '-' ? '' : (schedule.type || ''),
+					schedule.round === '-' ? '' : (schedule.round || ''),
+					schedule.group || '',
+					schedule.team1.name === '-' ? '' : (schedule.team1.name || ''),
+					schedule.team2.name === '-' ? '' : (schedule.team2.name || ''),
+					null,
+					null
+				);
+				
+				// Store the ID for future updates
+				schedules[index].$id = result.$id;
+			}
+			
+			// Mark as saved
 			schedules[index].saved = true;
 			schedules[index].online = false;
-			schedules[index].$id = result.$id;
 			
 			showAlert('บันทึกสำเร็จ!');
 		} catch (error) {
@@ -596,23 +759,46 @@
 				
 				try {
 					const matchNumber = schedule.match && schedule.match !== '-' ? parseInt(schedule.match) : 0;
-					const result = await createMatchmakingSchedule(
-						sportName,
-						schedule.date || '',
-						matchNumber,
-						schedule.time === '-' ? '' : (schedule.time || ''),
-						schedule.type === '-' ? '' : (schedule.type || ''),
-						schedule.round === '-' ? '' : (schedule.round || ''),
-						schedule.group || '',
-						schedule.team1.name === '-' ? '' : (schedule.team1.name || ''),
-						schedule.team2.name === '-' ? '' : (schedule.team2.name || ''),
-						null,
-						null
-					);
+					
+					// Check if this is an update (has $id) or a new record
+					if (schedule.$id) {
+						// Update existing record
+						await updateMatchmakingSchedule(
+							schedule.$id,
+							sportName,
+							schedule.date || '',
+							matchNumber,
+							schedule.time === '-' ? '' : (schedule.time || ''),
+							schedule.type === '-' ? '' : (schedule.type || ''),
+							schedule.round === '-' ? '' : (schedule.round || ''),
+							schedule.group || '',
+							schedule.team1.name === '-' ? '' : (schedule.team1.name || ''),
+							schedule.team2.name === '-' ? '' : (schedule.team2.name || ''),
+							null,
+							null
+						);
+					} else {
+						// Create new record
+						const result = await createMatchmakingSchedule(
+							sportName,
+							schedule.date || '',
+							matchNumber,
+							schedule.time === '-' ? '' : (schedule.time || ''),
+							schedule.type === '-' ? '' : (schedule.type || ''),
+							schedule.round === '-' ? '' : (schedule.round || ''),
+							schedule.group || '',
+							schedule.team1.name === '-' ? '' : (schedule.team1.name || ''),
+							schedule.team2.name === '-' ? '' : (schedule.team2.name || ''),
+							null,
+							null
+						);
+						
+						// Store the ID for future updates
+						schedules[i].$id = result.$id;
+					}
 					
 					schedules[i].saved = true;
 					schedules[i].online = false;
-					schedules[i].$id = result.$id;
 					savedCount++;
 				} catch (error) {
 					console.error('Error saving schedule:', error);
@@ -707,6 +893,27 @@ async function refreshSchedules() {
 		const color = colorOptions.find(c => c.name === thaiName);
 		return color || { bgClass: 'bg-gray-500', borderClass: 'border-gray-700' };
 	}
+
+	// Helper function to get date group index (which group of dates this row belongs to)
+	function getDateGroupIndex(index: number): number {
+		let groupIndex = 0;
+		let currentDate = '';
+		
+		for (let i = 0; i < index; i++) {
+			if (schedules[i].date !== currentDate) {
+				currentDate = schedules[i].date;
+				groupIndex++;
+			}
+		}
+		
+		return groupIndex;
+	}
+
+	// Helper function to get alternating background class
+	function getDateGroupClass(index: number): string {
+		const groupIndex = getDateGroupIndex(index);
+		return groupIndex % 2 === 0 ? 'bg-base-100' : 'bg-base-300';
+	}
 </script>
 
 <div class="bg-main bg-base-100 text-base-content min-h-screen py-8">
@@ -786,7 +993,7 @@ async function refreshSchedules() {
 							</thead>
 							<tbody class="divide-base-300 divide-y">
 								{#each schedules as schedule, index}
-									<tr class="hover:bg-base-300">
+									<tr class="hover:bg-base-300 {getDateGroupClass(index)}">
 										<!-- Date Column -->
 										<td class="px-4 py-4 text-sm font-medium text-center">
 											<button 
@@ -944,13 +1151,17 @@ async function refreshSchedules() {
 					</button>
 					<button 
 						onclick={toggleOnline}
-						class="btn btn-info"
+						class="btn {schedules.length > 0 && schedules.every(s => s.online) ? 'btn-warning' : 'btn-info'}"
 						disabled={!selectedSport || schedules.length === 0 || !schedules.every(s => s.saved && s.$id)}
 					>
 						<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+							{#if schedules.length > 0 && schedules.every(s => s.online)}
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3"></path>
+							{:else}
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+							{/if}
 						</svg>
-						ออนไลน์ทั้งหมด
+						{schedules.length > 0 && schedules.every(s => s.online) ? 'ออฟไลน์ทั้งหมด' : 'ออนไลน์ทั้งหมด'}
 					</button>
 					<button 
 						onclick={refreshSchedules}
