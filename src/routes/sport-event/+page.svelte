@@ -182,6 +182,38 @@
 		};
 		return colorMap[colorName] || '';
 	}
+	
+	// Get Thai day name from date string (extract from the beginning if it exists)
+	function getThaiDayName(dateStr: string): string {
+		const dayNames = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+		
+		// Check if date string starts with a day name
+		for (const dayName of dayNames) {
+			if (dateStr.trim().startsWith(dayName)) {
+				return dayName;
+			}
+		}
+		
+		// If no day name found at the beginning, calculate it from the date
+		const date = parseDateFromThai(dateStr);
+		return dayNames[date.getDay()];
+	}
+	
+	// Extract date without day name (only day, month, year)
+	function getDateWithoutDayName(dateStr: string): string {
+		// Remove day name prefix if it exists (e.g., "พฤหัสบดี 4 พฤศจิกายน 68" -> "4 พฤศจิกายน 68")
+		const dayNames = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+		let result = dateStr.trim();
+		
+		for (const dayName of dayNames) {
+			if (result.startsWith(dayName)) {
+				result = result.substring(dayName.length).trim();
+				break;
+			}
+		}
+		
+		return result;
+	}
 </script>
 
 <style>
@@ -209,6 +241,225 @@
 	select#color-filter option[value="ม่วง"] {
 		padding-left: 2rem;
 		background: radial-gradient(circle at 0.75rem center, #a855f7 0.4rem, transparent 0.4rem);
+	}
+
+	/* Mobile responsive styles */
+	@media (max-width: 768px) {
+		/* Overview page - keep scrollable with padding (mobile only) */
+		.overview-table-container .overflow-x-auto {
+			overflow-x: auto !important;
+		}
+		
+		.overview-table-container {
+			padding-left: 0.5rem !important;
+			padding-right: 0.5rem !important;
+		}
+		
+		/* Overview table - ensure columns have enough space (mobile only) */
+		.overview-table-container table {
+			min-width: max-content !important;
+		}
+		
+		.overview-table-container table th,
+		.overview-table-container table td {
+			white-space: nowrap !important;
+			padding: 0.5rem 1rem !important;
+		}
+		
+		/* Date column in overview - two lines display (mobile only) */
+		.overview-table-container table td:first-child {
+			min-width: 80px !important;
+			max-width: 90px !important;
+		}
+		
+		.mobile-date-format {
+			line-height: 1.2 !important;
+		}
+		
+		/* Hide full date on mobile, show formatted version */
+		.date-cell .full-date {
+			display: none !important;
+		}
+		
+		.date-cell .mobile-date-format {
+			display: flex !important;
+		}
+		
+		/* Sport tabs - remove horizontal scroll */
+		.sport-table-container .overflow-x-auto {
+			overflow-x: visible !important;
+		}
+		
+		/* Make table fit without scrolling */
+		table {
+			font-size: 0.5rem !important;
+			width: 100% !important;
+		}
+		
+		/* Reduce padding on mobile */
+		table th,
+		table td {
+			padding: 0.25rem 0.15rem !important;
+			white-space: normal !important;
+			word-wrap: break-word !important;
+			font-size: 0.5rem !important;
+			line-height: 1.2 !important;
+		}
+		
+		/* Smaller text for headers */
+		table thead th {
+			font-size: 0.55rem !important;
+			line-height: 1.1 !important;
+		}
+		
+		/* Adjust color circles to be smaller on mobile */
+		table td .w-6 {
+			width: 0.875rem !important;
+			height: 0.875rem !important;
+		}
+		
+		/* Reduce gaps between elements */
+		table td .gap-2 {
+			gap: 0.25rem !important;
+		}
+		
+		table td .gap-1 {
+			gap: 0.15rem !important;
+		}
+		
+		/* Make container fit better - remove all margins and padding */
+		.mx-auto.max-w-6xl {
+			max-width: 100% !important;
+			margin-left: 0 !important;
+			margin-right: 0 !important;
+		}
+		
+		.px-4 {
+			padding-left: 0 !important;
+			padding-right: 0 !important;
+		}
+		
+		/* Use full width on mobile */
+		.bg-main.bg-base-100 {
+			padding-left: 0 !important;
+			padding-right: 0 !important;
+		}
+		
+		.py-8 {
+			padding-top: 0.5rem !important;
+			padding-bottom: 0.5rem !important;
+		}
+		
+		/* Remove border radius and padding from main container */
+		.rounded-2xl {
+			border-radius: 0 !important;
+		}
+		
+		.p-8 {
+			padding: 0.5rem 0 !important;
+		}
+		
+		/* Remove padding from table containers */
+		.rounded-xl {
+			border-radius: 0 !important;
+			margin: 0 !important;
+		}
+		
+		.border-base-300 {
+			border-left: none !important;
+			border-right: none !important;
+		}
+		
+		/* Adjust navigation buttons */
+		.mb-6.flex.gap-4 {
+			gap: 0.5rem !important;
+		}
+		
+		.mb-6.flex.gap-4 .btn {
+			padding: 0.5rem 0.75rem !important;
+			font-size: 0.75rem !important;
+		}
+		
+		/* Adjust tabs */
+		.flex.min-w-max.gap-1 button {
+			padding: 0.375rem 0.5rem !important;
+			font-size: 0.625rem !important;
+		}
+		
+		/* Adjust title */
+		h2.text-3xl {
+			font-size: 1.25rem !important;
+		}
+		
+		/* Adjust color filter dropdown */
+		.form-control.max-w-xs {
+			max-width: 10rem !important;
+		}
+		
+		.form-control select {
+			font-size: 0.75rem !important;
+		}
+		
+		.form-control .label-text {
+			font-size: 0.65rem !important;
+		}
+	}
+	
+	/* iPad responsive styles (768px - 1024px) */
+	@media (min-width: 769px) and (max-width: 1024px) {
+		/* Sport tables - make slightly smaller on iPad */
+		.sport-table-container table {
+			font-size: 0.8rem !important;
+		}
+		
+		.sport-table-container table th,
+		.sport-table-container table td {
+			padding: 0.5rem 0.75rem !important;
+			font-size: 0.8rem !important;
+		}
+		
+		.sport-table-container table thead th {
+			font-size: 0.75rem !important;
+		}
+		
+		/* Adjust color circles to be slightly smaller on iPad */
+		.sport-table-container table td .w-6 {
+			width: 1.25rem !important;
+			height: 1.25rem !important;
+		}
+		
+		/* Reduce gaps slightly */
+		.sport-table-container table td .gap-2 {
+			gap: 0.375rem !important;
+		}
+		
+		.sport-table-container table td .gap-1 {
+			gap: 0.25rem !important;
+		}
+		
+		/* Adjust title */
+		.sport-table-container ~ div h2.text-3xl,
+		h2.text-3xl {
+			font-size: 1.75rem !important;
+		}
+		
+		/* Adjust color filter dropdown */
+		.sport-table-container ~ .mb-4 .form-control select {
+			font-size: 0.85rem !important;
+		}
+	}
+	
+	/* Desktop - show full date on single line */
+	@media (min-width: 769px) {
+		/* Show full date string on desktop */
+		.date-cell .full-date {
+			display: inline !important;
+		}
+		
+		/* Hide mobile formatted date on desktop */
+		.date-cell .mobile-date-format {
+			display: none !important;
+		}
 	}
 </style>
 
@@ -259,7 +510,7 @@
 					<div class="mb-6 text-center">
 						<h2 class="mb-2 text-3xl font-bold">วันนี้มีกีฬาอะไรแข่งบ้าง</h2>
 					</div>
-					<div class="border-base-300 bg-base-200 overflow-hidden rounded-xl border">
+					<div class="overview-table-container border-base-300 bg-base-200 overflow-hidden rounded-xl border">
 						<div class="overflow-x-auto">
 							<table class="bg-main table w-full">
 								<thead class="bg-tab bg-base-300">
@@ -289,8 +540,12 @@
 									{:else}
 										{#each uniqueDates as date}
 											<tr class="hover:bg-base-300 transition-colors">
-												<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">
-													{date}
+												<td class="px-6 py-4 text-sm font-medium whitespace-nowrap date-cell">
+													<span class="full-date">{date}</span>
+													<div class="flex flex-col leading-tight mobile-date-format">
+														<span class="font-semibold text-[0.55rem]">{getThaiDayName(date)}</span>
+														<span class="text-[0.6rem]">{getDateWithoutDayName(date)}</span>
+													</div>
 												</td>
 												{#each sports as sport}
 													<td class="px-6 py-4 text-center whitespace-nowrap">
@@ -367,7 +622,7 @@
 							</div>
 						</div>
 						
-						<div class="border-base-300 bg-base-200 overflow-hidden rounded-xl border">
+						<div class="sport-table-container border-base-300 bg-base-200 overflow-hidden rounded-xl border">
 							<div class="overflow-x-auto">
 								<table class="table w-full">
 									<thead class="bg-base-300">
