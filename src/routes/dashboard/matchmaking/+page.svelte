@@ -27,6 +27,8 @@
 	let showConfirmModal = $state(false);
 	let confirmMessage = $state('');
 	let confirmCallback = $state<(() => void) | null>(null);
+
+	let currentData = $state('')
 	
 	// Form data
 	let formData = $state({
@@ -72,7 +74,6 @@
 			
 			// Filter schedules for current sport
 			const sportSchedules = allSchedules.filter((s: any) => s.sport === selectedSport);
-			
 			// Convert saved schedules to draft format and add to schedules array
 			const loadedSchedules = sportSchedules.map((schedule: any) => ({
 				date: schedule.date,
@@ -99,6 +100,7 @@
 			
 			schedules = loadedSchedules;
 			sortSchedules();
+			console.log(schedules)
 		} catch (error) {
 			console.error('Error loading saved schedules:', error);
 		}
@@ -919,8 +921,8 @@ async function refreshSchedules() {
 <div class="bg-main bg-base-100 text-base-content min-h-screen py-8">
 	<div class="mx-auto max-w-6xl px-4">
 		<!-- Draft Section -->
-		<div class="border-base-300 bg-base-200 overflow-hidden rounded-2xl border shadow-xl">
-			<div class="bg-base-200 p-8">
+		<div class="border-base-300 bg-base-200 overflow-hidden rounded-4xl border shadow-xl">
+			<div class="bg-[var(--menu-background)] round p-8">
 				<div class="mb-6 text-center">
 					<h2 class="mb-2 text-3xl font-bold">สร้างตารางการแข่งขัน</h2>
 				</div>
@@ -934,7 +936,7 @@ async function refreshSchedules() {
 						<select
 							id="sport-select"
 							bind:value={selectedSport}
-							class="select select-bordered w-full"
+							class="select select-bordered w-full rounded-4xl"
 						>
 							<option value="">เลือกกีฬา</option>
 							{#each sports as sport}
@@ -993,12 +995,12 @@ async function refreshSchedules() {
 							</thead>
 							<tbody class="divide-base-300 divide-y">
 								{#each schedules as schedule, index}
-									<tr class="hover:bg-base-300 {getDateGroupClass(index)}">
+									<tr class=" {getDateGroupClass(index)}">
 										<!-- Date Column -->
 										<td class="px-4 py-4 text-sm font-medium text-center">
 											<button 
 												onclick={() => openDateModal(index)}
-												class="btn btn-sm {schedule.date ? 'btn-ghost' : 'btn-primary'} w-full"
+												class="btn btn-sm {schedule.date ? 'btn-ghost' : 'btn-warning btn-soft '} w-full"
 											>
 												{schedule.date || 'แก้ไข'}
 											</button>
@@ -1007,7 +1009,7 @@ async function refreshSchedules() {
 										<td class="px-4 py-4 text-sm font-medium text-center">
 											<button 
 												onclick={() => openMatchModal(index)}
-												class="btn btn-sm {schedule.match !== '-' ? 'btn-ghost' : 'btn-primary'} w-full"
+												class="btn btn-sm  {schedule.match !== '-' ? 'btn-ghost btn-' : 'btn-warning btn-soft'} w-full"
 											>
 												{schedule.match !== '-' ? schedule.match : 'แก้ไข'}
 											</button>
@@ -1016,7 +1018,7 @@ async function refreshSchedules() {
 										<td class="px-4 py-4 text-sm font-medium text-center">
 											<button 
 												onclick={() => openTimeModal(index)}
-												class="btn btn-sm {schedule.time !== '-' ? 'btn-ghost' : 'btn-primary'} w-full"
+												class="btn btn-sm  {schedule.time !== '-' ? 'btn-ghost' : 'btn-warning btn-soft'} w-full"
 											>
 												{schedule.time !== '-' ? schedule.time : 'แก้ไข'}
 											</button>
@@ -1025,7 +1027,7 @@ async function refreshSchedules() {
 										<td class="px-4 py-4 text-sm font-medium text-center">
 											<button 
 												onclick={() => openTypeModal(index)}
-												class="btn btn-sm {schedule.type !== '-' ? 'btn-ghost' : 'btn-primary'} w-full"
+												class="btn btn-sm {schedule.type !== '-' ? 'btn-ghost' : 'btn-warning btn-soft '} w-full"
 											>
 												{schedule.type !== '-' ? schedule.type : 'แก้ไข'}
 											</button>
@@ -1034,7 +1036,7 @@ async function refreshSchedules() {
 										<td class="px-4 py-4 text-sm font-medium text-center">
 											<button 
 												onclick={() => openRoundModal(index)}
-												class="btn btn-sm {schedule.round !== '-' ? 'btn-ghost' : 'btn-primary'} w-full"
+												class="btn btn-sm  {schedule.round !== '-' ? 'btn-ghost' : 'btn-warning btn-soft '} w-full"
 											>
 												{schedule.round !== '-' ? schedule.round : 'แก้ไข'}
 											</button>
@@ -1043,7 +1045,7 @@ async function refreshSchedules() {
 										<td class="px-4 py-4 text-sm font-medium text-center">
 											<button 
 												onclick={() => openGroupModal(index)}
-												class="btn btn-sm {schedule.group ? 'btn-ghost' : 'btn-primary'} w-full"
+												class="btn btn-sm  {schedule.group ? 'btn-ghost' : 'btn-warning btn-soft'} w-full"
 											>
 												{schedule.group || 'แก้ไข'}
 											</button>
@@ -1052,7 +1054,7 @@ async function refreshSchedules() {
 										<td class="px-4 py-4 text-sm font-medium">
 											<button 
 												onclick={() => openTeamModal(index)}
-												class="btn btn-sm {schedule.team1.name !== '-' && schedule.team2.name !== '-' ? 'btn-ghost' : 'btn-primary'} w-full"
+												class="btn btn-sm  {schedule.team1.name !== '-' && schedule.team2.name !== '-' ? 'btn-ghost' : 'btn-warning btn-soft'} w-full"
 											>
 												{#if schedule.team1.name !== '-' && schedule.team2.name !== '-'}
 													<div class="flex items-center gap-2 justify-center">
@@ -1131,7 +1133,7 @@ async function refreshSchedules() {
 				<div class="mt-6 flex justify-center gap-4">
 					<button 
 						onclick={addNewRow}
-						class="btn btn-primary"
+						class="btn btn-success btn-soft"
 						disabled={!selectedSport}
 					>
 						<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1141,7 +1143,7 @@ async function refreshSchedules() {
 					</button>
 					<button 
 						onclick={saveAllRows}
-						class="btn btn-success"
+						class="btn btn-info btn-soft"
 						disabled={!selectedSport || schedules.length === 0 || schedules.every(s => s.saved)}
 					>
 						<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1165,7 +1167,7 @@ async function refreshSchedules() {
 					</button>
 					<button 
 						onclick={refreshSchedules}
-						class="btn btn-neutral"
+						class="btn btn-neutral "
 						disabled={!selectedSport}
 					>
 						<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

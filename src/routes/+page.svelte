@@ -10,21 +10,17 @@
 	let groupedMatches = $derived.by(() => {
 		const byDate: Record<string, any[]> = {};
 
-		// Group schedules by ISO date
 		for (const sched of matches) {
 			if (!sched.date) continue;
 			const key = new Date(sched.date).toISOString().split('T')[0]; // "YYYY-MM-DD"
 			if (!byDate[key]) byDate[key] = [];
 			byDate[key].push(sched);
 		}
-
-		// Sort by actual Date
 		return Object.entries(byDate).sort(([d1], [d2]) => {
 			return new Date(d1).getTime() - new Date(d2).getTime();
 		});
 	});
 
-	// Helper functions for rendering Thai months
 	function getDay(dateStr: string) {
 		return new Date(dateStr).getDate();
 	}
