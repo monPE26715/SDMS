@@ -2944,7 +2944,7 @@
 					<MemberManagement />
 					<div class="grid grid-cols-4 gap-4">
 						<!-- <NavigateButton icon={calendarIcon} name="จัดการตารางเวลา" href="admin/schedule"></NavigateButton> -->
-						<NavigateButton icon={scoreManagementIcon} name="จัดการการแข่งขัน" href="admin/competition" disabled={false}></NavigateButton>
+						<NavigateButton icon={scoreManagementIcon} name="ตารางแข่งกีฬา" href="admin/matchmaking" disabled={false}></NavigateButton>
 						<NavigateButton icon={permissionIcon} name="จัดการการอนุญาติ" href="admin/permission" disabled={false} ></NavigateButton>
 						<NavigateButton icon={sportManagementIcon} name="ตั้งค่ากีฬา" href="admin/sport" disabled={false}></NavigateButton>
 						<NavigateButton icon={downloadIcon} name="ดาวน์โหลด" href="admin/download" disabled={false}></NavigateButton>

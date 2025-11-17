@@ -92,7 +92,7 @@
 					color: getColorClassByName(schedule.team2).bgClass,
 					border: getColorClassByName(schedule.team2).borderClass
 				},
-				score: `${schedule.score1 || '-'} : ${schedule.score2 || '-'}`,
+				score: `${schedule.score1 !== null && schedule.score1 !== undefined ? schedule.score1 : '-'} : ${schedule.score2 !== null && schedule.score2 !== undefined ? schedule.score2 : '-'}`,
 				saved: true,
 				online: schedule.online || false,
 				$id: schedule.$id
@@ -544,13 +544,13 @@
 		}
 		
 		try {
-			const score1Val = formData.score1 ? parseInt(formData.score1) : null;
-			const score2Val = formData.score2 ? parseInt(formData.score2) : null;
+			const score1Val = formData.score1 !== '' && formData.score1 !== null && formData.score1 !== undefined ? parseInt(formData.score1) : null;
+			const score2Val = formData.score2 !== '' && formData.score2 !== null && formData.score2 !== undefined ? parseInt(formData.score2) : null;
 			
 			await updateMatchmakingScore(schedule.$id, score1Val, score2Val);
 			
 			// Update local state
-			schedules[editingIndex].score = `${formData.score1 || '-'} : ${formData.score2 || '-'}`;
+			schedules[editingIndex].score = `${formData.score1 !== '' && formData.score1 !== null && formData.score1 !== undefined ? formData.score1 : '-'} : ${formData.score2 !== '' && formData.score2 !== null && formData.score2 !== undefined ? formData.score2 : '-'}`;
 			
 			showAlert('บันทึกคะแนนสำเร็จ!');
 			closeAllModals();
