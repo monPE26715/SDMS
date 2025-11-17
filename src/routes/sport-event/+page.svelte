@@ -19,7 +19,7 @@
 
 	function tabBtnClass(tab: string) {
 		const base =
-			'px-3 py-2 font-medium text-xs rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap';
+			'px-6 py-3 font-medium text-base rounded-lg transition-all duration-200 ease-in-out whitespace-nowrap';
 		const on = 'bg-primary text-primary-content shadow-md transform scale-105';
 		const off = 'text-base-content/70 hover:text-base-content hover:bg-base-200 hover:shadow-sm';
 		return `${base} ${activeTab === tab ? on : off}`;
@@ -467,7 +467,7 @@
 	<div class="mx-auto max-w-6xl px-4">
 		<!-- Navigation Buttons -->
 		<div class="mb-6 flex justify-center gap-4">
-			<a
+			<!-- <a
 				href="/event"
 				class="btn {$page.url.pathname === '/event'
 					? 'btn-primary'
@@ -482,7 +482,7 @@
 					: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
 			>
 				{$t('nav.sport_schedule')}
-			</a>
+			</a> -->
 		</div>
 
 		<div class="border-base-300 bg-base-200 overflow-hidden rounded-2xl border shadow-xl">
@@ -492,7 +492,7 @@
 					<div class="flex min-w-max gap-1">
 						<!-- Overall Tab -->
 						<button class={tabBtnClass('OV')} onclick={() => (activeTab = 'OV')}>
-							วันนี้มีกีฬาอะไรแข่งบ้าง
+							✨ วันนี้มีกีฬาอะไรแข่งบ้าง	
 						</button>
 						<!-- Dynamic Sport Tabs -->
 						{#each sports as sport}
@@ -508,7 +508,7 @@
 				{#if activeTab === 'OV'}
 					{@const uniqueDates = getAllUniqueDates()}
 					<div class="mb-6 text-center">
-						<h2 class="mb-2 text-3xl font-bold">วันนี้มีกีฬาอะไรแข่งบ้าง</h2>
+						<h2 class="mb-2 text-3xl font-bold">✨ วันนี้มีกีฬาอะไรแข่งบ้าง ✨</h2>
 					</div>
 					<div class="overview-table-container border-base-300 bg-base-200 overflow-hidden rounded-xl border">
 						<div class="overflow-x-auto">

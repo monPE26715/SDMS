@@ -1,0 +1,395 @@
+<script lang="ts">
+	import { t } from '$lib/i18n';
+	import { goto } from '$app/navigation';
+	import type { PageData } from './$types';
+
+	const { data }: { data: PageData } = $props();
+	
+	// Get sports from database
+	const sports = data.sports || [];
+	
+	// Get overall schedule from database
+	const overallSchedule = data.overallSchedule || [];
+	
+	// Modal state for sport selector
+	let showSportModal = $state<boolean>(false);
+	
+	// Parse Thai date string to Date object for proper sorting
+	function parseDateFromThai(dateStr: string): Date {
+		if (!dateStr) return new Date(0);
+		
+		const thaiMonths: Record<string, number> = {
+			'ม.ค.': 0, 'ก.พ.': 1, 'มี.ค.': 2, 'เม.ย.': 3,
+			'พ.ค.': 4, 'มิ.ย.': 5, 'ก.ค.': 6, 'ส.ค.': 7,
+			'ก.ย.': 8, 'ต.ค.': 9, 'พ.ย.': 10, 'ธ.ค.': 11,
+			'มกราคม': 0, 'กุมภาพันธ์': 1, 'มีนาคม': 2, 'เมษายน': 3,
+			'พฤษภาคม': 4, 'มิถุนายน': 5, 'กรกฎาคม': 6, 'สิงหาคม': 7,
+			'กันยายน': 8, 'ตุลาคม': 9, 'พฤศจิกายน': 10, 'ธันวาคม': 11
+		};
+		
+		// Remove "วันที่" and day names
+		let cleanStr = dateStr.replace('วันที่', '').trim();
+		const dayNames = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+		for (const dayName of dayNames) {
+			if (cleanStr.startsWith(dayName)) {
+				cleanStr = cleanStr.substring(dayName.length).trim();
+				break;
+			}
+		}
+		
+		// Handle "4 พ.ย. 68" or similar format
+		const parts = cleanStr.split(' ');
+		if (parts.length < 3) return new Date(0);
+		
+		const day = parseInt(parts[0]);
+		const monthStr = parts[1];
+		const buddhistYear = parseInt(parts[2]);
+		
+		const month = thaiMonths[monthStr];
+		const christianYear = buddhistYear > 2400 ? buddhistYear - 543 : buddhistYear + 543;
+		
+		if (isNaN(day) || month === undefined || isNaN(christianYear)) {
+			return new Date(0);
+		}
+		
+		return new Date(christianYear, month, day);
+	}
+	
+	// Sort overall schedule by date
+	const sortedSchedule = overallSchedule.sort((a: any, b: any) => {
+		const dateA = parseDateFromThai(a.date);
+		const dateB = parseDateFromThai(b.date);
+		return dateA.getTime() - dateB.getTime();
+	});
+	
+	// Get Thai day name from date string
+	function getThaiDayName(dateStr: string): string {
+		const date = parseDateFromThai(dateStr);
+		const dayNames = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+		return dayNames[date.getDay()];
+	}
+	
+	// Extract day name and date parts separately for mobile display
+	function extractDayAndDate(dateStr: string): { dayName: string; datePart: string } {
+		let cleanStr = dateStr.replace('วันที่', '').trim();
+		
+		const dayNames = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+		let foundDayName = '';
+		
+		for (const dayName of dayNames) {
+			if (cleanStr.startsWith(dayName)) {
+				foundDayName = dayName;
+				cleanStr = cleanStr.substring(dayName.length).trim();
+				break;
+			}
+		}
+		
+		return {
+			dayName: foundDayName,
+			datePart: cleanStr
+		};
+	}
+	
+	// Navigate to sport-specific page
+	function navigateToSport(sportId: string) {
+		goto(`/sportevent/${sportId}`);
+	}
+	
+	// Toggle sport selector modal
+	function toggleSportModal() {
+		showSportModal = !showSportModal;
+	}
+</script>
+
+<style>
+	/* Mobile responsive styles */
+	@media (max-width: 768px) {
+		/* Overview page - keep scrollable with padding (mobile only) */
+		.overview-table-container .overflow-x-auto {
+			overflow-x: auto !important;
+		}
+		
+		.overview-table-container {
+			padding-left: 0.5rem !important;
+			padding-right: 0.5rem !important;
+		}
+		
+		/* Overview table - ensure columns have enough space (mobile only) */
+		.overview-table-container table {
+			min-width: max-content !important;
+		}
+		
+		.overview-table-container table th,
+		.overview-table-container table td {
+			white-space: nowrap !important;
+			padding: 0.25rem 0.5rem !important;
+		}
+		
+		/* Date column in overview - two lines display (mobile only) */
+		.overview-table-container table td:first-child {
+			min-width: 80px !important;
+			max-width: 90px !important;
+		}
+		
+		.mobile-date-format {
+			line-height: 1.2 !important;
+		}
+		
+		/* Hide full date on mobile, show formatted version */
+		.date-cell .full-date {
+			display: none !important;
+		}
+		
+		.date-cell .mobile-date-format {
+			display: flex !important;
+		}
+		
+		/* Adjust title */
+		:global(h2.text-3xl) {
+			font-size: 1.5rem !important;
+		}
+		
+		/* Make container fit better - remove all margins and padding */
+		.mx-auto.max-w-6xl {
+			max-width: 100% !important;
+			margin-left: 0 !important;
+			margin-right: 0 !important;
+		}
+		
+		.px-4 {
+			padding-left: 0 !important;
+			padding-right: 0 !important;
+		}
+		
+		.py-8 {
+			padding-top: 0.5rem !important;
+			padding-bottom: 0.5rem !important;
+		}
+		
+		.rounded-2xl {
+			border-radius: 0 !important;
+		}
+		
+		.p-8 {
+			padding: 0.5rem 0 !important;
+		}
+		
+		.rounded-xl {
+			border-radius: 0 !important;
+			margin: 0 !important;
+		}
+		
+		.border-base-300 {
+			border-left: none !important;
+			border-right: none !important;
+		}
+	}
+	
+	/* Desktop - show full date on single line */
+	@media (min-width: 769px) {
+		/* Show full date string on desktop */
+		.date-cell .full-date {
+			display: inline !important;
+		}
+		
+		/* Hide mobile formatted date on desktop */
+		.date-cell .mobile-date-format {
+			display: none !important;
+		}
+	}
+	
+	/* Sport selector button styling */
+	.sport-selector-btn {
+		background: linear-gradient(135deg, rgba(var(--p), 1) 0%, rgba(var(--p), 0.85) 100%);
+		transition: all 0.3s ease;
+		box-shadow: 0 4px 12px rgba(var(--p), 0.3);
+	}
+	
+	.sport-selector-btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 6px 20px rgba(var(--p), 0.5);
+	}
+	
+	/* Title styling */
+	:global(.title-container) {
+		border: 2px solid rgba(var(--bc), 0.1);
+		border-radius: 1rem;
+		padding: 1rem 1.5rem;
+	}
+	
+	/* Mobile title container - reduce padding */
+	@media (max-width: 768px) {
+		:global(.title-container) {
+			padding: 0.5rem 1rem !important;
+			margin-bottom: 1rem !important;
+		}
+	}
+	
+	/* Modal backdrop */
+	:global(.modal-backdrop) {
+		background-color: rgba(0, 0, 0, 0.5);
+		backdrop-filter: blur(4px);
+	}
+	
+	/* Sport button in modal */
+	:global(.sport-btn) {
+		background: linear-gradient(135deg, rgb(var(--p)) 0%, rgb(var(--p)) 100%) !important;
+		color: rgb(var(--pc)) !important;
+		border: none !important;
+		border-radius: 0.75rem !important;
+		transition: all 0.3s ease !important;
+		box-shadow: 0 4px 12px rgba(var(--p), 0.3) !important;
+	}
+	
+	:global(.sport-btn:hover) {
+		transform: translateY(-2px) !important;
+		box-shadow: 0 6px 20px rgba(var(--p), 0.5) !important;
+	}
+	
+	:global(.sport-btn:active) {
+		transform: translateY(0px) !important;
+		box-shadow: 0 3px 10px rgba(var(--p), 0.4) !important;
+	}
+</style>
+
+<div class="bg-main bg-base-100 text-base-content min-h-screen py-8">
+	<div class="mx-auto max-w-6xl px-4">
+		<div class="border-base-300 bg-base-200 overflow-hidden rounded-2xl border shadow-xl">
+			<div class="bg-base-200 p-8">
+				<!-- Title with Simple Box -->
+				<div class="title-container mb-6">
+					<div class="text-center">
+						<h2 class="mb-0 md:mb-2 text-3xl font-bold">✨ วันนี้มีกีฬาอะไรแข่งบ้าง ✨</h2>
+					</div>
+				</div>
+				
+				<!-- Sport Selector Button -->
+				<div class="mb-3 md:mb-6 flex justify-center">
+					<button
+						onclick={toggleSportModal}
+						class="sport-selector-btn btn btn-primary btn-lg px-8 py-3 text-lg font-semibold"
+					>
+						🏆 เลือกกีฬาที่ต้องการดู
+					</button>
+				</div>
+				
+				<div class="overview-table-container border-base-300 bg-base-200 overflow-hidden rounded-xl border">
+					<div class="overflow-x-auto">
+						<table class="bg-main table w-full">
+							<thead class="bg-tab bg-base-300">
+								<tr>
+									<th
+										class="text-base-content/70 px-4 py-2 text-left text-xs font-medium tracking-wider uppercase"
+									>
+										วันที่
+									</th>
+									<!-- Dynamic sport columns -->
+									{#each sports as sport}
+										<th
+											class="text-base-content/70 px-4 py-2 text-center text-xs font-medium tracking-wider uppercase"
+										>
+											{sport.thai_name}
+										</th>
+									{/each}
+								</tr>
+							</thead>
+							<tbody class="divide-base-300 divide-y">
+								{#if sortedSchedule.length === 0}
+									<tr>
+										<td colspan="{1 + sports.length}" class="px-4 py-4 text-center text-base-content/60">
+											ยังไม่มีตารางการแข่งขัน
+										</td>
+									</tr>
+								{:else}
+									{#each sortedSchedule as schedule}
+										{@const { dayName, datePart } = extractDayAndDate(schedule.date)}
+										<tr class="hover:bg-base-300 transition-colors">
+											<td class="px-4 py-2 text-sm font-medium whitespace-nowrap date-cell">
+												<span class="full-date">{schedule.date}</span>
+												<div class="flex flex-col leading-tight mobile-date-format">
+													{#if dayName}
+														<span class="font-semibold text-[0.55rem]">{dayName}</span>
+													{/if}
+													<span class="text-[0.6rem]">{datePart}</span>
+												</div>
+											</td>
+											{#each sports as sport}
+												<td class="px-4 py-2 text-center whitespace-nowrap">
+													{#if schedule[sport.sport_id] === true}
+														<span class="text-success inline-flex h-6 w-6 items-center justify-center">
+															<svg fill="currentColor" viewBox="0 0 20 20" class="h-5 w-5">
+																<path
+																	fill-rule="evenodd"
+																	d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+																	clip-rule="evenodd"
+																></path>
+															</svg>
+														</span>
+													{:else}
+														<span class="text-base-content/40 inline-flex h-6 w-6 items-center justify-center">
+															<svg fill="currentColor" viewBox="0 0 20 20" class="h-5 w-5">
+																<path
+																	fill-rule="evenodd"
+																	d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+																	clip-rule="evenodd"
+																></path>
+															</svg>
+														</span>
+													{/if}
+												</td>
+											{/each}
+										</tr>
+									{/each}
+								{/if}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Sport Selection Modal -->
+{#if showSportModal}
+	<div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+		<!-- Backdrop -->
+		<button 
+			class="modal-backdrop absolute inset-0" 
+			onclick={toggleSportModal}
+			aria-label="ปิดหน้าต่าง"
+			tabindex="-1"
+		></button>
+		
+		<!-- Modal Content -->
+		<div class="relative bg-base-100 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[80vh] overflow-hidden">
+			<!-- Header -->
+			<div class="bg-primary text-primary-content px-6 py-4 flex items-center justify-between">
+				<h3 class="text-2xl font-bold">เลือกกีฬาที่ต้องการดู</h3>
+				<button 
+					onclick={toggleSportModal}
+					class="btn btn-ghost btn-sm btn-circle text-primary-content hover:bg-primary-focus"
+					aria-label="ปิด"
+				>
+					<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+					</svg>
+				</button>
+			</div>
+			
+			<!-- Sports Grid -->
+			<div class="p-6 overflow-y-auto max-h-[calc(80vh-80px)]">
+				<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+					{#each sports as sport}
+						<button
+							onclick={() => navigateToSport(sport.sport_id)}
+							class="sport-btn rounded-xl p-6 text-center font-semibold text-lg"
+						>
+							{sport.thai_name}
+						</button>
+					{/each}
+				</div>
+			</div>
+		</div>
+	</div>
+{/if}

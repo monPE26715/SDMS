@@ -547,7 +547,7 @@
 			const score1Val = formData.score1 !== '' && formData.score1 !== null && formData.score1 !== undefined ? parseInt(formData.score1) : null;
 			const score2Val = formData.score2 !== '' && formData.score2 !== null && formData.score2 !== undefined ? parseInt(formData.score2) : null;
 			
-			await updateMatchmakingScore(schedule.$id, score1Val, score2Val);
+			await updateMatchmakingScore(selectedSport, schedule.$id, score1Val, score2Val);
 			
 			// Update local state
 			schedules[editingIndex].score = `${formData.score1 !== '' && formData.score1 !== null && formData.score1 !== undefined ? formData.score1 : '-'} : ${formData.score2 !== '' && formData.score2 !== null && formData.score2 !== undefined ? formData.score2 : '-'}`;
@@ -560,8 +560,13 @@
 		}
 	}
 
-	// Toggle online status
+	// Toggle online status for all schedules
 	async function toggleOnline() {
+		if (!selectedSport) {
+			showAlert('กรุณาเลือกกีฬาก่อน');
+			return;
+		}
+		
 		// Check if all schedules are saved
 		const allSaved = schedules.every(schedule => schedule.saved && schedule.$id);
 		
@@ -579,25 +584,17 @@
 		const newOnlineStatus = !schedules[0].online;
 		
 		try {
-			console.log('Starting to toggle online status for', schedules.length, 'schedules');
-			console.log('New online status:', newOnlineStatus);
-			
 			// Update all schedules
 			for (let i = 0; i < schedules.length; i++) {
 				const schedule = schedules[i];
 				if (schedule.$id) {
-					console.log(`Updating schedule ${i + 1}/${schedules.length}, ID:`, schedule.$id);
-					await updateMatchmakingOnline(schedule.$id, newOnlineStatus);
+					await updateMatchmakingOnline(selectedSport, schedule.$id, newOnlineStatus);
 					schedules[i].online = newOnlineStatus;
-					console.log(`Successfully updated schedule ${i + 1}`);
-				} else {
-					console.warn(`Schedule ${i + 1} has no $id`);
 				}
 			}
 			showAlert(newOnlineStatus ? 'เผยแพร่ออนไลน์สำเร็จ' : 'ยกเลิกการเผยแพร่สำเร็จ');
 		} catch (error) {
 			console.error('Error toggling online status:', error);
-			console.error('Error details:', JSON.stringify(error, null, 2));
 			showAlert(`เกิดข้อผิดพลาดในการเปลี่ยนสถานะออนไลน์: ${(error as any).message || 'Unknown error'}`);
 		}
 	}
@@ -663,7 +660,7 @@
 		
 		// Check if schedule is complete
 		if (!schedule.date || schedule.match === '-' || schedule.time === '-' || 
-			schedule.type === '-' || schedule.round === '-' || !schedule.group ||
+			schedule.type === '-' || schedule.round === '-' ||
 			schedule.team1.name === '-' || schedule.team2.name === '-') {
 			showAlert('กรุณากรอกข้อมูลให้ครบก่อนบันทึก');
 			return;
@@ -752,12 +749,27 @@
 				if (schedule.saved) continue;
 				
 				// Check if schedule is complete
+				console.log('Validating schedule:', {
+					index: i,
+					date: schedule.date,
+					match: schedule.match,
+					time: schedule.time,
+					type: schedule.type,
+					round: schedule.round,
+					group: schedule.group,
+					team1: schedule.team1.name,
+					team2: schedule.team2.name
+				});
+				
 				if (!schedule.date || schedule.match === '-' || schedule.time === '-' || 
-					schedule.type === '-' || schedule.round === '-' || !schedule.group ||
+					schedule.type === '-' || schedule.round === '-' ||
 					schedule.team1.name === '-' || schedule.team2.name === '-') {
+					console.log('Schedule validation failed, skipping');
 					errorCount++;
 					continue;
 				}
+				
+				console.log('Schedule validation passed, saving...');
 				
 				try {
 					const matchNumber = schedule.match && schedule.match !== '-' ? parseInt(schedule.match) : 0;
@@ -823,6 +835,12 @@
 	async function deleteRow(index: number) {
 		const schedule = schedules[index];
 		
+		// Prevent deleting if schedule is online
+		if (schedule.online) {
+			showAlert('ไม่สามารถลบตารางที่เผยแพร่ออนไลน์แล้ว กรุณาปิดการเผยแพร่ก่อน');
+			return;
+		}
+		
 		console.log('Attempting to delete schedule:', { index, schedule, hasId: !!schedule.$id });
 		
 		// If has database ID, delete from database first
@@ -831,7 +849,7 @@
 			showConfirm('ต้องการลบแถวนี้หรือไม่?', async () => {
 				try {
 					console.log('Deleting from database with ID:', schedule.$id);
-					await deleteMatchmakingSchedule(schedule.$id);
+					await deleteMatchmakingSchedule(selectedSport, schedule.$id);
 					schedules.splice(index, 1);
 					console.log('Delete successful');
 					showAlert('ลบสำเร็จ!');
@@ -847,7 +865,7 @@
 		}
 	}
 
-	// Publish schedule online
+	// Publish individual schedule online
 	async function publishSchedule(index: number) {
 		const schedule = schedules[index];
 		
@@ -858,17 +876,17 @@
 		}
 		
 		try {
-			await updateMatchmakingOnline(schedule.$id, true);
+			await updateMatchmakingOnline(selectedSport, schedule.$id, true);
 			
 			// Update local state
 			schedules[index].online = true;
 			
 			showAlert('เผยแพร่ออนไลน์สำเร็จ!');
 		} catch (error) {
-		console.error('Error publishing schedule:', error);
-		showAlert('เกิดข้อผิดพลาดในการเผยแพร่');
+			console.error('Error publishing schedule:', error);
+			showAlert('เกิดข้อผิดพลาดในการเผยแพร่');
+		}
 	}
-}
 
 // Refresh schedules from database
 async function refreshSchedules() {
@@ -917,6 +935,126 @@ async function refreshSchedules() {
 		return groupIndex % 2 === 0 ? 'bg-base-100' : 'bg-base-300';
 	}
 </script>
+
+<style>
+	/* Mobile horizontal (landscape) optimizations */
+	@media (max-width: 926px) and (orientation: landscape) {
+		/* Make table text smaller */
+		:global(.table th),
+		:global(.table td) {
+			font-size: 0.7rem !important;
+			padding: 0.35rem 0.5rem !important;
+		}
+		
+		:global(.table .btn-sm) {
+			font-size: 0.65rem !important;
+			padding: 0.25rem 0.5rem !important;
+			min-height: 1.75rem !important;
+			height: auto !important;
+		}
+		
+		/* Position modals to fit in viewport */
+		:global(.modal) {
+			position: fixed !important;
+			top: 0 !important;
+			left: 0 !important;
+			right: 0 !important;
+			bottom: 0 !important;
+			width: 100vw !important;
+			height: 100vh !important;
+			display: flex !important;
+			align-items: center !important;
+			justify-content: center !important;
+			padding: 0.5rem !important;
+			overflow: hidden !important;
+			z-index: 50 !important;
+		}
+		
+		:global(.modal-box) {
+			position: relative !important;
+			max-height: 90vh !important;
+			max-width: 90vw !important;
+			width: auto !important;
+			height: auto !important;
+			overflow-y: auto !important;
+			margin: 0 !important;
+			transform: none !important;
+		}
+		
+		/* Position calendar/time picker inside modal properly */
+		:global(.modal-box .absolute) {
+			position: fixed !important;
+			top: 50% !important;
+			left: 50% !important;
+			transform: translate(-50%, -50%) !important;
+			max-height: 80vh !important;
+			max-width: 85vw !important;
+			overflow-y: auto !important;
+			z-index: 60 !important;
+		}
+		
+		/* Reduce padding in modals */
+		:global(.modal-box) > :global(div) {
+			padding: 0.75rem !important;
+		}
+		
+		:global(.modal-box .p-8) {
+			padding: 0.75rem !important;
+		}
+		
+		:global(.modal-box .p-6) {
+			padding: 0.5rem !important;
+		}
+		
+		:global(.modal-box h3) {
+			font-size: 1rem !important;
+			margin-bottom: 0.5rem !important;
+		}
+		
+		/* Make form elements more compact */
+		:global(.form-control) {
+			margin-bottom: 0.35rem !important;
+		}
+		
+		:global(.label) {
+			padding: 0.15rem 0 !important;
+		}
+		
+		:global(.label-text) {
+			font-size: 0.7rem !important;
+		}
+		
+		:global(input),
+		:global(select),
+		:global(textarea) {
+			font-size: 0.75rem !important;
+			padding: 0.4rem 0.6rem !important;
+			min-height: 2rem !important;
+		}
+		
+		/* Reduce button sizes in modals */
+		:global(.modal-box .btn) {
+			min-height: 1.8rem !important;
+			padding: 0.4rem 0.8rem !important;
+			font-size: 0.75rem !important;
+		}
+		
+		/* Make scrollable areas more compact */
+		:global(.overflow-y-auto) {
+			max-height: 50vh !important;
+		}
+		
+		/* Calendar/picker specific */
+		:global(.grid) {
+			gap: 0.25rem !important;
+		}
+		
+		:global(.grid > button) {
+			font-size: 0.7rem !important;
+			padding: 0.25rem !important;
+		}
+	}
+</style>
 
 <div class="bg-main bg-base-100 text-base-content min-h-screen py-8">
 	<div class="mx-auto max-w-6xl px-4">
