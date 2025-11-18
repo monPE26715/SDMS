@@ -242,23 +242,23 @@
 	}
 </script>
 
-<div class="bg-base-100 min-h-screen py-8">
-	<div class="mx-auto max-w-7xl px-4">
+<div class="bg-base-100 min-h-screen py-3 sm:py-8">
+	<div class="mx-auto max-w-7xl px-2 sm:px-4">
 		<!-- Back Button -->
-		<div class="mb-6">
-			<a href="/dashboard/member" class="btn btn-ghost gap-2">
-				<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+		<div class="mb-3 sm:mb-6">
+			<a href="/dashboard/member" class="btn btn-sm sm:btn-md btn-ghost gap-1 sm:gap-2">
+				<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
 				</svg>
-				กลับไปเลือกสี
+				<span class="text-xs sm:text-base">กลับไปเลือกสี</span>
 			</a>
 		</div>
 
 		<!-- Current Color Display -->
-		<div class="flex flex-col items-center gap-4 mb-8">
+		<div class="flex flex-col items-center gap-2 sm:gap-4 mb-4 sm:mb-8">
 			<div class="card w-full max-w-2xl {currentColor?.bgClass || 'bg-gray-500'} text-white shadow-xl">
-				<div class="card-body text-center py-8">
-					<h1 class="text-4xl font-bold drop-shadow-lg">
+				<div class="card-body text-center py-3 sm:py-8">
+					<h1 class="text-xl sm:text-4xl font-bold drop-shadow-lg">
 						👥 สมาชิกหัวหน้า{currentColor?.name || 'สี'}
 					</h1>
 				</div>
@@ -266,139 +266,139 @@
 		</div>
 
 		<!-- Hierarchy Tree -->
-		<div class="space-y-8">
+		<div class="space-y-4 sm:space-y-8">
 			<!-- Level 1: Headmaster & Vice -->
 			<div class="flex flex-col items-center">
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-8 w-full max-w-2xl px-4">
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 w-full max-w-2xl px-2 sm:px-4">
 					<!-- Headmaster -->
 					<div class="flex flex-col items-center group">
-						<div class="avatar mb-2 transition-transform duration-300 group-hover:scale-110">
-							<div class="w-24 sm:w-28 rounded-full ring-4 ring-purple-500 ring-offset-2">
+						<div class="avatar mb-1 sm:mb-2 transition-transform duration-300 group-hover:scale-110">
+							<div class="w-16 sm:w-24 md:w-28 rounded-full ring-2 sm:ring-4 ring-purple-500 ring-offset-2">
 								<img src={getProfilePicture(headmaster)} alt={headmaster.fullName} />
 							</div>
 						</div>
-						<div class="badge badge-sm bg-purple-500 text-white border-none mb-1">
+						<div class="badge badge-xs sm:badge-sm bg-purple-500 text-white border-none mb-0.5 sm:mb-1">
 							👑 ประธานสี
 						</div>
-						<h4 class="text-sm font-bold text-center">{headmaster.fullName}</h4>
-						<p class="text-xs text-gray-600 mt-0.5">{headmaster.class}</p>
+						<h4 class="text-xs sm:text-sm font-bold text-center">{headmaster.fullName}</h4>
+						<p class="text-[10px] sm:text-xs text-gray-600 mt-0.5">{headmaster.class}</p>
 					</div>
 
 					<!-- Vice Headmaster -->
 					<div class="flex flex-col items-center group">
-						<div class="avatar mb-2 transition-transform duration-300 group-hover:scale-110">
-							<div class="w-24 sm:w-28 rounded-full ring-4 ring-indigo-500 ring-offset-2">
+						<div class="avatar mb-1 sm:mb-2 transition-transform duration-300 group-hover:scale-110">
+							<div class="w-16 sm:w-24 md:w-28 rounded-full ring-2 sm:ring-4 ring-indigo-500 ring-offset-2">
 								<img src={getProfilePicture(viceHeadmaster)} alt={viceHeadmaster.fullName} />
 							</div>
 						</div>
-						<div class="badge badge-sm bg-indigo-500 text-white border-none mb-1">
+						<div class="badge badge-xs sm:badge-sm bg-indigo-500 text-white border-none mb-0.5 sm:mb-1">
 							🎖️ รองประธานสี
 						</div>
-						<h4 class="text-sm font-bold text-center">{viceHeadmaster.fullName}</h4>
-						<p class="text-xs text-gray-600 mt-0.5">{viceHeadmaster.class}</p>
+						<h4 class="text-xs sm:text-sm font-bold text-center">{viceHeadmaster.fullName}</h4>
+						<p class="text-[10px] sm:text-xs text-gray-600 mt-0.5">{viceHeadmaster.class}</p>
 					</div>
 				</div>
 			</div>
 
 			<!-- Level 2: Department Heads (Horizontal Layout) -->
 			<div class="flex flex-col items-center">
-				<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 w-full max-w-5xl px-4">
+				<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-6 w-full max-w-5xl px-2 sm:px-4">
 					<!-- Head of Sports -->
 					<div class="flex flex-col items-center group">
-						<div class="avatar mb-2 transition-transform duration-300 group-hover:scale-110">
-							<div class="w-20 rounded-full ring-3 ring-orange-500 ring-offset-2">
+						<div class="avatar mb-1 sm:mb-2 transition-transform duration-300 group-hover:scale-110">
+							<div class="w-12 sm:w-20 rounded-full ring-2 sm:ring-3 ring-orange-500 ring-offset-2">
 								<img src={getProfilePicture(headSports)} alt={headSports.fullName} />
 							</div>
 						</div>
-						<div class="badge badge-xs bg-orange-500 text-white border-none mb-1">
+						<div class="badge badge-xs bg-orange-500 text-white border-none mb-0.5 sm:mb-1 text-[8px] sm:text-xs">
 							⚽ หัวหน้ากีฬา
 						</div>
-						<h4 class="text-xs font-bold text-center max-w-[100px]">{headSports.fullName}</h4>
-						<p class="text-xs text-gray-600 mt-0.5">{headSports.class}</p>
+						<h4 class="text-[10px] sm:text-xs font-bold text-center max-w-[70px] sm:max-w-[100px]">{headSports.fullName}</h4>
+						<p class="text-[9px] sm:text-xs text-gray-600 mt-0.5">{headSports.class}</p>
 					</div>
 
 					<!-- Head of Cheerleaders -->
 					<div class="flex flex-col items-center group">
-						<div class="avatar mb-2 transition-transform duration-300 group-hover:scale-110">
-							<div class="w-20 rounded-full ring-3 ring-pink-500 ring-offset-2">
+						<div class="avatar mb-1 sm:mb-2 transition-transform duration-300 group-hover:scale-110">
+							<div class="w-12 sm:w-20 rounded-full ring-2 sm:ring-3 ring-pink-500 ring-offset-2">
 								<img src={getProfilePicture(headCheerleaders)} alt={headCheerleaders.fullName} />
 							</div>
 						</div>
-						<div class="badge badge-xs bg-pink-500 text-white border-none mb-1">
+						<div class="badge badge-xs bg-pink-500 text-white border-none mb-0.5 sm:mb-1 text-[8px] sm:text-xs">
 							📣 หัวหน้าเชียร์ลีดเดอร์
 						</div>
-						<h4 class="text-xs font-bold text-center max-w-[100px]">{headCheerleaders.fullName}</h4>
-						<p class="text-xs text-gray-600 mt-0.5">{headCheerleaders.class}</p>
+						<h4 class="text-[10px] sm:text-xs font-bold text-center max-w-[70px] sm:max-w-[100px]">{headCheerleaders.fullName}</h4>
+						<p class="text-[9px] sm:text-xs text-gray-600 mt-0.5">{headCheerleaders.class}</p>
 					</div>
 
 					<!-- Head of Parades -->
 					<div class="flex flex-col items-center group">
-						<div class="avatar mb-2 transition-transform duration-300 group-hover:scale-110">
-							<div class="w-20 rounded-full ring-3 ring-blue-500 ring-offset-2">
+						<div class="avatar mb-1 sm:mb-2 transition-transform duration-300 group-hover:scale-110">
+							<div class="w-12 sm:w-20 rounded-full ring-2 sm:ring-3 ring-blue-500 ring-offset-2">
 								<img src={getProfilePicture(headParades)} alt={headParades.fullName} />
 							</div>
 						</div>
-						<div class="badge badge-xs bg-blue-500 text-white border-none mb-1">
+						<div class="badge badge-xs bg-blue-500 text-white border-none mb-0.5 sm:mb-1 text-[8px] sm:text-xs">
 							🎭 หัวหน้าขบวนพาเหรด
 						</div>
-						<h4 class="text-xs font-bold text-center max-w-[100px]">{headParades.fullName}</h4>
-						<p class="text-xs text-gray-600 mt-0.5">{headParades.class}</p>
+						<h4 class="text-[10px] sm:text-xs font-bold text-center max-w-[70px] sm:max-w-[100px]">{headParades.fullName}</h4>
+						<p class="text-[9px] sm:text-xs text-gray-600 mt-0.5">{headParades.class}</p>
 					</div>
 
 					<!-- Head of Standcheers -->
 					<div class="flex flex-col items-center group">
-						<div class="avatar mb-2 transition-transform duration-300 group-hover:scale-110">
-							<div class="w-20 rounded-full ring-3 ring-green-500 ring-offset-2">
+						<div class="avatar mb-1 sm:mb-2 transition-transform duration-300 group-hover:scale-110">
+							<div class="w-12 sm:w-20 rounded-full ring-2 sm:ring-3 ring-green-500 ring-offset-2">
 								<img src={getProfilePicture(headStandcheers)} alt={headStandcheers.fullName} />
 							</div>
 						</div>
-						<div class="badge badge-xs bg-green-500 text-white border-none mb-1">
+						<div class="badge badge-xs bg-green-500 text-white border-none mb-0.5 sm:mb-1 text-[8px] sm:text-xs">
 							🎪 หัวหน้าสแตนด์เชียร์
 						</div>
-						<h4 class="text-xs font-bold text-center max-w-[100px]">{headStandcheers.fullName}</h4>
-						<p class="text-xs text-gray-600 mt-0.5">{headStandcheers.class}</p>
+						<h4 class="text-[10px] sm:text-xs font-bold text-center max-w-[70px] sm:max-w-[100px]">{headStandcheers.fullName}</h4>
+						<p class="text-[9px] sm:text-xs text-gray-600 mt-0.5">{headStandcheers.class}</p>
 					</div>
 
 					<!-- Head of Hospitality -->
 					<div class="flex flex-col items-center group">
-						<div class="avatar mb-2 transition-transform duration-300 group-hover:scale-110">
-							<div class="w-20 rounded-full ring-3 ring-yellow-500 ring-offset-2">
+						<div class="avatar mb-1 sm:mb-2 transition-transform duration-300 group-hover:scale-110">
+							<div class="w-12 sm:w-20 rounded-full ring-2 sm:ring-3 ring-yellow-500 ring-offset-2">
 								<img src={getProfilePicture(headHospitality)} alt={headHospitality.fullName} />
 							</div>
 						</div>
-						<div class="badge badge-xs bg-yellow-500 text-white border-none mb-1">
+						<div class="badge badge-xs bg-yellow-500 text-white border-none mb-0.5 sm:mb-1 text-[8px] sm:text-xs">
 							🍽️ หัวหน้างานปฏิคม
 						</div>
-						<h4 class="text-xs font-bold text-center max-w-[100px]">{headHospitality.fullName}</h4>
-						<p class="text-xs text-gray-600 mt-0.5">{headHospitality.class}</p>
+						<h4 class="text-[10px] sm:text-xs font-bold text-center max-w-[70px] sm:max-w-[100px]">{headHospitality.fullName}</h4>
+						<p class="text-[9px] sm:text-xs text-gray-600 mt-0.5">{headHospitality.class}</p>
 					</div>
 
 					<!-- Head of Treasurer -->
 					<div class="flex flex-col items-center group">
-						<div class="avatar mb-2 transition-transform duration-300 group-hover:scale-110">
-							<div class="w-20 rounded-full ring-3 ring-teal-500 ring-offset-2">
+						<div class="avatar mb-1 sm:mb-2 transition-transform duration-300 group-hover:scale-110">
+							<div class="w-12 sm:w-20 rounded-full ring-2 sm:ring-3 ring-teal-500 ring-offset-2">
 								<img src={getProfilePicture(headTreasurer)} alt={headTreasurer.fullName} />
 							</div>
 						</div>
-						<div class="badge badge-xs bg-teal-500 text-white border-none mb-1">
+						<div class="badge badge-xs bg-teal-500 text-white border-none mb-0.5 sm:mb-1 text-[8px] sm:text-xs">
 							💰 หัวหน้าเหรัญญิก
 						</div>
-						<h4 class="text-xs font-bold text-center max-w-[100px]">{headTreasurer.fullName}</h4>
-						<p class="text-xs text-gray-600 mt-0.5">{headTreasurer.class}</p>
+						<h4 class="text-[10px] sm:text-xs font-bold text-center max-w-[70px] sm:max-w-[100px]">{headTreasurer.fullName}</h4>
+						<p class="text-[9px] sm:text-xs text-gray-600 mt-0.5">{headTreasurer.class}</p>
 					</div>
 
 					<!-- Head of Registration -->
 					<div class="flex flex-col items-center group">
-						<div class="avatar mb-2 transition-transform duration-300 group-hover:scale-110">
-							<div class="w-20 rounded-full ring-3 ring-violet-500 ring-offset-2">
+						<div class="avatar mb-1 sm:mb-2 transition-transform duration-300 group-hover:scale-110">
+							<div class="w-12 sm:w-20 rounded-full ring-2 sm:ring-3 ring-violet-500 ring-offset-2">
 								<img src={getProfilePicture(headRegistration)} alt={headRegistration.fullName} />
 							</div>
 						</div>
-						<div class="badge badge-xs bg-violet-500 text-white border-none mb-1">
+						<div class="badge badge-xs bg-violet-500 text-white border-none mb-0.5 sm:mb-1 text-[8px] sm:text-xs">
 							📋 หัวหน้างานทะเบียน
 						</div>
-						<h4 class="text-xs font-bold text-center max-w-[100px]">{headRegistration.fullName}</h4>
-						<p class="text-xs text-gray-600 mt-0.5">{headRegistration.class}</p>
+						<h4 class="text-[10px] sm:text-xs font-bold text-center max-w-[70px] sm:max-w-[100px]">{headRegistration.fullName}</h4>
+						<p class="text-[9px] sm:text-xs text-gray-600 mt-0.5">{headRegistration.class}</p>
 					</div>
 				</div>
 			</div>
@@ -406,24 +406,24 @@
 			<!-- Level 3: Sport Heads (under Head of Sports) -->
 			<div class="flex flex-col items-center">
 				<!-- Label -->
-				<div class="badge badge-sm md:badge-md bg-orange-100 text-orange-700 border-orange-300 mb-3">
+				<div class="badge badge-xs sm:badge-sm md:badge-md bg-orange-100 text-orange-700 border-orange-300 mb-2 sm:mb-3 text-[10px] sm:text-xs">
 					หัวหน้ากีฬาแต่ละประเภท
 				</div>
 
 				<!-- Sport Heads Grid -->
-				<div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4 sm:gap-5 w-full max-w-6xl px-4">
+				<div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-4 md:gap-5 w-full max-w-6xl px-2 sm:px-4">
 					{#each sportHeads as sportHead}
 						<div class="flex flex-col items-center group">
-							<div class="avatar mb-1 transition-transform duration-300 group-hover:scale-110">
-								<div class="w-16 sm:w-18 rounded-full ring-2 ring-orange-400 ring-offset-2">
+							<div class="avatar mb-0.5 sm:mb-1 transition-transform duration-300 group-hover:scale-110">
+								<div class="w-10 sm:w-16 md:w-18 rounded-full ring-1 sm:ring-2 ring-orange-400 ring-offset-2">
 									<img src={getProfilePicture(sportHead)} alt={sportHead.fullName} />
 								</div>
 							</div>
-							<div class="badge badge-xs bg-orange-500 text-white border-none mb-0.5">
+							<div class="badge badge-xs bg-orange-500 text-white border-none mb-0.5 text-[8px] sm:text-xs">
 								{sportHead.sport}
 							</div>
-							<h4 class="text-xs font-bold text-center max-w-[80px]">{sportHead.fullName}</h4>
-							<p class="text-xs text-gray-600 mt-0.5">{sportHead.class}</p>
+							<h4 class="text-[9px] sm:text-xs font-bold text-center max-w-[60px] sm:max-w-[80px]">{sportHead.fullName}</h4>
+							<p class="text-[8px] sm:text-xs text-gray-600 mt-0.5">{sportHead.class}</p>
 						</div>
 					{/each}
 				</div>

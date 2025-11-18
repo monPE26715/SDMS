@@ -64,54 +64,92 @@
 	<div
 		class="mx-auto my-4 flex max-w-[1280px] min-w-[320px] flex-col items-center justify-center gap-4"
 	>
+		<!-- Hero Section - Desktop Horizontal (Landscape) -->
 		<div
-			class="header-container flex h-auto w-full flex-col items-center justify-center text-center lg:h-[32rem] lg:flex-row lg:justify-evenly lg:text-left"
+			class="header-container-landscape relative hidden aspect-[21/9] w-full items-center justify-center overflow-hidden rounded-3xl min-[1025px]:landscape:flex"
 		>
-			<div class="text-container flex h-full flex-col items-center justify-center lg:items-start">
+			<!-- Background Image -->
+			<div class="absolute inset-0 z-0">
+				<img 
+					src="/chonradpic.webp" 
+					alt="CRU Sport Day" 
+					class="h-full w-full object-cover object-center"
+				/>
+				<div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/30"></div>
+			</div>
+			
+			<!-- Text Overlay -->
+			<div class="relative z-10 flex flex-col items-center justify-center px-4 text-center">
 				<div
-					class="title gradient-title text-center text-[clamp(1.25rem,10cqw,5.75rem)] font-extrabold"
+					class="title text-white drop-shadow-2xl text-[clamp(2rem,8vw,6rem)] font-extrabold leading-tight"
 				>
-					CRU SPORT DAY
+					CHONCHAI GAMES
 				</div>
 				<div
-					class="sub-title gradient-subtitle w-full text-center text-[clamp(1.25rem,10cqw,5.75rem)] font-extrabold"
+					class="sub-title text-white drop-shadow-2xl text-[clamp(2rem,8vw,6rem)] font-extrabold leading-tight"
 				>
 					2025
 				</div>
 			</div>
-			<div class="image-container mt-6 flex w-4/6 items-center justify-center lg:mt-0 lg:w-1/3">
-				<div
-					class="left-image-container relative flex w-[clamp(1rem,50%,35%)] flex-col items-center"
-				>
-					<div class="aspect-[0.787109375] w-full">
-						<div
-							class="image-template mb-2 h-full w-full translate-x-4/12 bg-[url(/header_image_1.png)] mask-[url(/mask.png)] bg-cover [mask-size:cover] [mask-position:center] [mask-repeat:no-repeat]"
-						></div>
+		</div>
+
+		<!-- Hero Section - iPad Landscape -->
+		<div
+			class="header-container-ipad hidden landscape:flex min-[1025px]:landscape:hidden w-full items-center justify-center overflow-hidden rounded-3xl"
+		>
+			<div class="relative w-full h-[85vh] min-h-[500px]">
+				<img 
+					src="/chonradpic.webp" 
+					alt="CRU Sport Day" 
+					class="h-full w-full object-cover object-center"
+				/>
+				<div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+				
+				<!-- Text Overlay at Center -->
+				<div class="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center">
+					<div
+						class="title text-white drop-shadow-2xl text-[clamp(3rem,9vw,5.5rem)] font-extrabold leading-tight"
+					>
+						CRU SPORT DAY
 					</div>
-					<div class="aspect-[0.787109375] w-full">
-						<div
-							class="image-template h-full w-full -translate-x-1/12 translate-y-1 bg-[url(/header_image_2.png)] mask-[url(/mask.png)] bg-cover [mask-size:cover] [mask-position:center] [mask-repeat:no-repeat]"
-						></div>
+					<div
+						class="sub-title text-white drop-shadow-2xl text-[clamp(3rem,9vw,5.5rem)] font-extrabold leading-tight"
+					>
+						2025
 					</div>
-				</div>
-				<div
-					class="right-image-container relative flex w-[clamp(1rem,50%,35%)] flex-col items-start justify-center"
-				>
-					<div class="aspect-[0.787109375] w-full">
-						<div
-							class="h-full w-full -translate-x-3/12 bg-black bg-[url(/header_image_3.png)] mask-[url(/mask.png)] bg-cover [mask-size:cover] [mask-position:center] [mask-repeat:no-repeat]"
-						></div>
-					</div>
-					<!-- <img src="" alt="" class="image-template mask-cover mask-[url(/mask.png)] bg-[url(/header_image_1.png)] w-[clamp(1.25rem,60cqw,90rem)] h-64 -translate-x-[26%]" /> -->
 				</div>
 			</div>
 		</div>
-		<div class="p-7"></div>
+
+		<!-- Hero Section - Vertical (Portrait) -->
 		<div
-			class="schedule-title-text gradient-title mb-[2vh] text-center text-[clamp(1.25rem,10cqw,5.75rem)] font-extrabold"
+			class="header-container-portrait relative flex w-full flex-col items-center justify-start overflow-hidden rounded-3xl landscape:hidden"
 		>
-			Schedule
+			<!-- Background Image - Cropped to upper portion -->
+			<div class="relative w-full aspect-[4/3]">
+				<img 
+					src="/chonradpic.webp" 
+					alt="CRU Sport Day" 
+					class="h-full w-full object-cover object-[50%_30%]"
+				/>
+				<div class="absolute inset-0 bg-gradient-to-b from-transparent via-black/30 to-black/70"></div>
+			</div>
+			
+			<!-- Text Below Image -->
+			<div class="relative z-10 -mt-20 flex flex-col items-center justify-center px-4 pb-8 text-center">
+				<div
+					class="title gradient-title text-[clamp(2.5rem,15vw,5rem)] font-extrabold leading-tight"
+				>
+					CRU SPORT DAY
+				</div>
+				<div
+					class="sub-title gradient-subtitle text-[clamp(2.5rem,15vw,5rem)] font-extrabold leading-tight"
+				>
+					2025
+				</div>
+			</div>
 		</div>
+		<div class="p-4 md:p-7"></div>
 		{#each groupedMatches as [data, matches_data]}
 			<div
 				class="grid w-full grid-cols-1 items-stretch gap-2 p-4 sm:w-11/12 md:grid-cols-[3fr_12fr]"

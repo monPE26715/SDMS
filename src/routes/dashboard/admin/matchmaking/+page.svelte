@@ -21,6 +21,10 @@
 	let showDatePicker = $state(false);
 	let showTimePicker = $state(false);
 	
+	// Nested modal states for mobile
+	let showCalendarModal = $state(false);
+	let showTimePickerModal = $state(false);
+	
 	// Custom alert/confirm modals
 	let showAlertModal = $state(false);
 	let alertMessage = $state('');
@@ -278,6 +282,7 @@
 		formData.date = `${year}-${month}-${dayStr}`;
 		
 		showDatePicker = false;
+		showCalendarModal = false;
 	}
 
 	function previousMonth() {
@@ -443,6 +448,8 @@
 		showScoreModal = false;
 		showDatePicker = false;
 		showTimePicker = false;
+		showCalendarModal = false;
+		showTimePickerModal = false;
 	}
 
 	function saveDate() {
@@ -606,6 +613,7 @@
 	function selectTime() {
 		formData.time = formatTime(selectedHour, selectedMinute);
 		showTimePicker = false;
+		showTimePickerModal = false;
 	}
 
 	function getColorByValue(value: string) {
@@ -1333,7 +1341,7 @@ async function refreshSchedules() {
 					</label>
 					<button
 						type="button"
-						onclick={() => showDatePicker = !showDatePicker}
+						onclick={() => showCalendarModal = true}
 						class="input input-bordered w-full text-left cursor-pointer flex items-center justify-between"
 					>
 						<span class={formData.date ? '' : 'text-base-content/50'}>
@@ -1343,64 +1351,6 @@ async function refreshSchedules() {
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
 						</svg>
 					</button>
-
-					<!--     Thai Calendar -->
-					{#if showDatePicker}
-						<!-- Backdrop to close on click outside -->
-						<button class="fixed inset-0 z-10" onclick={() => showDatePicker = false} aria-label="�Դ" type="button"></button>
-						<div class="absolute top-full left-0 mt-2 bg-base-100 border border-base-300 rounded-lg shadow-xl p-4 z-20 w-80"
-							role="dialog"
-							tabindex="-1"
-							onclick={(e) => e.stopPropagation()}
-							onkeydown={(e) => e.key === 'Escape' && (showDatePicker = false)}
-						>
-							<!-- Month/Year Header -->
-							<div class="flex items-center justify-between mb-4">
-								<button type="button" onclick={previousMonth} class="btn btn-sm btn-ghost" aria-label="เดือนก่อนหน้า">
-									<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-									</svg>
-								</button>
-								<span class="font-semibold">
-									{thaiMonthsFull[currentMonth]} {currentYear + 543}
-								</span>
-								<button type="button" onclick={nextMonth} class="btn btn-sm btn-ghost" aria-label="เดือนถัดไป">
-									<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-									</svg>
-								</button>
-							</div>
-
-							<!-- Day Headers -->
-							<div class="grid grid-cols-7 gap-1 mb-2">
-								{#each thaiDaysShort as day}
-									<div class="text-center text-xs font-medium text-base-content/70 py-1">
-										{day}
-									</div>
-								{/each}
-							</div>
-
-							<!-- Calendar Days -->
-							<div class="grid grid-cols-7 gap-1">
-								{#each generateCalendar() as day}
-									{#if day === null}
-										<div class="aspect-square"></div>
-									{:else}
-										<button
-											type="button"
-											onclick={() => selectDate(day)}
-											class="aspect-square flex items-center justify-center rounded-lg text-sm hover:bg-base-300 transition-colors
-												{selectedDate && selectedDate.getDate() === day && selectedDate.getMonth() === currentMonth && selectedDate.getFullYear() === currentYear
-													? 'bg-primary text-primary-content font-bold'
-													: ''}"
-										>
-											{day}
-										</button>
-									{/if}
-								{/each}
-							</div>
-						</div>
-					{/if}
 				</div>
 			</div>
 
@@ -1479,7 +1429,7 @@ async function refreshSchedules() {
 					</label>
 					<button
 						type="button"
-						onclick={() => showTimePicker = !showTimePicker}
+						onclick={() => showTimePickerModal = true}
 						class="input input-bordered w-full text-left cursor-pointer flex items-center justify-between"
 					>
 						<span class={formData.time ? '' : 'text-base-content/50'}>
@@ -1489,54 +1439,6 @@ async function refreshSchedules() {
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
 						</svg>
 					</button>
-
-					{#if showTimePicker}
-						<!-- Backdrop to close on click outside -->
-						<button class="fixed inset-0 z-10" onclick={() => showTimePicker = false} aria-label="�Դ" type="button"></button>
-						<div class="absolute top-full left-0 mt-2 bg-base-100 border border-base-300 rounded-lg shadow-xl p-4 z-20 w-64" role="dialog" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === 'Escape' && (showTimePicker = false)}>
-							<div class="text-center font-semibold mb-4">เลือกเวลา</div>
-							<div class="flex gap-4 items-center justify-center mb-4">
-								<div class="flex flex-col items-center">
-									<button type="button" onclick={() => selectedHour = (selectedHour + 1) % 24} class="btn btn-sm btn-ghost" aria-label="เพิ่มชั่วโมง">
-										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
-										</svg>
-									</button>
-									<div class="text-3xl font-bold my-2 w-16 text-center">
-										{String(selectedHour).padStart(2, '0')}
-									</div>
-									<button type="button" onclick={() => selectedHour = (selectedHour - 1 + 24) % 24} class="btn btn-sm btn-ghost" aria-label="ลดชั่วโมง">
-										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-										</svg>
-									</button>
-									<span class="text-xs mt-1">ชั่วโมง</span>
-								</div>
-								
-								<span class="text-3xl font-bold">:</span>
-								
-								<div class="flex flex-col items-center">
-									<button type="button" onclick={() => selectedMinute = (selectedMinute + 1) % 60} class="btn btn-sm btn-ghost" aria-label="เพิ่มนาที">
-										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
-										</svg>
-									</button>
-									<div class="text-3xl font-bold my-2 w-16 text-center">
-										{String(selectedMinute).padStart(2, '0')}
-									</div>
-									<button type="button" onclick={() => selectedMinute = (selectedMinute - 1 + 60) % 60} class="btn btn-sm btn-ghost" aria-label="ลดนาที">
-										<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-										</svg>
-									</button>
-									<span class="text-xs mt-1">นาที</span>
-								</div>
-							</div>
-							<button type="button" onclick={selectTime} class="btn btn-primary w-full">
-								ตกลง
-							</button>
-						</div>
-					{/if}
 				</div>
 			</div>
 
@@ -1870,6 +1772,143 @@ async function refreshSchedules() {
 					class="btn btn-primary flex-1"
 				>
 					บันทึก
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}
+
+<!-- Nested Calendar Modal (Mobile Only) -->
+{#if showCalendarModal}
+	<div class="fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-50">
+		<div class="bg-base-100 rounded-xl shadow-xl p-4 max-w-sm w-full mx-4">
+			<h3 class="text-base font-bold mb-2">เลือกวันที่</h3>
+			
+			<!-- Calendar Header -->
+			<div class="flex items-center justify-between mb-2">
+				<button
+					type="button"
+					onclick={previousMonth}
+					class="btn btn-ghost btn-xs"
+					aria-label="เดือนก่อนหน้า"
+				>
+					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+					</svg>
+				</button>
+				<span class="text-base font-semibold">
+					{thaiMonths[currentMonth]} {currentYear + 543}
+				</span>
+				<button
+					type="button"
+					onclick={nextMonth}
+					class="btn btn-ghost btn-xs"
+					aria-label="เดือนถัดไป"
+				>
+					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+					</svg>
+				</button>
+			</div>
+
+			<!-- Day Headers -->
+			<div class="grid grid-cols-7 gap-0.5 mb-1">
+				{#each thaiDaysShort as day}
+					<div class="text-center text-xs font-medium text-base-content/70">
+						{day}
+					</div>
+				{/each}
+			</div>
+
+			<!-- Calendar Days -->
+			<div class="grid grid-cols-7 gap-0.5 mb-2">
+				{#each generateCalendar() as day}
+					{#if day === null}
+						<div class="aspect-square"></div>
+					{:else}
+						<button
+							type="button"
+							onclick={() => selectDate(day)}
+							class="aspect-square flex items-center justify-center rounded-lg text-sm hover:bg-base-300 transition-colors
+								{selectedDate && selectedDate.getDate() === day && selectedDate.getMonth() === currentMonth && selectedDate.getFullYear() === currentYear
+									? 'bg-primary text-primary-content font-bold'
+									: ''}"
+						>
+							{day}
+						</button>
+					{/if}
+				{/each}
+			</div>
+
+			<!-- Close Button -->
+			<button 
+				onclick={() => showCalendarModal = false}
+				class="btn btn-outline btn-sm w-full"
+			>
+				ยกเลิก
+			</button>
+		</div>
+	</div>
+{/if}
+
+<!-- Nested Time Picker Modal (Mobile Only) -->
+{#if showTimePickerModal}
+	<div class="fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-50">
+		<div class="bg-base-100 rounded-xl shadow-xl p-4 md:p-6 max-w-xs md:max-w-sm w-full mx-4">
+			<h3 class="text-lg md:text-xl font-bold mb-4 md:mb-6 text-center">เลือกเวลา</h3>
+			
+			<!-- Time Picker -->
+			<div class="flex gap-3 md:gap-6 items-center justify-center mb-4 md:mb-6">
+				<div class="flex flex-col items-center">
+					<button type="button" onclick={() => selectedHour = (selectedHour + 1) % 24} class="btn btn-xs md:btn-sm btn-ghost" aria-label="เพิ่มชั่วโมง">
+						<svg class="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+						</svg>
+					</button>
+					<div class="text-2xl md:text-4xl font-bold my-1 md:my-2 w-12 md:w-16 text-center">
+						{String(selectedHour).padStart(2, '0')}
+					</div>
+					<button type="button" onclick={() => selectedHour = (selectedHour - 1 + 24) % 24} class="btn btn-xs md:btn-sm btn-ghost" aria-label="ลดชั่วโมง">
+						<svg class="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+						</svg>
+					</button>
+					<span class="text-[10px] md:text-xs mt-0.5">ชั่วโมง</span>
+				</div>
+				
+				<span class="text-2xl md:text-4xl font-bold">:</span>
+				
+				<div class="flex flex-col items-center">
+					<button type="button" onclick={() => selectedMinute = (selectedMinute + 1) % 60} class="btn btn-xs md:btn-sm btn-ghost" aria-label="เพิ่มนาที">
+						<svg class="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+						</svg>
+					</button>
+					<div class="text-2xl md:text-4xl font-bold my-1 md:my-2 w-12 md:w-16 text-center">
+						{String(selectedMinute).padStart(2, '0')}
+					</div>
+					<button type="button" onclick={() => selectedMinute = (selectedMinute - 1 + 60) % 60} class="btn btn-xs md:btn-sm btn-ghost" aria-label="ลดนาที">
+						<svg class="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+						</svg>
+					</button>
+					<span class="text-[10px] md:text-xs mt-0.5">นาที</span>
+				</div>
+			</div>
+
+			<!-- Action Buttons -->
+			<div class="flex gap-2">
+				<button 
+					onclick={() => showTimePickerModal = false}
+					class="btn btn-outline btn-sm flex-1"
+				>
+					ยกเลิก
+				</button>
+				<button 
+					onclick={selectTime}
+					class="btn btn-primary btn-sm flex-1"
+				>
+					ตกลง
 				</button>
 			</div>
 		</div>
