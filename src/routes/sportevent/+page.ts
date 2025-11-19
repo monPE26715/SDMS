@@ -8,6 +8,11 @@ export const load: PageLoad = async () => {
 		
 		// Get overall schedule (dates with boolean flags for each sport)
 		const overallSchedule = await getOverallSchedule();
+		console.log(overallSchedule)
+
+		//get Today Schedule
+		
+
 		
 		// Filter out all running-related sports
 		const filteredSports = allSports.filter((sport: any) => {

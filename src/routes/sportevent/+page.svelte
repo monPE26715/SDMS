@@ -251,11 +251,31 @@
 		box-shadow: 0 3px 10px rgba(var(--p), 0.4) !important;
 	}
 </style>
+<div class="absolute inset-0 overflow-hidden -z-1">
+		<!-- Floating orbs -->
+		<div class="floating-orb orb-1 bg-primary/30 absolute h-32 w-32 rounded-full blur-xl"></div>
+		<div class="floating-orb orb-2 bg-secondary/40 absolute h-24 w-24 rounded-full blur-xl"></div>
+		<div class="floating-orb orb-3 bg-accent/20 absolute h-40 w-40 rounded-full blur-2xl"></div>
+		<div class="floating-orb orb-4 bg-info/30 absolute h-20 w-20 rounded-full blur-xl"></div>
+		<div class="floating-orb orb-5 bg-primary/25 absolute h-28 w-28 rounded-full blur-xl"></div>
 
-<div class="bg-main bg-base-100 text-base-content min-h-screen py-8">
+		<!-- Animated grid lines -->
+		<div class="grid-lines absolute inset-0 opacity-10">
+			<div class="grid-line line-1"></div>
+			<div class="grid-line line-2"></div>
+			<div class="grid-line line-3"></div>
+		</div>
+
+		<!-- Pulsing dots -->
+		<div class="pulse-dot dot-1 bg-primary absolute h-2 w-2 rounded-full"></div>
+		<div class="pulse-dot dot-2 bg-secondary absolute h-2 w-2 rounded-full"></div>
+		<div class="pulse-dot dot-3 bg-accent absolute h-2 w-2 rounded-full"></div>
+		<div class="pulse-dot dot-4 bg-info absolute h-2 w-2 rounded-full"></div>
+	</div>
+<div class=" text-base-content min-h-screen py-8">
 	<div class="mx-auto max-w-6xl px-4">
-		<div class="border-base-300 bg-base-200 overflow-hidden rounded-2xl border shadow-xl">
-			<div class="bg-base-200 p-8">
+		<div class="border-base-300 bg-[var(--menu-background)] overflow-hidden rounded-2xl border shadow-xl">
+			<div class="bg-[var(--menu-background)] p-8">
 				<!-- Title with Simple Box -->
 				<div class="title-container mb-6">
 					<div class="text-center">
@@ -369,8 +389,8 @@
 		<!-- Modal Content -->
 		<div class="relative bg-base-100 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[80vh] overflow-hidden">
 			<!-- Header -->
-			<div class="bg-primary text-primary-content px-6 py-4 flex items-center justify-between">
-				<h3 class="text-2xl font-bold">เลือกกีฬาที่ต้องการดู</h3>
+			<div class="bg-info text-primary-content px-6 py-4 flex items-center justify-between rounded-3xl">
+				<h3 class="text-2xl text-gray-950 font-bold ">เลือกกีฬาที่ต้องการดู</h3>
 				<button 
 					onclick={toggleSportModal}
 					class="btn btn-ghost btn-sm btn-circle text-primary-content hover:bg-primary-focus"
@@ -388,7 +408,7 @@
 					{#each sports as sport}
 						<button
 							onclick={() => navigateToSport(sport.sport_id)}
-							class="sport-btn rounded-xl p-6 text-center font-semibold text-lg"
+							class="btn btn-ghost border-1 border-white rounded-4xl p-6 text-center font-semibold text-lg"
 						>
 							{sport.thai_name}
 						</button>

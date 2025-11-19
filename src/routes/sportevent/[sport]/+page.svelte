@@ -78,11 +78,11 @@
 		if (!shouldHighlightRow(schedule)) return '';
 		
 		const colorMap: Record<string, string> = {
-			'แดง': 'bg-red-100 dark:bg-red-900/30',
-			'เหลือง': 'bg-yellow-100 dark:bg-yellow-900/30',
-			'เขียว': 'bg-green-100 dark:bg-green-900/30',
+			'แดง': 'border-t-2 border-t-red-500 border-b-2 border-b-red-500 dark:bg-red-900/30',
+			'เหลือง': 'border-t-2 border-t-yellow-500 border-b-2 border-b-yellow-500 dark:bg-yellow-900/30',
+			'เขียว': 'border-t-2 border-t-green-800 border-b-2 border-b-green-800 dark:bg-green-900/30',
 			'น้ำเงิน': 'bg-blue-100 dark:bg-blue-900/30',
-			'ชมพู': 'bg-pink-100 dark:bg-pink-900/30',
+			'ชมพู': 'border-t-2 border-t-pink-500 border-b-2 border-b-pink-500 dark:bg-pink-900/30',
 			'ม่วง': 'bg-purple-100 dark:bg-purple-900/30'
 		};
 		
@@ -363,8 +363,8 @@
 			</button>
 		</div>
 
-		<div class="border-base-300 bg-base-200 overflow-hidden rounded-2xl border shadow-xl">
-			<div class="bg-base-200 p-8">
+		<div class="border-base-300 bg-[var(--menu-background)] overflow-hidden rounded-2xl border shadow-xl">
+			<div class="bg-[var(--menu-background)] p-8">
 				<div class="mb-6 text-center">
 					<h2 class="mb-2 text-3xl font-bold">{sportNames[sport] || sport}</h2>
 				</div>
@@ -451,7 +451,7 @@
 										<tr class="{getHighlightClass(schedule) || getDateGroupClassForDisplay(sortedSchedules, index)}">
 											<!-- Date Column - Only show if first occurrence or different from previous -->
 											{#if shouldDisplayDate(sortedSchedules, index)}
-												<td class="px-4 py-4 text-sm font-medium text-center align-middle {getHighlightClass(schedule) || getDateGroupClassForDisplay(sortedSchedules, index)}" rowspan={countSameDate(sortedSchedules, index)}>
+												<td class="px-4 py-4 text-sm font-medium text-center align-middle  {getHighlightClass(schedule) || getDateGroupClassForDisplay(sortedSchedules, index)}" rowspan={countSameDate(sortedSchedules, index)}>
 													{schedule.date}
 												</td>
 											{/if}

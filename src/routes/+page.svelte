@@ -73,20 +73,20 @@
 				<img 
 					src="/chonradpic.webp" 
 					alt="CRU Sport Day" 
-					class="h-full w-full object-cover object-center"
+					class="h-full w-full object-fit opacity-5 object-center"
 				/>
-				<div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/30"></div>
+				<div class="absolute inset-0 bg-gradient-to-t "></div>
 			</div>
 			
 			<!-- Text Overlay -->
 			<div class="relative z-10 flex flex-col items-center justify-center px-4 text-center">
 				<div
-					class="title text-white drop-shadow-2xl text-[clamp(2rem,8vw,6rem)] font-extrabold leading-tight"
+					class="title gradient-title drop-shadow-2xl text-[clamp(3rem,9vw,5.5rem)] font-extrabold leading-tight"
 				>
 					CHONCHAI GAMES
 				</div>
 				<div
-					class="sub-title text-white drop-shadow-2xl text-[clamp(2rem,8vw,6rem)] font-extrabold leading-tight"
+					class="sub-title gradient-subtitle drop-shadow-2xl text-[clamp(2rem,8vw,6rem)] font-extrabold leading-tight"
 				>
 					2025
 				</div>
@@ -101,19 +101,19 @@
 				<img 
 					src="/chonradpic.webp" 
 					alt="CRU Sport Day" 
-					class="h-full w-full object-cover object-center"
+					class="h-full w-full object-cover  object-center"
 				/>
 				<div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
 				
 				<!-- Text Overlay at Center -->
 				<div class="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center">
 					<div
-						class="title text-white drop-shadow-2xl text-[clamp(3rem,9vw,5.5rem)] font-extrabold leading-tight"
+						class="title gradient-title drop-shadow-2xl text-[clamp(3rem,9vw,5.5rem)] font-extrabold leading-tight"
 					>
 						CRU SPORT DAY
 					</div>
 					<div
-						class="sub-title text-white drop-shadow-2xl text-[clamp(3rem,9vw,5.5rem)] font-extrabold leading-tight"
+						class="sub-title gradient-subtitle drop-shadow-2xl text-[clamp(3rem,9vw,5.5rem)] font-extrabold leading-tight"
 					>
 						2025
 					</div>
@@ -130,9 +130,9 @@
 				<img 
 					src="/chonradpic.webp" 
 					alt="CRU Sport Day" 
-					class="h-full w-full object-cover object-[50%_30%]"
+					class="h-full w-full opacity-5 object-cover object-[50%_30%]"
 				/>
-				<div class="absolute inset-0 bg-gradient-to-b from-transparent via-black/30 to-black/70"></div>
+				<div class="absolute inset-0 bg-gradient-to-b "></div>
 			</div>
 			
 			<!-- Text Below Image -->
