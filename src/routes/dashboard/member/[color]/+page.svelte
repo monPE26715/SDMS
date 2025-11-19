@@ -244,15 +244,6 @@
 
 <div class="bg-base-100 min-h-screen py-3 sm:py-8">
 	<div class="mx-auto max-w-7xl px-2 sm:px-4">
-		<!-- Back Button -->
-		<div class="mb-3 sm:mb-6">
-			<a href="/dashboard/member" class="btn btn-sm sm:btn-md btn-ghost gap-1 sm:gap-2">
-				<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-				</svg>
-				<span class="text-xs sm:text-base">กลับไปเลือกสี</span>
-			</a>
-		</div>
 
 		<!-- Current Color Display -->
 		<div class="flex flex-col items-center gap-2 sm:gap-4 mb-4 sm:mb-8">

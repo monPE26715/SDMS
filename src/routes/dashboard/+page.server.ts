@@ -110,9 +110,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 	}
 	
 	// Regular member role
-	/* if (user.labels?.includes('member')) {
+	if (user.labels?.includes('member')) {
 		throw redirect(303, `/dashboard/member/${userColor}`);
-	} */
+	}
 	
 	/* เช็คยศและ redirect ตามบทบาท */
 	

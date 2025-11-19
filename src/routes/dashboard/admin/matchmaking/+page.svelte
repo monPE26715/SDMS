@@ -24,6 +24,7 @@
 	// Nested modal states for mobile
 	let showCalendarModal = $state(false);
 	let showTimePickerModal = $state(false);
+
 	
 	// Custom alert/confirm modals
 	let showAlertModal = $state(false);
@@ -1781,47 +1782,47 @@ async function refreshSchedules() {
 <!-- Nested Calendar Modal (Mobile Only) -->
 {#if showCalendarModal}
 	<div class="fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-50">
-		<div class="bg-base-100 rounded-xl shadow-xl p-4 max-w-sm w-full mx-4">
-			<h3 class="text-base font-bold mb-2">เลือกวันที่</h3>
+		<div class="bg-base-100 rounded-xl shadow-xl p-2 w-[220px] sm:w-[340px] lg:w-[384px] sm:p-3 lg:p-4 mx-4">
+			<h3 class="text-xs sm:text-sm lg:text-base font-bold mb-1 sm:mb-1.5 lg:mb-2">เลือกวันที่</h3>
 			
 			<!-- Calendar Header -->
-			<div class="flex items-center justify-between mb-2">
+			<div class="flex items-center justify-between mb-1 sm:mb-2">
 				<button
 					type="button"
 					onclick={previousMonth}
-					class="btn btn-ghost btn-xs"
+					class="btn btn-ghost btn-xs p-1"
 					aria-label="เดือนก่อนหน้า"
 				>
-					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
 					</svg>
 				</button>
-				<span class="text-base font-semibold">
+				<span class="text-sm sm:text-base font-semibold">
 					{thaiMonths[currentMonth]} {currentYear + 543}
 				</span>
 				<button
 					type="button"
 					onclick={nextMonth}
-					class="btn btn-ghost btn-xs"
+					class="btn btn-ghost btn-xs p-1"
 					aria-label="เดือนถัดไป"
 				>
-					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
 					</svg>
 				</button>
 			</div>
 
 			<!-- Day Headers -->
-			<div class="grid grid-cols-7 gap-0.5 mb-1">
+			<div class="grid grid-cols-7 gap-0.5 mb-0.5">
 				{#each thaiDaysShort as day}
-					<div class="text-center text-xs font-medium text-base-content/70">
+					<div class="text-center text-[10px] sm:text-xs font-medium text-base-content/70">
 						{day}
 					</div>
 				{/each}
 			</div>
 
 			<!-- Calendar Days -->
-			<div class="grid grid-cols-7 gap-0.5 mb-2">
+			<div class="grid grid-cols-7 gap-0.5 mb-1 sm:mb-2">
 				{#each generateCalendar() as day}
 					{#if day === null}
 						<div class="aspect-square"></div>

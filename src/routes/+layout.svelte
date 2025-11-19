@@ -9,12 +9,23 @@
 	import { t, lang, setLanguage } from '$lib/i18n';
 	import { goto } from '$app/navigation';
 
-	const links: Record<string, string> = {
+	// Filter links based on user role
+	const allLinks: Record<string, string> = {
 		'nav.home': '/',
 		// 'nav.scoreboard': '/scoreboard',
 		'nav.sport_event': '/sportevent',
 		'nav.dashboard': '/dashboard/'
 	};
+	
+	// Remove dashboard link for regular members
+	let links = $derived(() => {
+		// Remove dashboard if user has no labels or only has 'member' label
+		if (!user?.labels || user.labels.length === 0 || (user.labels.includes('member') && user.labels.length === 1)) {
+			const { 'nav.dashboard': _, ...memberLinks } = allLinks;
+			return memberLinks;
+		}
+		return allLinks;
+	});
 
 	$effect(() => {
 		if (browser) {
@@ -48,7 +59,7 @@
 
 		<div class="navbar-end gap-2">
 			<div class="hidden flex-row items-center justify-evenly gap-9 xl:flex">
-				{#each Object.entries(links) as [key, url]}
+				{#each Object.entries(links()) as [key, url]}
 					<button
 						onclick={() => goto(url)}
 						class="text-base-content/70 after:bg-primary hover:text-base-content
@@ -96,11 +107,11 @@
 		<div
 			class="bg-base-100/90 border-base-300/20 w-full rounded-full border px-2 py-2 shadow-2xl backdrop-blur-xl"
 		>
-			<div class="flex items-center justify-center gap-1">
-				{#each Object.entries(links) as [key, url]}
+			<div class="flex items-center justify-evenly gap-1">
+				{#each Object.entries(links()) as [key, url]}
 					<a
 						href={url}
-						class="group hover:bg-primary/10 relative flex min-w-0 flex-1 flex-col items-center justify-center rounded-full px-3 py-2 transition-all duration-200"
+						class="group hover:bg-primary/10 relative flex flex-col items-center justify-center rounded-full px-3 py-2 transition-all duration-200"
 						class:bg-primary={page?.url?.pathname === url}
 						class:text-primary-content={page?.url?.pathname === url}
 						class:opacity-70={page?.url?.pathname !== url}
