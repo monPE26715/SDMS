@@ -444,6 +444,24 @@ export const getMatchmakingBySport = async (sport: string) => {
 	}
 };
 
+export const getMatchmakingBySportAndDay = async (sport: string, date: string) => {
+	try {
+		const { rows } = await tablesDB.listRows({
+			databaseId: 'matchmaking',
+			tableId: sport, // Use sport as table ID
+			queries: [
+				Query.limit(1000),
+				Query.equal('date', date)
+			]
+		});
+		// Add sport field to each row for consistency
+		return rows.map((row: any) => ({ ...row, sport }));
+	} catch (error) {
+		console.error('Error getting matchmaking schedules by sport:', error);
+		throw error;
+	}
+};
+
 // Update the overall table when a match is added/updated/deleted
 export const updateOverallTable = async (date: string, sport: string) => {
 	try {
@@ -518,6 +536,96 @@ export const updateOverallTable = async (date: string, sport: string) => {
 		console.error('Error details:', JSON.stringify(error, null, 2));
 		console.warn('Overall table update failed, but continuing with main operation');
 		// Don't throw - allow the main operation to succeed even if overall update fails
+	}
+};
+
+// Sync overall table with actual sport tables (Developer tool)
+export const syncOverallTable = async () => {
+	const sportTables = [
+		'football', 'basketball', 'female_basketball', 'volleyball', 'basketball_3x3',
+		'table_tennis', 'badminton', 'sepaktakraw', 'esport', 'frisbee', 'petanque'
+	];
+	
+	try {
+		const report = {
+			checked: 0,
+			fixed: 0,
+			removed: 0,
+			details: [] as string[]
+		};
+		
+		// Get all rows from overall table
+		const { rows: overallRows } = await tablesDB.listRows({
+			databaseId: 'matchmaking',
+			tableId: 'overall',
+			queries: [Query.limit(1000)]
+		});
+		
+		console.log(`Checking ${overallRows.length} dates in overall table...`);
+		
+		for (const overallRow of overallRows) {
+			report.checked++;
+			const date = overallRow.date;
+			let hasAnyOnlineMatch = false;
+			const updates: any = {};
+			
+			// Check each sport
+			for (const sport of sportTables) {
+				const currentFlag = overallRow[sport] || false;
+				
+				// Get actual online matches for this sport/date
+				const { rows: sportMatches } = await tablesDB.listRows({
+					databaseId: 'matchmaking',
+					tableId: sport,
+					queries: [
+						Query.equal('date', date),
+						Query.equal('online', true),
+						Query.limit(1)
+					]
+				});
+				
+				const shouldBeTrue = sportMatches.length > 0;
+				
+				// Check if flag needs updating
+				if (currentFlag !== shouldBeTrue) {
+					updates[sport] = shouldBeTrue;
+					report.details.push(`${date} - ${sport}: ${currentFlag} → ${shouldBeTrue}`);
+					report.fixed++;
+				}
+				
+				if (shouldBeTrue) {
+					hasAnyOnlineMatch = true;
+				}
+			}
+			
+			// Update row if needed
+			if (Object.keys(updates).length > 0) {
+				await tablesDB.updateRow({
+					databaseId: 'matchmaking',
+					tableId: 'overall',
+					rowId: overallRow.$id,
+					data: updates
+				});
+				console.log(`Updated ${date}:`, updates);
+			}
+			
+			// Remove row if no sport has online matches
+			if (!hasAnyOnlineMatch) {
+				await tablesDB.deleteRow({
+					databaseId: 'matchmaking',
+					tableId: 'overall',
+					rowId: overallRow.$id
+				});
+				report.details.push(`${date} - Removed (no online matches)`);
+				report.removed++;
+				console.log(`Removed ${date} from overall table (no online matches)`);
+			}
+		}
+		
+		return report;
+	} catch (error) {
+		console.error('Error syncing overall table:', error);
+		throw error;
 	}
 };
 

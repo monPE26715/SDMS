@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	let { children, data } = $props();
-	const { user } = data.locals;
+	const { user, avatar } = data.locals;
 
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
@@ -12,8 +12,8 @@
 	// Filter links based on user role
 	const allLinks: Record<string, string> = {
 		'nav.home': '/',
-		// 'nav.scoreboard': '/scoreboard',
 		'nav.sport_event': '/sportevent',
+		'nav.scoreboard': '/scoreboard',
 		'nav.dashboard': '/dashboard/'
 	};
 	
@@ -26,7 +26,7 @@
 		}
 		return allLinks;
 	});
-
+	
 	$effect(() => {
 		if (browser) {
 			const html = document.documentElement;
@@ -40,7 +40,7 @@
 	});
 </script>
 
-{#if page.route.id != '/login'}
+{#if !page.route.id?.startsWith('/login')}
 	<!-- Desktop Navbar - Hidden on mobile/tablet -->
 	<div
 		class="navbar bg-base-300/90 sticky top-8 z-100 mx-5 my-4 hidden w-[9vh] max-w-[1280px] rounded-full px-4 shadow-2xl backdrop-blur-xl xl:mx-auto xl:flex xl:w-[calc(90%-2rem)]"
@@ -84,7 +84,7 @@
 				{#if user}
 					<a href="/profile">
 						<img
-							src={'/profile.png'}
+							src={avatar}
 							alt={user.name}
 							class="h-[5vh] w-[5vh] cursor-pointer rounded-full object-cover"
 						/>
@@ -176,7 +176,7 @@
 								alt={user.name}
 								class="mb-1 h-5 w-5 rounded-full object-cover"
 							/>
-							<span class="text-base-content/70 truncate text-xs font-medium">Profile</span>
+							<span class="text-base-content/70 truncate text-xs font-medium">โปรไฟล์</span>
 						</a>
 					{:else}
 						<button
@@ -184,7 +184,7 @@
 							class="group hover:bg-primary/10 relative flex flex-shrink-0 flex-col items-center justify-center rounded-full px-2 py-2 transition-all duration-200"
 						>
 							<img src="/profile.png" alt="guest" class="mb-1 h-5 w-5 rounded-full object-cover" />
-							<span class="text-base-content/70 truncate text-xs font-medium">Login</span>
+							<span class="text-base-content/70 truncate text-xs font-medium">เข้าสู่ระบบ</span>
 						</button>
 					{/if}
 				</div>

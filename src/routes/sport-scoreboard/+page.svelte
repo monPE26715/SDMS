@@ -397,7 +397,7 @@
 							class="select select-bordered select-primary select-sm bg-base-100 sm:select-md"
 							bind:value={selectedSport}
 						>
-								<option value='none' disabled={true}>โปรดเลือกกีฬา</option>
+							<option value="none" disabled={true}>โปรดเลือกกีฬา</option>
 							{#each data.sportname as sport}
 								<option value={sport.sport_id}>{sport.thai_name}</option>
 							{/each}
@@ -412,140 +412,12 @@
 							class="select select-bordered select-secondary select-sm bg-base-100 sm:select-md"
 							bind:value={selectedType}
 						>
-								<option value='none' disabled={true}>โปรดเลือกประเภท</option>
+							<option value="none" disabled={true}>โปรดเลือกประเภท</option>
 							{#each data.allSportType[selectedSport] as type}
 								<option value={type}>{data.typeThaiName[type]}</option>
 							{/each}
 						</select>
 					</div>
-				</div>
-			</div>
-		</div>
-
-		<!-- Group Standings -->
-		<div class="mb-6 grid grid-cols-1 gap-4 sm:mb-8 sm:gap-6 md:mb-12 md:gap-8 lg:grid-cols-2">
-			<!-- Group A -->
-			<div
-				class="from-base-100 to-base-200 border-primary/30 overflow-hidden rounded-xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl sm:rounded-2xl"
-			>
-				<div
-					class="border-primary/30 from-primary/20 to-primary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-3 py-2 sm:px-4 sm:py-3 md:px-6 md:py-4"
-				>
-					<h2
-						class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl"
-					>
-						<span class="bg-primary h-2 w-2 rounded-full sm:h-3 sm:w-3"></span>
-						{$t('scoreboard_page.group_a') ?? 'Group A'}
-					</h2>
-					<div
-						class="text-base-content/70 bg-base-100/50 rounded-full px-2 py-0.5 text-xs font-semibold sm:px-3 sm:py-1 sm:text-sm"
-					>
-						{$t('scoreboard_page.top_two_advance') ?? 'Top two advance'}
-					</div>
-				</div>
-				<div class="overflow-x-auto">
-					<table class="table-zebra table">
-						<thead class="from-base-300 to-base-200 bg-gradient-to-r">
-							<tr class="text-base-content/80 font-bold">
-								<th class="text-base">{$t('scoreboard_page.team') ?? 'Team'}</th>
-								<th class="text-center text-sm">P</th>
-								<th class="text-center text-sm">W</th>
-								<th class="text-center text-sm">D</th>
-								<th class="text-center text-sm">L</th>
-								<th class="text-center text-sm">PTS</th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each tableA() as r, index (r.team.id)}
-								<tr
-									class="hover:bg-base-200/50 transition-colors duration-200 {index < 2
-										? 'bg-success/5 border-success border-l-4'
-										: 'bg-error/5 border-error border-l-4'}"
-								>
-									<td class="py-4 font-bold">
-										<div class="flex items-center gap-2">
-											{#if index < 2}
-												<span class="bg-success h-2 w-2 rounded-full"></span>
-											{:else}
-												<span class="bg-error h-2 w-2 rounded-full"></span>
-											{/if}
-											<span class={r.team.badge + ' text-sm font-bold shadow-sm'}>
-												{$t(`color_names.${r.team.name.toLowerCase()}`) ?? r.team.name}
-											</span>
-										</div>
-									</td>
-									<td class="text-center text-xs font-semibold sm:text-sm">{r.P}</td>
-									<td class="text-success text-center text-xs font-semibold sm:text-sm">{r.W}</td>
-									<td class="text-warning text-center text-xs font-semibold sm:text-sm">{r.D}</td>
-									<td class="text-error text-center text-xs font-semibold sm:text-sm">{r.L}</td>
-									<td class="text-primary text-center text-base font-black sm:text-lg">{r.Pts}</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
-			</div>
-
-			<!-- Group B -->
-			<div
-				class="from-base-100 to-base-200 border-secondary/30 overflow-hidden rounded-xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl sm:rounded-2xl"
-			>
-				<div
-					class="border-secondary/30 from-secondary/20 to-secondary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-3 py-2 sm:px-4 sm:py-3 md:px-6 md:py-4"
-				>
-					<h2
-						class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl"
-					>
-						<span class="bg-secondary h-2 w-2 rounded-full sm:h-3 sm:w-3"></span>
-						{$t('scoreboard_page.group_b') ?? 'Group B'}
-					</h2>
-					<div
-						class="text-base-content/70 bg-base-100/50 rounded-full px-2 py-0.5 text-xs font-semibold sm:px-3 sm:py-1 sm:text-sm"
-					>
-						{$t('scoreboard_page.top_two_advance') ?? 'Top two advance'}
-					</div>
-				</div>
-				<div class="overflow-x-auto">
-					<table class="table-zebra table">
-						<thead class="from-base-300 to-base-200 bg-gradient-to-r">
-							<tr class="text-base-content/80 font-bold">
-								<th class="text-base">{$t('scoreboard_page.team') ?? 'Team'}</th>
-								<th class="text-center text-sm">P</th>
-								<th class="text-center text-sm">W</th>
-								<th class="text-center text-sm">D</th>
-								<th class="text-center text-sm">L</th>
-								<th class="text-center text-sm">PTS</th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each tableB() as r, index (r.team.id)}
-								<tr
-									class="hover:bg-base-200/50 transition-colors duration-200 {index < 2
-										? 'bg-success/5 border-success border-l-2 sm:border-l-4'
-										: 'bg-error/5 border-error border-l-2 sm:border-l-4'}"
-								>
-									<td class="py-2 font-bold sm:py-4">
-										<div class="flex items-center gap-1.5 sm:gap-2">
-											{#if index < 2}
-												<span class="bg-success h-1.5 w-1.5 rounded-full sm:h-2 sm:w-2"></span>
-											{:else}
-												<span class="bg-error h-1.5 w-1.5 rounded-full sm:h-2 sm:w-2"></span>
-											{/if}
-											<span class={r.team.badge + ' text-xs font-bold shadow-sm sm:text-sm'}>
-												{$t(`color_names.${r.team.name.toLowerCase()}`) ?? r.team.name}
-											</span>
-										</div>
-									</td>
-									<td class="text-center text-xs font-semibold sm:text-sm">{r.P}</td>
-									<td class="text-success text-center text-xs font-semibold sm:text-sm">{r.W}</td>
-									<td class="text-warning text-center text-xs font-semibold sm:text-sm">{r.D}</td>
-									<td class="text-error text-center text-xs font-semibold sm:text-sm">{r.L}</td>
-									<td class="text-secondary text-center text-base font-black sm:text-lg">{r.Pts}</td
-									>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
 				</div>
 			</div>
 		</div>
@@ -562,295 +434,365 @@
 					<!-- Group Stage (3→2 Elimination) -->
 					<div class="text-center">
 						<h4
-							class="from-primary via-accent to-secondary mb-4 bg-gradient-to-r bg-clip-text text-lg font-bold text-transparent sm:mb-6 sm:text-xl md:mb-8 md:text-2xl"
+							class="from-primary via-accent to-secondary mb-8 bg-gradient-to-r bg-clip-text text-2xl font-bold text-transparent"
 						>
-							⚔️ {$t('scoreboard_page.group_stage_battle')} ⚔️
+							⚔️ รอบที่ 1 แบ่งกลุ่ม (Group Stage) ⚔️
 						</h4>
-
 						<div
-							class="from-base-50 to-base-100 border-base-300 relative rounded-2xl border bg-gradient-to-br p-4 shadow-2xl sm:p-6 md:rounded-3xl md:p-8"
+							class="from-base-50 to-base-100 border-base-300 relative rounded-3xl border bg-gradient-to-br p-8 shadow-2xl"
 						>
-							<!-- Battle Arena Layout -->
-							<div
-								class="flex flex-row items-center justify-center gap-8 sm:gap-12 md:gap-16 lg:gap-20"
-							>
-								<!-- Group A Battle Zone -->
-								<div class="relative flex-1">
-									<!-- Group A Header -->
-									<div class="mb-3 text-center sm:mb-4 md:mb-6">
+							<div class="mb-4 flex flex-col items-center justify-center gap-12 lg:flex-row">
+								<div class="relative">
+									<div class="mb-6 text-center">
 										<div
-											class="bg-primary/10 border-primary/30 inline-flex items-center gap-1 rounded-full border px-2 py-1 sm:gap-2 sm:px-3 sm:py-1.5 md:px-4 md:py-2"
+											class="bg-primary/10 border-primary/30 inline-flex items-center gap-2 rounded-full border px-4 py-2"
 										>
-											<div
-												class="bg-primary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"
-											></div>
-											<span class="text-primary text-sm font-bold sm:text-base md:text-lg"
-												>{$t('scoreboard_page.group_a')}</span
-											>
-											<div
-												class="bg-primary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"
-											></div>
+											<div class="bg-primary h-3 w-3 rounded-full"></div>
+											<span class="text-primary text-lg font-bold">Group A</span>
+											<div class="bg-primary h-3 w-3 rounded-full"></div>
 										</div>
 									</div>
-
-									<!-- Team Battle Cards -->
-									<div class="mb-3 space-y-2 sm:mb-4 sm:space-y-2.5 md:mb-6 md:space-y-3">
-										{#each tableA() as team, i (team.team.id)}
-											<div class="group relative">
-												<!-- Team Card -->
-												<div
-													class="bg-gradient-to-r {i < 2
-														? 'border-green-300 from-green-50 to-green-100 shadow-green-200'
-														: 'border-red-300 from-red-50 to-red-100 shadow-red-200'} min-w-[120px] transform rounded-xl border-2 p-2 shadow-lg transition-all duration-300 group-hover:scale-105 sm:min-w-[150px] sm:p-3 md:min-w-[200px] md:rounded-2xl md:p-4"
-												>
-													<div class="flex items-center justify-between">
-														<div class="flex items-center gap-1 sm:gap-2 md:gap-3">
-															<span
-																class={team.team.badge + ' text-xs font-bold sm:text-sm md:text-lg'}
-															>
-																{$t(`color_names.${team.team.name.toLowerCase()}`) ??
-																	team.team.name}
-															</span>
-														</div>
-														<div class="text-right">
-															<div class="text-lg font-black text-gray-700 sm:text-xl md:text-2xl">
-																{team.Pts}
-															</div>
-															<div class="text-xs text-gray-500 sm:text-xs md:text-xs">
-																{$t('scoreboard_page.points')}
-															</div>
-														</div>
+									<div class="mb-6 space-y-3">
+										<div class="group relative">
+											<div
+												class="min-w-[200px] transform rounded-2xl border-2 border-gray-700 bg-gradient-to-r p-4 transition-all duration-300 group-hover:scale-105"
+											>
+												<div class="flex items-center justify-between">
+													<div class="flex items-center gap-2">
+														<span
+															class="badge pink-gradient aspect-square w-1/4 rounded-4xl text-lg font-bold text-white"
+														></span>
+														<span class="w-3/4 text-[1rem] font-bold text-white">ชมพู</span>
 													</div>
-
-													{#if i < 2}
-														<div class="mt-1 text-center sm:mt-1.5 md:mt-2">
-															<span
-																class="inline-flex w-20 items-center justify-center gap-0.5 overflow-hidden rounded-full bg-green-500 px-1 py-0.5 text-xs font-bold text-white sm:w-24 sm:gap-1 sm:px-1.5 sm:py-1 md:w-28"
-															>
-																✓ <span class="truncate text-xs"
-																	>{$t('scoreboard_page.advance')}</span
-																>
-															</span>
-														</div>
-													{:else}
-														<div class="mt-1 text-center sm:mt-1.5 md:mt-2">
-															<span
-																class="inline-flex w-20 items-center justify-center gap-0.5 overflow-hidden rounded-full bg-red-500 px-1 py-0.5 text-xs font-bold text-white sm:w-24 sm:gap-1 sm:px-1.5 sm:py-1 md:w-28"
-															>
-																✗ <span class="truncate text-xs"
-																	>{$t('scoreboard_page.eliminated')}</span
-																>
-															</span>
-														</div>
-													{/if}
 												</div>
 											</div>
-										{/each}
-									</div>
-								</div>
-
-								<!-- Center Battle Arena -->
-								<div class="flex w-24 flex-col items-center justify-center sm:w-28 md:w-32 lg:w-32">
-									<!-- Qualification Gateway -->
-									<div class="relative mb-2 sm:mb-3 md:mb-6">
-										<div
-											class="flex h-12 w-12 animate-pulse items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-yellow-400 via-orange-400 to-red-400 shadow-2xl sm:h-16 sm:w-16 sm:border-3 md:h-24 md:w-24 md:border-4"
-										>
-											<span class="text-sm font-black text-white sm:text-base md:text-xl">⚔️</span>
 										</div>
-									</div>
-
-									<div
-										class="w-full rounded-lg border border-yellow-300 bg-gradient-to-r from-yellow-50 to-orange-50 p-2 text-center shadow-lg sm:p-2.5 md:rounded-xl md:p-3"
-									>
-										<div
-											class="mb-0.5 text-xs leading-tight font-bold text-orange-700 sm:mb-1 sm:text-sm md:text-sm"
-										>
-											<span class="sm:hidden">
-												<div class="flex flex-col">
-													{#if $t('scoreboard_page.knockout_qualifiers').includes('ผู้ผ่านเข้ารอบ')}
-														<span>เข้ารอบ</span>
-														<span>น็อกเอาต์</span>
-													{:else}
-														<span>Knockout</span>
-														<span>Qualifiers</span>
-													{/if}
-												</div>
-											</span>
-											<span class="hidden sm:inline"
-												>{$t('scoreboard_page.knockout_qualifiers')}</span
+										<div class="group relative">
+											<div
+												class="min-w-[200px] transform rounded-2xl border-2 border-gray-700 bg-gradient-to-r p-4 transition-all duration-300 group-hover:scale-105"
 											>
+												<div class="flex items-center justify-between">
+													<div class="flex items-center gap-2">
+														<span
+															class="badge yellow-gradient aspect-square w-1/4 rounded-4xl text-lg font-bold text-white"
+														></span>
+														<span class="w-3/4 text-[1rem] font-bold text-white">เหลือง</span>
+													</div>
+												</div>
+											</div>
 										</div>
-										<div class="hidden text-xs text-orange-600 sm:block">
-											{$t('scoreboard_page.group_stage_subtitle')}
+										<div class="group relative">
+											<div
+												class="min-w-[200px] transform rounded-2xl border-2 border-gray-700 bg-gradient-to-r p-4 transition-all duration-300 group-hover:scale-105"
+											>
+												<div class="flex items-center justify-between">
+													<div class="flex items-center gap-2">
+														<span
+															class="badge purple-gradient aspect-square w-1/4 rounded-4xl text-lg font-bold text-white"
+														></span>
+														<span class="w-3/4 text-[1rem] font-bold text-white">ม่วง</span>
+													</div>
+												</div>
+											</div>
 										</div>
 									</div>
 								</div>
-
-								<!-- Group B Battle Zone -->
-								<div class="relative flex-1">
-									<!-- Group B Header -->
-									<div class="mb-3 text-center sm:mb-4 md:mb-6">
-										<div
-											class="bg-secondary/10 border-secondary/30 inline-flex items-center gap-1 rounded-full border px-2 py-1 sm:gap-2 sm:px-3 sm:py-1.5 md:px-4 md:py-2"
-										>
-											<div
-												class="bg-secondary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"
-											></div>
-											<span class="text-secondary text-sm font-bold sm:text-base md:text-lg"
-												>{$t('scoreboard_page.group_b')}</span
-											>
-											<div
-												class="bg-secondary h-2 w-2 rounded-full sm:h-2.5 sm:w-2.5 md:h-3 md:w-3"
-											></div>
+								<div class="flex flex-col items-center gap-2">
+									<div class="relative mb-6"></div>
+									<div class="to-or rounded-xl bg-gradient-to-r p-3 text-center shadow-lg">
+										<div class="text-accent mb-1 text-sm font-bold">GroupStage</div>
+										<div class="text-accent text-xs whitespace-pre-wrap">
+											มีเพียง 2 ทีมที่มีคะแนนสูงที่สุดของแต่ละกลุ่มที่ผ่านเข้ารอบต่อไป
 										</div>
 									</div>
-
-									<!-- Team Battle Cards -->
-									<div class="mb-3 space-y-2 sm:mb-4 sm:space-y-2.5 md:mb-6 md:space-y-3">
-										{#each tableB() as team, i (team.team.id)}
-											<div class="group relative">
-												<!-- Team Card -->
-												<div
-													class="bg-gradient-to-l {i < 2
-														? 'border-green-300 from-green-50 to-green-100 shadow-green-200'
-														: 'border-red-300 from-red-50 to-red-100 shadow-red-200'} min-w-[120px] transform rounded-xl border-2 p-2 shadow-lg transition-all duration-300 group-hover:scale-105 sm:min-w-[150px] sm:p-3 md:min-w-[200px] md:rounded-2xl md:p-4"
-												>
-													<div class="flex items-center justify-between">
-														<div class="text-left">
-															<div class="text-lg font-black text-gray-700 sm:text-xl md:text-2xl">
-																{team.Pts}
-															</div>
-															<div class="text-xs text-gray-500 sm:text-xs md:text-xs">
-																{$t('scoreboard_page.points')}
-															</div>
-														</div>
-														<div class="flex items-center gap-1 sm:gap-2 md:gap-3">
-															<span
-																class={team.team.badge + ' text-xs font-bold sm:text-sm md:text-lg'}
-															>
-																{$t(`color_names.${team.team.name.toLowerCase()}`) ??
-																	team.team.name}
-															</span>
-														</div>
+								</div>
+								<div class="relative">
+									<div class="mb-6 text-center">
+										<div
+											class="bg-secondary/10 border-secondary/30 inline-flex items-center gap-2 rounded-full border px-4 py-2"
+										>
+											<div class="bg-secondary h-3 w-3 rounded-full"></div>
+											<span class="text-secondary text-lg font-bold">Group B</span>
+											<div class="bg-secondary h-3 w-3 rounded-full"></div>
+										</div>
+									</div>
+									<div class="mb-6 space-y-3">
+										<div class="group relative">
+											<div
+												class="min-w-[200px] transform rounded-2xl border-2 border-gray-700 bg-gradient-to-r p-4 transition-all duration-300 group-hover:scale-105"
+											>
+												<div class="flex items-center justify-between">
+													<div class="flex items-center gap-2">
+														<span
+															class="badge green-gradient aspect-square w-1/4 rounded-4xl text-lg font-bold text-white"
+														></span>
+														<span class="w-3/4 text-[1rem] font-bold text-white">เขียว</span>
 													</div>
-
-													{#if i < 2}
-														<div class="mt-1 text-center sm:mt-1.5 md:mt-2">
-															<span
-																class="inline-flex w-20 items-center justify-center gap-0.5 overflow-hidden rounded-full bg-green-500 px-1 py-0.5 text-xs font-bold text-white sm:w-24 sm:gap-1 sm:px-1.5 sm:py-1 md:w-28"
-															>
-																✓ <span class="truncate text-xs"
-																	>{$t('scoreboard_page.advance')}</span
-																>
-															</span>
-														</div>
-													{:else}
-														<div class="mt-1 text-center sm:mt-1.5 md:mt-2">
-															<span
-																class="inline-flex w-20 items-center justify-center gap-0.5 overflow-hidden rounded-full bg-red-500 px-1 py-0.5 text-xs font-bold text-white sm:w-24 sm:gap-1 sm:px-1.5 sm:py-1 md:w-28"
-															>
-																✗ <span class="truncate text-xs"
-																	>{$t('scoreboard_page.eliminated')}</span
-																>
-															</span>
-														</div>
-													{/if}
 												</div>
 											</div>
-										{/each}
+										</div>
+										<div class="group relative">
+											<div
+												class="min-w-[200px] transform rounded-2xl border-2 border-gray-700 bg-gradient-to-r p-4 transition-all duration-300 group-hover:scale-105"
+											>
+												<div class="flex items-center justify-between">
+													<div class="flex items-center gap-2">
+														<span
+															class="badge red-gradient aspect-square w-1/4 rounded-4xl text-lg font-bold text-white"
+														></span> <span class="w-3/4 text-[1rem] font-bold text-white">แดง</span>
+													</div>
+												</div>
+											</div>
+										</div>
+										<div class="group relative">
+											<div
+												class="min-w-[200px] transform rounded-2xl border-2 border-gray-700 bg-gradient-to-r p-4 transition-all duration-300 group-hover:scale-105"
+											>
+												<div class="flex items-center justify-between">
+													<div class="flex items-center gap-2">
+														<span
+															class="badge blue-gradient aspect-square w-1/4 rounded-4xl text-lg font-bold text-white"
+														></span>
+														<span class="w-3/4 text-[1rem] font-bold text-white">น้ำเงิน</span>
+													</div>
+												</div>
+											</div>
+										</div>
 									</div>
 								</div>
 							</div>
-
-							<!-- Battle Summary -->
-							<div class="border-base-300 mt-8 border-t pt-6">
+							<!---->
+							<div class="border-base-300 mt-8 border-t pt-6"></div>
+							<div
+								class="mb-6 grid grid-cols-1 gap-4 sm:mb-8 sm:gap-6 md:mb-12 md:gap-8 lg:grid-cols-2"
+							>
 								<div
-									class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4"
+									class="from-base-100 to-base-200 border-primary/30 overflow-hidden rounded-xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl sm:rounded-2xl"
 								>
 									<div
-										class="flex items-center gap-2 rounded-lg border border-green-300 bg-green-100 p-3 sm:max-w-xs sm:flex-1"
+										class="border-primary/30 from-primary/20 to-primary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-3 py-2 sm:px-4 sm:py-3 md:px-6 md:py-4"
 									>
-										<span class="text-xl text-green-600">🏆</span>
-										<div>
-											<div class="text-sm font-bold text-green-700">
-												4 {$t('scoreboard_page.teams_advance')}
-											</div>
-											<div class="text-xs text-green-600">
-												{$t('scoreboard_page.to_knockout_stage')}
-											</div>
+										<h2
+											class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl"
+										>
+											<span class="bg-primary h-2 w-2 rounded-full sm:h-3 sm:w-3"></span> กลุ่ม A
+										</h2>
+										<div
+											class="text-base-content/70 bg-base-100/50 rounded-full px-2 py-0.5 text-xs font-semibold sm:px-3 sm:py-1 sm:text-sm"
+										>
+											สองอันดับแรกผ่านเข้ารอบ
 										</div>
 									</div>
+									<div class="overflow-x-auto">
+										<table class="table-zebra table">
+											<thead class="from-base-300 to-base-200 bg-gradient-to-r"
+												><tr class="text-base-content/80 font-bold"
+													><th class="text-base">ทีม</th><th class="text-center text-sm">รอบ</th><th
+														class="text-center text-sm">ชนะ</th
+													><th class="text-center text-sm">เสมอ</th><th class="text-center text-sm"
+														>แพ้</th
+													><th class="text-center text-sm">แต้ม</th></tr
+												></thead
+											><tbody
+												><tr
+													class="hover:bg-base-200/50 border-l-success border-l-4 transition-colors duration-200"
+													><td class="py-4 font-bold"
+														><div class="flex items-center gap-2">
+															<span class="bg-success h-2 w-2 rounded-full"></span>
+															<span
+																class="badge pink-gradient text-sm font-bold text-red-50 shadow-sm"
+																>ชมพู</span
+															>
+														</div></td
+													><td class="text-center text-xs font-semibold sm:text-sm">0</td><td
+														class="text-success text-center text-xs font-semibold sm:text-sm">0</td
+													><td class="text-warning text-center text-xs font-semibold sm:text-sm"
+														>0</td
+													><td class="text-error text-center text-xs font-semibold sm:text-sm">0</td
+													><td class="text-primary text-center text-base font-black sm:text-lg"
+														>0</td
+													></tr
+												><tr
+													class="hover:bg-base-200/50 border-l-success border-l-4 transition-colors duration-200"
+													><td class="py-4 font-bold"
+														><div class="flex items-center gap-2">
+															<span class="bg-success h-2 w-2 rounded-full"></span>
+															<span
+																class="badge yellow-gradient text-sm font-bold text-red-50 shadow-sm"
+																>เหลือง</span
+															>
+														</div></td
+													><td class="text-center text-xs font-semibold sm:text-sm">0</td><td
+														class="text-success text-center text-xs font-semibold sm:text-sm">0</td
+													><td class="text-warning text-center text-xs font-semibold sm:text-sm"
+														>0</td
+													><td class="text-error text-center text-xs font-semibold sm:text-sm">0</td
+													><td class="text-primary text-center text-base font-black sm:text-lg"
+														>0</td
+													></tr
+												><tr
+													class="hover:bg-base-200/50 border-l-success border-l-4 transition-colors duration-200"
+													><td class="py-4 font-bold"
+														><div class="flex items-center gap-2">
+															<span class="bg-success h-2 w-2 rounded-full"></span>
+															<span
+																class="badge purple-gradient text-sm font-bold text-red-50 shadow-sm"
+																>ม่วง</span
+															>
+														</div></td
+													><td class="text-center text-xs font-semibold sm:text-sm">0</td><td
+														class="text-success text-center text-xs font-semibold sm:text-sm">0</td
+													><td class="text-warning text-center text-xs font-semibold sm:text-sm"
+														>0</td
+													><td class="text-error text-center text-xs font-semibold sm:text-sm">0</td
+													><td class="text-primary text-center text-base font-black sm:text-lg"
+														>0</td
+													></tr
+												></tbody
+											>
+										</table>
+									</div>
+								</div>
+								<div
+									class="from-base-100 to-base-200 border-secondary/30 overflow-hidden rounded-xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl sm:rounded-2xl"
+								>
 									<div
-										class="flex items-center gap-2 rounded-lg border border-red-300 bg-red-100 p-3 sm:max-w-xs sm:flex-1"
+										class="border-secondary/30 from-secondary/20 to-secondary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-3 py-2 sm:px-4 sm:py-3 md:px-6 md:py-4"
 									>
-										<span class="text-xl text-red-600">💔</span>
-										<div>
-											<div class="text-sm font-bold text-red-700">
-												2 {$t('scoreboard_page.teams_eliminated')}
-											</div>
-											<div class="text-xs text-red-600">
-												{$t('scoreboard_page.from_tournament')}
-											</div>
+										<h2
+											class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl"
+										>
+											<span class="bg-secondary h-2 w-2 rounded-full sm:h-3 sm:w-3"></span> กลุ่ม B
+										</h2>
+										<div
+											class="text-base-content/70 bg-base-100/50 rounded-full px-2 py-0.5 text-xs font-semibold sm:px-3 sm:py-1 sm:text-sm"
+										>
+											สองอันดับแรกผ่านเข้ารอบ
 										</div>
+									</div>
+									<div class="overflow-x-auto">
+										<table class="table-zebra table">
+											<thead class="from-base-300 to-base-200 bg-gradient-to-r"
+												><tr class="text-base-content/80 font-bold"
+													><th class="text-base">ทีม</th><th class="text-center text-sm">P</th><th
+														class="text-center text-sm">W</th
+													><th class="text-center text-sm">D</th><th class="text-center text-sm"
+														>L</th
+													><th class="text-center text-sm">PTS</th></tr
+												></thead
+											><tbody
+												><tr
+													class="hover:bg-base-200/50 border-l-success border-l-4 transition-colors duration-200"
+													><td class="py-4 font-bold"
+														><div class="flex items-center gap-2">
+															<span class="bg-success h-2 w-2 rounded-full"></span>
+															<span
+																class="badge green-gradient text-sm font-bold text-red-50 shadow-sm"
+																>เขียว</span
+															>
+														</div></td
+													><td class="text-center text-xs font-semibold sm:text-sm">0</td><td
+														class="text-success text-center text-xs font-semibold sm:text-sm">0</td
+													><td class="text-warning text-center text-xs font-semibold sm:text-sm"
+														>0</td
+													><td class="text-error text-center text-xs font-semibold sm:text-sm">0</td
+													><td class="text-primary text-center text-base font-black sm:text-lg"
+														>0</td
+													></tr
+												><tr
+													class="hover:bg-base-200/50 border-l-success border-l-4 transition-colors duration-200"
+													><td class="py-4 font-bold"
+														><div class="flex items-center gap-2">
+															<span class="bg-success h-2 w-2 rounded-full"></span>
+															<span
+																class="badge red-gradient text-sm font-bold text-red-50 shadow-sm"
+																>แดง</span
+															>
+														</div></td
+													><td class="text-center text-xs font-semibold sm:text-sm">0</td><td
+														class="text-success text-center text-xs font-semibold sm:text-sm">0</td
+													><td class="text-warning text-center text-xs font-semibold sm:text-sm"
+														>0</td
+													><td class="text-error text-center text-xs font-semibold sm:text-sm">0</td
+													><td class="text-primary text-center text-base font-black sm:text-lg"
+														>0</td
+													></tr
+												><tr
+													class="hover:bg-base-200/50 border-l-success border-l-4 transition-colors duration-200"
+													><td class="py-4 font-bold"
+														><div class="flex items-center gap-2">
+															<span class="bg-success h-2 w-2 rounded-full"></span>
+															<span
+																class="badge blue-gradient text-sm font-bold text-red-50 shadow-sm"
+																>น้ำเงิน</span
+															>
+														</div></td
+													><td class="text-center text-xs font-semibold sm:text-sm">0</td><td
+														class="text-success text-center text-xs font-semibold sm:text-sm">0</td
+													><td class="text-warning text-center text-xs font-semibold sm:text-sm"
+														>0</td
+													><td class="text-error text-center text-xs font-semibold sm:text-sm">0</td
+													><td class="text-primary text-center text-base font-black sm:text-lg"
+														>0</td
+													></tr
+												></tbody
+											>
+										</table>
 									</div>
 								</div>
 							</div>
+
+							<!---->
 						</div>
 					</div>
 
 					<!-- Tournament Bracket (Like the Image) -->
 					<div class="text-center">
 						<h4
-							class="text-base-content mb-4 flex items-center justify-center gap-2 text-base font-black sm:mb-6 sm:gap-3 sm:text-lg md:mb-8 md:text-xl lg:mb-10 lg:text-2xl"
+							class="from-primary via-accent to-secondary mb-8 bg-gradient-to-r bg-clip-text text-2xl font-bold text-transparent"
 						>
-							<span class="bg-accent h-3 w-3 animate-pulse rounded-full sm:h-4 sm:w-4"></span>
-							{$t('scoreboard_page.tournament_bracket') ?? 'Tournament Bracket'}
-							<span class="bg-accent h-3 w-3 animate-pulse rounded-full sm:h-4 sm:w-4"></span>
+							⚔️ รอบที่ 2 ทัวร์นาเมนต์ (Tournament) ⚔️
 						</h4>
-
-						<!-- Tournament Bracket Layout -->
-						<div class="block">
-							<div class="relative">
-								<!-- Desktop Layout with Mobile Responsive Sizing -->
+						<div
+							class="from-base-50 to-base-100 border-base-300 relative items-center rounded-3xl border bg-gradient-to-br p-8 shadow-2xl"
+						>
+							<h4
+								class="text-base-content mb-4 flex items-center justify-center gap-2 text-base font-black sm:mb-6 sm:gap-3 sm:text-lg md:mb-8 md:text-xl lg:mb-10 lg:text-2xl"
+							>
+								<span class="bg-accent h-3 w-3 animate-pulse rounded-full sm:h-4 sm:w-4"></span>
+								{$t('scoreboard_page.tournament_bracket') ?? 'Tournament Bracket'}
+								<span class="bg-accent h-3 w-3 animate-pulse rounded-full sm:h-4 sm:w-4"></span>
+							</h4>
+							<div class="flex flex-col items-center justify-center">
 								<div
-									class="from-base-50 to-base-100 border-accent/20 relative flex min-h-[300px] items-center justify-center rounded-xl border-2 bg-gradient-to-br p-2 sm:min-h-[400px] sm:rounded-2xl sm:p-4 md:min-h-[500px] md:p-6 lg:min-h-[700px] lg:rounded-3xl lg:p-8"
+									class="grid max-w-5xl grid-cols-1 justify-items-center gap-8 lg:grid-cols-2 lg:gap-16"
 								>
-									<!-- Left Semi-Final (centered vertically) -->
-									<div
-										class="absolute top-1/2 left-1 -translate-y-1/2 sm:left-2 md:left-4 lg:left-8"
-									>
+									<!-- Semi-Final 1 -->
+									<div class="w-[80%] max-w-sm transform transition-all hover:scale-105">
 										<div
-											class="from-base-100 to-base-200 border-primary/30 relative z-20 w-24 rounded-lg border-2 bg-gradient-to-br p-2 shadow-xl transition-all duration-300 hover:shadow-2xl sm:w-32 sm:rounded-xl sm:p-3 md:w-40 md:p-4 lg:w-64 lg:rounded-2xl lg:p-6"
+											class="border-primary/50 from-base-100 to-base-200 relative z-20 rounded-2xl border-4 bg-gradient-to-br p-6 shadow-2xl backdrop-blur-sm"
 										>
-											<div
-												class="text-primary mb-1 flex items-center justify-center gap-0.5 text-center text-xs font-black sm:mb-2 sm:gap-1 sm:text-xs md:mb-3 md:gap-1.5 md:text-sm lg:mb-4 lg:gap-2 lg:text-lg"
-											>
-												⚔️ {$t('scoreboard_page.semi_final') ?? 'Semi-Final'} 1
+											<div class="text-primary mb-4 text-center text-xl font-black md:text-2xl">
+												รอบรองชนะเลิศ 1 (รอบไขว้)
 											</div>
-											<div class="space-y-1 sm:space-y-2 md:space-y-3 lg:space-y-4">
+
+											<div class="space-y-6">
+												<!-- Team A1 -->
 												<div
-													class="bg-base-200 border-base-300 hover:bg-base-300 rounded border-2 p-1 text-center transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
+													class="bg-base-200/80 hover:bg-base-300 rounded-xl p-4 text-center shadow-inner transition-all"
 												>
-													<span
-														class={badge(A1()) +
-															' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}
-													>
+													<span class="text-lg font-bold md:text-xl lg:text-2xl {badge(A1())}">
 														{A1() ? $t(`color_names.${A1()?.toLowerCase()}`) : 'A1'}
 													</span>
 												</div>
+
+												<div class="text-primary text-2xl font-black md:text-3xl">VS</div>
+
+												<!-- Team B2 -->
 												<div
-													class="text-primary text-center text-xs font-black sm:text-xs md:text-sm lg:text-lg"
+													class="bg-base-200/80 hover:bg-base-300 rounded-xl p-4 text-center shadow-inner transition-all"
 												>
-													{$t('scoreboard_page.vs') ?? 'VS'}
-												</div>
-												<div
-													class="bg-base-200 border-base-300 hover:bg-base-300 rounded border-2 p-1 text-center transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
-												>
-													<span
-														class={badge(B2()) +
-															' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}
-													>
+													<span class="text-lg font-bold md:text-xl lg:text-2xl {badge(B2())}">
 														{B2() ? $t(`color_names.${B2()?.toLowerCase()}`) : 'B2'}
 													</span>
 												</div>
@@ -858,141 +800,33 @@
 										</div>
 									</div>
 
-									<!-- Right Semi-Final (centered vertically) -->
-									<div
-										class="absolute top-1/2 right-1 -translate-y-1/2 sm:right-2 md:right-4 lg:right-8"
-									>
+									<!-- Semi-Final 2 -->
+									<div class="w-[80%] max-w-sm transform transition-all hover:scale-105">
 										<div
-											class="from-base-100 to-base-200 border-secondary/30 relative z-20 w-24 rounded-lg border-2 bg-gradient-to-br p-2 shadow-xl transition-all duration-300 hover:shadow-2xl sm:w-32 sm:rounded-xl sm:p-3 md:w-40 md:p-4 lg:w-64 lg:rounded-2xl lg:p-6"
+											class="border-secondary/50 from-base-100 to-base-200 relative z-20 rounded-2xl border-4 bg-gradient-to-br p-6 shadow-2xl backdrop-blur-sm"
 										>
-											<div
-												class="text-secondary mb-1 flex items-center justify-center gap-0.5 text-center text-xs font-black sm:mb-2 sm:gap-1 sm:text-xs md:mb-3 md:gap-1.5 md:text-sm lg:mb-4 lg:gap-2 lg:text-lg"
-											>
-												⚔️ {$t('scoreboard_page.semi_final') ?? 'Semi-Final'} 2
+											<div class="text-secondary mb-4 text-center text-xl font-black md:text-2xl">
+												รอบรองชนะเลิศ 2 (รอบไขว้)
 											</div>
-											<div class="space-y-1 sm:space-y-2 md:space-y-3 lg:space-y-4">
+
+											<div class="space-y-6">
+												<!-- Team B1 -->
 												<div
-													class="bg-base-200 border-base-300 hover:bg-base-300 rounded border-2 p-1 text-center transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
+													class="bg-base-200/80 hover:bg-base-300 rounded-xl p-4 text-center shadow-inner transition-all"
 												>
-													<span
-														class={badge(B1()) +
-															' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}
-													>
+													<span class="text-lg font-bold md:text-xl lg:text-2xl {badge(B1())}">
 														{B1() ? $t(`color_names.${B1()?.toLowerCase()}`) : 'B1'}
 													</span>
 												</div>
+
+												<div class="text-secondary text-2xl font-black md:text-3xl">VS</div>
+
+												<!-- Team A2 -->
 												<div
-													class="text-secondary text-center text-xs font-black sm:text-xs md:text-sm lg:text-lg"
+													class="bg-base-200/80 hover:bg-base-300 rounded-xl p-4 text-center shadow-inner transition-all"
 												>
-													{$t('scoreboard_page.vs') ?? 'VS'}
-												</div>
-												<div
-													class="bg-base-200 border-base-300 hover:bg-base-300 rounded border-2 p-1 text-center transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
-												>
-													<span
-														class={badge(A2()) +
-															' text-xs font-bold sm:text-xs md:text-sm lg:text-base'}
-													>
+													<span class="text-lg font-bold md:text-xl lg:text-2xl {badge(A2())}">
 														{A2() ? $t(`color_names.${A2()?.toLowerCase()}`) : 'A2'}
-													</span>
-												</div>
-											</div>
-										</div>
-									</div>
-
-									<!-- Center Finals -->
-									<div
-										class="relative z-20 flex flex-col items-center gap-24 sm:gap-28 md:gap-32 lg:gap-40"
-									>
-										<!-- Grand Final (Top) -->
-										<div
-											class="from-warning/20 to-warning/10 border-warning hover:shadow-warning/25 relative mt-6 w-32 rounded-xl border-2 bg-gradient-to-br p-2 shadow-2xl transition-all duration-300 sm:mt-8 sm:w-40 sm:border-3 sm:p-3 md:mt-10 md:w-56 md:rounded-2xl md:border-4 md:p-4 lg:mt-8 lg:w-80 lg:rounded-3xl lg:p-8"
-										>
-											<div
-												class="bg-warning absolute -top-7 left-1/2 -translate-x-1/2 transform rounded-full px-2 py-0.5 text-xs font-black text-black sm:-top-8 sm:px-2.5 sm:text-xs md:-top-8 md:px-3 md:py-1 md:text-sm lg:-top-5 lg:px-4 lg:text-sm"
-											>
-												{$t('scoreboard_page.grand_final') ?? 'GRAND FINAL'}
-											</div>
-											<div class="mt-1 mb-1 text-center sm:mt-2 sm:mb-2 md:mb-3 lg:mt-2 lg:mb-6">
-												<div
-													class="text-base-content flex items-center justify-center gap-0.5 text-xs font-black sm:gap-1 sm:text-sm md:gap-1.5 md:text-base lg:gap-2 lg:text-2xl"
-												>
-													🏆 {$t('scoreboard_page.championship') ?? 'Championship'}
-												</div>
-											</div>
-											<div class="space-y-1 sm:space-y-2 md:space-y-3 lg:space-y-4">
-												<div
-													class="bg-base-100 border-base-300 hover:bg-base-200 rounded border-2 p-1 text-center shadow-lg transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
-												>
-													<span
-														class={badge(ko().final.teamA) +
-															' text-xs font-black sm:text-sm md:text-base lg:text-lg'}
-													>
-														{$t(`color_names.${ko().final.teamA.toLowerCase()}`) ??
-															ko().final.teamA}
-													</span>
-												</div>
-												<div
-													class="text-warning text-center text-xs font-black sm:text-sm md:text-base lg:text-xl"
-												>
-													⚡ {$t('scoreboard_page.vs') ?? 'VS'} ⚡
-												</div>
-												<div
-													class="bg-base-100 border-base-300 hover:bg-base-200 rounded border-2 p-1 text-center shadow-lg transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
-												>
-													<span
-														class={badge(ko().final.teamB) +
-															' text-xs font-black sm:text-sm md:text-base lg:text-lg'}
-													>
-														{$t(`color_names.${ko().final.teamB.toLowerCase()}`) ??
-															ko().final.teamB}
-													</span>
-												</div>
-											</div>
-										</div>
-
-										<!-- 3rd Place (Bottom) -->
-										<div
-											class="from-secondary/20 to-secondary/10 border-secondary hover:shadow-secondary/25 relative mb-6 w-32 rounded-xl border-2 bg-gradient-to-br p-2 shadow-2xl transition-all duration-300 sm:mb-8 sm:w-40 sm:border-3 sm:p-3 md:mb-10 md:w-56 md:rounded-2xl md:border-4 md:p-4 lg:mb-8 lg:w-80 lg:rounded-3xl lg:p-8"
-										>
-											<div
-												class="bg-secondary absolute -top-7 left-1/2 -translate-x-1/2 transform rounded-full px-2 py-0.5 text-xs font-black text-white sm:-top-8 sm:px-2.5 sm:text-xs md:-top-8 md:px-3 md:py-1 md:text-sm lg:-top-5 lg:px-4 lg:text-sm"
-											>
-												{$t('scoreboard_page.third_place') ?? '3RD PLACE'}
-											</div>
-											<div class="mt-1 mb-1 text-center sm:mt-2 sm:mb-2 md:mb-3 lg:mt-2 lg:mb-6">
-												<div
-													class="text-base-content flex items-center justify-center gap-0.5 text-xs font-black sm:gap-1 sm:text-sm md:gap-1.5 md:text-base lg:gap-2 lg:text-2xl"
-												>
-													🥉 {$t('scoreboard_page.bronze_medal') ?? 'Bronze Medal'}
-												</div>
-											</div>
-											<div class="space-y-1 sm:space-y-2 md:space-y-3 lg:space-y-4">
-												<div
-													class="bg-base-100 border-base-300 hover:bg-base-200 rounded border-2 p-1 text-center shadow-lg transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
-												>
-													<span
-														class={badge(ko().third.teamA) +
-															' text-xs font-black sm:text-sm md:text-base lg:text-lg'}
-													>
-														{$t(`color_names.${ko().third.teamA.toLowerCase()}`) ??
-															ko().third.teamA}
-													</span>
-												</div>
-												<div
-													class="text-secondary text-center text-xs font-black sm:text-sm md:text-base lg:text-xl"
-												>
-													⚡ {$t('scoreboard_page.vs') ?? 'VS'} ⚡
-												</div>
-												<div
-													class="bg-base-100 border-base-300 hover:bg-base-200 rounded border-2 p-1 text-center shadow-lg transition-colors duration-200 sm:rounded-lg sm:p-2 md:p-3 lg:rounded-xl lg:p-4"
-												>
-													<span
-														class={badge(ko().third.teamB) +
-															' text-xs font-black sm:text-sm md:text-base lg:text-lg'}
-													>
-														{$t(`color_names.${ko().third.teamB.toLowerCase()}`) ??
-															ko().third.teamB}
 													</span>
 												</div>
 											</div>
@@ -1000,31 +834,152 @@
 									</div>
 								</div>
 							</div>
-						</div>
-					</div>
-				</div>
+							<div
+								class="from-base-50 to-base-100 relative flex items-center justify-center rounded-xl bg-gradient-to-br p-2 sm:min-h-[400px] sm:rounded-2xl sm:p-4 md:min-h-[500px] md:p-6 lg:min-h-[700px] lg:rounded-3xl lg:p-8"
+							>
+								<!-- FULLY RESPONSIVE + BIG ON MOBILE – SAME DESIGN -->
+								<div
+									class="flex min-h-screen items-center justify-center bg-gradient-to-br  px-4 py-12"
+								>
+									<div
+										class="relative z-20 flex w-full max-w-2xl flex-col items-center gap-16 sm:gap-24 md:gap-32 lg:gap-40"
+									>
+										<!-- 3RD PLACE – now scales up beautifully on phone -->
+										<div
+											class="from-secondary/20 to-secondary/10 border-secondary hover:shadow-secondary/25 relative w-[280px] rounded-xl border-2 bg-gradient-to-br p-4 shadow-2xl transition-all duration-300
+                  sm:w-40 sm:border-3 sm:p-3
+                  md:w-56 md:rounded-2xl md:border-4 md:p-4
+                  lg:w-80 lg:rounded-3xl lg:p-8
+                  xl:w-96"
+										>
+											<div
+												class="bg-secondary absolute -top-8 left-1/2 -translate-x-1/2 transform rounded-full px-3 py-1 text-sm font-black text-white
+                    sm:-top-8 sm:px-2.5 sm:text-xs
+                    md:-top-9 md:px-3 md:py-1.5 md:text-base
+                    lg:-top-10 lg:px-4 lg:text-lg"
+											>
+												{$t('scoreboard_page.third_place') ?? '3RD PLACE'}
+											</div>
 
-				<!-- Tournament Format -->
-				<div
-					class="from-base-100 to-base-200 border-accent/30 mt-4 rounded-xl border-2 bg-gradient-to-r p-3 text-center shadow-xl sm:mt-6 sm:p-4 md:mt-8 md:rounded-2xl md:p-6 lg:mt-12"
-				>
-					<div class="text-base-content text-xs font-semibold sm:text-sm md:text-base lg:text-lg">
-						<span class="mr-2 text-2xl">📋</span>
-						<strong class="text-accent"
-							>{$t('scoreboard_page.tournament_format') ?? 'Tournament Format:'}</strong
-						>
-						<span class="text-primary font-bold"
-							>{$t('scoreboard_page.group_stage') ?? 'Group Stage'}</span
-						>
-						→
-						<span class="text-secondary font-bold"
-							>{$t('scoreboard_page.cross_semi_finals') ?? 'Cross Semi-Finals'}</span
-						>
-						→
-						<span class="text-warning font-bold">{$t('scoreboard_page.final') ?? 'Final'}</span> +
-						<span class="text-info font-bold"
-							>{$t('scoreboard_page.third_place_match') ?? '3rd Place'}</span
-						>
+											<div class="mt-6 text-center">
+												<div
+													class="text-base-content flex items-center justify-center gap-1 text-lg font-black
+                      sm:gap-1 sm:text-sm
+                      md:gap-1.5 md:text-base
+                      lg:gap-2 lg:text-2xl"
+												>
+													Bronze Medal
+												</div>
+											</div>
+
+											<div
+												class="mt-6 space-y-6 text-xl font-black sm:space-y-3 sm:text-sm md:space-y-4 md:text-base lg:space-y-6 lg:text-2xl"
+											>
+												<div
+													class="bg-base-100 border-base-300 hover:bg-base-200 rounded-lg border-2 p-4 text-center shadow-lg transition-colors
+                      sm:rounded-lg sm:p-3
+                      md:p-4
+                      lg:rounded-xl lg:p-6"
+												>
+													<span class={badge(ko().third.teamA)}>
+														{$t(`color_names.${ko().third.teamA.toLowerCase()}`) ??
+															ko().third.teamA}
+													</span>
+												</div>
+
+												<div
+													class="text-secondary text-center text-2xl sm:text-lg md:text-2xl lg:text-4xl"
+												>
+													VS
+												</div>
+
+												<div
+													class="bg-base-100 border-base-300 hover:bg-base-200 rounded-lg border-2 p-4 text-center shadow-lg transition-colors
+                      sm:rounded-lg sm:p-3
+                      md:p-4
+                      lg:rounded-xl lg:p-6"
+												>
+													<span class={badge(ko().third.teamB)}>
+														{$t(`color_names.${ko().third.teamB.toLowerCase()}`) ??
+															ko().third.teamB}
+													</span>
+												</div>
+											</div>
+										</div>
+
+										<!-- GRAND FINAL – same fix, now big & bold on mobile -->
+										<div
+											class="from-warning/20 to-warning/10 border-warning hover:shadow-warning/25 relative w-[280px] rounded-xl border-2 bg-gradient-to-br p-4 shadow-2xl transition-all duration-300
+                  sm:w-40 sm:border-3 sm:p-3
+                  md:w-56 md:rounded-2xl md:border-4 md:p-4
+                  lg:w-80 lg:rounded-3xl lg:p-8
+                  xl:w-96"
+										>
+											<div
+												class="bg-warning absolute -top-8 left-1/2 -translate-x-1/2 transform rounded-full px-3 py-1 text-sm font-black text-black
+                    sm:-top-8 sm:px-2.5 sm:text-xs
+                    md:-top-9 md:px-3 md:py-1.5 md:text-base
+                    lg:-top-10 lg:px-4 lg:text-lg"
+											>
+												{$t('scoreboard_page.grand_final') ?? 'GRAND FINAL'}
+											</div>
+
+											<div class="mt-6 text-center">
+												<div
+													class="text-base-content flex items-center justify-center gap-1 text-lg font-black
+                      sm:gap-1 sm:text-sm
+                      md:gap-1.5 md:text-base
+                      lg:gap-2 lg:text-2xl"
+												>
+													Championship
+												</div>
+											</div>
+
+											<div
+												class="mt-6 space-y-6 text-xl font-black sm:space-y-3 sm:text-sm md:space-y-4 md:text-base lg:space-y-6 lg:text-2xl"
+											>
+												<div
+													class="bg-base-100 border-base-300 hover:bg-base-200 rounded-lg border-2 p-4 text-center shadow-lg transition-colors
+                      sm:rounded-lg sm:p-3
+                      md:p-4
+                      lg:rounded-xl lg:p-6"
+												>
+													<span class={badge(ko().final.teamA)}>
+														{$t(`color_names.${ko().final.teamA.toLowerCase()}`) ??
+															ko().final.teamA}
+													</span>
+												</div>
+
+												<div
+													class="text-warning text-center text-2xl sm:text-lg md:text-2xl lg:text-4xl"
+												>
+													VS
+												</div>
+
+												<div
+													class="bg-base-100 border-base-300 hover:bg-base-200 rounded-lg border-2 p-4 text-center shadow-lg transition-colors
+                      sm:rounded-lg sm:p-3
+                      md:p-4
+                      lg:rounded-xl lg:p-6"
+												>
+													<span class={badge(ko().final.teamB)}>
+														{$t(`color_names.${ko().final.teamB.toLowerCase()}`) ??
+															ko().final.teamB}
+													</span>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Tournament Bracket Layout -->
+							<div class="block">
+								<div class="relative">
+									<!-- Desktop Layout with Mobile Responsive Sizing -->
+								</div>
+							</div>
+						</div>
 					</div>
 				</div>
 			</div>

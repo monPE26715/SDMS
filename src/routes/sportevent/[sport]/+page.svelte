@@ -40,8 +40,20 @@
 			'กันยายน': 8, 'ตุลาคม': 9, 'พฤศจิกายน': 10, 'ธันวาคม': 11
 		};
 		
-		// Handle "วันที่ 4 พ.ย. 68" or similar format
-		const parts = dateStr.replace('วันที่', '').trim().split(' ');
+		// Remove common prefixes and day-of-week names
+		let cleanDateStr = dateStr
+			.replace('วันที่', '')
+			.replace('จันทร์', '')
+			.replace('อังคาร', '')
+			.replace('พุธ', '')
+			.replace('พฤหัสบดี', '')
+			.replace('ศุกร์', '')
+			.replace('เสาร์', '')
+			.replace('อาทิตย์', '')
+			.trim();
+		
+		// Split by spaces
+		const parts = cleanDateStr.split(' ').filter(p => p);
 		if (parts.length < 3) return new Date(0);
 		
 		const day = parseInt(parts[0]);
@@ -49,7 +61,15 @@
 		const buddhistYear = parseInt(parts[2]);
 		
 		const month = thaiMonths[monthStr];
-		const christianYear = buddhistYear > 2400 ? buddhistYear - 543 : buddhistYear + 543;
+		// Handle 2-digit Buddhist years (68 = 2568 = 2025)
+		let christianYear;
+		if (buddhistYear > 2400) {
+			christianYear = buddhistYear - 543;
+		} else if (buddhistYear < 100) {
+			christianYear = (2500 + buddhistYear) - 543;
+		} else {
+			christianYear = buddhistYear + 543;
+		}
 		
 		if (isNaN(day) || month === undefined || isNaN(christianYear)) {
 			return new Date(0);
@@ -58,12 +78,24 @@
 		return new Date(christianYear, month, day);
 	}
 	
-	// Sort schedules by date and time
+	// Sort schedules by date, then match number, then time
 	const sortedSchedules = allSchedules.sort((a: any, b: any) => {
 		const dateA = parseDateFromThai(a.date);
 		const dateB = parseDateFromThai(b.date);
-		const dateCompare = dateA.getTime() - dateB.getTime();
-		if (dateCompare !== 0) return dateCompare;
+		const dateDiff = dateA.getTime() - dateB.getTime();
+		
+		// If dates are different, sort by date
+		if (dateDiff !== 0) return dateDiff;
+		
+		// If dates are the same, sort by match number
+		const matchA = a.number || 0;
+		const matchB = b.number || 0;
+		const matchDiff = matchA - matchB;
+		
+		// If match numbers are different, sort by match number
+		if (matchDiff !== 0) return matchDiff;
+		
+		// If match numbers are also the same, sort by time
 		return a.time.localeCompare(b.time);
 	});
 	
@@ -78,12 +110,12 @@
 		if (!shouldHighlightRow(schedule)) return '';
 		
 		const colorMap: Record<string, string> = {
-			'แดง': 'border-t-2 border-t-red-500 border-b-2 border-b-red-500 dark:bg-red-900/30',
-			'เหลือง': 'border-t-2 border-t-yellow-500 border-b-2 border-b-yellow-500 dark:bg-yellow-900/30',
-			'เขียว': 'border-t-2 border-t-green-800 border-b-2 border-b-green-800 dark:bg-green-900/30',
-			'น้ำเงิน': 'bg-blue-100 dark:bg-blue-900/30',
-			'ชมพู': 'border-t-2 border-t-pink-500 border-b-2 border-b-pink-500 dark:bg-pink-900/30',
-			'ม่วง': 'bg-purple-100 dark:bg-purple-900/30'
+			'แดง': '!bg-red-900/30 border-t-2 border-t-red-500 border-b-2 border-b-red-500 dark:!bg-red-900/40',
+			'เหลือง': '!bg-yellow-900/20 border-t-2 border-t-yellow-500 border-b-2 border-b-yellow-500 dark:!bg-yellow-900/40',
+			'เขียว': '!bg-green-900/20 border-t-2 border-t-green-800 border-b-2 border-b-green-800 dark:!bg-green-900/40',
+			'น้ำเงิน': '!bg-blue-900/20 border-t-2 border-t-blue-500 border-b-2 border-b-blue-500 dark:!bg-blue-900/40',
+			'ชมพู': '!bg-pink-900/20 border-t-2 border-t-pink-500 border-b-2 border-b-pink-500 dark:!bg-pink-900/40',
+			'ม่วง': '!bg-purple-900/20 border-t-2 border-t-purple-500 border-b-2 border-b-purple-500 dark:!bg-purple-900/40'
 		};
 		
 		return colorMap[highlightColor] || '';
@@ -129,25 +161,61 @@
 		return count;
 	}
 	
+	// Helper function to check if any row in the same date group should be highlighted
+	function shouldHighlightDateGroup(schedules: any[], index: number): boolean {
+		if (!highlightColor) return false;
+		
+		const currentDate = schedules[index].date;
+		
+		// Check all rows with the same date
+		for (let i = index; i < schedules.length; i++) {
+			if (schedules[i].date === currentDate) {
+				if (schedules[i].team1 === highlightColor || schedules[i].team2 === highlightColor) {
+					return true;
+				}
+			} else {
+				break;
+			}
+		}
+		
+		return false;
+	}
+	
+	// Get highlight class for date group
+	function getDateGroupHighlightClass(schedules: any[], index: number): string {
+		if (!shouldHighlightDateGroup(schedules, index)) return '';
+		
+		const colorMap: Record<string, string> = {
+			'แดง': '!bg-red-900/30 border-t-2 border-t-red-500 border-b-2 border-b-red-500 dark:!bg-red-900/40',
+			'เหลือง': '!bg-yellow-900/20 border-t-2 border-t-yellow-500 border-b-2 border-b-yellow-500 dark:!bg-yellow-900/40',
+			'เขียว': '!bg-green-900/20 border-t-2 border-t-green-800 border-b-2 border-b-green-800 dark:!bg-green-900/40',
+			'น้ำเงิน': '!bg-blue-900/20 border-t-2 border-t-blue-500 border-b-2 border-b-blue-500 dark:!bg-blue-900/40',
+			'ชมพู': '!bg-pink-900/20 border-t-2 border-t-pink-500 border-b-2 border-b-pink-500 dark:!bg-pink-900/40',
+			'ม่วง': '!bg-purple-900/20 border-t-2 border-t-purple-500 border-b-2 border-b-purple-500 dark:!bg-purple-900/40'
+		};
+		
+		return colorMap[highlightColor] || '';
+	}
+	
 	// Helper function to get date group index for alternating backgrounds
 	function getDateGroupIndexForDisplay(schedules: any[], index: number): number {
 		let groupIndex = 0;
 		let currentDate = '';
 		
-		for (let i = 0; i < index; i++) {
+		for (let i = 0; i <= index; i++) {
 			if (schedules[i].date !== currentDate) {
 				currentDate = schedules[i].date;
-				groupIndex++;
+				if (i > 0) groupIndex++;
 			}
 		}
 		
 		return groupIndex;
 	}
 
-	// Helper function to get alternating background class
+	// Helper function to get alternating background class based on date changes
 	function getDateGroupClassForDisplay(schedules: any[], index: number): string {
 		const groupIndex = getDateGroupIndexForDisplay(schedules, index);
-		return groupIndex % 2 === 0 ? '' : 'bg-base-200/50';
+		return groupIndex % 2 === 0 ? 'bg-base-100' : 'bg-base-300';
 	}
 	
 	// Get color indicator for dropdown
@@ -400,7 +468,7 @@
 					</div>
 				</div>
 				
-				<div class="sport-table-container border-base-300 bg-base-200 overflow-hidden rounded-xl border">
+				<div class="sport-table-container border-base-300 bg-[var(--menu-background)] overflow-hidden rounded-xl border">
 					<div class="overflow-x-auto">
 						<table class="table w-full">
 							<thead class="bg-base-300">
@@ -448,19 +516,19 @@
 									</tr>
 								{:else}
 									{#each sortedSchedules as schedule, index}
-										<tr class="{getHighlightClass(schedule) || getDateGroupClassForDisplay(sortedSchedules, index)}">
+										<tr class="{!getHighlightClass(schedule) ? getDateGroupClassForDisplay(sortedSchedules, index) : ''}">
 											<!-- Date Column - Only show if first occurrence or different from previous -->
 											{#if shouldDisplayDate(sortedSchedules, index)}
-												<td class="px-4 py-4 text-sm font-medium text-center align-middle  {getHighlightClass(schedule) || getDateGroupClassForDisplay(sortedSchedules, index)}" rowspan={countSameDate(sortedSchedules, index)}>
+												<td class="px-4 py-4 text-sm font-medium text-center align-middle {getDateGroupHighlightClass(sortedSchedules, index) || getDateGroupClassForDisplay(sortedSchedules, index)}" rowspan={countSameDate(sortedSchedules, index)}>
 													{schedule.date}
 												</td>
 											{/if}
-											<td class="px-4 py-4 text-sm font-medium text-center">{schedule.number}</td>
-											<td class="px-4 py-4 text-sm font-medium text-center">{schedule.time}</td>
-											<td class="px-4 py-4 text-sm font-medium text-center">{schedule.type}</td>
-											<td class="px-4 py-4 text-sm font-medium text-center">{schedule.round}</td>
-											<td class="px-4 py-4 text-sm font-medium text-center">{schedule.group}</td>
-											<td class="px-4 py-4 text-sm font-medium">
+											<td class="px-4 py-4 text-sm font-medium text-center {getHighlightClass(schedule)}">{schedule.number}</td>
+											<td class="px-4 py-4 text-sm font-medium text-center {getHighlightClass(schedule)}">{schedule.time}</td>
+											<td class="px-4 py-4 text-sm font-medium text-center {getHighlightClass(schedule)}">{schedule.type}</td>
+											<td class="px-4 py-4 text-sm font-medium text-center {getHighlightClass(schedule)}">{schedule.round}</td>
+											<td class="px-4 py-4 text-sm font-medium text-center {getHighlightClass(schedule)}">{schedule.group}</td>
+											<td class="px-4 py-4 text-sm font-medium {getHighlightClass(schedule)}">
 												<div class="flex items-center gap-2 justify-center">
 													<div class="flex items-center gap-1">
 														<div class="w-6 h-6 rounded-full {getColorClass(schedule.team1).bgClass} border-2 {getColorClass(schedule.team1).borderClass}"></div>
@@ -473,7 +541,7 @@
 													</div>
 												</div>
 											</td>
-											<td class="px-4 py-4 text-sm font-medium text-center">
+											<td class="px-4 py-4 text-sm font-medium text-center {getHighlightClass(schedule)}">
 												{schedule.score1 !== null && schedule.score2 !== null 
 													? `${schedule.score1} : ${schedule.score2}` 
 													: '- : -'}

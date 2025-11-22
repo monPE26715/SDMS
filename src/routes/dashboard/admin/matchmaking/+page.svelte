@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '$lib/i18n';
-	import { sportTypes, getAllSports, createMatchmakingSchedule, matchmaking, deleteMatchmakingSchedule, updateMatchmakingScore, updateMatchmakingOnline, updateMatchmakingSchedule } from '$lib/utils';
+	import { sportTypes, getAllSports, createMatchmakingSchedule, matchmaking, deleteMatchmakingSchedule, updateMatchmakingScore, updateMatchmakingOnline, updateMatchmakingSchedule, syncOverallTable } from '$lib/utils';
 	import type { PageData } from './$types';
 
 	const { data }: { data: PageData } = $props();
@@ -32,6 +32,17 @@
 	let showConfirmModal = $state(false);
 	let confirmMessage = $state('');
 	let confirmCallback = $state<(() => void) | null>(null);
+	
+	// Loading modal (for fetching data)
+	let showLoadingModal = $state(false);
+	let loadingMessage = $state('');
+	
+	// Progress modal (for save/online/offline operations)
+	let showProgressModal = $state(false);
+	let progressMessage = $state('');
+	let progressPercent = $state(0);
+	let progressCurrent = $state(0);
+	let progressTotal = $state(0);
 
 	let currentData = $state('')
 	
@@ -65,6 +76,10 @@
 	// Load saved schedules when sport changes
 	$effect(() => {
 		if (selectedSport) {
+			// Show loading modal when sport selection changes
+			showLoadingModal = true;
+			loadingMessage = 'กำลังโหลดข้อมูล...';
+			
 			loadSavedSchedules();
 		} else {
 			schedules = [];
@@ -106,14 +121,20 @@
 			schedules = loadedSchedules;
 			sortSchedules();
 			console.log(schedules)
+			
+			// Close loading modal
+			showLoadingModal = false;
 		} catch (error) {
+			showLoadingModal = false;
 			console.error('Error loading saved schedules:', error);
 		}
 	}
 
 	// Time picker state
-	let selectedHour = $state(9);
+	let selectedHour = $state(0);
 	let selectedMinute = $state(0);
+	let isHourInputFocused = $state(false);
+	let isMinuteInputFocused = $state(false);
 
 	// Schedules array (draft)
 	let schedules = $state<any[]>([]);
@@ -157,11 +178,20 @@
 			if (dateA && dateB) {
 				const dateDiff = dateA.getTime() - dateB.getTime();
 				
-				// If dates are the same, sort by time
+				// If dates are the same, sort by match number, then time
 				if (dateDiff === 0) {
-					const timeA = a.time !== '-' ? a.time : '99:99';
-					const timeB = b.time !== '-' ? b.time : '99:99';
-					return timeA.localeCompare(timeB);
+					const matchA = a.match !== '-' ? parseInt(a.match) : 999;
+					const matchB = b.match !== '-' ? parseInt(b.match) : 999;
+					const matchDiff = matchA - matchB;
+					
+					// If match numbers are the same, sort by time
+					if (matchDiff === 0) {
+						const timeA = a.time !== '-' ? a.time : '99:99';
+						const timeB = b.time !== '-' ? b.time : '99:99';
+						return timeA.localeCompare(timeB);
+					}
+					
+					return matchDiff;
 				}
 				
 				return dateDiff;
@@ -350,14 +380,22 @@
 			formData.time = schedule.time;
 			// Parse existing time if set
 			const [hours, minutes] = schedule.time.split(':').map(Number);
-			selectedHour = hours || 9;
+			selectedHour = hours || 0;
 			selectedMinute = minutes || 0;
 		} else {
 			formData.time = '';
-			selectedHour = 9;
+			selectedHour = 0;
 			selectedMinute = 0;
 		}
 		showTimeModal = true;
+		
+		// Initialize scroll positions after modal is shown
+		setTimeout(() => {
+			const hourContainer = document.getElementById('hour-scroll');
+			const minuteContainer = document.getElementById('minute-scroll');
+			if (hourContainer) hourContainer.scrollTop = selectedHour * 48;
+			if (minuteContainer) minuteContainer.scrollTop = selectedMinute * 48;
+		}, 0);
 	}
 
 	function openTypeModal(index: number) {
@@ -522,16 +560,27 @@
 	}
 
 	function saveTeams() {
-		if (formData.team1Color && formData.team2Color && editingIndex !== null) {
-			const color1 = getColorByValue(formData.team1Color);
-			const color2 = getColorByValue(formData.team2Color);
+		if (editingIndex !== null) {
+			if (formData.team1Color) {
+				const color1 = getColorByValue(formData.team1Color);
+				if (color1) {
+					schedules[editingIndex].team1 = { name: color1.name, color: color1.bgClass, border: color1.borderClass };
+				}
+			} else {
+				// Set to default/empty if no color selected
+				schedules[editingIndex].team1 = { name: '-', color: 'bg-gray-500', border: 'border-gray-700' };
+			}
 			
-			if (color1) {
-				schedules[editingIndex].team1 = { name: color1.name, color: color1.bgClass, border: color1.borderClass };
+			if (formData.team2Color) {
+				const color2 = getColorByValue(formData.team2Color);
+				if (color2) {
+					schedules[editingIndex].team2 = { name: color2.name, color: color2.bgClass, border: color2.borderClass };
+				}
+			} else {
+				// Set to default/empty if no color selected
+				schedules[editingIndex].team2 = { name: '-', color: 'bg-gray-500', border: 'border-gray-700' };
 			}
-			if (color2) {
-				schedules[editingIndex].team2 = { name: color2.name, color: color2.bgClass, border: color2.borderClass };
-			}
+			
 			// Mark as unsaved if it was previously saved
 			if (schedules[editingIndex].saved) {
 				schedules[editingIndex].saved = false;
@@ -588,8 +637,17 @@
 			return;
 		}
 		
-		// Determine new status based on first schedule (toggle all to same state)
-		const newOnlineStatus = !schedules[0].online;
+		// Check if ALL schedules are online - only if all are online, toggle to offline
+		// Otherwise, set all to online
+		const allOnline = schedules.every(schedule => schedule.online);
+		const newOnlineStatus = !allOnline;
+		
+		// Show progress modal
+		showProgressModal = true;
+		progressMessage = newOnlineStatus ? 'กำลังเผยแพร่ออนไลน์...' : 'กำลังปิดการเผยแพร่...';
+		progressTotal = schedules.length;
+		progressCurrent = 0;
+		progressPercent = 0;
 		
 		try {
 			// Update all schedules
@@ -598,10 +656,19 @@
 				if (schedule.$id) {
 					await updateMatchmakingOnline(selectedSport, schedule.$id, newOnlineStatus);
 					schedules[i].online = newOnlineStatus;
+					
+					// Update progress
+					progressCurrent = i + 1;
+					progressPercent = Math.round((progressCurrent / progressTotal) * 100);
 				}
 			}
-			showAlert(newOnlineStatus ? 'เผยแพร่ออนไลน์สำเร็จ' : 'ยกเลิกการเผยแพร่สำเร็จ');
+			
+			setTimeout(() => {
+				showProgressModal = false;
+				showAlert(newOnlineStatus ? 'เผยแพร่ออนไลน์สำเร็จ' : 'ยกเลิกการเผยแพร่สำเร็จ');
+			}, 300);
 		} catch (error) {
+			showProgressModal = false;
 			console.error('Error toggling online status:', error);
 			showAlert(`เกิดข้อผิดพลาดในการเปลี่ยนสถานะออนไลน์: ${(error as any).message || 'Unknown error'}`);
 		}
@@ -667,13 +734,19 @@
 		
 		const schedule = schedules[index];
 		
-		// Check if schedule is complete
+		// Check if schedule is complete (type, group, and teams can be blank)
 		if (!schedule.date || schedule.match === '-' || schedule.time === '-' || 
-			schedule.type === '-' || schedule.round === '-' ||
-			schedule.team1.name === '-' || schedule.team2.name === '-') {
-			showAlert('กรุณากรอกข้อมูลให้ครบก่อนบันทึก');
+			schedule.round === '-') {
+			showAlert('กรุณากรอกข้อมูล: วันที่, คู่ที่, เวลา, รอบ');
 			return;
 		}
+		
+		// Show progress
+		showProgressModal = true;
+		progressMessage = 'กำลังบันทึก...';
+		progressPercent = 50;
+		progressCurrent = 1;
+		progressTotal = 1;
 		
 		try {
 			// Get sport English name (sport_id) for storage
@@ -723,8 +796,13 @@
 			schedules[index].saved = true;
 			schedules[index].online = false;
 			
-			showAlert('บันทึกสำเร็จ!');
+			progressPercent = 100;
+			setTimeout(() => {
+				showProgressModal = false;
+				showAlert('บันทึกสำเร็จ!');
+			}, 300);
 		} catch (error) {
+			showProgressModal = false;
 			console.error('Error saving schedule:', error);
 			console.error('Error details:', JSON.stringify(error, null, 2));
 			showAlert('เกิดข้อผิดพลาดในการบันทึก: ' + (error as any).message);
@@ -752,12 +830,19 @@
 			let savedCount = 0;
 			let errorCount = 0;
 			
+			// Show progress modal
+			showProgressModal = true;
+			progressMessage = 'กำลังบันทึกตาราง...';
+			progressTotal = unsavedSchedules.length;
+			progressCurrent = 0;
+			progressPercent = 0;
+			
 			for (let i = 0; i < schedules.length; i++) {
 				const schedule = schedules[i];
 				
 				if (schedule.saved) continue;
 				
-				// Check if schedule is complete
+				// Check if schedule is complete (type and group can be blank)
 				console.log('Validating schedule:', {
 					index: i,
 					date: schedule.date,
@@ -771,8 +856,7 @@
 				});
 				
 				if (!schedule.date || schedule.match === '-' || schedule.time === '-' || 
-					schedule.type === '-' || schedule.round === '-' ||
-					schedule.team1.name === '-' || schedule.team2.name === '-') {
+					schedule.round === '-') {
 					console.log('Schedule validation failed, skipping');
 					errorCount++;
 					continue;
@@ -823,18 +907,28 @@
 					schedules[i].saved = true;
 					schedules[i].online = false;
 					savedCount++;
+					
+					// Update progress
+					progressCurrent = savedCount + errorCount;
+					progressPercent = Math.round((progressCurrent / progressTotal) * 100);
 				} catch (error) {
 					console.error('Error saving schedule:', error);
 					errorCount++;
+					progressCurrent = savedCount + errorCount;
+					progressPercent = Math.round((progressCurrent / progressTotal) * 100);
 				}
 			}
 			
-			if (savedCount > 0) {
-				showAlert(`บันทึกสำเร็จ ${savedCount} แถว${errorCount > 0 ? ` (ข้าม ${errorCount} แถว)` : ''}`);
-			} else {
-				showAlert('ไม่สามารถบันทึกได้ กรุณาตรวจสอบข้อมูลให้ครบถ้วน');
-			}
+			setTimeout(() => {
+				showProgressModal = false;
+				if (savedCount > 0) {
+					showAlert(`บันทึกสำเร็จ ${savedCount} แถว${errorCount > 0 ? ` (ข้าม ${errorCount} แถว)` : ''}`);
+				} else {
+					showAlert('ไม่สามารถบันทึกได้ กรุณาตรวจสอบข้อมูลให้ครบถ้วน');
+				}
+			}, 300);
 		} catch (error) {
+			showProgressModal = false;
 			console.error('Error in saveAllRows:', error);
 			showAlert('เกิดข้อผิดพลาดในการบันทึก');
 		}
@@ -904,13 +998,94 @@ async function refreshSchedules() {
 		return;
 	}
 	
+	// Show loading modal
+	showLoadingModal = true;
+	loadingMessage = 'กำลังโหลดข้อมูล...';
+	
 	try {
 		await loadSavedSchedules();
+		
+		showLoadingModal = false;
 		showAlert('โหลดข้อมูลสำเร็จ!');
 	} catch (error) {
+		showLoadingModal = false;
 		console.error('Error refreshing schedules:', error);
 		showAlert('เกิดข้อผิดพลาดในการโหลดข้อมูล');
 	}
+}
+
+// Sync overall table with sport tables (Developer tool)
+let syncConfirmStep = $state(0);
+
+async function syncOverall() {
+	console.log('🔴 syncOverall function called!');
+	syncConfirmStep = 1;
+	
+	// First confirmation - explain what this does
+	showConfirm('**การกระทำนี้เป็นการแก้ไขข้อมูลผิดพลาดในหน้า "วันนี้มีกีฬาอะไรแข่งบ้าง" เนื่องมาจากการแก้ไขข้อมูลโดยตรงจาก Database เท่านั้นซึ่งใช้ทรัพยากรจำนวนมาก**', () => {
+		console.log('🟡 First confirmation accepted, showing second confirm');
+		syncConfirmStep = 2;
+		
+		// Small delay to allow modal to close
+		setTimeout(() => {
+			// Second confirmation - warning not to proceed if they didn't modify database directly
+			showConfirm('**หากท่านไม่ได้แก้ไขข้อมูลจาก Database โดยตรง กรุณาอย่ากดยืนยัน**', async () => {
+				console.log('🟢 Second confirmation accepted, starting sync');
+				syncConfirmStep = 0;
+				
+				// Show progress bar
+				showProgressModal = true;
+				progressMessage = 'กำลังซิงค์ข้อมูล...';
+				progressCurrent = 0;
+				progressTotal = 100;
+				progressPercent = 0;
+				
+				try {
+					console.log('Starting sync...');
+					
+					// Simulate progress
+					const interval = setInterval(() => {
+						if (progressPercent < 90) {
+							progressPercent += 10;
+							progressCurrent = progressPercent;
+						}
+					}, 200);
+					
+					const report = await syncOverallTable();
+					
+					console.log('Sync completed:', report);
+					
+					clearInterval(interval);
+					progressPercent = 100;
+					progressCurrent = 100;
+					
+					setTimeout(() => {
+						showProgressModal = false;
+						
+						let message = `✅ ตรวจสอบแล้ว: ${report.checked} วัน\n`;
+						message += `🔧 แก้ไข: ${report.fixed} รายการ\n`;
+						message += `🗑️ ลบ: ${report.removed} วัน\n\n`;
+						
+						if (report.details.length > 0) {
+							message += 'รายละเอียด:\n' + report.details.slice(0, 10).join('\n');
+							if (report.details.length > 10) {
+								message += `\n... และอีก ${report.details.length - 10} รายการ`;
+							}
+						} else {
+							message += 'ไม่พบข้อมูลที่ต้องแก้ไข';
+						}
+						
+						showAlert(message);
+					}, 500);
+				} catch (error) {
+					console.error('Error syncing:', error);
+					console.error('Full error:', JSON.stringify(error, null, 2));
+					showProgressModal = false;
+					showAlert('เกิดข้อผิดพลาดในการซิงค์: ' + ((error as any)?.message || 'Unknown error'));
+				}
+			});
+		}, 100);
+	});
 }
 
 
@@ -928,17 +1103,17 @@ async function refreshSchedules() {
 		let groupIndex = 0;
 		let currentDate = '';
 		
-		for (let i = 0; i < index; i++) {
+		for (let i = 0; i <= index; i++) {
 			if (schedules[i].date !== currentDate) {
 				currentDate = schedules[i].date;
-				groupIndex++;
+				if (i > 0) groupIndex++;
 			}
 		}
 		
 		return groupIndex;
 	}
 
-	// Helper function to get alternating background class
+	// Helper function to get alternating background class based on date changes
 	function getDateGroupClass(index: number): string {
 		const groupIndex = getDateGroupIndex(index);
 		return groupIndex % 2 === 0 ? 'bg-base-100' : 'bg-base-300';
@@ -1322,6 +1497,18 @@ async function refreshSchedules() {
 						</svg>
 						โหลดข้อมูล
 					</button>
+					{#if !selectedSport}
+						<button 
+							onclick={syncOverall}
+							class="btn btn-error"
+							title="⚠️ Developer Tool - ใช้เฉพาะกรณีแก้ไขข้อมูลจาก Database โดยตรงเท่านั้น"
+						>
+							<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+							</svg>
+							⚠️ Sync Overall (Dev)
+						</button>
+					{/if}
 				</div>
 			</div>
 		</div>
@@ -1420,30 +1607,210 @@ async function refreshSchedules() {
 <!-- Time Modal -->
 {#if showTimeModal}
 	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-		<div class="bg-base-100 rounded-2xl shadow-xl p-8 max-w-md w-full mx-4">
-			<h3 class="text-2xl font-bold mb-6">เลือกเวลา</h3>
+		<div class="bg-base-200 rounded-xl shadow-xl p-6 max-w-xs w-full mx-4">
+			<h3 class="text-xl font-bold mb-6 text-center">เลือกเวลา</h3>
 			
-			<div class="space-y-4">
-				<div class="form-control relative">
-					<label class="label" for="time-input">
-						<span class="label-text font-medium">เวลา</span>
-					</label>
-					<button
-						type="button"
-						onclick={() => showTimePickerModal = true}
-						class="input input-bordered w-full text-left cursor-pointer flex items-center justify-between"
+			<!-- Time Picker with Scroll Wheels -->
+			<div class="flex gap-4 items-center justify-center mb-6">
+				<!-- Hours Scroll Wheel -->
+				<div class="flex flex-col items-center">
+				<button 
+					type="button" 
+					onclick={() => { 
+						selectedHour = (selectedHour - 1 + 24) % 24;
+						const container = document.getElementById('hour-scroll');
+						if (container) container.scrollTop = selectedHour * 48;
+					}}
+					class="btn btn-ghost btn-xs p-1"
+					aria-label="ลดชั่วโมง"
+				>
+					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+					</svg>
+				</button>					<div class="relative h-32 w-20 overflow-hidden my-2">
+						<!-- Selection highlight (behind numbers) -->
+						<div class="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-12 bg-base-300 rounded-lg border-2 border-base-content/20 z-0"></div>
+						
+						<!-- Editable input overlay -->
+						<div class="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-12 z-30 flex items-center justify-center">
+							<input
+								type="text"
+								inputmode="numeric"
+								value={String(selectedHour).padStart(2, '0')}
+								onfocus={() => isHourInputFocused = true}
+								onblur={(e) => {
+									isHourInputFocused = false;
+									const val = (e.target as HTMLInputElement).value;
+									const num = parseInt(val);
+									if (!isNaN(num) && num >= 0 && num < 24) {
+										selectedHour = num;
+										const container = document.getElementById('hour-scroll');
+										if (container) container.scrollTop = num * 48;
+									} else {
+										// Reset to current value if invalid
+										(e.target as HTMLInputElement).value = String(selectedHour).padStart(2, '0');
+									}
+								}}
+								class="w-16 h-10 text-center text-2xl font-bold bg-base-200 rounded border-2 border-base-content/20 outline-none text-base-content"
+								maxlength="2"
+							/>
+						</div>
+						
+						<!-- Gradient overlays -->
+						<div class="absolute top-0 left-0 right-0 h-10 bg-gradient-to-b from-base-200 to-transparent z-20 pointer-events-none"></div>
+						<div class="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-base-200 to-transparent z-20 pointer-events-none"></div>
+						
+						<!-- Scrollable numbers -->
+						<div id="hour-scroll" class="relative flex flex-col items-center justify-start h-full overflow-y-auto scrollbar-hide snap-y snap-mandatory z-10" 
+							class:opacity-0={isHourInputFocused} 
+							style="scroll-snap-type: y mandatory; padding: 40px 0;"
+							onscroll={(e) => {
+								const container = e.target as HTMLElement;
+								if (container) {
+									const scrollTop = container.scrollTop;
+									const itemHeight = 48;
+									const newHour = Math.round(scrollTop / itemHeight);
+									if (newHour !== selectedHour && newHour >= 0 && newHour < 24) {
+										selectedHour = newHour;
+									}
+								}
+							}}>
+							{#each Array(24) as _, i}
+								<button
+									type="button"
+									onclick={() => { 
+										selectedHour = i;
+										const container = document.getElementById('hour-scroll');
+										if (container) container.scrollTop = i * 48;
+									}}
+									class="shrink-0 h-12 w-full flex items-center justify-center text-2xl font-bold snap-center transition-all
+										{selectedHour === i ? 'text-base-content' : 'text-base-content/30'}"
+								>
+									{String(i).padStart(2, '0')}
+								</button>
+							{/each}
+						</div>
+					</div>
+					
+					<button 
+						type="button" 
+						onclick={() => { 
+							selectedHour = (selectedHour + 1) % 24;
+							const container = document.getElementById('hour-scroll');
+							if (container) container.scrollTop = selectedHour * 48;
+						}}
+						class="btn btn-ghost btn-xs p-1"
+						aria-label="เพิ่มชั่วโมง"
 					>
-						<span class={formData.time ? '' : 'text-base-content/50'}>
-							{formData.time || 'เลือกเวลา'}
-						</span>
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
 						</svg>
 					</button>
+					<span class="text-xs mt-1">ชั่วโมง</span>
+				</div>
+				
+				<span class="text-4xl font-bold mb-8">:</span>
+				
+				<!-- Minutes Scroll Wheel -->
+				<div class="flex flex-col items-center">
+				<button 
+					type="button" 
+					onclick={() => { 
+						selectedMinute = (selectedMinute - 1 + 60) % 60;
+						const container = document.getElementById('minute-scroll');
+						if (container) container.scrollTop = selectedMinute * 48;
+					}}
+					class="btn btn-ghost btn-xs p-1"
+					aria-label="ลดนาที"
+				>
+					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+					</svg>
+				</button>					<div class="relative h-32 w-20 overflow-hidden my-2">
+						<!-- Selection highlight (behind numbers) -->
+						<div class="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-12 bg-base-300 rounded-lg border-2 border-base-content/20 z-0"></div>
+						
+						<!-- Editable input overlay -->
+						<div class="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-12 z-30 flex items-center justify-center">
+							<input
+								type="text"
+								inputmode="numeric"
+								value={String(selectedMinute).padStart(2, '0')}
+								onfocus={() => isMinuteInputFocused = true}
+								onblur={(e) => {
+									isMinuteInputFocused = false;
+									const val = (e.target as HTMLInputElement).value;
+									const num = parseInt(val);
+									if (!isNaN(num) && num >= 0 && num < 60) {
+										selectedMinute = num;
+										const container = document.getElementById('minute-scroll');
+										if (container) container.scrollTop = num * 48;
+									} else {
+										// Reset to current value if invalid
+										(e.target as HTMLInputElement).value = String(selectedMinute).padStart(2, '0');
+									}
+								}}
+								class="w-16 h-10 text-center text-2xl font-bold bg-base-200 rounded border-2 border-base-content/20 outline-none text-base-content"
+								maxlength="2"
+							/>
+						</div>
+						
+						<!-- Gradient overlays -->
+						<div class="absolute top-0 left-0 right-0 h-10 bg-gradient-to-b from-base-200 to-transparent z-20 pointer-events-none"></div>
+						<div class="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-base-200 to-transparent z-20 pointer-events-none"></div>
+						
+						<!-- Scrollable numbers -->
+						<div id="minute-scroll" class="relative flex flex-col items-center justify-start h-full overflow-y-auto scrollbar-hide snap-y snap-mandatory z-10" 
+							class:opacity-0={isMinuteInputFocused} 
+							style="scroll-snap-type: y mandatory; padding: 40px 0;"
+							onscroll={(e) => {
+								const container = e.target as HTMLElement;
+								if (container) {
+									const scrollTop = container.scrollTop;
+									const itemHeight = 48;
+									const newMinute = Math.round(scrollTop / itemHeight);
+									if (newMinute !== selectedMinute && newMinute >= 0 && newMinute < 60) {
+										selectedMinute = newMinute;
+									}
+								}
+							}}>
+							{#each Array(60) as _, i}
+								<button
+									type="button"
+									onclick={() => { 
+										selectedMinute = i;
+										const container = document.getElementById('minute-scroll');
+										if (container) container.scrollTop = i * 48;
+									}}
+									class="shrink-0 h-12 w-full flex items-center justify-center text-2xl font-bold snap-center transition-all
+										{selectedMinute === i ? 'text-base-content' : 'text-base-content/30'}"
+								>
+									{String(i).padStart(2, '0')}
+								</button>
+							{/each}
+						</div>
+					</div>
+					
+					<button 
+						type="button" 
+						onclick={() => { 
+							selectedMinute = (selectedMinute + 1) % 60;
+							const container = document.getElementById('minute-scroll');
+							if (container) container.scrollTop = selectedMinute * 48;
+						}}
+						class="btn btn-ghost btn-xs p-1"
+						aria-label="เพิ่มนาที"
+					>
+						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+						</svg>
+					</button>
+					<span class="text-xs mt-1">นาที</span>
 				</div>
 			</div>
 
-			<div class="flex gap-3 mt-8">
+			<!-- Action Buttons -->
+			<div class="flex gap-2">
 				<button 
 					onclick={closeAllModals}
 					class="btn btn-outline flex-1"
@@ -1451,11 +1818,13 @@ async function refreshSchedules() {
 					ยกเลิก
 				</button>
 				<button 
-					onclick={saveTime}
+					onclick={() => {
+						formData.time = formatTime(selectedHour, selectedMinute);
+						saveTime();
+					}}
 					class="btn btn-primary flex-1"
-					disabled={!formData.time}
 				>
-					บันทึก
+					ตกลง
 				</button>
 			</div>
 		</div>
@@ -1655,7 +2024,6 @@ async function refreshSchedules() {
 				<button 
 					onclick={saveTeams}
 					class="btn btn-primary flex-1"
-					disabled={!formData.team1Color || !formData.team2Color}
 				>
 					บันทึก
 				</button>
@@ -1852,65 +2220,69 @@ async function refreshSchedules() {
 	</div>
 {/if}
 
-<!-- Nested Time Picker Modal (Mobile Only) -->
-{#if showTimePickerModal}
-	<div class="fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-50">
-		<div class="bg-base-100 rounded-xl shadow-xl p-4 md:p-6 max-w-xs md:max-w-sm w-full mx-4">
-			<h3 class="text-lg md:text-xl font-bold mb-4 md:mb-6 text-center">เลือกเวลา</h3>
+<!-- Loading Modal -->
+{#if showLoadingModal}
+	<div class="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+		<div class="card bg-base-100 shadow-2xl w-80">
+			<div class="card-body items-center text-center">
+				<div class="loading loading-spinner loading-lg text-primary"></div>
+				<h3 class="text-lg font-bold mt-4">{loadingMessage}</h3>
+				<p class="text-sm text-base-content/70">กรุณารอสักครู่</p>
+			</div>
+		</div>
+	</div>
+{/if}
+
+<!-- Progress Modal -->
+{#if showProgressModal}
+	<div class="fixed inset-0 z-[70] flex items-center justify-center bg-black bg-opacity-50">
+		<div class="bg-base-100 rounded-2xl shadow-xl p-8 max-w-md w-full mx-4">
+			<h3 class="text-2xl font-bold mb-6 text-center">{progressMessage}</h3>
 			
-			<!-- Time Picker -->
-			<div class="flex gap-3 md:gap-6 items-center justify-center mb-4 md:mb-6">
-				<div class="flex flex-col items-center">
-					<button type="button" onclick={() => selectedHour = (selectedHour + 1) % 24} class="btn btn-xs md:btn-sm btn-ghost" aria-label="เพิ่มชั่วโมง">
-						<svg class="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
-						</svg>
-					</button>
-					<div class="text-2xl md:text-4xl font-bold my-1 md:my-2 w-12 md:w-16 text-center">
-						{String(selectedHour).padStart(2, '0')}
-					</div>
-					<button type="button" onclick={() => selectedHour = (selectedHour - 1 + 24) % 24} class="btn btn-xs md:btn-sm btn-ghost" aria-label="ลดชั่วโมง">
-						<svg class="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-						</svg>
-					</button>
-					<span class="text-[10px] md:text-xs mt-0.5">ชั่วโมง</span>
+			<div class="space-y-4">
+				<!-- Progress Bar -->
+				<div class="w-full bg-base-300 rounded-full h-4 overflow-hidden">
+					<div 
+						class="bg-primary h-full transition-all duration-300 ease-out rounded-full"
+						style="width: {progressPercent}%"
+					></div>
 				</div>
 				
-				<span class="text-2xl md:text-4xl font-bold">:</span>
-				
-				<div class="flex flex-col items-center">
-					<button type="button" onclick={() => selectedMinute = (selectedMinute + 1) % 60} class="btn btn-xs md:btn-sm btn-ghost" aria-label="เพิ่มนาที">
-						<svg class="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
-						</svg>
-					</button>
-					<div class="text-2xl md:text-4xl font-bold my-1 md:my-2 w-12 md:w-16 text-center">
-						{String(selectedMinute).padStart(2, '0')}
-					</div>
-					<button type="button" onclick={() => selectedMinute = (selectedMinute - 1 + 60) % 60} class="btn btn-xs md:btn-sm btn-ghost" aria-label="ลดนาที">
-						<svg class="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-						</svg>
-					</button>
-					<span class="text-[10px] md:text-xs mt-0.5">นาที</span>
+				<!-- Progress Text -->
+				<div class="text-center text-sm text-base-content/70">
+					{progressCurrent} / {progressTotal} ({progressPercent}%)
 				</div>
 			</div>
+		</div>
+	</div>
+{/if}
 
-			<!-- Action Buttons -->
-			<div class="flex gap-2">
-				<button 
-					onclick={() => showTimePickerModal = false}
-					class="btn btn-outline btn-sm flex-1"
-				>
-					ยกเลิก
-				</button>
-				<button 
-					onclick={selectTime}
-					class="btn btn-primary btn-sm flex-1"
-				>
-					ตกลง
-				</button>
+<!-- Alert Modal -->
+{#if showAlertModal}
+	<div class="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+		<div class="card bg-base-100 shadow-2xl max-w-md w-full mx-4">
+			<div class="card-body">
+				<h3 class="text-lg font-bold">แจ้งเตือน</h3>
+				<p class="whitespace-pre-line">{alertMessage}</p>
+				<div class="card-actions justify-end mt-4">
+					<button onclick={() => showAlertModal = false} class="btn btn-primary">ตกลง</button>
+				</div>
+			</div>
+		</div>
+	</div>
+{/if}
+
+<!-- Confirm Modal -->
+{#if showConfirmModal}
+	<div class="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+		<div class="card bg-base-100 shadow-2xl max-w-md w-full mx-4">
+			<div class="card-body">
+				<h3 class="text-lg font-bold">ยืนยันการดำเนินการ</h3>
+				<p class="whitespace-pre-line font-bold">{confirmMessage}</p>
+				<div class="card-actions justify-end mt-4 gap-2">
+					<button onclick={handleCancelConfirm} class="btn btn-ghost">ยกเลิก</button>
+					<button onclick={handleConfirm} class="btn btn-primary">ยืนยัน</button>
+				</div>
 			</div>
 		</div>
 	</div>

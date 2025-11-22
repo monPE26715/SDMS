@@ -1,4 +1,4 @@
-import { Account, Client, Teams, Users } from 'node-appwrite';
+import { Account, Avatars, Client, Teams, Users } from 'node-appwrite';
 import type { Cookies } from '@sveltejs/kit';
 import {
 	PUBLIC_APPWRITE_ENDPOINT,
@@ -51,6 +51,10 @@ export function createSessionClient(request: Request, cookies: Cookies) {
 
 		get account() {
 			return new Account(client);
+		},
+
+		get avatars() {
+			return new Avatars(client);
 		},
 
 		get client() {

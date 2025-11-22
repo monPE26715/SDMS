@@ -349,3 +349,13 @@ html {
 			filter: drop-shadow(0 0 10px hsl(var(--p) / 0.6));
 		}
 	}
+
+	/* Hide scrollbar for time picker */
+	.scrollbar-hide {
+		-ms-overflow-style: none;  /* IE and Edge */
+		scrollbar-width: none;  /* Firefox */
+	}
+	
+	.scrollbar-hide::-webkit-scrollbar {
+		display: none;  /* Chrome, Safari and Opera */
+	}

@@ -10,6 +10,7 @@ declare global {
 			user: Models.User;
 			color: string;
 			roles: Set;
+			avatar: string;
 			student: {
 				id: string;
 				class: string;

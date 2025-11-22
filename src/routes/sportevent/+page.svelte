@@ -43,10 +43,15 @@
 		
 		const day = parseInt(parts[0]);
 		const monthStr = parts[1];
-		const buddhistYear = parseInt(parts[2]);
+		let buddhistYear = parseInt(parts[2]);
+		
+		// Convert 2-digit year to 4-digit Buddhist year
+		if (buddhistYear < 100) {
+			buddhistYear = buddhistYear + 2500; // e.g., 68 -> 2568
+		}
 		
 		const month = thaiMonths[monthStr];
-		const christianYear = buddhistYear > 2400 ? buddhistYear - 543 : buddhistYear + 543;
+		const christianYear = buddhistYear - 543; // Convert Buddhist to Christian year
 		
 		if (isNaN(day) || month === undefined || isNaN(christianYear)) {
 			return new Date(0);
@@ -60,6 +65,16 @@
 		const dateA = parseDateFromThai(a.date);
 		const dateB = parseDateFromThai(b.date);
 		return dateA.getTime() - dateB.getTime();
+	});
+	
+	// Filter out past dates (keep today and future dates only)
+	const today = new Date();
+	today.setHours(0, 0, 0, 0); // Reset time to start of day for comparison
+	
+	const filteredSchedule = sortedSchedule.filter((schedule: any) => {
+		const scheduleDate = parseDateFromThai(schedule.date);
+		scheduleDate.setHours(0, 0, 0, 0);
+		return scheduleDate.getTime() >= today.getTime();
 	});
 	
 	// Get Thai day name from date string
@@ -272,9 +287,9 @@
 		<div class="pulse-dot dot-3 bg-accent absolute h-2 w-2 rounded-full"></div>
 		<div class="pulse-dot dot-4 bg-info absolute h-2 w-2 rounded-full"></div>
 	</div>
-<div class=" text-base-content min-h-screen py-8">
+<div class=" text-base-content min-h-screen py-8 m-2">
 	<div class="mx-auto max-w-6xl px-4">
-		<div class="border-base-300 bg-[var(--menu-background)] overflow-hidden rounded-2xl border shadow-xl">
+		<div class="border-base-300 bg-[var(--menu-background)] overflow-hidden rounded-4xl border shadow-xl p-2 ">
 			<div class="bg-[var(--menu-background)] p-8">
 				<!-- Title with Simple Box -->
 				<div class="title-container mb-6">
@@ -287,12 +302,12 @@
 				<div class="mb-3 md:mb-6 flex justify-center">
 					<button
 						onclick={toggleSportModal}
-						class="sport-selector-btn btn btn-primary btn-lg px-8 py-3 text-lg font-semibold"
+						class="btn-soft btn btn-info px-8 py-3 text-lg font-semibold rounded-4xl"
 					>
 						🏆 เลือกกีฬาที่ต้องการดู
 					</button>
 				</div>
-				
+				<div class="text-gray-700">***สามารถกดที่เครื่องหมายติ๊กถูก เพื่อเข้าไปดูกีฬาชนิดนั้น ๆ ได้ทันที</div>
 				<div class="overview-table-container border-base-300 bg-base-200 overflow-hidden rounded-xl border">
 					<div class="overflow-x-auto">
 						<table class="bg-main table w-full">
@@ -314,14 +329,14 @@
 								</tr>
 							</thead>
 							<tbody class="divide-base-300 divide-y">
-								{#if sortedSchedule.length === 0}
+								{#if filteredSchedule.length === 0}
 									<tr>
 										<td colspan="{1 + sports.length}" class="px-4 py-4 text-center text-base-content/60">
 											ยังไม่มีตารางการแข่งขัน
 										</td>
 									</tr>
 								{:else}
-									{#each sortedSchedule as schedule}
+									{#each filteredSchedule as schedule}
 										{@const { dayName, datePart } = extractDayAndDate(schedule.date)}
 										<tr class="hover:bg-base-300 transition-colors">
 											<td class="px-4 py-2 text-sm font-medium whitespace-nowrap date-cell">
@@ -393,10 +408,10 @@
 				<h3 class="text-2xl text-gray-950 font-bold ">เลือกกีฬาที่ต้องการดู</h3>
 				<button 
 					onclick={toggleSportModal}
-					class="btn btn-ghost btn-sm btn-circle text-primary-content hover:bg-primary-focus"
+					class="btn btn-ghost btn-sm btn-circle text-primary-content hover:bg-amber-50  "
 					aria-label="ปิด"
 				>
-					<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+					<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6  text-black fill-current" fill="black" viewBox="0 0 24 24" stroke="currentColor">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
 					</svg>
 				</button>
@@ -408,7 +423,7 @@
 					{#each sports as sport}
 						<button
 							onclick={() => navigateToSport(sport.sport_id)}
-							class="btn btn-ghost border-1 border-white rounded-4xl p-6 text-center font-semibold text-lg"
+							class="btn btn-ghost  rounded-4xl p-6 text-center font-semibold text-lg"
 						>
 							{sport.thai_name}
 						</button>

@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-	<title>Login - CRU SDMS</title>
+	<title>Chonchai Games - Login</title>
 </svelte:head>
 
 <!-- Animated background -->
