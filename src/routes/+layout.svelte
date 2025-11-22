@@ -172,7 +172,7 @@
 							href="/profile"
 						>
 							<img
-								src={'/profile.png'}
+								src={avatar}
 								alt={user.name}
 								class="mb-1 h-5 w-5 rounded-full object-cover"
 							/>

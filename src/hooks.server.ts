@@ -18,9 +18,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 		event.locals = {
 			client,
 			user: u,
-			color: u.prefs.color  || 'Missing Data',
+			color: u.prefs.color || 'Missing Data',
 			roles: u.labels,
-			avatar: u.prefs.avatar,
+			avatar: u.prefs.avatar || '/profile.png',
 			student: {
 				id: u.$id, 
 				class: u.prefs.class || 'Missing Data',

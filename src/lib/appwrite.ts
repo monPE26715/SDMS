@@ -50,13 +50,13 @@ export async function updateSocial(contact: Record<string, string>) {
 export async function logout() {
 	if (!browser) return;
 	await account.deleteSession({ sessionId: 'current' });
-	goto('/');
+	window.location.replace(window.location.origin);
 }
 
 export async function deauthorize() {
 	if (!browser) return;
 	await account.deleteSessions();
-	goto('/');
+	window.location.replace(window.location.origin);
 }
 
 export { ID };

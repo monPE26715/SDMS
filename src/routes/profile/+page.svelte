@@ -3,7 +3,7 @@
 	import { t } from '$lib/i18n';
 
 	let { data } = $props();
-	const { user, color, roles, student } = data.locals;
+	const { user, color, roles, student, avatar } = data.locals;
 
 	import { Capitalize } from '$lib/utils';
 
@@ -49,7 +49,7 @@
 					<div
 						class={`h-32 w-32 overflow-hidden rounded-full border-4 border-${color}-500 shadow-lg`}
 					>
-						<img src={'/profile.png'} alt="Profile" class="h-full w-full object-cover" />
+						<img src={avatar} alt="Profile" class="h-full w-full object-cover" />
 					</div>
 				</div>
 			</div>
