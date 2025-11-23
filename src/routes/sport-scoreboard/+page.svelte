@@ -422,6 +422,8 @@
 			</div>
 		</div>
 
+
+		
 		<!-- “6-team” Bracket overview (groups on the left, KO on the right) -->
 		<div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
 			<!-- Tournament Bracket Visualization -->
