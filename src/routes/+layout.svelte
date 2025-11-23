@@ -105,13 +105,13 @@
 	<!-- Mobile/Tablet Bottom Navbar - Hidden on desktop -->
 	<div class="fixed bottom-4 left-1/2 z-50 w-[90%] max-w-md -translate-x-1/2 transform xl:hidden">
 		<div
-			class="bg-base-100/90 border-base-300/20 w-full rounded-full border px-2 py-2 shadow-2xl backdrop-blur-xl"
+			class="bg-base-100/90 border-base-300/20 w-full rounded-full border px-1.5 py-1.5 shadow-2xl backdrop-blur-xl"
 		>
-			<div class="flex items-center justify-evenly gap-1">
+			<div class="flex items-center justify-evenly gap-0.5">
 				{#each Object.entries(links()) as [key, url]}
 					<a
 						href={url}
-						class="group hover:bg-primary/10 relative flex flex-col items-center justify-center rounded-full px-3 py-2 transition-all duration-200"
+						class="group hover:bg-primary/10 relative flex flex-col items-center justify-center rounded-full px-2 py-1.5 transition-all duration-200"
 						class:bg-primary={page?.url?.pathname === url}
 						class:text-primary-content={page?.url?.pathname === url}
 						class:opacity-70={page?.url?.pathname !== url}
@@ -119,7 +119,7 @@
 						<!-- Icons for each navigation item -->
 						{#if key === 'nav.home'}
 							<svg
-								class="mb-1 h-5 w-5"
+								class="mb-0.5 h-4 w-4"
 								fill="currentColor"
 								viewBox="0 0 20 20"
 								xmlns="http://www.w3.org/2000/svg"
@@ -130,7 +130,7 @@
 							</svg>
 						{:else if key === 'nav.scoreboard'}
 							<svg
-								class="mb-1 h-5 w-5"
+								class="mb-0.5 h-4 w-4"
 								fill="currentColor"
 								viewBox="0 0 20 20"
 								xmlns="http://www.w3.org/2000/svg"
@@ -139,7 +139,7 @@
 							</svg>
 						{:else if key === 'nav.sport_event'}
 							<svg
-								class="mb-1 h-5 w-5"
+								class="mb-0.5 h-4 w-4"
 								fill="currentColor"
 								viewBox="0 0 20 20"
 								xmlns="http://www.w3.org/2000/svg"
@@ -152,7 +152,7 @@
 							</svg>
 						{:else if key === 'nav.dashboard'}
 							<svg
-								class="mb-1 h-5 w-5"
+								class="mb-0.5 h-4 w-4"
 								fill="currentColor"
 								viewBox="0 0 20 20"
 								xmlns="http://www.w3.org/2000/svg"
@@ -160,7 +160,7 @@
 								<path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
 							</svg>
 						{/if}
-						<span class="truncate text-xs font-medium">{$t(key).split(' ')[0]}</span>
+						<span class="max-w-[50px] truncate text-[10px] font-medium">{$t(key).split(' ')[0]}</span>
 					</a>
 				{/each}
 
@@ -168,23 +168,23 @@
 				<div class="flex items-center">
 					{#if user}
 						<a
-							class="group hover:bg-primary/10 relative flex flex-shrink-0 flex-col items-center justify-center rounded-full px-2 py-2 transition-all duration-200"
+							class="group hover:bg-primary/10 relative flex flex-shrink-0 flex-col items-center justify-center rounded-full px-1.5 py-1.5 transition-all duration-200"
 							href="/profile"
 						>
 							<img
 								src={avatar}
 								alt={user.name}
-								class="mb-1 h-5 w-5 rounded-full object-cover"
+								class="mb-0.5 h-4 w-4 rounded-full object-cover"
 							/>
-							<span class="text-base-content/70 truncate text-xs font-medium">โปรไฟล์</span>
+							<span class="text-base-content/70 max-w-[50px] truncate text-[10px] font-medium">โปรไฟล์</span>
 						</a>
 					{:else}
 						<button
 							onclick={() => goto('/login')}
-							class="group hover:bg-primary/10 relative flex flex-shrink-0 flex-col items-center justify-center rounded-full px-2 py-2 transition-all duration-200"
+							class="group hover:bg-primary/10 relative flex flex-shrink-0 flex-col items-center justify-center rounded-full px-1.5 py-1.5 transition-all duration-200"
 						>
-							<img src="/profile.png" alt="guest" class="mb-1 h-5 w-5 rounded-full object-cover" />
-							<span class="text-base-content/70 truncate text-xs font-medium">เข้าสู่ระบบ</span>
+							<img src="/profile.png" alt="guest" class="mb-0.5 h-4 w-4 rounded-full object-cover" />
+							<span class="text-base-content/70 max-w-[50px] truncate text-[10px] font-medium">เข้าสู่ระบบ</span>
 						</button>
 					{/if}
 				</div>
