@@ -1033,54 +1033,37 @@ async function syncOverall() {
 				console.log('🟢 Second confirmation accepted, starting sync');
 				syncConfirmStep = 0;
 				
-				// Show progress bar
-				showProgressModal = true;
-				progressMessage = 'กำลังซิงค์ข้อมูล...';
-				progressCurrent = 0;
-				progressTotal = 100;
-				progressPercent = 0;
+				// Show loading spinner
+				showLoadingModal = true;
+				loadingMessage = 'กำลังซิงค์ข้อมูล...';
 				
 				try {
 					console.log('Starting sync...');
-					
-					// Simulate progress
-					const interval = setInterval(() => {
-						if (progressPercent < 90) {
-							progressPercent += 10;
-							progressCurrent = progressPercent;
-						}
-					}, 200);
 					
 					const report = await syncOverallTable();
 					
 					console.log('Sync completed:', report);
 					
-					clearInterval(interval);
-					progressPercent = 100;
-					progressCurrent = 100;
+					showLoadingModal = false;
 					
-					setTimeout(() => {
-						showProgressModal = false;
-						
-						let message = `✅ ตรวจสอบแล้ว: ${report.checked} วัน\n`;
-						message += `🔧 แก้ไข: ${report.fixed} รายการ\n`;
-						message += `🗑️ ลบ: ${report.removed} วัน\n\n`;
-						
-						if (report.details.length > 0) {
-							message += 'รายละเอียด:\n' + report.details.slice(0, 10).join('\n');
-							if (report.details.length > 10) {
-								message += `\n... และอีก ${report.details.length - 10} รายการ`;
-							}
-						} else {
-							message += 'ไม่พบข้อมูลที่ต้องแก้ไข';
+					let message = `✅ ตรวจสอบแล้ว: ${report.checked} วัน\n`;
+					message += `🔧 แก้ไข: ${report.fixed} รายการ\n`;
+					message += `🗑️ ลบ: ${report.removed} วัน\n\n`;
+					
+					if (report.details.length > 0) {
+						message += 'รายละเอียด:\n' + report.details.slice(0, 10).join('\n');
+						if (report.details.length > 10) {
+							message += `\n... และอีก ${report.details.length - 10} รายการ`;
 						}
-						
-						showAlert(message);
-					}, 500);
+					} else {
+						message += 'ไม่พบข้อมูลที่ต้องแก้ไข';
+					}
+					
+					showAlert(message);
 				} catch (error) {
 					console.error('Error syncing:', error);
 					console.error('Full error:', JSON.stringify(error, null, 2));
-					showProgressModal = false;
+					showLoadingModal = false;
 					showAlert('เกิดข้อผิดพลาดในการซิงค์: ' + ((error as any)?.message || 'Unknown error'));
 				}
 			});

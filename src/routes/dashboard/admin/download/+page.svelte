@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { t } from '$lib/i18n';
-	import { exportTeamBasedExcel } from './download';
+	import { exportTeamBasedExcel, exportMatchTimeExcel } from './download';
 	import type { PageData } from './$types';
-	import { getAllMemberSportFromAllTeamAndSportId } from '$lib/utils';
+	import { getAllMemberSportFromAllTeamAndSportId, getMatchmakingBySport } from '$lib/utils';
 	import { error } from '@sveltejs/kit';
 	const { data }: { data: PageData } = $props(); // Page data prop
-	let currentSport = $state('');
+	let currentSportList = $state('');
+	let currentSportMatchMaking = $state('');
 	let errorMessage = $state('');
+	let errorMessageMatchMaking = $state('');
 	// --- 1. SVELTE 5 RUNE ---
 	// The reactive state variable that will hold our final, transformed player list.
 	let players = $state<Player[]>([]);
@@ -45,7 +47,8 @@
 
 	// --- 3. RAW INPUT DATA ---
 	// This is the initial data object you want to transform.
-	let initialData: InputData = $state({});
+	let initialDataList: any = $state({});
+	let initialDataMatchMaking: any = $state({});
 
 	// --- 4. TRANSFORMATION LOGIC ---
 
@@ -96,10 +99,27 @@
 		});
 	}
 
+
+	function sortAndFlattenByType(matches: any) {
+		// 1. Sort by match number
+		const sorted = matches.toSorted((a : any, b : any) => a.number - b.number);
+
+		// 2. Flatten into types
+		const grouped: Record<string, any[]> = {};
+
+		sorted.forEach((m : any) => {
+			if (!grouped[m.type]) {
+				grouped[m.type] = [];
+			}
+			grouped[m.type].push(m);
+		});
+
+		return grouped;
+	}
 	// --- 5. INITIALIZE THE STATE ---
 	// Run the transformation and assign the result to our reactive 'players' variable.
 	// This only needs to run once when the component is created.
-	players = flattenAndMapData(initialData);
+	players = flattenAndMapData(initialDataList);
 
 	/* const players: Player[] = $state([
 		{
@@ -150,7 +170,7 @@
 			</div>
 
 			<div class="flex w-full flex-row gap-5">
-				<select bind:value={currentSport} class="select select-bordered w-full">
+				<select bind:value={currentSportList} class="select select-bordered w-full">
 					<option value="" disabled={true}>กรุณาเลือกชนิดกีฬา</option>
 					{#each Object.keys(data.sportType) as name}
 						<option value={name}>{data.allSport[name]}</option>
@@ -159,12 +179,12 @@
 				<button
 					class="btn btn-soft btn-success rounded-full"
 					onclick={async () => {
-						if (currentSport != '') {
-							initialData = await getAllMemberSportFromAllTeamAndSportId(currentSport);
-							const flattenData = flattenAndMapData(initialData);
+						if (currentSportList != '') {
+							initialDataList = await getAllMemberSportFromAllTeamAndSportId(currentSportList);
+							const flattenData = flattenAndMapData(initialDataList);
 							console.log(flattenData);
 							if (flattenData && flattenData.length > 0) {
-								exportTeamBasedExcel(flattenData, currentSport, data.allSport, data.allSportType);
+								exportTeamBasedExcel(flattenData, currentSportList, data.allSport, data.allSportType);
 							} else {
 								errorMessage =
 									'ไม่มีข้อมูลรายชื่อของกีฬาชนิดดังกล่าว อาจเกิดจากการโหลดข้อมูลผิดพลาด หรือทีมยังไม่ได้ส่งรายชื่อมา';
@@ -189,7 +209,7 @@
 			</div>
 
 			<div class="flex w-full flex-row gap-5">
-				<select bind:value={currentSport} class="select select-bordered w-full">
+				<select bind:value={currentSportMatchMaking} class="select select-bordered w-full">
 					<option value="" disabled={true}>กรุณาเลือกชนิดกีฬา</option>
 					{#each Object.keys(data.sportType) as name}
 						<option value={name}>{data.allSport[name]}</option>
@@ -198,18 +218,20 @@
 				<button
 					class="btn btn-soft btn-success rounded-full"
 					onclick={async () => {
-						if (currentSport != '') {
-							initialData = await getAllMemberSportFromAllTeamAndSportId(currentSport);
-							const flattenData = flattenAndMapData(initialData);
+						if (currentSportMatchMaking != '') {
+							initialDataMatchMaking = await getMatchmakingBySport(currentSportMatchMaking);
+							console.log(initialDataMatchMaking)
+							const flattenData : any = sortAndFlattenByType(initialDataMatchMaking)
 							console.log(flattenData);
-							if (flattenData && flattenData.length > 0) {
-								exportTeamBasedExcel(flattenData, currentSport, data.allSport, data.allSportType);
+							if (flattenData) {
+								console.log(initialDataMatchMaking)
+							exportMatchTimeExcel(flattenData, initialDataMatchMaking, data.allSport, currentSportMatchMaking );
 							} else {
-								errorMessage =
+								errorMessageMatchMaking =
 									'ไม่มีข้อมูลรายชื่อของกีฬาชนิดดังกล่าว อาจเกิดจากการโหลดข้อมูลผิดพลาด หรือทีมยังไม่ได้ส่งรายชื่อมา';
 							}
 						} else {
-							errorMessage = 'กรุณาเลือกชนิดกีฬาก่อนกดดาวโหลด';
+							errorMessageMatchMaking = 'กรุณาเลือกชนิดกีฬาก่อนกดดาวโหลด';
 						}
 					}}
 				>
@@ -217,7 +239,7 @@
 				</button>
 			</div>
 			<div class="mb-4"></div>
-			{#if errorMessage != ''}
+			{#if errorMessageMatchMaking != ''}
 				<div class="text-error">{errorMessage}</div>
 			{/if}
 		</div>

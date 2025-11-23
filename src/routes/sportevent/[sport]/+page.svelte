@@ -23,7 +23,7 @@
 		badminton: 'แบดมินตัน',
 		sepaktakraw: 'ตะกร้อ',
 		esport: 'อีสปอร์ต',
-		frisbee: 'ฟริสบี้',
+		frisbee: 'จานร่อน',
 		petanque: 'เปตอง'
 	};
 	

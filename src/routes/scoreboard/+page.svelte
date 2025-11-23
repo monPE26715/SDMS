@@ -152,12 +152,7 @@
 		<button
 			class="btn btn-primary rounded-2xl"
 			disabled={currentShow == 'all' ? true : false}
-			onclick={() => (currentShow = 'all')}>ทั้งหมด</button
-		>
-		<button
-			class="btn btn-primary rounded-2xl"
-			disabled={currentShow == 'sports' ? true : false}
-			onclick={() => (currentShow = 'sports')}>กีฬา</button
+			onclick={() => (currentShow = 'all')}>กีฬา</button
 		>
 		<button
 			class="btn btn-primary rounded-2xl"
@@ -188,9 +183,7 @@
 						/>
 					</svg> -->
 					{#if currentShow == 'all'}
-						<h2 class="text-3xl font-bold">🏆 อันสูงสุดรวม 🏆</h2>
-					{:else if currentShow == 'sports'}
-						<h2 class="text-3xl font-bold">⚽ อันสูงสุดกีฬา ⚽</h2>
+						<h2 class="text-3xl font-bold">🏆 อันสูงสุดกีฬา 🏆</h2>
 					{:else if currentShow == 'parades'}
 						<h2 class="text-3xl font-bold">✨ อันสูงสุดพาเหรด ✨</h2>
 					{:else if currentShow == 'cheerings'}
@@ -266,24 +259,20 @@
 					<div
 						class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[cheeringRanking[0].name]} ring-warning/30 shadow-lg `}
 						></div>
-					{:else if currentShow == 'sports'}
-					<div
-						class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[sportsRanking[0].name]} ring-warning/30 shadow-lg `}
-						></div>
 					{/if}
 				</div>
 				{#if currentShow == 'all'}
 					<div class="mx-auto grid max-w-md grid-cols-3 gap-6">
 						<div class="bg-base-300 border-base-300 rounded-lg border p-4">
-							<p class="text-base-content/70 text-sm font-semibold">{$t('scoreboard.parades')}</p>
+							<p class="text-base-content/70 text-sm font-semibold">เหรียญทอง🥇</p>
 							<p class="text-xl font-bold">{paradesRanking[0].parades}</p>
 						</div>
 						<div class="bg-base-300 border-base-300 rounded-lg border p-4">
-							<p class="text-base-content/70 text-sm font-semibold">{$t('scoreboard.sports')}</p>
+							<p class="text-base-content/70 text-sm font-semibold">เหรียญเงิน🥈</p>
 							<p class="text-xl font-bold">{sportsRanking[0].sports}</p>
 						</div>
 						<div class="bg-base-300 border-base-300 rounded-lg border p-4">
-							<p class="text-base-content/70 text-sm font-semibold">{$t('scoreboard.cheering')}</p>
+							<p class="text-base-content/70 text-sm font-semibold">เหรียญทองแดง🥉</p>
 							<p class="text-xl font-bold">{cheeringRanking[0].cheering}</p>
 						</div>
 					</div>
@@ -417,13 +406,13 @@
 									>{$t('scoreboard.table.color')}</th
 								>
 								<th class="text-center text-xs font-medium tracking-wider uppercase"
-									>{$t('scoreboard.table.parades')}</th
+									>เหรียญทอง🥇</th
 								>
 								<th class="text-center text-xs font-medium tracking-wider uppercase"
-									>{$t('scoreboard.table.sports')}</th
+									>เหรียญเงิน🥈</th
 								>
 								<th class="text-center text-xs font-medium tracking-wider uppercase"
-									>{$t('scoreboard.table.cheering')}</th
+									>เหรียญทองแดง🥉</th
 								>
 								<th class="text-center text-xs font-medium tracking-wider uppercase"
 									>{$t('scoreboard.table.total')}</th
