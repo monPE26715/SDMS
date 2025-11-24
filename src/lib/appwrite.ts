@@ -3,9 +3,8 @@ import {
 	PUBLIC_APPWRITE_PROJECT,
 	PUBLIC_SESSION_COOKIE
 } from '$env/static/public';
-import { Client, Account, TablesDB, Teams, Storage, ID } from 'appwrite';
+import { Client, Account, TablesDB, Teams, Storage, ID, Query } from 'appwrite';
 import { browser } from '$app/environment';
-import { goto } from '$app/navigation';
 
 const getCookie = (name: string) => {
 	if (!browser) return '';
@@ -59,4 +58,4 @@ export async function deauthorize() {
 	window.location.replace(window.location.origin);
 }
 
-export { ID };
+export { ID, Query };

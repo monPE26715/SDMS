@@ -3,18 +3,16 @@
 	let { children, data } = $props();
 	const { user, avatar } = data.locals;
 
-	import { browser } from '$app/environment';
-	import { page } from '$app/state';
-	import { navigating } from '$app/stores';
-	import { t, lang, setLanguage } from '$lib/i18n';
+	import { t } from '$lib/i18n';
 	import { goto } from '$app/navigation';
+	import { page, navigating } from '$app/state';
 
 	// Filter links based on user role
 	const allLinks: Record<string, string> = {
 		'nav.home': '/',
 		'nav.sport_event': '/sportevent',
 		'nav.scoreboard': '/sport-scoreboard',
-		'nav.dashboard': '/dashboard/'
+		'nav.dashboard': '/dashboard'
 	};
 	
 	// Remove dashboard link for regular members
@@ -27,23 +25,23 @@
 		return allLinks;
 	});
 	
-	$effect(() => {
-		if (browser) {
-			const html = document.documentElement;
-			html.setAttribute('lang', $lang);
-			// Optional: swap font per language (EN: Bai Jamjuree, TH: Prompt)
-			html.style.setProperty(
-				'--font-main',
-				$lang === 'th' ? '"Prompt", sans-serif' : '"Bai Jamjuree", system-ui, sans-serif'
-			);
-		}
-	});
+	// $effect(() => {
+	// 	if (browser) {
+	// 		const html = document.documentElement;
+	// 		html.setAttribute('lang', $lang);
+	// 		// Optional: swap font per language (EN: Bai Jamjuree, TH: Prompt)
+	// 		html.style.setProperty(
+	// 			'--font-main',
+	// 			$lang === 'th' ? '"Prompt", sans-serif' : '"Bai Jamjuree", system-ui, sans-serif'
+	// 		);
+	// 	}
+	// });
 </script>
 
 {#if !page.route.id?.startsWith('/login')}
 	<!-- Desktop Navbar - Hidden on mobile/tablet -->
 	<div
-		class="navbar bg-base-300/90 sticky top-8 z-100 mx-5 my-4 hidden w-[9vh] max-w-[1280px] rounded-full px-4 shadow-2xl backdrop-blur-xl xl:mx-auto xl:flex xl:w-[calc(90%-2rem)]"
+		class="navbar bg-base-300/90 sticky top-8 z-100 mx-5 my-4 hidden w-[9vh] max-w-7xl rounded-full px-4 shadow-2xl backdrop-blur-xl xl:mx-auto xl:flex xl:w-[calc(90%-2rem)]"
 	>
 		<div class="navbar-start">
 			<a href="/" class="m-2 flex flex-row items-center text-xl">
@@ -65,7 +63,7 @@
 						class="text-base-content/70 after:bg-primary hover:text-base-content
             relative inline-block rounded-4xl font-sans
             text-[clamp(0.005rem,2cqw,1rem)] font-medium after:absolute after:-bottom-1 after:left-0
-            after:h-[2px] after:w-0 after:transition-all
+            after:h-0.5 after:w-0 after:transition-all
             after:duration-300 hover:after:w-full"
 					>
 						{$t(key)}
@@ -168,7 +166,7 @@
 				<div class="flex items-center">
 					{#if user}
 						<a
-							class="group hover:bg-primary/10 relative flex flex-shrink-0 flex-col items-center justify-center rounded-full px-1.5 py-1.5 transition-all duration-200"
+							class="group hover:bg-primary/10 relative flex shrink-0 flex-col items-center justify-center rounded-full px-1.5 py-1.5 transition-all duration-200"
 							href="/profile"
 						>
 							<img
@@ -181,7 +179,7 @@
 					{:else}
 						<button
 							onclick={() => goto('/login')}
-							class="group hover:bg-primary/10 relative flex flex-shrink-0 flex-col items-center justify-center rounded-full px-1.5 py-1.5 transition-all duration-200"
+							class="group hover:bg-primary/10 relative flex shrink-0 flex-col items-center justify-center rounded-full px-1.5 py-1.5 transition-all duration-200"
 						>
 							<img src="/profile.png" alt="guest" class="mb-0.5 h-4 w-4 rounded-full object-cover" />
 							<span class="text-base-content/70 max-w-[50px] truncate text-[10px] font-medium">เข้าสู่ระบบ</span>
@@ -194,8 +192,8 @@
 {/if}
 
 <!-- Global Loading Modal -->
-{#if $navigating}
-	<div class="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+{#if navigating.type}
+	<div class="fixed inset-0 z-99999 flex items-center justify-center bg-black/50 backdrop-blur-sm">
 		<div class="card bg-base-100 shadow-2xl w-80">
 			<div class="card-body items-center text-center">
 				<div class="loading loading-spinner loading-lg text-primary"></div>
