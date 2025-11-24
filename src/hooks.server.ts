@@ -1,9 +1,7 @@
 import { createSessionClient } from '$lib/server/appwrite';
-import { redirect, type Handle } from '@sveltejs/kit';
+import { redirect, isRedirect, type Handle } from '@sveltejs/kit';
 
 export const handle: Handle = async ({ event, resolve }) => {
-	const p = event.route.id;
-
 	try {
 		const { client, account } = createSessionClient(event.request, event.cookies);
 		const u = await account.get();
@@ -18,8 +16,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 		event.locals = {
 			client,
 			user: u,
-			color: u.prefs.color || 'Missing Data',
 			roles: u.labels,
+			color: u.prefs.color || 'Unknown',
 			avatar: u.prefs.avatar || '/profile.png',
 			student: {
 				id: u.$id, 
@@ -32,9 +30,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 			}
 		};
 
-		if (u && p?.startsWith('/login')) throw Error('REDIRECT'); // If authenticated, DO NOT login.
+		if (u && event.route.id?.startsWith('/login')) throw redirect(302, '/'); // If authenticated, DO NOT login.
 	} catch (e) {
-		if (e.message.toString() === 'REDIRECT') throw redirect(302, '/');
+		if (isRedirect(e)) throw e;
 	}
 
 	return resolve(event);
