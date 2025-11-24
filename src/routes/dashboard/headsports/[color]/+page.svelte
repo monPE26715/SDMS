@@ -158,6 +158,16 @@ let isSportLimitReached = $derived(
 );
 
 // ===== FUNCTIONS =====
+// Helper function to check if deadline has passed for a sport
+function isDeadlinePassedForSport(sport: string): boolean {
+    // Running sports are always allowed to add/edit/remove members
+    if (sport && sport.includes('running')) {
+        return false;
+    }
+    // All other sports have deadline passed
+    return true;
+}
+
 // Helper function to get Thai name for sport
 function getSportThaiName(sport: string): string {
     if (sport === 'all') return 'ทุกกีฬา';
@@ -763,11 +773,12 @@ $effect(() => {
 
                                 <button
                                     class="btn btn-primary btn-sm sm:btn-md"
-                                    class:btn-disabled={isSportLimitReached || selectedSportFilter === 'all' || selectedTypeFilter === 'all'}
-                                    disabled={isSportLimitReached || selectedSportFilter === 'all' || selectedTypeFilter === 'all'}
+                                    class:btn-disabled={isSportLimitReached || selectedSportFilter === 'all' || selectedTypeFilter === 'all' || isDeadlinePassedForSport(selectedSportFilter)}
+                                    disabled={isSportLimitReached || selectedSportFilter === 'all' || selectedTypeFilter === 'all' || isDeadlinePassedForSport(selectedSportFilter)}
                                     onclick={() => toggleAddForm()}
+                                    title={isDeadlinePassedForSport(selectedSportFilter) ? 'หมดเขตการเพิ่มนักกีฬา' : isSportLimitReached ? 'ถึงขีดจำกัดแล้ว' : ''}
                                 >
-                                    {showAddForm ? 'ยกเลิก' : 'เพิ่มสมาชิก'}
+                                    {showAddForm ? 'ยกเลิก' : isDeadlinePassedForSport(selectedSportFilter) ? '🚫 หมดเขตการเพิ่มนักกีฬา' : 'เพิ่มสมาชิก'}
                                 </button>
                             </div>
 
@@ -974,14 +985,21 @@ $effect(() => {
                                                                     class="btn btn-xs"
                                                                     class:btn-warning={!member.shirtNumber || member.shirtNumber === ''}
                                                                     class:btn-ghost={member.shirtNumber && member.shirtNumber !== ''}
+                                                                    disabled={isDeadlinePassedForSport(member.sport || '')}
                                                                     onclick={() => openEditShirtNumberModal(member)}
+                                                                    title={isDeadlinePassedForSport(member.sport || '') ? 'หมดเขตการแก้ไข' : ''}
                                                                 >
                                                                     {member.shirtNumber || 'ระบุเลขเสื้อ'}
                                                                 </button>
                                                             </td>
                                                         {/if}
                                                         <td class="py-3">
-                                                            <button class="btn btn-error btn-xs" onclick={() => confirmRemoveMember(member)}>
+                                                            <button 
+                                                                class="btn btn-error btn-xs" 
+                                                                disabled={isDeadlinePassedForSport(member.sport || '')}
+                                                                onclick={() => confirmRemoveMember(member)}
+                                                                title={isDeadlinePassedForSport(member.sport || '') ? 'หมดเขตการลบ' : ''}
+                                                            >
                                                                 ลบ
                                                             </button>
                                                         </td>

@@ -865,7 +865,9 @@
 																	class:btn-warning={!member.shirtNumber ||
 																		member.shirtNumber === ''}
 																	class:btn-ghost={member.shirtNumber && member.shirtNumber !== ''}
+																	disabled={isDeadlinePassed}
 																	onclick={() => openEditShirtNumberModal(member)}
+																	title={isDeadlinePassed ? 'หมดเขตการแก้ไข' : ''}
 																>
 																	{member.shirtNumber || 'ระบุเลขเสื้อ'}
 																</button>
@@ -874,7 +876,9 @@
 														<td class="py-3">
 															<button
 																class="btn btn-error btn-xs"
+																disabled={isDeadlinePassed}
 																onclick={() => confirmRemoveMember(member)}
+																title={isDeadlinePassed ? 'หมดเขตการลบ' : ''}
 															>
 																ลบ
 															</button>
