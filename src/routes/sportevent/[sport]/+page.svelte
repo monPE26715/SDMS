@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
 	import { goto } from '$app/navigation';
+	import sports_mapping from '$lib/databases/sports_mapping';
 	import type { PageData } from './$types';
 
 	const { data }: { data: PageData } = $props();
@@ -11,21 +11,6 @@
 	
 	// Highlight filter state
 	let highlightColor = $state<string>('');
-	
-	// Sport name mapping (Thai)
-	const sportNames: Record<string, string> = {
-		football: 'ฟุตบอล',
-		basketball: 'บาสเกตบอล',
-		female_basketball: 'บาสเกตบอลหญิง',
-		volleyball: 'วอลเลย์บอล',
-		basketball_3x3: 'บาสเกตบอล 3x3',
-		table_tennis: 'เทเบิลเทนนิส',
-		badminton: 'แบดมินตัน',
-		sepaktakraw: 'ตะกร้อ',
-		esport: 'อีสปอร์ต',
-		frisbee: 'จานร่อน',
-		petanque: 'เปตอง'
-	};
 	
 	// Parse Thai date string to Date object for proper sorting
 	function parseDateFromThai(dateStr: string): Date {
@@ -431,10 +416,10 @@
 			</button>
 		</div>
 
-		<div class="border-base-300 bg-[var(--menu-background)] overflow-hidden rounded-2xl border shadow-xl">
-			<div class="bg-[var(--menu-background)] p-8">
+		<div class="border-base-300 bg-(--menu-background) overflow-hidden rounded-2xl border shadow-xl">
+			<div class="bg-(--menu-background) p-8">
 				<div class="mb-6 text-center">
-					<h2 class="mb-2 text-3xl font-bold">{sportNames[sport] || sport}</h2>
+					<h2 class="mb-2 text-3xl font-bold">{sports_mapping[sport].thai_name || sport}</h2>
 				</div>
 				
 				<!-- Color Filter Dropdown -->
@@ -468,7 +453,7 @@
 					</div>
 				</div>
 				
-				<div class="sport-table-container border-base-300 bg-[var(--menu-background)] overflow-hidden rounded-xl border">
+				<div class="sport-table-container border-base-300 bg-(--menu-background) overflow-hidden rounded-xl border">
 					<div class="overflow-x-auto">
 						<table class="table w-full">
 							<thead class="bg-base-300">

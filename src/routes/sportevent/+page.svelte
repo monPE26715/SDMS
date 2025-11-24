@@ -1,14 +1,15 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
 	import { goto } from '$app/navigation';
-	import type { PageData } from './$types';
+	import sports_mapping from '$lib/databases/sports_mapping';
+	import sports_id from '$lib/databases/sports_id';
+	import type { PageProps } from './$types';
 
-	const { data }: { data: PageData } = $props();
+	const { data }: PageProps = $props();
 	
-	// Get sports from database
-	const sports = data.sports || [];
+	// Get sports from LOCAL database
+	const sports = Array.from(sports_id.values()).filter(sport => !sport.includes('running'));
 	
-	// Get overall schedule from database
+	// Get overall schedule from REMOTE database
 	const overallSchedule = data.overallSchedule || [];
 	
 	// Modal state for sport selector
@@ -214,7 +215,7 @@
 	}
 	
 	/* Sport selector button styling */
-	.sport-selector-btn {
+	/* .sport-selector-btn {
 		background: linear-gradient(135deg, rgba(var(--p), 1) 0%, rgba(var(--p), 0.85) 100%);
 		transition: all 0.3s ease;
 		box-shadow: 0 4px 12px rgba(var(--p), 0.3);
@@ -223,7 +224,7 @@
 	.sport-selector-btn:hover {
 		transform: translateY(-2px);
 		box-shadow: 0 6px 20px rgba(var(--p), 0.5);
-	}
+	} */
 	
 	/* Title styling */
 	:global(.title-container) {
@@ -289,8 +290,8 @@
 	</div>
 <div class=" text-base-content min-h-screen py-8 m-2">
 	<div class="mx-auto max-w-6xl px-4">
-		<div class="border-base-300 bg-[var(--menu-background)] overflow-hidden rounded-4xl border shadow-xl p-2 ">
-			<div class="bg-[var(--menu-background)] p-8">
+		<div class="border-base-300 bg-(--menu-background) overflow-hidden rounded-4xl border shadow-xl p-2 ">
+			<div class="bg-(--menu-background) p-8">
 				<!-- Title with Simple Box -->
 				<div class="title-container mb-6">
 					<div class="text-center">
@@ -323,7 +324,7 @@
 										<th
 											class="text-base-content/70 px-4 py-2 text-center text-xs font-medium tracking-wider uppercase"
 										>
-											{sport.thai_name}
+											{sports_mapping[sport].thai_name}
 										</th>
 									{/each}
 								</tr>
@@ -350,12 +351,12 @@
 											</td>
 											{#each sports as sport}
 												<td class="px-4 py-2 text-center whitespace-nowrap">
-													{#if schedule[sport.sport_id] === true}
+													{#if schedule[sport] === true}
 														<button
 															type="button"
-															onclick={() => navigateToSport(sport.sport_id)}
+															onclick={() => navigateToSport(sport)}
 															class="text-success inline-flex h-6 w-6 items-center justify-center cursor-pointer hover:scale-125 hover:bg-success/20 rounded-full transition-all"
-															title="คลิกเพื่อดูตารางแข่งขัน {sport.thai_name}"
+															title="คลิกเพื่อดูตารางแข่งขัน {sports_mapping[sport].thai_name}"
 														>
 															<svg fill="currentColor" viewBox="0 0 20 20" class="h-5 w-5 pointer-events-none">
 																<path
@@ -422,10 +423,10 @@
 				<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 					{#each sports as sport}
 						<button
-							onclick={() => navigateToSport(sport.sport_id)}
+							onclick={() => navigateToSport(sport)}
 							class="btn btn-ghost  rounded-4xl p-6 text-center font-semibold text-lg"
 						>
-							{sport.thai_name}
+							{sports_mapping[sport].thai_name}
 						</button>
 					{/each}
 				</div>
