@@ -20,6 +20,11 @@
 	const sportData = data.sportData;
 	const availableUsers = ((data as any).availableUsers || []) as Models.User<Models.Preferences>[];
 	const requiresShirtNumber = (data as any).requiresShirtNumber || false;
+	
+	// Check if this is a running sport (running sports are exempt from deadline)
+	const isRunningSport = sportParam.includes('running');
+	// Deadline has passed for non-running sports
+	const isDeadlinePassed = !isRunningSport;
 
 	// Color definitions
 	const colors = [
@@ -684,23 +689,21 @@
 									</select>
 								</div>
 
-								<!-- Add Member Button -->
-								<div class="flex items-end">
-									<button
-										class="btn btn-primary btn-sm"
-										class:btn-disabled={selectedType === 'all' || isLimitReached}
-										disabled={selectedType === 'all' || isLimitReached}
-										onclick={() => toggleAddForm()}
-										title={isLimitReached ? 'ถึงขีดจำกัดแล้ว' : ''}
-									>
-										{showAddForm ? 'ยกเลิก' : isLimitReached ? '⛔ ถึงขีดจำกัด' : 'เพิ่มสมาชิก'}
-									</button>
-								</div>
+							<!-- Add Member Button -->
+							<div class="flex items-end">
+								<button
+									class="btn btn-primary btn-sm"
+									class:btn-disabled={selectedType === 'all' || isLimitReached || isDeadlinePassed}
+									disabled={selectedType === 'all' || isLimitReached || isDeadlinePassed}
+									onclick={() => toggleAddForm()}
+									title={isDeadlinePassed ? 'หมดเขตการเพิ่มนักกีฬา' : isLimitReached ? 'ถึงขีดจำกัดแล้ว' : ''}
+								>
+									{showAddForm ? 'ยกเลิก' : isDeadlinePassed ? '🚫 หมดเขตการเพิ่มนักกีฬา' : isLimitReached ? '⛔ ถึงขีดจำกัด' : 'เพิ่มสมาชิก'}
+								</button>
 							</div>
 						</div>
 					</div>
-
-					<!-- Search and Add Form -->
+				</div>					<!-- Search and Add Form -->
 					{#if showAddForm}
 						<div class="card bg-base-100 mb-4 shadow-lg" transition:slide={{ duration: 300 }}>
 							<div class="card-body p-4 sm:p-6">

@@ -419,8 +419,8 @@
 	}
 </style>
 
-<div class="bg-main bg-base-100 text-base-content min-h-screen py-8">
-	<div class="mx-auto max-w-6xl px-4">
+<div class="bg-main bg-base-100 text-base-content min-h-screen py-8 ">
+	<div class="mx-auto max-w-7xl px-4 bg-amber-800">
 		<!-- Back Button -->
 		<div class="mb-6 flex justify-start">
 			<button
