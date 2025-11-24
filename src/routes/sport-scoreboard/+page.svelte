@@ -1,10 +1,11 @@
 <script lang="ts">
 	// i18n (don't redeclare const $t = t; just use {$t('key')})
-	import { t } from '$lib/i18n';
+	import { t } from '../../lib/i18n';
 	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
 
 	import type { PageData } from './$types';
+	import sports_mapping from '$lib/databases/sports_mapping';
 	const { data }: { data: PageData } = $props();
 
 	// ---------- Types ----------
@@ -888,7 +889,7 @@
 	});
 </script>
 
-<div class="from-base-100 to-base-200 bg-gradient-to-br">
+<div class="from-base-100 to-base-200 bg-linear-to-br">
 	<div class="responsive-container">
 		<div class="scale-content">
 			<!-- Navigation Buttons -->
@@ -913,7 +914,7 @@
 
 			<!-- Header -->
 			<div
-				class="card from-primary/10 to-secondary/10 border-primary/20 m-4 mb-4 rounded-2xl border-2 bg-gradient-to-r shadow-xl backdrop-blur-sm sm:mb-6 md:mb-8 md:rounded-3xl"
+				class="card from-primary/10 to-secondary/10 border-primary/20 m-4 mb-4 rounded-2xl border-2 bg-linear-to-r shadow-xl backdrop-blur-sm sm:mb-6 md:mb-8 md:rounded-3xl"
 			>
 				<div
 					class="card-body flex flex-col gap-3 p-4 sm:gap-4 sm:p-6 md:flex-row md:items-center md:justify-between md:gap-6 md:p-8"
@@ -951,7 +952,7 @@
 							>
 								<option value="none" disabled={true}>โปรดเลือกกีฬา</option>
 								{#each data.sportname as sport}
-									<option value={sport.sport_id}>{sport.thai_name}</option>
+									<option value={sport}>{sports_mapping[sport].thai_name}</option>
 								{/each}
 							</select>
 						</div>
@@ -1047,7 +1048,7 @@
 									class="bg-base-200/50 border-base-300/50 animate-pulse rounded-2xl border-2 p-4"
 								>
 									<div class="flex items-start gap-3">
-										<div class="bg-base-300 h-14 w-14 flex-shrink-0 rounded-xl"></div>
+										<div class="bg-base-300 h-14 w-14 shrink-0 rounded-xl"></div>
 										<div class="flex-1 space-y-2">
 											<div class="bg-base-300 h-5 w-24 rounded"></div>
 											<div class="bg-base-300 h-4 w-full rounded"></div>
@@ -1279,20 +1280,20 @@
 								<!-- Group Stage (3→2 Elimination) -->
 								<div class="text-center">
 									<h4
-										class="from-primary via-accent to-secondary mb-8 bg-gradient-to-r bg-clip-text text-2xl font-bold text-transparent"
+										class="from-primary via-accent to-secondary mb-8 bg-linear-to-r bg-clip-text text-2xl font-bold text-transparent"
 									>
 										⚔️รอบแบ่งกลุ่ม (Group Stage)⚔️
 									</h4>
 									<div
-										class="from-base-50 to-base-100 border-base-300 relative rounded-3xl border bg-gradient-to-br p-8 shadow-2xl"
+										class="from-base-50 to-base-100 border-base-300 relative rounded-3xl border bg-linear-to-br p-8 shadow-2xl"
 									>
 										<!-- Group Tables -->
 										<div class="group-tables-grid mb-12">
 											<div
-												class="from-base-100 to-base-200 border-primary/30 overflow-hidden rounded-2xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl"
+												class="from-base-100 to-base-200 border-primary/30 overflow-hidden rounded-2xl border-2 bg-linear-to-br shadow-xl transition-all duration-300 hover:shadow-2xl"
 											>
 												<div
-													class="border-primary/30 from-primary/20 to-primary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-6 py-4"
+													class="border-primary/30 from-primary/20 to-primary/10 flex items-center justify-between border-b-2 bg-linear-to-r px-6 py-4"
 												>
 													<h2
 														class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl"
@@ -1307,7 +1308,7 @@
 												</div>
 												<div class="table-container">
 													<table class="table-zebra group-table table">
-														<thead class="from-base-300 to-base-200 bg-gradient-to-r"
+														<thead class="from-base-300 to-base-200 bg-linear-to-r"
 															><tr class="text-base-content/80 font-bold"
 																><th class="table-team-col text-center">ทีม</th><th
 																	class="table-stat-col text-center">รอบ</th
@@ -1408,10 +1409,10 @@
 												</div>
 											</div>
 											<div
-												class="from-base-100 to-base-200 border-secondary/30 overflow-hidden rounded-2xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl"
+												class="from-base-100 to-base-200 border-secondary/30 overflow-hidden rounded-2xl border-2 bg-linear-to-br shadow-xl transition-all duration-300 hover:shadow-2xl"
 											>
 												<div
-													class="border-secondary/30 from-secondary/20 to-secondary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-6 py-4"
+													class="border-secondary/30 from-secondary/20 to-secondary/10 flex items-center justify-between border-b-2 bg-linear-to-r px-6 py-4"
 												>
 													<h2
 														class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl"
@@ -1426,7 +1427,7 @@
 												</div>
 												<div class="table-container">
 													<table class="table-zebra group-table table">
-														<thead class="from-base-300 to-base-200 bg-gradient-to-r"
+														<thead class="from-base-300 to-base-200 bg-linear-to-r"
 															><tr class="text-base-content/80 font-bold"
 																><th class="table-team-col text-center">ทีม</th><th
 																	class="table-stat-col text-center">รอบ</th
@@ -2027,10 +2028,10 @@
 							<!-- 2nd Place -->
 							<div class="w-[30%] sm:w-[26%] md:w-[280px]">
 								<div
-									class="relative overflow-hidden rounded-2xl border-4 border-gray-400/50 bg-gradient-to-br from-gray-100/30 to-gray-200/30 p-3 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-6 md:p-8"
+									class="relative overflow-hidden rounded-2xl border-4 border-gray-400/50 bg-linear-to-br from-gray-100/30 to-gray-200/30 p-3 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-6 md:p-8"
 								>
 									<div
-										class="absolute top-0 left-0 h-2 w-full bg-gradient-to-r from-gray-300 to-gray-500"
+										class="absolute top-0 left-0 h-2 w-full bg-linear-to-r from-gray-300 to-gray-500"
 									></div>
 
 									<div class="text-center">
@@ -2048,7 +2049,7 @@
 											<span
 												class={`${badge(placements().second)}
                 block flex max-w-[90%] items-center justify-center px-2 py-1
-                text-center leading-tight break-words shadow-lg
+                text-center leading-tight wrap-break-word shadow-lg
                 sm:px-3 sm:py-1.5 md:px-4 md:py-2`}
 											>
 												{$t(`color_names.${(placements().second ?? '').toLowerCase()}`) ??
@@ -2063,10 +2064,10 @@
 							<!-- 1st Place -->
 							<div class="-mt-6 w-[40%] sm:-mt-16 sm:w-[32%] md:-mt-24 md:w-[320px]">
 								<div
-									class="from-warning/20 to-warning/10 border-warning/50 relative overflow-hidden rounded-2xl border-4 bg-gradient-to-br p-4 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-8 md:p-10"
+									class="from-warning/20 to-warning/10 border-warning/50 relative overflow-hidden rounded-2xl border-4 bg-linear-to-br p-4 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-8 md:p-10"
 								>
 									<div
-										class="absolute top-0 left-0 h-2 w-full bg-gradient-to-r from-yellow-400 to-yellow-600"
+										class="absolute top-0 left-0 h-2 w-full bg-linear-to-r from-yellow-400 to-yellow-600"
 									></div>
 
 									<div class="text-center">
@@ -2084,7 +2085,7 @@
 											<span
 												class={`${badge(placements().champ)}
                 block flex max-w-[90%] items-center justify-center px-2 py-1
-                text-center leading-tight break-words shadow-lg
+                text-center leading-tight wrap-break-word shadow-lg
                 sm:px-3 sm:py-1.5 md:px-4 md:py-2`}
 											>
 												{$t(`color_names.${(placements().champ ?? '').toLowerCase()}`) ??
@@ -2099,10 +2100,10 @@
 							<!-- 3rd Place -->
 							<div class="w-[30%] sm:w-[26%] md:w-[280px]">
 								<div
-									class="relative overflow-hidden rounded-2xl border-4 border-orange-500/50 bg-gradient-to-br from-orange-500/20 to-orange-500/10 p-3 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-6 md:p-8"
+									class="relative overflow-hidden rounded-2xl border-4 border-orange-500/50 bg-linear-to-br from-orange-500/20 to-orange-500/10 p-3 shadow-xl transition-all duration-300 hover:shadow-2xl sm:p-6 md:p-8"
 								>
 									<div
-										class="absolute top-0 left-0 h-2 w-full bg-gradient-to-r from-orange-400 to-orange-600"
+										class="absolute top-0 left-0 h-2 w-full bg-linear-to-r from-orange-400 to-orange-600"
 									></div>
 
 									<div class="text-center">
@@ -2120,7 +2121,7 @@
 											<span
 												class={`${badge(placements().third)}
                 block flex max-w-[90%] items-center justify-center px-2 py-1
-                text-center leading-tight break-words shadow-lg
+                text-center leading-tight wrap-break-word shadow-lg
                 sm:px-3 sm:py-1.5 md:px-4 md:py-2`}
 											>
 												{$t(`color_names.${(placements().third ?? '').toLowerCase()}`) ??
