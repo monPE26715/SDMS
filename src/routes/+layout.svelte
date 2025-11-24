@@ -13,7 +13,7 @@
 	const allLinks: Record<string, string> = {
 		'nav.home': '/',
 		'nav.sport_event': '/sportevent',
-		'nav.scoreboard': '/scoreboard',
+		'nav.scoreboard': '/sport-scoreboard',
 		'nav.dashboard': '/dashboard/'
 	};
 	

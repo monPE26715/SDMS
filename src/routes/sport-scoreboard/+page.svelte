@@ -2,19 +2,10 @@
 	// i18n (don't redeclare const $t = t; just use {$t('key')})
 	import { t } from '$lib/i18n';
 	import { page } from '$app/stores';
+	import { onMount } from 'svelte';
 
 	import type { PageData } from './$types';
 	const { data }: { data: PageData } = $props();
-
-	// Debug: Check what data we receive
-
-	
-	// Debug: Show unique sport values in matchmaking data
-	if (data.matchmakingData && data.matchmakingData.length > 0) {
-		const uniqueSports = [...new Set(data.matchmakingData.map((m: any) => m.sport))];
-		const uniqueTypes = [...new Set(data.matchmakingData.map((m: any) => m.type))];
-
-	}
 
 	// ---------- Types ----------
 	type ColorName = 'Red' | 'Blue' | 'Green' | 'Yellow' | 'Purple' | 'Pink';
@@ -691,12 +682,113 @@
 		const fourth = third ? (third === k.third.teamA ? k.third.teamB : k.third.teamA) : null;
 		return { champ, second, third, fourth };
 	});
-</script>
 
-<div class="from-base-100 to-base-200 min-h-screen bg-gradient-to-br py-4 sm:py-6 md:py-8">
-	<div class="mx-auto max-w-7xl px-2 sm:px-4">
+	// Mock data function for testing
+	function loadMockData() {
+		if (!tournament) return;
+		
+		// Fill in group stage with mock scores
+		tournament.groups.A.matches = tournament.groups.A.matches.map((m, i) => ({
+			...m,
+			scoreA: [3, 2, 1][i] || 0,
+			scoreB: [1, 2, 3][i] || 0,
+			played: true,
+			status: 'finished'
+		}));
+		
+		tournament.groups.B.matches = tournament.groups.B.matches.map((m, i) => ({
+			...m,
+			scoreA: [2, 3, 1][i] || 0,
+			scoreB: [1, 1, 2][i] || 0,
+			played: true,
+			status: 'finished'
+		}));
+
+		// Fill in knockout stage with mock scores
+		tournament.ko.semi1 = {
+			...tournament.ko.semi1,
+			scoreA: 3,
+			scoreB: 1,
+			played: true,
+			status: 'finished'
+		};
+
+		tournament.ko.semi2 = {
+			...tournament.ko.semi2,
+			scoreA: 2,
+			scoreB: 3,
+			played: true,
+			status: 'finished'
+		};
+
+		tournament.ko.third = {
+			...tournament.ko.third,
+			scoreA: 2,
+			scoreB: 1,
+			played: true,
+			status: 'finished'
+		};
+
+		tournament.ko.final = {
+			...tournament.ko.final,
+			scoreA: 4,
+			scoreB: 2,
+			played: true,
+			status: 'finished'
+		};
+
+		// Force reactivity
+	tournament = tournament;
+}
+
+onMount(() => {
+	const logScaleInfo = () => {
+		const viewportWidth = window.innerWidth;
+		const scaleValue = viewportWidth / 1280;
+		const scaleContent = document.querySelector('.scale-content');
+		const computedTransform = scaleContent ? window.getComputedStyle(scaleContent).transform : 'none';
+		
+		console.log('=== Scale Debug Info ===');
+		console.log('Viewport Width:', viewportWidth);
+		console.log('Calculated Scale:', scaleValue);
+		console.log('Applied Transform:', computedTransform);
+		console.log('Current View:', currentView);
+		console.log('Scale Content Element:', scaleContent);
+		
+		if (scaleContent) {
+			const bbox = scaleContent.getBoundingClientRect();
+			console.log('Scale Content BoundingBox:', {
+				width: bbox.width,
+				height: bbox.height,
+				top: bbox.top,
+				left: bbox.left
+			});
+		}
+	};
+	
+	logScaleInfo();
+	window.addEventListener('resize', logScaleInfo);
+	
+	return () => {
+		window.removeEventListener('resize', logScaleInfo);
+	};
+});
+
+$effect(() => {
+	console.log('View changed to:', currentView);
+	setTimeout(() => {
+		const scaleContent = document.querySelector('.scale-content');
+		if (scaleContent) {
+			const computedTransform = window.getComputedStyle(scaleContent).transform;
+			console.log('Transform after view change:', computedTransform);
+		}
+	}, 100);
+});
+</script><div class="from-base-100 to-base-200 bg-gradient-to-br">
+	<div class="responsive-container">
+		<div class="scale-content">
 		<!-- Navigation Buttons -->
-		<div class="mb-4 flex justify-center gap-2 sm:mb-6 sm:gap-4">
+		<!-- <div class="mb-4 flex justify-center gap-2 sm:mb-6 sm:gap-4">
 			<a
 				href="/scoreboard"
 				class="btn btn-sm sm:btn-md {$page.url.pathname === '/scoreboard'
@@ -713,7 +805,7 @@
 			>
 				{$t('nav.sport_scoreboard')}
 			</a>
-		</div>
+		</div> -->
 
 		<!-- Header -->
 		<div
@@ -814,7 +906,7 @@
 				<!-- Skeleton Placeholders -->
 				<div class="w-full max-w-6xl space-y-6">
 					<!-- Skeleton Navigation Cards -->
-					<div class="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+					<div class="grid grid-cols-3 gap-6">
 						{#each [1, 2, 3] as _}
 							<div class="bg-base-200/50 border-base-300/50 animate-pulse rounded-2xl border-2 p-4">
 								<div class="flex items-start gap-3">
@@ -845,35 +937,35 @@
 			<!-- Main Content: Tournament Data -->
 
 		<!-- Tournament Stage Navigation Cards -->
-		<div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+		<div class="stage-navigation-grid mb-6">
 			<!-- Card 1: รอบแบ่งกลุ่ม -->
-			<button onclick={() => currentView = 'group'} class="rounded-2xl border-2 p-4 shadow-lg transition-all hover:shadow-xl hover:scale-105 cursor-pointer
+			<button onclick={() => currentView = 'group'} class="stage-card rounded-2xl border-2 p-4 shadow-lg transition-all hover:shadow-xl hover:scale-105 cursor-pointer
 				{currentView === 'group' 
 					? 'bg-primary/20 border-primary shadow-primary/50 ring-4 ring-primary/30' 
 					: currentStage() === 'group' 
 						? 'bg-primary/10 border-primary/50' 
 						: 'bg-base-200 border-base-300'}">
-				<div class="flex items-start gap-3">
-					<div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl border-2 
+				<div class="stage-card-content">
+					<div class="stage-icon-wrapper
 						{currentView === 'group' || currentStage() === 'group' 
 							? 'bg-primary border-primary/50 animate-pulse' 
 							: 'bg-success/30 border-success'}">
-						<span class="text-2xl font-bold {currentView === 'group' || currentStage() === 'group' ? 'text-primary-content' : 'text-success'}">
+						<span class="stage-icon {currentView === 'group' || currentStage() === 'group' ? 'text-primary-content' : 'text-success'}">
 							{currentStage() === 'group' ? '⚡' : '✅'}
 						</span>
 					</div>
-					<div class="flex-1">
-						<div class="mb-2 flex items-center gap-2">
-							<h3 class="text-lg font-bold {currentView === 'group' || currentStage() === 'group' ? 'text-primary' : 'text-base-content'}">
+					<div class="stage-text-content">
+						<div class="stage-title-row">
+							<h3 class="stage-title {currentView === 'group' || currentStage() === 'group' ? 'text-primary' : 'text-base-content'}">
 								🏃 รอบแบ่งกลุ่ม
 							</h3>
 							{#if currentStage() === 'group'}
-								<span class="badge badge-primary badge-sm animate-pulse font-bold">กำลังแข่ง</span>
+								<span class="stage-badge badge badge-primary badge-sm animate-pulse font-bold">กำลังแข่ง</span>
 							{:else}
-								<span class="badge badge-success badge-sm font-bold">เสร็จสิ้น</span>
+								<span class="stage-badge badge badge-success badge-sm font-bold">เสร็จสิ้น</span>
 							{/if}
 						</div>
-						<p class="text-sm leading-relaxed {currentView === 'group' || currentStage() === 'group' ? 'text-base-content' : 'text-base-content/70'}">
+						<p class="stage-description {currentView === 'group' || currentStage() === 'group' ? 'text-base-content' : 'text-base-content/70'}">
 							📊 คัด 2 ทีมจาก 3 ทีมในแต่ละกลุ่ม
 						</p>
 					</div>
@@ -884,35 +976,35 @@
 			<button 
 				onclick={() => { if (currentStage() !== 'group') currentView = 'tournament' }} 
 				disabled={currentStage() === 'group'}
-				class="rounded-2xl border-2 p-4 shadow-lg transition-all hover:shadow-xl hover:scale-105 {currentStage() === 'group' ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
+				class="stage-card rounded-2xl border-2 p-4 shadow-lg transition-all hover:shadow-xl hover:scale-105 {currentStage() === 'group' ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
 				{currentView === 'tournament'
 					? 'bg-secondary/20 border-secondary shadow-secondary/50 ring-4 ring-secondary/30' 
 					: (currentStage() === 'semi' || currentStage() === 'final')
 						? 'bg-secondary/10 border-secondary/50' 
 						: currentStage() === 'completed' ? 'bg-base-200 border-base-300' : 'bg-base-200 border-base-300'}">
-				<div class="flex items-start gap-3">
-					<div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl border-2 
+				<div class="stage-card-content">
+					<div class="stage-icon-wrapper
 						{currentView === 'tournament' || currentStage() === 'semi' || currentStage() === 'final'
 							? 'bg-secondary border-secondary/50 animate-pulse' 
 							: currentStage() === 'completed' ? 'bg-success/30 border-success' : 'bg-base-300 border-base-300'}">
-						<span class="text-2xl font-bold {currentView === 'tournament' || currentStage() === 'semi' || currentStage() === 'final' ? 'text-secondary-content' : currentStage() === 'completed' ? 'text-success' : 'text-base-content/50'}">
+						<span class="stage-icon {currentView === 'tournament' || currentStage() === 'semi' || currentStage() === 'final' ? 'text-secondary-content' : currentStage() === 'completed' ? 'text-success' : 'text-base-content/50'}">
 							{currentStage() === 'semi' || currentStage() === 'final' ? '⚡' : currentStage() === 'completed' ? '✅' : '⏳'}
 						</span>
 					</div>
-					<div class="flex-1">
-						<div class="mb-2 flex items-center gap-2">
-							<h3 class="text-lg font-bold {currentView === 'tournament' || currentStage() === 'semi' || currentStage() === 'final' ? 'text-secondary' : 'text-base-content'}">
+					<div class="stage-text-content">
+						<div class="stage-title-row">
+							<h3 class="stage-title {currentView === 'tournament' || currentStage() === 'semi' || currentStage() === 'final' ? 'text-secondary' : 'text-base-content'}">
 								⚔️ รอบทัวร์นาเมนต์
 							</h3>
 							{#if currentStage() === 'semi' || currentStage() === 'final'}
-								<span class="badge badge-secondary badge-sm animate-pulse font-bold">กำลังแข่ง</span>
+								<span class="stage-badge badge badge-secondary badge-sm animate-pulse font-bold">กำลังแข่ง</span>
 							{:else if currentStage() === 'completed'}
-								<span class="badge badge-success badge-sm font-bold">เสร็จสิ้น</span>
+								<span class="stage-badge badge badge-success badge-sm font-bold">เสร็จสิ้น</span>
 							{:else}
-								<span class="badge badge-ghost badge-sm font-bold">รอดำเนินการ</span>
+								<span class="stage-badge badge badge-ghost badge-sm font-bold">รอดำเนินการ</span>
 							{/if}
 						</div>
-						<p class="text-sm leading-relaxed {currentView === 'tournament' || currentStage() === 'semi' || currentStage() === 'final' ? 'text-base-content' : 'text-base-content/70'}">
+						<p class="stage-description {currentView === 'tournament' || currentStage() === 'semi' || currentStage() === 'final' ? 'text-base-content' : 'text-base-content/70'}">
 							🥊 รอบรองชนะเลิศและรอบชิงชนะเลิศ
 						</p>
 					</div>
@@ -923,33 +1015,33 @@
 			<button 
 				onclick={() => { if (currentStage() === 'completed') currentView = 'home' }} 
 				disabled={currentStage() !== 'completed'}
-				class="rounded-2xl border-2 p-4 shadow-lg transition-all hover:shadow-xl {currentStage() !== 'completed' ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
+				class="stage-card rounded-2xl border-2 p-4 shadow-lg transition-all hover:shadow-xl {currentStage() !== 'completed' ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
 				{currentView === 'home'
 					? 'bg-warning/20 border-warning shadow-warning/50 ring-4 ring-warning/30' 
 					: currentStage() === 'completed'
 						? 'bg-warning/10 border-warning/50' 
 						: 'bg-base-200 border-base-300'}">
-				<div class="flex items-start gap-3">
-					<div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl border-2 
+				<div class="stage-card-content">
+					<div class="stage-icon-wrapper
 						{currentView === 'home' || currentStage() === 'completed'
 							? 'bg-warning border-warning/50 animate-pulse' 
 							: 'bg-base-300 border-base-300'}">
-						<span class="text-2xl font-bold {currentView === 'home' || currentStage() === 'completed' ? 'text-warning-content' : 'text-base-content/50'}">
+						<span class="stage-icon {currentView === 'home' || currentStage() === 'completed' ? 'text-warning-content' : 'text-base-content/50'}">
 							{currentStage() === 'completed' ? '✅' : '⏳'}
 						</span>
 					</div>
-					<div class="flex-1">
-						<div class="mb-2 flex items-center gap-2">
-							<h3 class="text-lg font-bold {currentView === 'home' || currentStage() === 'completed' ? 'text-warning' : 'text-base-content'}">
+					<div class="stage-text-content">
+						<div class="stage-title-row">
+							<h3 class="stage-title {currentView === 'home' || currentStage() === 'completed' ? 'text-warning' : 'text-base-content'}">
 								🏆 ผลการแข่งขัน
 							</h3>
 							{#if currentStage() === 'completed'}
-								<span class="badge badge-warning badge-sm animate-pulse font-bold">ดูผลลัพธ์</span>
+								<span class="stage-badge badge badge-warning badge-sm animate-pulse font-bold">ดูผลลัพธ์</span>
 							{:else}
-								<span class="badge badge-ghost badge-sm font-bold">รอดำเนินการ</span>
+								<span class="stage-badge badge badge-ghost badge-sm font-bold">รอดำเนินการ</span>
 							{/if}
 						</div>
-						<p class="text-sm leading-relaxed {currentView === 'home' || currentStage() === 'completed' ? 'text-base-content' : 'text-base-content/70'}">
+						<p class="stage-description {currentView === 'home' || currentStage() === 'completed' ? 'text-base-content' : 'text-base-content/70'}">
 							👑 ผลการแข่งขันและอันดับสุดท้าย
 						</p>
 					</div>
@@ -960,35 +1052,35 @@
 		<!-- Group Stage View -->
 		{#if currentView === 'group'}
 		<!-- “6-team” Bracket overview (groups on the left, KO on the right) -->
-		<div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+		<div class="mt-8 grid grid-cols-3 gap-6">
 			<!-- Tournament Bracket Visualization -->
-			<div class="bg-base-200 border-base-300 rounded-xl border p-3 sm:p-6 lg:col-span-3">
+			<div class="bg-base-200 border-base-300 rounded-xl border p-6 col-span-3">
 
-				<div class="space-y-4 sm:space-y-6 md:space-y-10">
+				<div class="space-y-10">
 					<!-- Group Stage (3→2 Elimination) -->
 					<div class="text-center">
 						<h4
 							class="from-primary via-accent to-secondary mb-8 bg-gradient-to-r bg-clip-text text-2xl font-bold text-transparent"
 						>
-							⚔️ รอบที่ 1 แบ่งกลุ่ม (Group Stage) ⚔️
+							⚔️รอบแบ่งกลุ่ม (Group Stage)⚔️
 						</h4>
 						<div
 							class="from-base-50 to-base-100 border-base-300 relative rounded-3xl border bg-gradient-to-br p-8 shadow-2xl"
 						>
 							<!-- Group Tables -->
 							<div
-								class="mb-6 grid grid-cols-1 gap-4 sm:mb-8 sm:gap-6 md:mb-12 md:gap-8 lg:grid-cols-2"
+								class="group-tables-grid mb-12"
 							>
 								<div
-									class="from-base-100 to-base-200 border-primary/30 overflow-hidden rounded-xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl sm:rounded-2xl"
+									class="from-base-100 to-base-200 border-primary/30 overflow-hidden rounded-2xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl"
 								>
 									<div
-										class="border-primary/30 from-primary/20 to-primary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-3 py-2 sm:px-4 sm:py-3 md:px-6 md:py-4"
+										class="border-primary/30 from-primary/20 to-primary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-6 py-4"
 									>
 										<h2
 											class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl"
 										>
-											<span class="bg-primary h-2 w-2 rounded-full sm:h-3 sm:w-3"></span> กลุ่ม A
+											<span class="bg-primary h-3 w-3 rounded-full"></span> กลุ่ม A
 										</h2>
 										<div
 											class="text-base-content/70 bg-base-100/50 rounded-full px-2 py-0.5 text-xs font-semibold sm:px-3 sm:py-1 sm:text-sm"
@@ -996,15 +1088,15 @@
 											สองอันดับแรกผ่านเข้ารอบ
 										</div>
 									</div>
-									<div class="overflow-x-auto">
-										<table class="table-zebra table">
+									<div class="table-container">
+										<table class="table-zebra table group-table">
 											<thead class="from-base-300 to-base-200 bg-gradient-to-r"
 												><tr class="text-base-content/80 font-bold"
-													><th class="text-base text-center">ทีม</th><th class="text-center text-sm">รอบ</th><th
-														class="text-center text-sm">ชนะ</th
-													>{#if isFootball()}<th class="text-center text-sm">เสมอ</th>{/if}<th class="text-center text-sm"
+													><th class="table-team-col text-center">ทีม</th><th class="table-stat-col text-center">รอบ</th><th
+														class="table-stat-col text-center">ชนะ</th
+													>{#if isFootball()}<th class="table-stat-col text-center">เสมอ</th>{/if}<th class="table-stat-col text-center"
 														>แพ้</th
-													><th class="text-center text-sm">แต้ม</th></tr
+													><th class="table-pts-col text-center">แต้ม</th></tr
 												></thead
 											><tbody>
 												{#each tableA() as row, idx}
@@ -1012,20 +1104,20 @@
 													{@const isEliminated = isGroupAComplete() && idx === 2}
 													<tr
 														class="hover:bg-base-200/50 transition-all duration-300 {isQualified ? 'border-2 border-success bg-success/5 shadow-lg shadow-success/20' : ''} {isEliminated ? 'border-2 border-error bg-error/5 shadow-lg shadow-error/20 relative opacity-60' : ''} {!isGroupAComplete() ? 'border border-base-300' : ''}"
-														><td class="py-4 font-bold relative overflow-hidden">
-															<div class="flex items-center gap-3">
+														><td class="table-team-cell relative overflow-hidden">
+															<div class="team-name-wrapper">
 																{#if isQualified}
-																	<div class="flex items-center justify-center w-8 h-8 rounded-lg bg-success/20 border-2 border-success">
-																		<span class="text-success text-lg">✓</span>
+																	<div class="team-status-icon success-icon">
+																		<span class="text-success">✓</span>
 																	</div>
 																{:else if isEliminated}
-																	<div class="flex items-center justify-center w-8 h-8 rounded-lg bg-error/20 border-2 border-error">
-																		<span class="text-error text-lg font-bold">✕</span>
+																	<div class="team-status-icon error-icon">
+																		<span class="text-error font-bold">✕</span>
 																	</div>
 																{:else}
-																	<div class="w-8 h-8"></div>
+																	<div class="team-status-icon"></div>
 																{/if}
-																<span class="{row.team.badge} text-sm font-bold text-red-50 shadow-sm">
+																<span class="{row.team.badge} team-badge">
 																	{row.team.name}
 																</span>
 															</div>
@@ -1033,31 +1125,31 @@
 																<div class="absolute inset-0 pointer-events-none" style="background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(220, 38, 38, 0.15) 8px, rgba(220, 38, 38, 0.15) 16px);"></div>
 															{/if}
 														</td
-													><td class="text-center text-xs font-semibold sm:text-sm relative overflow-hidden">
+													><td class="table-stat-cell text-center relative overflow-hidden">
 														{row.P}
 														{#if isEliminated}
 															<div class="absolute inset-0 pointer-events-none" style="background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(220, 38, 38, 0.15) 8px, rgba(220, 38, 38, 0.15) 16px);"></div>
 														{/if}
 													</td><td
-														class="text-success text-center text-xs font-semibold sm:text-sm relative overflow-hidden">
+														class="table-stat-cell text-success text-center relative overflow-hidden">
 														{row.W}
 														{#if isEliminated}
 															<div class="absolute inset-0 pointer-events-none" style="background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(220, 38, 38, 0.15) 8px, rgba(220, 38, 38, 0.15) 16px);"></div>
 														{/if}
 													</td
-													>{#if isFootball()}<td class="text-warning text-center text-xs font-semibold sm:text-sm relative overflow-hidden">
+													>{#if isFootball()}<td class="table-stat-cell text-warning text-center relative overflow-hidden">
 														{row.D}
 														{#if isEliminated}
 															<div class="absolute inset-0 pointer-events-none" style="background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(220, 38, 38, 0.15) 8px, rgba(220, 38, 38, 0.15) 16px);"></div>
 														{/if}
 													</td>{/if
-													}<td class="text-error text-center text-xs font-semibold sm:text-sm relative overflow-hidden">
+													}<td class="table-stat-cell text-error text-center relative overflow-hidden">
 														{row.L}
 														{#if isEliminated}
 															<div class="absolute inset-0 pointer-events-none" style="background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(220, 38, 38, 0.15) 8px, rgba(220, 38, 38, 0.15) 16px);"></div>
 														{/if}
 													</td
-													><td class="text-primary text-center text-base font-black sm:text-lg relative overflow-hidden">
+													><td class="table-pts-cell text-primary text-center relative overflow-hidden">
 														{row.Pts}
 														{#if isEliminated}
 															<div class="absolute inset-0 pointer-events-none" style="background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(220, 38, 38, 0.15) 8px, rgba(220, 38, 38, 0.15) 16px);"></div>
@@ -1071,15 +1163,15 @@
 									</div>
 								</div>
 								<div
-									class="from-base-100 to-base-200 border-secondary/30 overflow-hidden rounded-xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl sm:rounded-2xl"
+									class="from-base-100 to-base-200 border-secondary/30 overflow-hidden rounded-2xl border-2 bg-gradient-to-br shadow-xl transition-all duration-300 hover:shadow-2xl"
 								>
 									<div
-										class="border-secondary/30 from-secondary/20 to-secondary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-3 py-2 sm:px-4 sm:py-3 md:px-6 md:py-4"
+										class="border-secondary/30 from-secondary/20 to-secondary/10 flex items-center justify-between border-b-2 bg-gradient-to-r px-6 py-4"
 									>
 										<h2
 											class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl"
 										>
-											<span class="bg-secondary h-2 w-2 rounded-full sm:h-3 sm:w-3"></span> กลุ่ม B
+											<span class="bg-secondary h-3 w-3 rounded-full"></span> กลุ่ม B
 										</h2>
 										<div
 											class="text-base-content/70 bg-base-100/50 rounded-full px-2 py-0.5 text-xs font-semibold sm:px-3 sm:py-1 sm:text-sm"
@@ -1087,15 +1179,15 @@
 											สองอันดับแรกผ่านเข้ารอบ
 										</div>
 									</div>
-									<div class="overflow-x-auto">
-										<table class="table-zebra table">
+									<div class="table-container">
+										<table class="table-zebra table group-table">
 											<thead class="from-base-300 to-base-200 bg-gradient-to-r"
 												><tr class="text-base-content/80 font-bold"
-													><th class="text-base text-center">ทีม</th><th class="text-center text-sm">รอบ</th><th
-														class="text-center text-sm">ชนะ</th
-													>{#if isFootball()}<th class="text-center text-sm">เสมอ</th>{/if}<th class="text-center text-sm"
+													><th class="table-team-col text-center">ทีม</th><th class="table-stat-col text-center">รอบ</th><th
+														class="table-stat-col text-center">ชนะ</th
+													>{#if isFootball()}<th class="table-stat-col text-center">เสมอ</th>{/if}<th class="table-stat-col text-center"
 														>แพ้</th
-													><th class="text-center text-sm">แต้ม</th></tr
+													><th class="table-pts-col text-center">แต้ม</th></tr
 												></thead
 											><tbody>
 												{#each tableB() as row, idx}
@@ -1103,20 +1195,20 @@
 													{@const isEliminated = isGroupBComplete() && idx === 2}
 													<tr
 														class="hover:bg-base-200/50 transition-all duration-300 {isQualified ? 'border-2 border-success bg-success/5 shadow-lg shadow-success/20' : ''} {isEliminated ? 'border-2 border-error bg-error/5 shadow-lg shadow-error/20 relative opacity-60' : ''} {!isGroupBComplete() ? 'border border-base-300' : ''}"
-														><td class="py-4 font-bold relative overflow-hidden">
-															<div class="flex items-center gap-3">
+														><td class="table-team-cell relative overflow-hidden">
+															<div class="team-name-wrapper">
 																{#if isQualified}
-																	<div class="flex items-center justify-center w-8 h-8 rounded-lg bg-success/20 border-2 border-success">
-																		<span class="text-success text-lg">✓</span>
+																	<div class="team-status-icon success-icon">
+																		<span class="text-success">✓</span>
 																	</div>
 																{:else if isEliminated}
-																	<div class="flex items-center justify-center w-8 h-8 rounded-lg bg-error/20 border-2 border-error">
-																		<span class="text-error text-lg font-bold">✕</span>
+																	<div class="team-status-icon error-icon">
+																		<span class="text-error font-bold">✕</span>
 																	</div>
 																{:else}
-																	<div class="w-8 h-8"></div>
+																	<div class="team-status-icon"></div>
 																{/if}
-																<span class="{row.team.badge} text-sm font-bold text-red-50 shadow-sm">
+																<span class="{row.team.badge} team-badge">
 																	{row.team.name}
 																</span>
 															</div>
@@ -1124,31 +1216,31 @@
 																<div class="absolute inset-0 pointer-events-none" style="background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(220, 38, 38, 0.15) 8px, rgba(220, 38, 38, 0.15) 16px);"></div>
 															{/if}
 														</td
-													><td class="text-center text-xs font-semibold sm:text-sm relative overflow-hidden">
+													><td class="table-stat-cell text-center relative overflow-hidden">
 														{row.P}
 														{#if isEliminated}
 															<div class="absolute inset-0 pointer-events-none" style="background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(220, 38, 38, 0.15) 8px, rgba(220, 38, 38, 0.15) 16px);"></div>
 														{/if}
 													</td><td
-														class="text-success text-center text-xs font-semibold sm:text-sm relative overflow-hidden">
+														class="table-stat-cell text-success text-center relative overflow-hidden">
 														{row.W}
 														{#if isEliminated}
 															<div class="absolute inset-0 pointer-events-none" style="background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(220, 38, 38, 0.15) 8px, rgba(220, 38, 38, 0.15) 16px);"></div>
 														{/if}
 													</td
-													>{#if isFootball()}<td class="text-warning text-center text-xs font-semibold sm:text-sm relative overflow-hidden">
+													>{#if isFootball()}<td class="table-stat-cell text-warning text-center relative overflow-hidden">
 														{row.D}
 														{#if isEliminated}
 															<div class="absolute inset-0 pointer-events-none" style="background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(220, 38, 38, 0.15) 8px, rgba(220, 38, 38, 0.15) 16px);"></div>
 														{/if}
 													</td>{/if
-													}<td class="text-error text-center text-xs font-semibold sm:text-sm relative overflow-hidden">
+													}<td class="table-stat-cell text-error text-center relative overflow-hidden">
 														{row.L}
 														{#if isEliminated}
 															<div class="absolute inset-0 pointer-events-none" style="background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(220, 38, 38, 0.15) 8px, rgba(220, 38, 38, 0.15) 16px);"></div>
 														{/if}
 													</td
-													><td class="text-primary text-center text-base font-black sm:text-lg relative overflow-hidden">
+													><td class="table-pts-cell text-primary text-center relative overflow-hidden">
 														{row.Pts}
 														{#if isEliminated}
 															<div class="absolute inset-0 pointer-events-none" style="background: repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(220, 38, 38, 0.15) 8px, rgba(220, 38, 38, 0.15) 16px);"></div>
@@ -1174,16 +1266,16 @@
 		<!-- Tournament View -->
 		{#if currentView === 'tournament'}
 		<div class="mt-8">
-			<div class="bg-base-200 border-base-300 rounded-xl border p-4 sm:p-6 md:p-8">
+			<div class="tournament-bracket-container">
 				<h4
-					class="from-primary via-accent to-secondary mb-8 bg-gradient-to-r bg-clip-text text-center text-2xl font-bold text-transparent md:text-3xl"
+					class="tournament-title"
 				>
 					⚔️ รอบทัวร์นาเมนต์ (Tournament Bracket) ⚔️
 				</h4>
 
 				<!-- Tournament Bracket Grid Layout matching the image -->
-				<div class="mx-auto max-w-5xl">
-					<div class="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-6">
+				<div class="tournament-bracket-grid">
+					<div class="bracket-columns-grid">
 						<!-- Left Column: รอบรองชนะเลิศ 1 -->
 						<div class="flex items-center justify-center">
 							<div class="w-full max-w-sm">
@@ -1249,7 +1341,7 @@
 						</div>
 
 						<!-- Center Column: รอบชิงชนะเลิศ (Finals) -->
-						<div class="flex flex-col items-center justify-center gap-8 md:gap-12">
+						<div class="flex flex-col items-center justify-center gap-12">
 							<!-- รอบชิงชนะเลิศ (Grand Final) - Now at top and larger -->
 							<div class="w-full max-w-md">
 							<div
@@ -1258,7 +1350,7 @@
 									: 'border-base-300 bg-base-100'}"
 							>
 								<div class="mb-6 text-center">
-									<div class="text-xl font-black text-base-content md:text-2xl">
+									<div class="text-2xl font-black text-base-content">
 										🥇 รอบชิงชนะเลิศ
 									</div>
 									{#if semisComplete() && !ko().third.played && !ko().final.played}
@@ -1333,7 +1425,7 @@
 									: 'border-base-300 bg-base-100'}"
 							>
 								<div class="mb-6 text-center">
-									<div class="text-lg font-black text-base-content md:text-xl">
+									<div class="text-xl font-black text-base-content">
 										🥉 รอบชิงอันดับ 3
 									</div>
 									{#if semisComplete() && !ko().third.played && !ko().final.played}
@@ -1467,29 +1559,28 @@
 
 		<!-- Home/Results View -->
 		{#if currentView === 'home'}
-		<!-- Placements Section -->
 		<div class="mt-8">
-			<h3 class="text-base-content mb-12 text-center text-2xl font-black sm:mb-16 sm:text-3xl md:mb-24 md:text-4xl">
+			<h3 class="text-base-content mb-24 text-center text-4xl font-black">
 				🏆 อันดับการแข่งขัน
 			</h3>
 			
 			<!-- Podium Layout -->
-			<div class="mt-6 flex items-end justify-center gap-4 sm:mt-8 sm:gap-6 md:mt-12 md:gap-8 max-w-5xl mx-auto">
+			<div class="mt-12 flex items-end justify-center gap-8">
 				<!-- 2nd Place (Left) -->
-				<div class="flex-1 max-w-xs">
+				<div class="w-[280px]">
 					<div
-						class="border-gray-400/50 from-gray-100/30 to-gray-200/30 relative overflow-hidden rounded-2xl border-4 bg-gradient-to-br p-6 shadow-2xl transition-all duration-300 hover:shadow-3xl hover:scale-105 md:rounded-3xl md:p-8"
+						class="border-gray-400/50 from-gray-100/30 to-gray-200/30 relative overflow-hidden rounded-3xl border-4 bg-gradient-to-br p-8 shadow-2xl transition-all duration-300 hover:shadow-3xl hover:scale-105"
 					>
 						<div
-							class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-gray-300 to-gray-500 sm:h-2"
+							class="absolute top-0 left-0 h-2 w-full bg-gradient-to-r from-gray-300 to-gray-500"
 						></div>
 						<div class="text-center">
-							<div class="mb-3 text-5xl sm:mb-4 sm:text-6xl md:text-7xl">🥈</div>
-							<div class="text-base-content/70 mb-3 text-xl font-black sm:mb-4 sm:text-2xl md:text-3xl">
+							<div class="mb-4 text-7xl">🥈</div>
+							<div class="text-base-content/70 mb-4 text-3xl font-black">
 								อันดับ 2
 							</div>
-							<div class="text-xl font-black sm:text-2xl md:text-3xl">
-								<span class={badge(placements().second) + ' shadow-lg px-6 py-3 text-xl sm:text-2xl md:text-3xl'}>
+							<div class="text-3xl font-black">
+								<span class={badge(placements().second) + ' shadow-lg px-6 py-3 text-3xl'}>
 									{$t(`color_names.${(placements().second ?? '').toLowerCase()}`) ??
 										placements().second ??
 										$t('scoreboard_page.tbd') ??
@@ -1501,20 +1592,20 @@
 				</div>
 
 				<!-- 1st Place (Center - Elevated) -->
-				<div class="flex-1 max-w-sm -mt-16 sm:-mt-20 md:-mt-24">
+				<div class="w-[320px] -mt-24">
 					<div
-						class="border-warning/50 from-warning/20 to-warning/10 relative overflow-hidden rounded-2xl border-4 bg-gradient-to-br p-8 shadow-2xl transition-all duration-300 hover:shadow-3xl hover:scale-105 md:rounded-3xl md:p-10"
+						class="border-warning/50 from-warning/20 to-warning/10 relative overflow-hidden rounded-3xl border-4 bg-gradient-to-br p-10 shadow-2xl transition-all duration-300 hover:shadow-3xl hover:scale-105"
 					>
 						<div
-							class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-yellow-400 to-yellow-600 sm:h-2"
+							class="absolute top-0 left-0 h-2 w-full bg-gradient-to-r from-yellow-400 to-yellow-600"
 						></div>
 						<div class="text-center">
-							<div class="mb-4 text-6xl sm:mb-5 sm:text-7xl md:text-8xl animate-bounce">🏆</div>
-							<div class="text-base-content/70 mb-4 text-2xl font-black sm:mb-5 sm:text-3xl md:text-4xl">
+							<div class="mb-5 text-8xl animate-bounce">🏆</div>
+							<div class="text-base-content/70 mb-5 text-4xl font-black">
 								อันดับ 1
 							</div>
-							<div class="text-2xl font-black sm:text-3xl md:text-4xl">
-								<span class={badge(placements().champ) + ' shadow-lg px-8 py-4 text-2xl sm:text-3xl md:text-4xl'}>
+							<div class="text-4xl font-black">
+								<span class={badge(placements().champ) + ' shadow-lg px-8 py-4 text-4xl'}>
 									{$t(`color_names.${(placements().champ ?? '').toLowerCase()}`) ??
 										placements().champ ??
 										$t('scoreboard_page.tbd') ??
@@ -1526,20 +1617,20 @@
 				</div>
 
 				<!-- 3rd Place (Right) -->
-				<div class="flex-1 max-w-xs">
+				<div class="w-[280px]">
 					<div
-						class="border-orange-500/50 from-orange-500/20 to-orange-500/10 relative overflow-hidden rounded-2xl border-4 bg-gradient-to-br p-6 shadow-2xl transition-all duration-300 hover:shadow-3xl hover:scale-105 md:rounded-3xl md:p-8"
+						class="border-orange-500/50 from-orange-500/20 to-orange-500/10 relative overflow-hidden rounded-3xl border-4 bg-gradient-to-br p-8 shadow-2xl transition-all duration-300 hover:shadow-3xl hover:scale-105"
 					>
 						<div
-							class="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-orange-400 to-orange-600 sm:h-2"
+							class="absolute top-0 left-0 h-2 w-full bg-gradient-to-r from-orange-400 to-orange-600"
 						></div>
 						<div class="text-center">
-							<div class="mb-3 text-5xl sm:mb-4 sm:text-6xl md:text-7xl">🥉</div>
-							<div class="text-base-content/70 mb-3 text-xl font-black sm:mb-4 sm:text-2xl md:text-3xl">
+							<div class="mb-4 text-7xl">🥉</div>
+							<div class="text-base-content/70 mb-4 text-3xl font-black">
 								อันดับ 3
 							</div>
-							<div class="text-xl font-black sm:text-2xl md:text-3xl">
-								<span class={badge(placements().third) + ' shadow-lg px-6 py-3 text-xl sm:text-2xl md:text-3xl'}>
+							<div class="text-3xl font-black">
+								<span class={badge(placements().third) + ' shadow-lg px-6 py-3 text-3xl'}>
 									{$t(`color_names.${(placements().third ?? '').toLowerCase()}`) ??
 										placements().third ??
 										$t('scoreboard_page.tbd') ??
@@ -1554,5 +1645,864 @@
 		{/if}
 		{/if}
 		<!-- End of conditional content wrapper -->
+		</div>
 	</div>
 </div>
+
+<style>
+	:global(body) {
+		overflow-x: hidden;
+		overflow-y: auto;
+	}
+
+	.responsive-container {
+		width: 100vw;
+		min-height: 100vh;
+		overflow: hidden;
+		display: flex;
+		justify-content: center;
+		padding: 1rem 0;
+	}
+
+	.scale-content {
+		width: 1280px;
+		transform-origin: top center;
+		transform: scale(1);
+		will-change: transform;
+	}
+
+	/* Responsive scaling based on viewport width */
+	@media (max-width: 1280px) {
+		.scale-content {
+			transform: scale(calc(100vw / 1280)) !important;
+		}
+	}
+
+	/* Stage Navigation Cards - Always 3 columns */
+	.stage-navigation-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1.5rem;
+	}
+
+	.stage-card-content {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.75rem;
+	}
+
+	.stage-icon-wrapper {
+		display: flex;
+		height: 3.5rem;
+		width: 3.5rem;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		border-radius: 0.75rem;
+		border-width: 2px;
+	}
+
+	.stage-icon {
+		font-size: 1.5rem;
+		font-weight: 700;
+	}
+
+	.stage-text-content {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.stage-title-row {
+		margin-bottom: 0.5rem;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+
+	.stage-title {
+		font-size: 1.125rem;
+		font-weight: 700;
+	}
+
+	.stage-badge {
+		flex-shrink: 0;
+	}
+
+	.stage-description {
+		font-size: 0.875rem;
+		line-height: 1.625;
+	}
+
+	/* Responsive adjustments for stage cards */
+	@media (max-width: 1280px) {
+		.stage-navigation-grid {
+			gap: 1rem;
+		}
+
+		.stage-card {
+			padding: 0.75rem;
+		}
+
+		.stage-icon-wrapper {
+			height: 3rem;
+			width: 3rem;
+		}
+
+		.stage-icon {
+			font-size: 1.25rem;
+		}
+
+		.stage-title {
+			font-size: 1rem;
+		}
+
+		.stage-badge {
+			font-size: 0.75rem;
+			padding: 0.125rem 0.5rem;
+		}
+
+		.stage-description {
+			font-size: 0.75rem;
+		}
+	}
+
+	/* Hide descriptions on smaller scales */
+	@media (max-width: 900px) {
+		.stage-description {
+			display: none;
+		}
+
+		.stage-card-content {
+			gap: 0.5rem;
+		}
+
+		.stage-icon-wrapper {
+			height: 2.5rem;
+			width: 2.5rem;
+		}
+
+		.stage-icon {
+			font-size: 1rem;
+		}
+
+		.stage-title {
+			font-size: 0.875rem;
+		}
+
+		.stage-badge {
+			font-size: 0.625rem;
+			padding: 0.0625rem 0.375rem;
+		}
+	}
+
+	/* Further compact for very small screens */
+	@media (max-width: 600px) {
+		.stage-navigation-grid {
+			gap: 0.5rem;
+		}
+
+		.stage-card {
+			padding: 0.5rem;
+		}
+
+		.stage-icon-wrapper {
+			height: 2rem;
+			width: 2rem;
+		}
+
+		.stage-icon {
+			font-size: 0.875rem;
+		}
+
+		.stage-title {
+			font-size: 0.75rem;
+		}
+
+		.stage-title-row {
+			gap: 0.25rem;
+			margin-bottom: 0;
+		}
+	}
+
+	/* Group Tables Grid Layout */
+	.group-tables-grid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 1rem;
+	}
+
+	@media (min-width: 700px) {
+		.group-tables-grid {
+			grid-template-columns: repeat(2, 1fr);
+			gap: 1.5rem;
+		}
+	}
+
+	/* Tournament Bracket Styles */
+	.tournament-bracket-container {
+		max-width: 1200px;
+		width: 100%;
+		margin: 0 auto;
+		padding: 1rem;
+		background: rgb(var(--b2) / var(--tw-bg-opacity));
+		--tw-bg-opacity: 1;
+		border: 1px solid rgb(var(--bc) / 0.2);
+		border-radius: 0.75rem;
+	}
+
+	.tournament-title {
+		background: linear-gradient(to right, hsl(var(--p)), hsl(var(--a)), hsl(var(--s)));
+		background-clip: text;
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		text-align: center;
+		font-size: 1.25rem;
+		font-weight: 700;
+		margin-bottom: 1rem;
+	}
+
+	.tournament-bracket-grid {
+		max-width: 100%;
+		width: 100%;
+		margin: 0 auto;
+	}
+
+	.bracket-columns-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1rem;
+		max-width: 1100px;
+		margin: 0 auto;
+	}
+
+	/* Adjust spacing for smaller screens */
+	@media (max-width: 1024px) {
+		.bracket-columns-grid {
+			gap: 0.5rem;
+		}
+	}
+
+	/* Tournament match cards - scale everything down */
+	.tournament-bracket-container .rounded-2xl {
+		padding: 0.75rem;
+		border-radius: 1rem;
+		border-width: 3px;
+	}
+
+	.tournament-bracket-container .max-w-sm {
+		max-width: 280px;
+	}
+	
+	.tournament-bracket-container .max-w-md {
+		max-width: 320px;
+	}
+
+	/* Smaller cards on mobile */
+	@media (max-width: 1024px) {
+		.tournament-bracket-container .rounded-2xl {
+			padding: 0.3rem;
+			border-radius: 0.5rem;
+			border-width: 2px;
+		}
+		
+		.tournament-bracket-container .max-w-sm {
+			max-width: 85%;
+		}
+		
+		.tournament-bracket-container .max-w-md {
+			max-width: 90%;
+		}
+	}
+
+	.tournament-bracket-container .w-full {
+		width: 100%;
+	}
+
+	/* Header text - responsive sizing */
+	.tournament-bracket-container .text-lg,
+	.tournament-bracket-container .md\\:text-xl {
+		font-size: 1rem;
+		line-height: 1.5rem;
+	}
+
+	.tournament-bracket-container .text-xl,
+	.tournament-bracket-container .md\\:text-2xl {
+		font-size: 1.125rem;
+		line-height: 1.75rem;
+	}
+
+	/* Score text */
+	.tournament-bracket-container .text-2xl {
+		font-size: 1.5rem;
+		line-height: 2rem;
+	}
+
+	/* Title text */
+	.tournament-bracket-container .text-3xl {
+		font-size: 1.25rem;
+		line-height: 1.75rem;
+	}
+
+	/* Smaller text on mobile/tablet */
+	@media (max-width: 1024px) {
+		.tournament-bracket-container .text-lg,
+		.tournament-bracket-container .md\\:text-xl {
+			font-size: 0.55rem;
+			line-height: 0.8rem;
+		}
+
+		.tournament-bracket-container .text-xl,
+		.tournament-bracket-container .md\\:text-2xl {
+			font-size: 0.6rem;
+			line-height: 0.85rem;
+		}
+
+		.tournament-bracket-container .text-2xl {
+			font-size: 0.75rem;
+			line-height: 1rem;
+		}
+
+		.tournament-bracket-container .text-3xl {
+			font-size: 0.7rem;
+			line-height: 1rem;
+		}
+	}
+
+	.tournament-bracket-container .p-4 {
+		padding: 1rem;
+	}
+
+	.tournament-bracket-container .p-5 {
+		padding: 1.25rem;
+	}
+
+	.tournament-bracket-container .p-6 {
+		padding: 1.5rem;
+	}
+
+	.tournament-bracket-container .p-8 {
+		padding: 2rem;
+	}
+
+	.tournament-bracket-container .mb-6 {
+		margin-bottom: 1.5rem;
+	}
+
+	.tournament-bracket-container .mt-2 {
+		margin-top: 0.5rem;
+	}
+
+	/* Smaller padding on mobile */
+	@media (max-width: 1024px) {
+		.tournament-bracket-container .p-4 {
+			padding: 0.3rem;
+		}
+
+		.tournament-bracket-container .p-5 {
+			padding: 0.35rem;
+		}
+
+		.tournament-bracket-container .p-6 {
+			padding: 0.35rem;
+		}
+
+		.tournament-bracket-container .p-8 {
+			padding: 0.4rem;
+		}
+
+		.tournament-bracket-container .mb-6 {
+			margin-bottom: 0.35rem;
+		}
+
+		.tournament-bracket-container .mt-2 {
+			margin-top: 0.15rem;
+		}
+	}
+
+	/* Spacing between elements */
+	.tournament-bracket-container .space-y-4 > * + * {
+		margin-top: 1rem;
+	}
+
+	.tournament-bracket-container .gap-8,
+	.tournament-bracket-container .md\\:gap-12 {
+		gap: 2rem;
+	}
+
+	/* Override team name font size to be larger and balanced with scores */
+	.tournament-bracket-container .rounded-xl span.font-bold {
+		font-size: 1rem !important;
+	}
+
+	.tournament-bracket-container .badge {
+		font-size: 0.75rem;
+		padding: 0.25rem 0.5rem;
+		height: auto;
+		line-height: 1.25;
+	}
+
+	.tournament-bracket-container .badge-sm {
+		font-size: 0.7rem;
+		padding: 0.2rem 0.4rem;
+	}
+
+	.tournament-bracket-container .badge-md {
+		font-size: 0.8rem;
+		padding: 0.25rem 0.5rem;
+	}
+
+	/* Tighter spacing on mobile */
+	@media (max-width: 1024px) {
+		.tournament-bracket-container .space-y-4 > * + * {
+			margin-top: 0.1rem;
+		}
+
+		.tournament-bracket-container .gap-8,
+		.tournament-bracket-container .md\\:gap-12 {
+			gap: 0.1rem;
+		}
+
+		.tournament-bracket-container .rounded-xl span.font-bold {
+			font-size: 0.75rem !important;
+		}
+
+		.tournament-bracket-container .badge {
+			font-size: 0.55rem;
+			padding: 0.1rem 0.3rem;
+			line-height: 1.1;
+		}
+
+		.tournament-bracket-container .badge-sm {
+			font-size: 0.5rem;
+			padding: 0.08rem 0.25rem;
+		}
+
+		.tournament-bracket-container .badge-md {
+			font-size: 0.6rem;
+			padding: 0.1rem 0.3rem;
+		}
+	}
+
+	/* Icon sizes */
+	.tournament-bracket-container .w-8.h-8 {
+		width: 2rem;
+		height: 2rem;
+		font-size: 1rem;
+	}
+
+	.tournament-bracket-container .w-10.h-10 {
+		width: 2.5rem;
+		height: 2.5rem;
+		font-size: 1.25rem;
+	}
+
+	@media (max-width: 1024px) {
+		.tournament-bracket-container .w-8.h-8 {
+			width: 1rem;
+			height: 1rem;
+			font-size: 0.6rem;
+		}
+
+		.tournament-bracket-container .w-10.h-10 {
+			width: 1.25rem;
+			height: 1.25rem;
+			font-size: 0.7rem;
+		}
+	}
+
+	.tournament-bracket-container .-top-2 {
+		top: -0.25rem;
+	}
+
+	.tournament-bracket-container .-right-2 {
+		right: -0.25rem;
+	}
+
+	.tournament-bracket-container .-top-3 {
+		top: -0.3rem;
+	}
+
+	.tournament-bracket-container .-right-3 {
+		right: -0.3rem;
+	}
+
+	/* Table Styles - No Horizontal Scroll */
+	.table-container {
+		width: 100%;
+		max-width: 600px;
+		margin: 0 auto;
+		overflow: visible;
+	}
+
+	@media (min-width: 700px) {
+		.table-container {
+			max-width: 100%;
+		}
+	}
+
+	.group-table {
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	.table-team-col {
+		width: 45%;
+		font-size: 1rem;
+		font-weight: 700;
+		padding: 0.75rem 0.5rem;
+	}
+
+	.table-stat-col {
+		width: 11%;
+		font-size: 0.875rem;
+		font-weight: 700;
+		padding: 0.75rem 0.25rem;
+	}
+
+	.table-pts-col {
+		width: 11%;
+		font-size: 0.875rem;
+		font-weight: 700;
+		padding: 0.75rem 0.25rem;
+	}
+
+	.table-team-cell {
+		padding: 1rem 0.5rem;
+		font-weight: 700;
+	}
+
+	.table-stat-cell {
+		padding: 1rem 0.25rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
+
+	.table-pts-cell {
+		padding: 1rem 0.25rem;
+		font-size: 1.125rem;
+		font-weight: 900;
+	}
+
+	.team-name-wrapper {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.team-status-icon {
+		width: 2rem;
+		height: 2rem;
+		flex-shrink: 0;
+	}
+
+	.success-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 0.5rem;
+		background-color: rgba(34, 197, 94, 0.2);
+		border: 2px solid rgb(34, 197, 94);
+	}
+
+	.success-icon span {
+		font-size: 1.125rem;
+	}
+
+	.error-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 0.5rem;
+		background-color: rgba(239, 68, 68, 0.2);
+		border: 2px solid rgb(239, 68, 68);
+	}
+
+	.error-icon span {
+		font-size: 1.125rem;
+	}
+
+	.team-badge {
+		font-size: 0.875rem;
+		font-weight: 700;
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* Responsive table adjustments */
+	@media (min-width: 1024px) {
+		.table-container {
+			max-width: 100%;
+		}
+	}
+
+	@media (min-width: 801px) and (max-width: 1023px) {
+		.table-container {
+			max-width: 100%;
+		}
+
+		.table-team-col,
+		.table-stat-col,
+		.table-pts-col {
+			font-size: 0.875rem;
+			padding: 0.6rem 0.3rem;
+		}
+
+		.table-team-cell {
+			padding: 0.85rem 0.5rem;
+		}
+
+		.table-stat-cell {
+			padding: 0.85rem 0.3rem;
+			font-size: 0.875rem;
+		}
+
+		.table-pts-cell {
+			padding: 0.85rem 0.3rem;
+			font-size: 1.05rem;
+		}
+
+		.team-status-icon {
+			width: 1.85rem;
+			height: 1.85rem;
+		}
+
+		.success-icon span,
+		.error-icon span {
+			font-size: 1.05rem;
+		}
+
+		.team-badge {
+			font-size: 0.875rem;
+		}
+	}
+
+	@media (min-width: 700px) and (max-width: 800px) {
+		.table-container {
+			max-width: 100%;
+		}
+
+		.table-team-col,
+		.table-stat-col,
+		.table-pts-col {
+			font-size: 0.75rem;
+			padding: 0.5rem 0.25rem;
+		}
+
+		.table-team-cell {
+			padding: 0.7rem 0.4rem;
+		}
+
+		.table-stat-cell {
+			padding: 0.7rem 0.2rem;
+			font-size: 0.75rem;
+		}
+
+		.table-pts-cell {
+			padding: 0.7rem 0.2rem;
+			font-size: 0.95rem;
+		}
+
+		.team-status-icon {
+			width: 1.6rem;
+			height: 1.6rem;
+		}
+
+		.success-icon span,
+		.error-icon span {
+			font-size: 0.95rem;
+		}
+
+		.team-badge {
+			font-size: 0.75rem;
+		}
+	}
+
+	@media (max-width: 699px) {
+		.table-container {
+			max-width: 500px;
+		}
+
+		.table-team-col,
+		.table-stat-col,
+		.table-pts-col {
+			font-size: 0.8rem;
+			padding: 0.5rem 0.25rem;
+		}
+
+		.table-team-cell {
+			padding: 0.75rem 0.5rem;
+		}
+
+		.table-stat-cell {
+			padding: 0.75rem 0.25rem;
+			font-size: 0.8rem;
+		}
+
+		.table-pts-cell {
+			padding: 0.75rem 0.25rem;
+			font-size: 1rem;
+		}
+
+		.team-status-icon {
+			width: 1.75rem;
+			height: 1.75rem;
+		}
+
+		.success-icon span,
+		.error-icon span {
+			font-size: 1rem;
+		}
+
+		.team-badge {
+			font-size: 0.8rem;
+		}
+	}
+
+	@media (max-width: 650px) {
+		.table-container {
+			max-width: 450px;
+		}
+
+		.table-team-col {
+			font-size: 0.7rem;
+			padding: 0.4rem 0.25rem;
+		}
+
+		.table-stat-col,
+		.table-pts-col {
+			font-size: 0.7rem;
+			padding: 0.4rem 0.15rem;
+		}
+
+		.table-team-cell {
+			padding: 0.6rem 0.3rem;
+		}
+
+		.table-stat-cell {
+			padding: 0.6rem 0.15rem;
+			font-size: 0.7rem;
+		}
+
+		.table-pts-cell {
+			padding: 0.6rem 0.15rem;
+			font-size: 0.9rem;
+		}
+
+		.team-status-icon {
+			width: 1.6rem;
+			height: 1.6rem;
+		}
+
+		.team-name-wrapper {
+			gap: 0.3rem;
+		}
+
+		.success-icon span,
+		.error-icon span {
+			font-size: 0.9rem;
+		}
+
+		.team-badge {
+			font-size: 0.7rem;
+		}
+	}
+
+	@media (max-width: 500px) {
+		.table-container {
+			max-width: 380px;
+		}
+
+		.table-team-col {
+			font-size: 0.6rem;
+			padding: 0.35rem 0.2rem;
+		}
+
+		.table-stat-col,
+		.table-pts-col {
+			font-size: 0.6rem;
+			padding: 0.35rem 0.1rem;
+		}
+
+		.table-team-cell {
+			padding: 0.5rem 0.2rem;
+		}
+
+		.table-stat-cell {
+			padding: 0.5rem 0.1rem;
+			font-size: 0.6rem;
+		}
+
+		.table-pts-cell {
+			padding: 0.5rem 0.1rem;
+			font-size: 0.8rem;
+		}
+
+		.team-status-icon {
+			width: 1.4rem;
+			height: 1.4rem;
+		}
+
+		.team-name-wrapper {
+			gap: 0.25rem;
+		}
+
+		.success-icon span,
+		.error-icon span {
+			font-size: 0.8rem;
+		}
+
+		.team-badge {
+			font-size: 0.6rem;
+		}
+	}
+
+	@media (max-width: 400px) {
+		.table-container {
+			max-width: 320px;
+		}
+
+		.table-team-col {
+			width: 40%;
+			font-size: 0.55rem;
+			padding: 0.3rem 0.15rem;
+		}
+
+		.table-stat-col,
+		.table-pts-col {
+			width: 12%;
+			font-size: 0.55rem;
+			padding: 0.3rem 0.08rem;
+		}
+
+		.table-team-cell {
+			padding: 0.4rem 0.15rem;
+		}
+
+		.table-stat-cell {
+			padding: 0.4rem 0.08rem;
+			font-size: 0.55rem;
+		}
+
+		.table-pts-cell {
+			padding: 0.4rem 0.08rem;
+			font-size: 0.75rem;
+		}
+
+		.team-status-icon {
+			width: 1.25rem;
+			height: 1.25rem;
+		}
+
+		.success-icon span,
+		.error-icon span {
+			font-size: 0.75rem;
+		}
+
+		.team-badge {
+			font-size: 0.55rem;
+		}
+	}
+</style>
