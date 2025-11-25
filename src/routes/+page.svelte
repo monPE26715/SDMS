@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { getThaiFormattedToday } from '$lib/tools';
 	import sports from '$lib/databases/sports_mapping';
 	import type { PageProps } from './$types';
@@ -14,6 +15,25 @@
 		ชมพู: 'pink-gradient',
 		TBD: 'tbd-gradient'
 	};
+	
+	// News modal state
+	let showNewsModal = $state(false);
+	
+	onMount(() => {
+		// Check if user has seen the news today
+		const lastSeen = localStorage.getItem('newsModalLastSeen');
+		const today = new Date().toDateString();
+		
+		if (lastSeen !== today) {
+			showNewsModal = true;
+		}
+	});
+	
+	function closeNewsModal() {
+		showNewsModal = false;
+		// Remember that user has seen the news today
+		localStorage.setItem('newsModalLastSeen', new Date().toDateString());
+	}
 </script>
 
 <div class="absolute inset-0 overflow-hidden">
@@ -214,6 +234,87 @@
 		{/if}
 	</div>
 </div>
+
+<!-- News/Announcement Modal -->
+{#if showNewsModal}
+	<div 
+		class="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+		onclick={closeNewsModal}
+		role="button"
+		tabindex="0"
+	>
+		<div 
+			class="relative bg-gradient-to-br from-warning/10 via-base-100 to-base-100 rounded-3xl shadow-2xl max-w-md w-full p-8 border-2 border-warning/30 animate-[slideIn_0.3s_ease-out]"
+			onclick={(e) => e.stopPropagation()}
+			role="dialog"
+			tabindex="-1"
+		>
+			<!-- Close button -->
+			<button
+				onclick={closeNewsModal}
+				class="absolute top-4 right-4 btn btn-ghost btn-sm btn-circle hover:bg-base-300"
+				aria-label="Close"
+			>
+				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+				</svg>
+			</button>
+			
+			<!-- Icon -->
+			<div class="flex justify-center mb-4">
+				<div class="bg-warning/20 rounded-full p-4">
+					<svg class="w-12 h-12 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+					</svg>
+				</div>
+			</div>
+			
+			<!-- Title with emoji -->
+			<h3 class="text-2xl font-bold text-center mb-4 flex items-center justify-center gap-2">
+				<span>🙏</span>
+				<span>ขออภัยในความไม่สะดวก</span>
+				<span>🙏</span>
+			</h3>
+			
+			<!-- Message -->
+			<div class="bg-base-200/50 rounded-2xl p-6 mb-6">
+				<p class="text-center text-base leading-relaxed">
+					คะแนนบางกีฬาอาจจะยังไม่อัพเดท<br>
+					แอดมินกำลังรีบดำเนินการให้อยู่ครับ
+				</p>
+			</div>
+			
+			<!-- Decorative elements -->
+			<div class="flex justify-center gap-2 mb-4">
+				<span class="text-2xl animate-bounce" style="animation-delay: 0ms;">⚽</span>
+				<span class="text-2xl animate-bounce" style="animation-delay: 100ms;">🏀</span>
+				<span class="text-2xl animate-bounce" style="animation-delay: 200ms;">🏐</span>
+				<span class="text-2xl animate-bounce" style="animation-delay: 300ms;">🏸</span>
+			</div>
+			
+			<!-- OK button -->
+			<button
+				onclick={closeNewsModal}
+				class="btn btn-warning w-full text-base font-semibold"
+			>
+				เข้าใจแล้ว
+			</button>
+		</div>
+	</div>
+{/if}
+
+<style>
+	@keyframes slideIn {
+		from {
+			opacity: 0;
+			transform: translateY(-20px) scale(0.95);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+</style>
 
 <!-- <script>
     import { browser } from "$app/environment";
