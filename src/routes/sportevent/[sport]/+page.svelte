@@ -405,7 +405,7 @@
 </style>
 
 <div class="bg-main bg-base-100 text-base-content min-h-screen py-8 ">
-	<div class="mx-auto max-w-7xl px-4 bg-amber-800">
+	<div class="mx-auto max-w-7xl px-4 bg-base-200">
 		<!-- Back Button -->
 		<div class="mb-6 flex justify-start">
 			<button
@@ -455,7 +455,17 @@
 				
 				<div class="sport-table-container border-base-300 bg-(--menu-background) overflow-hidden rounded-xl border">
 					<div class="overflow-x-auto">
-						<table class="table w-full">
+						<table class="table w-full table-fixed">
+							<colgroup>
+								<col class="w-[20%]" />  <!-- วันที่ -->
+								<col class="w-[7%]" />   <!-- คู่ที่ -->
+								<col class="w-[8%]" />   <!-- เวลา -->
+								<col class="w-[11%]" />  <!-- ประเภท -->
+								<col class="w-[8%]" />   <!-- รอบ -->
+								<col class="w-[8%]" />   <!-- สาย -->
+								<col class="w-[22%]" />  <!-- การแข่งขัน -->
+								<col class="w-[16%]" />  <!-- คะแนน -->
+							</colgroup>
 							<thead class="bg-base-300">
 								<tr>
 									<th

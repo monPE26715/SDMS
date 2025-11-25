@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { t } from '$lib/i18n';
 	import { sportTypes, getAllSports, createMatchmakingSchedule, matchmaking, deleteMatchmakingSchedule, updateMatchmakingScore, updateMatchmakingOnline, updateMatchmakingSchedule, syncOverallTable } from '$lib/utils';
 	import type { PageData } from './$types';
@@ -7,6 +8,25 @@
 	
 	// Get filtered and sorted sports from page data
 	const sports = (data as any).sports || [];
+
+	// Orientation detection
+	let isPortrait = $state(false);
+	
+	onMount(() => {
+		const portraitQuery = window.matchMedia('(orientation: portrait)');
+		
+		// Set initial value
+		isPortrait = portraitQuery.matches;
+		
+		// Listen for changes
+		const handler = (e: MediaQueryListEvent) => {
+			isPortrait = e.matches;
+		};
+		
+		portraitQuery.addEventListener('change', handler);
+		
+		return () => portraitQuery.removeEventListener('change', handler);
+	});
 
 	// State for modal
 	let showDateModal = $state(false);
@@ -1253,7 +1273,19 @@ async function syncOverall() {
 				
 				<div class="border-base-300 bg-base-200 overflow-hidden rounded-xl border">
 					<div class="overflow-x-auto">
-						<table class="table w-full">
+						<table class="table w-full table-fixed">
+							<colgroup>
+								<col class="w-[10%]" />  <!-- วันที่ -->
+								<col class="w-[6%]" />   <!-- คู่ที่ -->
+								<col class="w-[8%]" />   <!-- เวลา -->
+								<col class="w-[12%]" />   <!-- ประเภท -->
+								<col class="w-[7%]" />   <!-- รอบ -->
+								<col class="w-[6%]" />   <!-- สาย -->
+								<col class="w-[25%]" />  <!-- การแข่งขัน -->
+								<col class="w-[10%]" />  <!-- คะแนน -->
+								<col class="w-[8%]" />   <!-- สถานะ -->
+								<col class="w-[8%]" />   <!-- จัดการ -->
+							</colgroup>
 							<thead class="bg-base-300">
 								<tr>
 									<th
@@ -2011,6 +2043,21 @@ async function syncOverall() {
 					บันทึก
 				</button>
 			</div>
+		</div>
+	</div>
+{/if}
+
+<!-- Portrait/Vertical Orientation Warning -->
+{#if isPortrait}
+	<div class="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-90">
+		<div class="bg-base-100 rounded-2xl shadow-xl p-8 max-w-md w-full mx-4 text-center">
+			<div class="flex justify-center mb-4">
+				<svg class="w-16 h-16 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+				</svg>
+			</div>
+			<h3 class="text-2xl font-bold mb-4">กรุณาเปลี่ยนเป็นแนวนอน</h3>
+			<p class="text-base opacity-70">หน้านี้รองรับเฉพาะการใช้งานในแนวนอนเท่านั้น</p>
 		</div>
 	</div>
 {/if}

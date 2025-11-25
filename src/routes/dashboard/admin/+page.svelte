@@ -2910,12 +2910,12 @@
 
 			<!-- Color Team Buttons Grid -->
 			<div class="mb-8">
-				<h2 class="text-2xl font-bold mb-4 text-center">จัดการทีมสี 6 สี</h2>
+				<h2 class="text-2xl font-bold mb-4 text-center">รายชื่อนักกีฬา</h2>
 				<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
 					{#each colors as color}
-						<button
-							class="btn btn-lg h-auto flex-col space-y-2 border-none p-6 text-white btn-disabled {color.hoverClass}" disabled={true}
-							on:click={() => selectColor(color.id)}
+						<a
+							href="/dashboard/headsports/{color.id}"
+							class="btn btn-lg h-auto flex-col space-y-2 border-none p-6 text-white {color.bgClass} {color.hoverClass}"
 						>
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
@@ -2932,7 +2932,7 @@
 								/>
 							</svg>
 							<span class="text-center text-sm font-medium">{color.name}</span>
-						</button>
+						</a>
 					{/each}
 				</div>
 			</div>
@@ -2942,11 +2942,8 @@
 				<ScoreManagement />
 				<div class="space-y-4">
 					<MemberManagement />
-					<div class="grid grid-cols-4 gap-4">
-						<!-- <NavigateButton icon={calendarIcon} name="จัดการตารางเวลา" href="admin/schedule"></NavigateButton> -->
+					<div class="grid grid-cols-2 gap-4">
 						<NavigateButton icon={scoreManagementIcon} name="ตารางแข่งกีฬา" href="admin/matchmaking" disabled={false}></NavigateButton>
-						<NavigateButton icon={permissionIcon} name="จัดการการอนุญาติ" href="admin/permission" disabled={false} ></NavigateButton>
-						<NavigateButton icon={sportManagementIcon} name="ตั้งค่ากีฬา" href="admin/sport" disabled={false}></NavigateButton>
 						<NavigateButton icon={downloadIcon} name="ดาวน์โหลด" href="admin/download" disabled={false}></NavigateButton>
 					</div>
 				</div>

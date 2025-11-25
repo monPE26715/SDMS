@@ -140,34 +140,34 @@
 				ตารางการแข่งขัน
 			</div>
 			<div class="title text-[clamp(2rem,5vw,2rem)] leading-tight font-extrabold text-gray-500">
-				(วันที่{getThaiFormattedToday()})
+				(วัน{getThaiFormattedToday()})
 			</div>
 			<div
 				class="border-base-300 w-[90%] overflow-hidden rounded-xl border bg-(--menu-background)"
 			>
 				<div class="overflow-x-auto">
-					<table class="table w-full">
+					<table class="table w-full text-xs sm:text-sm">
 						<thead class="bg-base-300">
 							<tr>
 								<th
-									class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+									class="text-base-content/70 px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.65rem] sm:text-xs font-medium tracking-wider uppercase"
 									>เวลา</th
 								>
 								<th
-									class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+									class="text-base-content/70 px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.65rem] sm:text-xs font-medium tracking-wider uppercase"
 									>กีฬา</th
 								>
 								<th
-									class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+									class="text-base-content/70 px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.65rem] sm:text-xs font-medium tracking-wider uppercase"
 									>ประเภท</th
 								>
 								<th
-									class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+									class="text-base-content/70 px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.65rem] sm:text-xs font-medium tracking-wider uppercase"
 									>รอบ</th
 								>
 
 								<th
-									class="text-base-content/70 px-4 py-4 text-center text-xs font-medium tracking-wider uppercase"
+									class="text-base-content/70 px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.65rem] sm:text-xs font-medium tracking-wider uppercase"
 									>ทีม</th
 								>
 							</tr>
@@ -176,30 +176,30 @@
 							{#each data.matches as match}
 								<tr class="">
 									<!-- Date Column -->
-									<td class="px-4 py-4 text-center text-sm font-medium"> {match.time} น. </td>
+									<td class="px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.7rem] sm:text-sm font-medium"> {match.time} น. </td>
 									<!-- Match Column -->
-									<td class="px-4 py-4 text-center text-sm font-medium">
+									<td class="px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.7rem] sm:text-sm font-medium">
 										{sports[match.$tableId].thai_name}
 									</td>
 									<!-- Time Column -->
-									<td class="px-4 py-4 text-center text-sm font-medium"> {match.type} </td>
+									<td class="px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.7rem] sm:text-sm font-medium"> {match.type} </td>
 									<!-- Type Column -->
-									<td class="px-4 py-4 text-center text-sm font-medium"> {match.round} </td>
+									<td class="px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.7rem] sm:text-sm font-medium"> {match.round} </td>
 									<!-- Round Column -->
-									<td class="py-2 text-center text-sm font-medium">
+									<td class="py-2 text-center text-[0.7rem] sm:text-sm font-medium">
 										<div class=" ">
-											<div class=" flex items-center justify-center gap-2">
-												<div class=" flex items-center gap-1">
+											<div class="flex items-center justify-center gap-1 sm:gap-2">
+												<div class="flex items-center gap-0.5 sm:gap-1">
 													<div
-														class={`h-6 w-6 rounded-full ${gradientClasses[match.team1]}`}
+														class={`h-4 w-4 sm:h-6 sm:w-6 rounded-full ${gradientClasses[match.team1]}`}
 													></div>
-													<span class="">{match.team1}</span>
+													<span class="text-[0.65rem] sm:text-sm">{match.team1}</span>
 												</div>
-												<span class=" font-bold">VS</span>
-												<div class=" flex items-center gap-1">
-													<span class="">{match.team2}</span>
+												<span class="font-bold text-[0.65rem] sm:text-sm">VS</span>
+												<div class="flex items-center gap-0.5 sm:gap-1">
+													<span class="text-[0.65rem] sm:text-sm">{match.team2}</span>
 													<div
-														class={`h-6 w-6 rounded-full ${gradientClasses[match.team2]}`}
+														class={`h-4 w-4 sm:h-6 sm:w-6 rounded-full ${gradientClasses[match.team2]}`}
 													></div>
 												</div>
 											</div>
