@@ -6,8 +6,11 @@
 
 	const { data }: PageProps = $props();
 	
-	// Get sports from LOCAL database
-	const sports = Array.from(sports_id.values()).filter(sport => !sport.includes('running'));
+	// Get sports from LOCAL database - use fixed order to match database columns
+	const sports = [
+		'football', 'basketball', 'female_basketball', 'volleyball', 'basketball_3x3',
+		'table_tennis', 'badminton', 'sepaktakraw', 'esport', 'frisbee', 'petanque'
+	];
 	
 	// Get overall schedule from REMOTE database
 	const overallSchedule = data.overallSchedule || [];
