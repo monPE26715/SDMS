@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { updateSocial, logout, deauthorize } from '$lib/appwrite';
+	import { logout, deauthorize, resetProfilePicture } from '$lib/appwrite';
 	import { t } from '$lib/i18n';
 
 	let { data } = $props();
@@ -257,25 +257,32 @@
 				</div> -->
 			</div>
 
-			<button
+			<!-- <button
 				class="mt-8 w-full transform rounded-lg bg-green-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-green-700"
 				onclick={async () => await updateSocial(Contact)}
 			>
 				{$t('profile.save')}
+			</button> -->
+
+			<button
+				class="mt-4 w-full transform rounded-lg bg-red-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-red-700"
+				onclick={async () => await resetProfilePicture(user.$id)}
+			>
+				รีเซ็ตรูปโปรไฟล์
 			</button>
 
 			<button
 				class="mt-4 w-full transform rounded-lg bg-red-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-red-700"
 				onclick={logout}
 			>
-				{$t('profile.logout')}
+				ออกจากระบบ
 			</button>
 
 			<button
 				class="mt-4 w-full transform rounded-lg bg-red-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-red-700"
 				onclick={deauthorize}
 			>
-				{$t('profile.deauthorize')}
+				ออกจากระบบทุกอุปกรณ์
 			</button>
 		</div>
 	</div>

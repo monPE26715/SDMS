@@ -58,4 +58,17 @@ export async function deauthorize() {
 	window.location.replace(window.location.origin);
 }
 
+export async function resetProfilePicture(fileId: string) {
+	if (!browser) return;
+	try {
+		await storage.deleteFile({
+			bucketId: 'profiles',
+			fileId
+		});
+
+		alert('Please sign in again to update your profile picture.');
+	} catch {}
+	window.location.reload();
+}
+
 export { ID, Query };

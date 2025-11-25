@@ -1,4 +1,4 @@
-import { Account, Avatars, Client, Teams, Users } from 'node-appwrite';
+import { Account, Avatars, Client, Teams, Users, Storage } from 'node-appwrite';
 import type { Cookies } from '@sveltejs/kit';
 import {
 	PUBLIC_APPWRITE_ENDPOINT,
@@ -15,6 +15,10 @@ export function createAdminClient(request?: Request) {
 		.setKey(ADMIN_KEY);
 
 	return {
+		get storage() {
+			return new Storage(client);
+		},
+
 		get teams() {
 			return new Teams(client);
 		},
@@ -45,6 +49,10 @@ export function createSessionClient(request: Request, cookies: Cookies) {
 	client.setSession(session);
 
 	return {
+		get storage() {
+			return new Storage(client);
+		},
+
 		get teams() {
 			return new Teams(client);
 		},

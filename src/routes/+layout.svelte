@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	let { children, data } = $props();
-	const { user, avatar } = data.locals;
+	const { user, avatar, color } = data.locals;
 
 	import { t } from '$lib/i18n';
 	import { goto } from '$app/navigation';
@@ -84,7 +84,7 @@
 						<img
 							src={avatar}
 							alt={user.name}
-							class="h-[5vh] w-[5vh] cursor-pointer rounded-full object-cover"
+							class="h-[5vh] w-[5vh] cursor-pointer rounded-full object-cover border-2 border-{color}-500"
 						/>
 					</a>
 				{:else}
@@ -172,7 +172,7 @@
 							<img
 								src={avatar}
 								alt={user.name}
-								class="mb-0.5 h-4 w-4 rounded-full object-cover"
+								class="mb-0.5 h-4 w-4 rounded-full object-cover border-2 border-{color}-500"
 							/>
 							<span class="text-base-content/70 max-w-[50px] truncate text-[10px] font-medium">โปรไฟล์</span>
 						</a>

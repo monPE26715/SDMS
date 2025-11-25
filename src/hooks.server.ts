@@ -3,7 +3,7 @@ import { redirect, isRedirect, type Handle } from '@sveltejs/kit';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	try {
-		const { client, account } = createSessionClient(event.request, event.cookies);
+		const { client, account, storage } = createSessionClient(event.request, event.cookies);
 		const u = await account.get();
 		// const t = await teams.listMemberships({
 		// 	teamId: c,
@@ -13,12 +13,23 @@ export const handle: Handle = async ({ event, resolve }) => {
 		// })
 		// const r = t.memberships[0].roles
 
+		let avatar = `https://app.chonchai.games/v1/storage/buckets/profiles/files/${u.$id}/view?project=sdms`
+
+		try {
+			await storage.getFile({
+				bucketId: 'profiles',
+				fileId: u.$id
+			})
+		} catch {
+			avatar = '/profile.png'
+		}
+		
 		event.locals = {
 			client,
 			user: u,
 			roles: u.labels,
 			color: u.prefs.color || 'Unknown',
-			avatar: u.prefs.avatar || '/profile.png',
+			avatar,
 			student: {
 				id: u.$id, 
 				class: u.prefs.class || 'Missing Data',

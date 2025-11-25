@@ -1,6 +1,7 @@
 import { PUBLIC_SESSION_COOKIE } from '$env/static/public';
 import { createAdminClient, createSessionClient } from '$lib/server/appwrite';
 import { redirect, type RequestHandler } from '@sveltejs/kit';
+import { AppwriteException, Permission, Role } from 'node-appwrite';
 
 export const GET: RequestHandler = async ({ request, url, cookies, locals }) => {
 	const userId = url.searchParams.get('userId');
@@ -44,38 +45,37 @@ export const GET: RequestHandler = async ({ request, url, cookies, locals }) => 
 			await a.users.updateLabels({ userId: user.$id, labels: ['member'] });
 		}
 
-		// Pull their avatar from Google
-		if (!user.prefs.avatar) {
-			try {
-				// Get OAuth sessions to find Google account info
-				const identities = await a.users.listIdentities();
-				const googleSession = identities.identities[0]
-				
-				if (googleSession && googleSession.providerAccessToken) {
-					// Fetch user info from Google
-					const googleResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-						headers: {
-							Authorization: `Bearer ${googleSession.providerAccessToken}`
-						}
-					});
-					
-					if (googleResponse.ok) {
-						const googleData = await googleResponse.json();
-						const avatarUrl = googleData.picture;
-						
-						if (avatarUrl) {
-							// Save avatar URL to user preferences
-							await a.users.updatePrefs({
-								userId: user.$id,
-								prefs: {
-									...user.prefs,
-									avatar: avatarUrl
-								}
-							});
-						}
-					}
+		try {
+			const identities = await s.account.listIdentities()
+			const session = identities.identities[0]
+
+			if (!session || !session.providerAccessToken) throw Error('missing session.')
+
+			const res = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+				headers: {
+					Authorization: `Bearer ${session.providerAccessToken}`
 				}
-			} catch (avatarError) {
+			});
+			
+			if (!res.ok) throw Error('google api error.')
+
+			const data = await res.json();
+			const picture = await fetch(data.picture);
+			const blob = await picture.blob()
+			
+			if (!picture.ok) throw Error('profile picture error.')
+
+			await a.storage.createFile({
+				bucketId: 'profiles',
+				fileId: userId,
+				file: new File([ blob ], `${userId}.png`, { type: blob.type }),
+				permissions: [ 
+					Permission.read(Role.user(userId)),
+					Permission.delete(Role.user(userId))
+				]
+			});
+		} catch (avatarError) {
+			if (!(avatarError instanceof AppwriteException && avatarError.type === 'storage_file_already_exists')) {
 				console.error('Error fetching Google avatar:', avatarError);
 			}
 		}
