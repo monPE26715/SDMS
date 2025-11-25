@@ -1,3 +1,4 @@
+import { PUBLIC_APPWRITE_ENDPOINT, PUBLIC_APPWRITE_PROJECT } from '$env/static/public';
 import { createSessionClient } from '$lib/server/appwrite';
 import { redirect, isRedirect, type Handle } from '@sveltejs/kit';
 
@@ -13,7 +14,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		// })
 		// const r = t.memberships[0].roles
 
-		let avatar = `https://app.chonchai.games/v1/storage/buckets/profiles/files/${u.$id}/view?project=sdms`
+		let avatar = `${PUBLIC_APPWRITE_ENDPOINT}/storage/buckets/profiles/files/${u.$id}/view?project=${PUBLIC_APPWRITE_PROJECT}`
 
 		try {
 			await storage.getFile({

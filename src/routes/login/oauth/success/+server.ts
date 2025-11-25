@@ -71,7 +71,8 @@ export const GET: RequestHandler = async ({ request, url, cookies, locals }) => 
 				file: new File([ blob ], `${userId}.png`, { type: blob.type }),
 				permissions: [ 
 					Permission.read(Role.user(userId)),
-					Permission.delete(Role.user(userId))
+					Permission.delete(Role.user(userId)),
+					Permission.read(Role.any())
 				]
 			});
 		} catch (avatarError) {
