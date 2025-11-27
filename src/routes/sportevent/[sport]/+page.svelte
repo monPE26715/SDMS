@@ -216,6 +216,19 @@
 		return colorMap[colorName] || '';
 	}
 	
+	// Helper function to format score display
+	function formatScore(score1: number | null, score2: number | null): string {
+		if (score1 === null || score2 === null) return '- : -';
+		
+		// Check for special cases
+		if (score1 === 99 && score2 === 99) return 'เสมอ';
+		if (score1 === 99 && score2 === 0) return 'ชนะ : แพ้';
+		if (score1 === 0 && score2 === 99) return 'แพ้ : ชนะ';
+		
+		// Normal score display
+		return `${score1} : ${score2}`;
+	}
+	
 	// Navigate back to overview
 	function navigateToOverview() {
 		goto('/sportevent');
@@ -537,9 +550,7 @@
 												</div>
 											</td>
 											<td class="px-4 py-4 text-sm font-medium text-center {getHighlightClass(schedule)}">
-												{schedule.score1 !== null && schedule.score2 !== null 
-													? `${schedule.score1} : ${schedule.score2}` 
-													: '- : -'}
+												{formatScore(schedule.score1, schedule.score2)}
 											</td>
 										</tr>
 									{/each}

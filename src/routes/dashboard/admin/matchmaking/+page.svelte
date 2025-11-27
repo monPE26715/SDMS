@@ -46,6 +46,19 @@
 	let showTimePickerModal = $state(false);
 
 	
+	// Helper function to format score display
+	function formatScore(score1: number | null, score2: number | null): string {
+		if (score1 === null || score2 === null) return '- : -';
+		
+		// Check for special cases
+		if (score1 === 99 && score2 === 99) return 'เสมอ';
+		if (score1 === 99 && score2 === 0) return 'ชนะ : แพ้';
+		if (score1 === 0 && score2 === 99) return 'แพ้ : ชนะ';
+		
+		// Normal score display
+		return `${score1} : ${score2}`;
+	}
+	
 	// Custom alert/confirm modals
 	let showAlertModal = $state(false);
 	let alertMessage = $state('');

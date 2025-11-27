@@ -784,6 +784,19 @@
 		return { champ, second, third, fourth };
 	});
 
+	// Helper function to format score display
+	function formatScore(score1: number | null, score2: number | null): string {
+		if (score1 === null || score2 === null) return '-';
+		
+		// Check for special cases
+		if (score1 === 99 && score2 === 99) return 'เสมอ';
+		if (score1 === 99 && score2 === 0) return 'ชนะ';
+		if (score1 === 0 && score2 === 99) return 'แพ้';
+		
+		// Normal score display
+		return score1.toString();
+	}
+	
 	// Mock data function for testing
 	function loadMockData() {
 		if (!tournament) return;
@@ -1611,15 +1624,13 @@
 															{/if}
 															<span class="text-lg font-bold {badge(A1())}">
 																{A1() ? $t(`color_names.${A1()?.toLowerCase()}`) : 'A1'}
-															</span>
-															{#if ko().semi1.played && ko().semi1.scoreA !== null}
-																<div class="text-base-content mt-2 text-2xl font-black">
-																	{ko().semi1.scoreA}
-																</div>
-															{/if}
-														</div>
-
-														<div class="text-base-content text-center text-xl font-black">VS</div>
+														</span>
+														{#if ko().semi1.played && ko().semi1.scoreA !== null}
+															<div class="text-base-content mt-2 text-2xl font-black">
+																{formatScore(ko().semi1.scoreA, ko().semi1.scoreB)}
+															</div>
+														{/if}
+													</div>														<div class="text-base-content text-center text-xl font-black">VS</div>
 
 														<!-- Team B2 -->
 														<div
@@ -1647,7 +1658,7 @@
 															</span>
 															{#if ko().semi1.played && ko().semi1.scoreB !== null}
 																<div class="text-base-content mt-2 text-2xl font-black">
-																	{ko().semi1.scoreB}
+																	{formatScore(ko().semi1.scoreB, ko().semi1.scoreA)}
 																</div>
 															{/if}
 														</div>
@@ -1737,15 +1748,13 @@
 																	{$t(`color_names.${ko().final.teamA?.toLowerCase() ?? ''}`) ??
 																		ko().final.teamA}
 																</span>
-															{/if}
-															{#if ko().final.played && ko().final.scoreA !== null}
-																<div class="text-base-content mt-2 text-3xl font-black">
-																	{ko().final.scoreA}
-																</div>
-															{/if}
-														</div>
-
-														<div class="text-base-content text-center text-2xl font-black">VS</div>
+														{/if}
+														{#if ko().final.played && ko().final.scoreA !== null}
+															<div class="text-base-content mt-2 text-3xl font-black">
+																{formatScore(ko().final.scoreA, ko().final.scoreB)}
+															</div>
+														{/if}
+													</div>														<div class="text-base-content text-center text-2xl font-black">VS</div>
 
 														<!-- Final Team B -->
 														<div
@@ -1776,7 +1785,7 @@
 															{/if}
 															{#if ko().final.played && ko().final.scoreB !== null}
 																<div class="text-base-content mt-2 text-3xl font-black">
-																	{ko().final.scoreB}
+																	{formatScore(ko().final.scoreB, ko().final.scoreA)}
 																</div>
 															{/if}
 														</div>
@@ -1856,18 +1865,16 @@
 																<span class="text-lg font-bold {badge(ko().third.teamA)}">
 																	{$t(`color_names.${ko().third.teamA?.toLowerCase() ?? ''}`) ??
 																		ko().third.teamA}
-																</span>
-															{/if}
-															{#if ko().third.played && ko().third.scoreA !== null}
-																<div class="text-base-content mt-2 text-2xl font-black">
-																	{ko().third.scoreA}
-																</div>
-															{/if}
-														</div>
+															</span>
+														{/if}
+														{#if ko().third.played && ko().third.scoreA !== null}
+															<div class="text-base-content mt-2 text-2xl font-black">
+																{formatScore(ko().third.scoreA, ko().third.scoreB)}
+															</div>
+														{/if}
+													</div>
 
-														<div class="text-base-content text-center text-xl font-black">VS</div>
-
-														<!-- Third Place Team B -->
+													<div class="text-base-content text-center text-xl font-black">VS</div>														<!-- Third Place Team B -->
 														<div
 															class="bg-base-200 hover:bg-base-300 relative rounded-xl border-2 p-4 text-center transition-all {isThirdWinner2
 																? 'border-orange-500 bg-orange-500/20 ring-2 ring-orange-500'
@@ -1890,7 +1897,7 @@
 															{/if}
 															{#if ko().third.played && ko().third.scoreB !== null}
 																<div class="text-base-content mt-2 text-2xl font-black">
-																	{ko().third.scoreB}
+																	{formatScore(ko().third.scoreB, ko().third.scoreA)}
 																</div>
 															{/if}
 														</div>
@@ -1966,16 +1973,14 @@
 															<span class="text-lg font-bold {badge(B1())}">
 																{B1() ? $t(`color_names.${B1()?.toLowerCase()}`) : 'B1'}
 															</span>
-															{#if ko().semi2.played && ko().semi2.scoreA !== null}
-																<div class="text-base-content mt-2 text-2xl font-black">
-																	{ko().semi2.scoreA}
-																</div>
-															{/if}
-														</div>
+														{#if ko().semi2.played && ko().semi2.scoreA !== null}
+															<div class="text-base-content mt-2 text-2xl font-black">
+																{formatScore(ko().semi2.scoreA, ko().semi2.scoreB)}
+															</div>
+														{/if}
+													</div>
 
-														<div class="text-base-content text-center text-xl font-black">VS</div>
-
-														<!-- Team A2 -->
+													<div class="text-base-content text-center text-xl font-black">VS</div>														<!-- Team A2 -->
 														<div
 															class="bg-base-200 hover:bg-base-300 relative rounded-xl border-2 p-4 text-center transition-all {isWinner4
 																? 'border-success bg-success/10'
@@ -2001,7 +2006,7 @@
 															</span>
 															{#if ko().semi2.played && ko().semi2.scoreB !== null}
 																<div class="text-base-content mt-2 text-2xl font-black">
-																	{ko().semi2.scoreB}
+																	{formatScore(ko().semi2.scoreB, ko().semi2.scoreA)}
 																</div>
 															{/if}
 														</div>
