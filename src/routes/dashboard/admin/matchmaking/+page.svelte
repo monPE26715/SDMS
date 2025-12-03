@@ -28,6 +28,56 @@
 		return () => portraitQuery.removeEventListener('change', handler);
 	});
 
+	// Tie-break resolution: extract advancing teams from รอบรอง (semi-final) matches
+	// This resolves ties automatically by seeing which teams are scheduled in รอบรอง
+	function getAdvancingTeamsFromSemiFinals(group: string): string[] {
+		const advancingTeams = new Set<string>();
+		for (const s of schedules) {
+			// Look for รอบรอง matches
+			if (s.round !== 'รอง') continue;
+			// Collect teams participating in semi-finals
+			if (s.team1?.name && s.team1.name !== '-') advancingTeams.add(s.team1.name);
+			if (s.team2?.name && s.team2.name !== '-') advancingTeams.add(s.team2.name);
+		}
+		return Array.from(advancingTeams);
+	}
+
+	function computePointsForGroup(group: string) {
+		// Aggregate points for teams within a group from saved schedules
+		const table = new Map<string, number>();
+		for (const s of schedules) {
+			if (s.group !== group) continue;
+			// Only consider group-stage matches (แรก round)
+			if (s.round && (s.round.includes('ชิง') || s.round === 'รอง')) continue;
+			// Parse score
+			const [rawA, rawB] = String(s.score).split(':').map((x: string) => x.trim());
+			if (!rawA || !rawB || rawA === '-' || rawB === '-') continue;
+			const a = parseInt(rawA);
+			const b = parseInt(rawB);
+			// Initialize teams
+			if (s.team1?.name && s.team1.name !== '-') table.set(s.team1.name, table.get(s.team1.name) || 0);
+			if (s.team2?.name && s.team2.name !== '-') table.set(s.team2.name, table.get(s.team2.name) || 0);
+			// Determine match result using sentinel rules
+			let result: 'A' | 'B' | 'D' | null = null;
+			if (a === 99 && b === 0) result = 'A';
+			else if (a === 0 && b === 99) result = 'B';
+			else if (a === 99 && b === 99) result = 'D';
+			else if (!Number.isNaN(a) && !Number.isNaN(b)) {
+				if (a > b) result = 'A';
+				else if (b > a) result = 'B';
+				else result = 'D';
+			}
+			// Points: win=3, draw=1, loss=0
+			if (result === 'A') table.set(s.team1.name, (table.get(s.team1.name) || 0) + 3);
+			if (result === 'B') table.set(s.team2.name, (table.get(s.team2.name) || 0) + 3);
+			if (result === 'D') {
+				if (s.team1?.name && s.team1.name !== '-') table.set(s.team1.name, (table.get(s.team1.name) || 0) + 1);
+				if (s.team2?.name && s.team2.name !== '-') table.set(s.team2.name, (table.get(s.team2.name) || 0) + 1);
+			}
+		}
+		return Array.from(table.entries()).map(([name, points]) => ({ name, points }));
+	}
+
 	// State for modal
 	let showDateModal = $state(false);
 	let showMatchModal = $state(false);
@@ -157,6 +207,8 @@
 			
 			// Close loading modal
 			showLoadingModal = false;
+			// After load, check for tie-break in football
+			detectAndPromptTieBreak();
 		} catch (error) {
 			showLoadingModal = false;
 			console.error('Error loading saved schedules:', error);

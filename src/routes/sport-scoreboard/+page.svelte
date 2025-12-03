@@ -700,9 +700,21 @@
 		}
 		for (const id of g.teams) rows[id].GD = rows[id].F - rows[id].A;
 
+		// Get advancing teams from รอบรอง to use in tie-breaking
+		const advancingTeams = g.name === 'A' ? getAdvancingTeamsFromSemis().groupA : getAdvancingTeamsFromSemis().groupB;
+		const advancingSet = new Set(advancingTeams);
+
 		return g.teams
 			.map((id) => rows[id])
 			.sort((a, b) => {
+				// 0. If advancing teams exist and points are tied, advancing teams come first
+				if (advancingTeams.length >= 2 && a.Pts === b.Pts) {
+					const aAdvances = advancingSet.has(a.team.id);
+					const bAdvances = advancingSet.has(b.team.id);
+					if (aAdvances && !bAdvances) return -1;
+					if (!aAdvances && bAdvances) return 1;
+				}
+
 				// 1. Points (highest first)
 				if (b.Pts !== a.Pts) return b.Pts - a.Pts;
 
@@ -745,27 +757,157 @@
 		return matches.every((m) => m.played);
 	});
 
-	let A1 = $derived((): ColorName | null => tableA()[0]?.team.id ?? null);
-	let A2 = $derived((): ColorName | null => tableA()[1]?.team.id ?? null);
-	let B1 = $derived((): ColorName | null => tableB()[0]?.team.id ?? null);
-	let B2 = $derived((): ColorName | null => tableB()[1]?.team.id ?? null);
+	// Helper: Extract advancing teams from รอบรอง matches (to resolve ties)
+	function getAdvancingTeamsFromSemis(): { groupA: ColorName[]; groupB: ColorName[] } {
+		const groupASet = new Set<ColorName>();
+		const groupBSet = new Set<ColorName>();
+		
+		// Get current type Thai name
+		const typeThaiName = data.typeThaiName[selectedType] || selectedType;
+		const normalizeType = (str: string) => str.replace(/\s+/g, '');
+		const normalizedTypeThaiName = normalizeType(typeThaiName);
+		
+		// Get semi-final matches from matchmaking data
+		const semiMatches = data.matchmakingData?.filter((m: any) => 
+			m.sport === selectedSport && 
+			normalizeType(m.type) === normalizedTypeThaiName &&
+			m.round?.includes('รอง') && 
+			m.online === true
+		) || [];
+		
+		console.log('🔍 Semi-final detection:', {
+			selectedSport,
+			selectedType,
+			typeThaiName,
+			normalizedTypeThaiName,
+			totalMatches: data.matchmakingData?.length || 0,
+			semiMatches: semiMatches.map((m: any) => ({
+				team1: m.team1,
+				team2: m.team2,
+				round: m.round,
+				type: m.type
+			}))
+		});
+		
+		// Map Thai color names to ColorName
+		const mapColor = (colorStr: string): ColorName | null => {
+			const colorMap: Record<string, ColorName> = {
+				แดง: 'Red', น้ำเงิน: 'Blue', เขียว: 'Green',
+				เหลือง: 'Yellow', ม่วง: 'Purple', ชมพู: 'Pink'
+			};
+			return colorMap[colorStr] || null;
+		};
+		
+		// Collect all teams in semi-finals
+		const teamsInGroupA = new Set(tournament.groups.A.teams);
+		const teamsInGroupB = new Set(tournament.groups.B.teams);
+		
+		console.log('🏆 Group teams:', {
+			groupATeams: Array.from(teamsInGroupA),
+			groupBTeams: Array.from(teamsInGroupB)
+		});
+		
+		for (const match of semiMatches) {
+			const team1 = mapColor(match.team1);
+			const team2 = mapColor(match.team2);
+			
+			console.log('📊 Processing semi match:', {
+				rawTeam1: match.team1,
+				rawTeam2: match.team2,
+				mappedTeam1: team1,
+				mappedTeam2: team2,
+				team1InGroupA: team1 ? teamsInGroupA.has(team1) : false,
+				team1InGroupB: team1 ? teamsInGroupB.has(team1) : false,
+				team2InGroupA: team2 ? teamsInGroupA.has(team2) : false,
+				team2InGroupB: team2 ? teamsInGroupB.has(team2) : false
+			});
+			
+			// Determine which group each team belongs to based on group stage participation
+			if (team1) {
+				if (teamsInGroupA.has(team1)) groupASet.add(team1);
+				else if (teamsInGroupB.has(team1)) groupBSet.add(team1);
+			}
+			if (team2) {
+				if (teamsInGroupA.has(team2)) groupASet.add(team2);
+				else if (teamsInGroupB.has(team2)) groupBSet.add(team2);
+			}
+		}
+		
+		const result = { 
+			groupA: Array.from(groupASet), 
+			groupB: Array.from(groupBSet) 
+		};
+		
+		console.log('✅ Advancing teams result:', result);
+		
+		return result;
+	}
 
-	// Knockout fixture built from top-2 of each group
+	// Compute top 2 from each group, using รอบรอง to resolve ties
+	let A1 = $derived((): ColorName | null => {
+		const table = tableA();
+		if (table.length === 0) return null;
+		
+		// Check if there's a tie situation - get teams from รอบรอง
+		const advancingTeams = getAdvancingTeamsFromSemis().groupA;
+		if (advancingTeams.length >= 2) {
+			// Use รอบรอง data: first team from the list
+			return advancingTeams[0] || table[0]?.team.id || null;
+		}
+		
+		// No รอบรอง data, use standings
+		return table[0]?.team.id ?? null;
+	});
+	
+	let A2 = $derived((): ColorName | null => {
+		const table = tableA();
+		if (table.length < 2) return null;
+		
+		// Check if there's a tie situation - get teams from รอบรอง
+		const advancingTeams = getAdvancingTeamsFromSemis().groupA;
+		if (advancingTeams.length >= 2) {
+			// Use รอบรอง data: second team from the list
+			return advancingTeams[1] || table[1]?.team.id || null;
+		}
+		
+		// No รอบรอง data, use standings
+		return table[1]?.team.id ?? null;
+	});
+	
+	let B1 = $derived((): ColorName | null => {
+		const table = tableB();
+		if (table.length === 0) return null;
+		
+		// Check if there's a tie situation - get teams from รอบรอง
+		const advancingTeams = getAdvancingTeamsFromSemis().groupB;
+		if (advancingTeams.length >= 2) {
+			// Use รอบรอง data: first team from the list
+			return advancingTeams[0] || table[0]?.team.id || null;
+		}
+		
+		// No รอบรอง data, use standings
+		return table[0]?.team.id ?? null;
+	});
+	
+	let B2 = $derived((): ColorName | null => {
+		const table = tableB();
+		if (table.length < 2) return null;
+		
+		// Check if there's a tie situation - get teams from รอบรอง
+		const advancingTeams = getAdvancingTeamsFromSemis().groupB;
+		if (advancingTeams.length >= 2) {
+			// Use รอบรอง data: second team from the list
+			return advancingTeams[1] || table[1]?.team.id || null;
+		}
+		
+		// No รอบรอง data, use standings
+		return table[1]?.team.id ?? null;
+	});
+
+	// Knockout fixture - use database teams if they exist, otherwise compute from standings
 	let ko = $derived((): Knockout => {
-		const base = tournament.ko;
-		const semi1: Match = {
-			...base.semi1,
-			teamA: A1() ?? base.semi1.teamA,
-			teamB: B2() ?? base.semi1.teamB
-		};
-		const semi2: Match = {
-			...base.semi2,
-			teamA: B1() ?? base.semi2.teamA,
-			teamB: A2() ?? base.semi2.teamB
-		};
-
-		// Use database data directly for 3rd place and finals (no override logic)
-		return { ...base, semi1, semi2 };
+		// Return the knockout data from the tournament as-is from database
+		return tournament.ko;
 	});
 
 	// Placements (based on KO scores if you set them later)
@@ -1333,8 +1475,9 @@
 															></thead
 														><tbody>
 															{#each tableA() as row, idx}
-																{@const isQualified = isGroupAComplete() && idx < 2}
-																{@const isEliminated = isGroupAComplete() && idx === 2}
+																{@const advancingTeamsA = getAdvancingTeamsFromSemis().groupA}
+																{@const isQualified = isGroupAComplete() && advancingTeamsA.length >= 2 ? advancingTeamsA.includes(row.team.id) : idx < 2}
+																{@const isEliminated = isGroupAComplete() && advancingTeamsA.length >= 2 ? !advancingTeamsA.includes(row.team.id) : idx === 2}
 																<tr
 																	class="hover:bg-base-200/50 transition-all duration-300 {isQualified
 																		? 'border-success bg-success/5 shadow-success/20 border-2 shadow-lg'
@@ -1452,8 +1595,9 @@
 															></thead
 														><tbody>
 															{#each tableB() as row, idx}
-																{@const isQualified = isGroupBComplete() && idx < 2}
-																{@const isEliminated = isGroupBComplete() && idx === 2}
+																{@const advancingTeamsB = getAdvancingTeamsFromSemis().groupB}
+																{@const isQualified = isGroupBComplete() && advancingTeamsB.length >= 2 ? advancingTeamsB.includes(row.team.id) : idx < 2}
+																{@const isEliminated = isGroupBComplete() && advancingTeamsB.length >= 2 ? !advancingTeamsB.includes(row.team.id) : idx === 2}
 																<tr
 																	class="hover:bg-base-200/50 transition-all duration-300 {isQualified
 																		? 'border-success bg-success/5 shadow-success/20 border-2 shadow-lg'
@@ -1622,9 +1766,13 @@
 																	✕
 																</div>
 															{/if}
-															<span class="text-lg font-bold {badge(A1())}">
-																{A1() ? $t(`color_names.${A1()?.toLowerCase()}`) : 'A1'}
-														</span>
+															{#if ko().semi1.teamA}
+																<span class="text-lg font-bold {badge(ko().semi1.teamA)}">
+																	{$t(`color_names.${ko().semi1.teamA?.toLowerCase() ?? ''}`) ?? ko().semi1.teamA}
+																</span>
+															{:else}
+																<span class="text-lg font-bold">A1</span>
+															{/if}
 														{#if ko().semi1.played && ko().semi1.scoreA !== null}
 															<div class="text-base-content mt-2 text-2xl font-black">
 																{formatScore(ko().semi1.scoreA, ko().semi1.scoreB)}
@@ -1653,9 +1801,13 @@
 																	✕
 																</div>
 															{/if}
-															<span class="text-lg font-bold {badge(B2())}">
-																{B2() ? $t(`color_names.${B2()?.toLowerCase()}`) : 'B2'}
-															</span>
+															{#if ko().semi1.teamB}
+																<span class="text-lg font-bold {badge(ko().semi1.teamB)}">
+																	{$t(`color_names.${ko().semi1.teamB?.toLowerCase() ?? ''}`) ?? ko().semi1.teamB}
+																</span>
+															{:else}
+																<span class="text-lg font-bold">B2</span>
+															{/if}
 															{#if ko().semi1.played && ko().semi1.scoreB !== null}
 																<div class="text-base-content mt-2 text-2xl font-black">
 																	{formatScore(ko().semi1.scoreB, ko().semi1.scoreA)}
@@ -1970,9 +2122,13 @@
 																	✕
 																</div>
 															{/if}
-															<span class="text-lg font-bold {badge(B1())}">
-																{B1() ? $t(`color_names.${B1()?.toLowerCase()}`) : 'B1'}
-															</span>
+															{#if ko().semi2.teamA}
+																<span class="text-lg font-bold {badge(ko().semi2.teamA)}">
+																	{$t(`color_names.${ko().semi2.teamA?.toLowerCase() ?? ''}`) ?? ko().semi2.teamA}
+																</span>
+															{:else}
+																<span class="text-lg font-bold">B1</span>
+															{/if}
 														{#if ko().semi2.played && ko().semi2.scoreA !== null}
 															<div class="text-base-content mt-2 text-2xl font-black">
 																{formatScore(ko().semi2.scoreA, ko().semi2.scoreB)}
@@ -2001,9 +2157,13 @@
 																	✕
 																</div>
 															{/if}
-															<span class="text-lg font-bold {badge(A2())}">
-																{A2() ? $t(`color_names.${A2()?.toLowerCase()}`) : 'A2'}
-															</span>
+															{#if ko().semi2.teamB}
+																<span class="text-lg font-bold {badge(ko().semi2.teamB)}">
+																	{$t(`color_names.${ko().semi2.teamB?.toLowerCase() ?? ''}`) ?? ko().semi2.teamB}
+																</span>
+															{:else}
+																<span class="text-lg font-bold">A2</span>
+															{/if}
 															{#if ko().semi2.played && ko().semi2.scoreB !== null}
 																<div class="text-base-content mt-2 text-2xl font-black">
 																	{formatScore(ko().semi2.scoreB, ko().semi2.scoreA)}
