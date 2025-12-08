@@ -466,28 +466,49 @@ export const getAllMedalWithSportID = async (sport_id: string[]) => {
     try {
         let allSportMedalAndType: any = {};
         let medalCounter: any = {};
-        let medalBySport: any = {}; // <-- NEW OUTPUT
+        let medalBySport: any = {}; 
 
+        // 🔒 SAFE DECISION LOGIC
+        const decideWinner = (row: any) => {
+            const s1 = row.score1;
+            const s2 = row.score2;
+
+            // No result yet → do NOT assign medals
+            if (s1 === null || s2 === null) {
+                return { winner: null, loser: null };
+            }
+
+            // Tie (should not happen but safe)
+            if (s1 === s2) {
+                return { winner: null, loser: null };
+            }
+
+            if (s1 > s2) return { winner: row.team1, loser: row.team2 };
+            if (s2 > s1) return { winner: row.team2, loser: row.team1 };
+
+            return { winner: null, loser: null };
+        };
+
+        // MEDAL ADDER
         const addMedal = (team: string, type: "gold" | "silver" | "bronze", sport: string) => {
             if (!team) return;
 
-            // TOTAL medal counter
+            // total medal counter
             if (!medalCounter[team]) {
                 medalCounter[team] = { gold: 0, silver: 0, bronze: 0 };
             }
             medalCounter[team][type]++;
 
-            // PER SPORT medal counter
+            // list of sports per medal type
             if (!medalBySport[team]) {
                 medalBySport[team] = { gold: [], silver: [], bronze: [] };
             }
-
-            // only add sport once per medal type
             if (!medalBySport[team][type].includes(sport)) {
                 medalBySport[team][type].push(sport);
             }
         };
 
+        // PROCESS EACH SPORT
         for (let id of sport_id) {
             const { rows } = await tablesDB.listRows({
                 databaseId: "matchmaking",
@@ -499,48 +520,51 @@ export const getAllMedalWithSportID = async (sport_id: string[]) => {
             });
 
             const groups: Record<string, any> = {};
+            console.log(rows);
 
             for (const row of rows) {
                 const type = row.type;
 
                 if (!groups[type]) {
-                    groups[type] = {
-                        first: null,
-                        second: null,
-                        third: null
-                    };
+                    groups[type] = { first: null, second: null, third: null };
                 }
 
-                // 🥉 THIRD PLACE
+                const { winner, loser } = decideWinner(row);
+
+                // 🥉 THIRD PLACE (winner of ชิงที่3)
                 if (row.round === "ชิงที่3") {
-                    const winner = row.score1 > row.score2 ? row.team1 : row.team2;
-                    groups[type].third = winner;
-
-                    addMedal(winner, "bronze", id);
+                    if (winner) {
+                        groups[type].third = winner;
+                        addMedal(winner, "bronze", id);
+                    }
                 }
 
-                // 🥇 FIRST & 🥈 SECOND
+                // 🥇 FIRST + 🥈 SECOND (ชิงที่1)
                 if (row.round === "ชิงที่1") {
-                    const winner = row.score1 > row.score2 ? row.team1 : row.team2;
-                    const loser  = row.score1 > row.score2 ? row.team2 : row.team1;
+                    if (winner && loser) {
+                        groups[type].first = winner;
+                        groups[type].second = loser;
 
-                    groups[type].first = winner;
-                    groups[type].second = loser;
-
-                    addMedal(winner, "gold", id);
-                    addMedal(loser, "silver", id);
+                        addMedal(winner, "gold", id);
+                        addMedal(loser, "silver", id);
+                    }
                 }
             }
 
             allSportMedalAndType[id] = groups;
         }
 
-        return medalCounter
+        console.log(medalBySport);
+
+        // RETURN BOTH if you want them
+        return medalCounter;
+
     } catch (error) {
         console.error("Error getting medals:", error);
         throw error;
     }
 };
+
 
 
 
