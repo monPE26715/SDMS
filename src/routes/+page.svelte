@@ -209,6 +209,7 @@
 									<td class="py-2 text-center text-[0.7rem] sm:text-sm font-medium">
 										<div class=" ">
 											<div class="flex items-center justify-center gap-1 sm:gap-2">
+												{#if match.team1 && match.team2}
 												<div class="flex items-center gap-0.5 sm:gap-1">
 													<div
 														class={`h-4 w-4 sm:h-6 sm:w-6 rounded-full ${gradientClasses[match.team1]}`}
@@ -222,6 +223,9 @@
 														class={`h-4 w-4 sm:h-6 sm:w-6 rounded-full ${gradientClasses[match.team2]}`}
 													></div>
 												</div>
+												{:else}
+													<div class="text-gray-500">ไม่มีข้อมูล</div>
+												{/if}
 											</div>
 										</div>
 									</td>

@@ -462,6 +462,88 @@ export const getMatchmakingBySportAndDay = async (sport: string, date: string) =
 	}
 };
 
+export const getAllMedalWithSportID = async (sport_id: string[]) => {
+    try {
+        let allSportMedalAndType: any = {};
+        let medalCounter: any = {};
+        let medalBySport: any = {}; // <-- NEW OUTPUT
+
+        const addMedal = (team: string, type: "gold" | "silver" | "bronze", sport: string) => {
+            if (!team) return;
+
+            // TOTAL medal counter
+            if (!medalCounter[team]) {
+                medalCounter[team] = { gold: 0, silver: 0, bronze: 0 };
+            }
+            medalCounter[team][type]++;
+
+            // PER SPORT medal counter
+            if (!medalBySport[team]) {
+                medalBySport[team] = { gold: [], silver: [], bronze: [] };
+            }
+
+            // only add sport once per medal type
+            if (!medalBySport[team][type].includes(sport)) {
+                medalBySport[team][type].push(sport);
+            }
+        };
+
+        for (let id of sport_id) {
+            const { rows } = await tablesDB.listRows({
+                databaseId: "matchmaking",
+                tableId: id,
+                queries: [
+                    Query.limit(1000),
+                    Query.equal("round", ["ชิงที่1", "ชิงที่3"])
+                ]
+            });
+
+            const groups: Record<string, any> = {};
+
+            for (const row of rows) {
+                const type = row.type;
+
+                if (!groups[type]) {
+                    groups[type] = {
+                        first: null,
+                        second: null,
+                        third: null
+                    };
+                }
+
+                // 🥉 THIRD PLACE
+                if (row.round === "ชิงที่3") {
+                    const winner = row.score1 > row.score2 ? row.team1 : row.team2;
+                    groups[type].third = winner;
+
+                    addMedal(winner, "bronze", id);
+                }
+
+                // 🥇 FIRST & 🥈 SECOND
+                if (row.round === "ชิงที่1") {
+                    const winner = row.score1 > row.score2 ? row.team1 : row.team2;
+                    const loser  = row.score1 > row.score2 ? row.team2 : row.team1;
+
+                    groups[type].first = winner;
+                    groups[type].second = loser;
+
+                    addMedal(winner, "gold", id);
+                    addMedal(loser, "silver", id);
+                }
+            }
+
+            allSportMedalAndType[id] = groups;
+        }
+
+        return medalCounter
+    } catch (error) {
+        console.error("Error getting medals:", error);
+        throw error;
+    }
+};
+
+
+
 // Update the overall table when a match is added/updated/deleted
 export const updateOverallTable = async (date: string, sport: string) => {
 	try {

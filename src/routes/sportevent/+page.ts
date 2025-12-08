@@ -9,7 +9,7 @@ export const load: PageLoad = async () => {
 			Query.limit(100)
 		]
 	});
-
+	
 	return {
 		overallSchedule: rows
 	};
