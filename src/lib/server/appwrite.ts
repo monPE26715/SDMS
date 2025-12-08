@@ -11,7 +11,7 @@ export function createAdminClient(request?: Request) {
 	const client = new Client()
 		.setEndpoint(PUBLIC_APPWRITE_ENDPOINT)
 		.setProject(PUBLIC_APPWRITE_PROJECT)
-		.setForwardedUserAgent(request ? request.headers.get('User-Agent') ?? '' : '')
+		.setForwardedUserAgent(request ? (request.headers.get('User-Agent') ?? '') : '')
 		.setKey(ADMIN_KEY);
 
 	return {

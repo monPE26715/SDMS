@@ -46,10 +46,10 @@
 			/>
 			<!-- <SportSchedule />
 			<EventSchedule /> -->
-			<div class="border-base-300 mb-8 rounded-2xl border bg-[var(--menu-background)] p-3 m-2">
+			<div class="border-base-300 m-2 mb-8 rounded-2xl border bg-[var(--menu-background)] p-3">
 				<div class="mb-4 rounded-3xl bg-[var(--dashboard-collapse-container-background)]">
 					<div class="grid grid-cols-1 gap-4 p-5 md:grid-cols-2 lg:grid-cols-2" transition:slide>
-						<div class=" w-full ">
+						<div class=" w-full">
 							<div class="border-base-300 bg-card-menu relative rounded-4xl border p-4">
 								<button
 									type="button"
@@ -117,7 +117,7 @@
 								</div>
 							</div>
 						</div>
-						<div class=" w-full ">
+						<div class=" w-full">
 							<div class="border-base-300 bg-card-menu relative rounded-4xl border p-4">
 								<button
 									type="button"
@@ -185,7 +185,7 @@
 								</div>
 							</div>
 						</div>
-						<div class=" w-full ">
+						<div class=" w-full">
 							<div class="border-base-300 bg-card-menu relative rounded-4xl border p-4">
 								<button
 									type="button"
@@ -253,7 +253,7 @@
 								</div>
 							</div>
 						</div>
-						<div class=" w-full ">
+						<div class=" w-full">
 							<div class="border-base-300 bg-card-menu relative rounded-4xl border p-4">
 								<button
 									type="button"
@@ -321,7 +321,7 @@
 								</div>
 							</div>
 						</div>
-						<div class=" w-full ">
+						<div class=" w-full">
 							<div class="border-base-300 bg-card-menu relative rounded-4xl border p-4">
 								<button
 									type="button"

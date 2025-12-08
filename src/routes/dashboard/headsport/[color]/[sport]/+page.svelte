@@ -20,7 +20,7 @@
 	const sportData = data.sportData;
 	const availableUsers = ((data as any).availableUsers || []) as Models.User<Models.Preferences>[];
 	const requiresShirtNumber = (data as any).requiresShirtNumber || false;
-	
+
 	// Check if this is a running sport (running sports are exempt from deadline)
 	const isRunningSport = sportParam.includes('running');
 	// Deadline has passed for non-running sports
@@ -525,10 +525,10 @@
 	const removeCallback = () => {
 		return ({ result, update }: any) => {
 			if (result.type === 'success') {
-				isSearching = false
+				isSearching = false;
 				console.log(result.data.searchingResult);
 
-				let results = result.data.searchingResult.users.map((user : any) => ({
+				let results = result.data.searchingResult.users.map((user: any) => ({
 					id: user.$id,
 					fullName: user.name || 'Unknown',
 					studentId: user.$id,
@@ -538,8 +538,8 @@
 					email: user.email || '',
 					isAlreadyMember: displayMembers.some((member) => member.id === user.$id)
 				}));
-				searchResults = results
-				console.log(result)
+				searchResults = results;
+				console.log(result);
 			}
 		};
 	};
@@ -689,21 +689,34 @@
 									</select>
 								</div>
 
-							<!-- Add Member Button -->
-							<div class="flex items-end">
-								<button
-									class="btn btn-primary btn-sm"
-									class:btn-disabled={selectedType === 'all' || isLimitReached || isDeadlinePassed}
-									disabled={selectedType === 'all' || isLimitReached || isDeadlinePassed}
-									onclick={() => toggleAddForm()}
-									title={isDeadlinePassed ? 'หมดเขตการเพิ่มนักกีฬา' : isLimitReached ? 'ถึงขีดจำกัดแล้ว' : ''}
-								>
-									{showAddForm ? 'ยกเลิก' : isDeadlinePassed ? '🚫 หมดเขตการเพิ่มนักกีฬา' : isLimitReached ? '⛔ ถึงขีดจำกัด' : 'เพิ่มสมาชิก'}
-								</button>
+								<!-- Add Member Button -->
+								<div class="flex items-end">
+									<button
+										class="btn btn-primary btn-sm"
+										class:btn-disabled={selectedType === 'all' ||
+											isLimitReached ||
+											isDeadlinePassed}
+										disabled={selectedType === 'all' || isLimitReached || isDeadlinePassed}
+										onclick={() => toggleAddForm()}
+										title={isDeadlinePassed
+											? 'หมดเขตการเพิ่มนักกีฬา'
+											: isLimitReached
+												? 'ถึงขีดจำกัดแล้ว'
+												: ''}
+									>
+										{showAddForm
+											? 'ยกเลิก'
+											: isDeadlinePassed
+												? '🚫 หมดเขตการเพิ่มนักกีฬา'
+												: isLimitReached
+													? '⛔ ถึงขีดจำกัด'
+													: 'เพิ่มสมาชิก'}
+									</button>
+								</div>
 							</div>
 						</div>
 					</div>
-				</div>					<!-- Search and Add Form -->
+					<!-- Search and Add Form -->
 					{#if showAddForm}
 						<div class="card bg-base-100 mb-4 shadow-lg" transition:slide={{ duration: 300 }}>
 							<div class="card-body p-4 sm:p-6">
@@ -724,7 +737,11 @@
 										/>
 										<form method="POST" action="?/searching" use:enhance={removeCallback}>
 											<input type="hidden" name="Query" value={searchQuery} />
-											<button type="submit" class="btn btn-soft btn-info mt-5 w-full" onclick={() => isSearching = true}>ค้นหา</button>
+											<button
+												type="submit"
+												class="btn btn-soft btn-info mt-5 w-full"
+												onclick={() => (isSearching = true)}>ค้นหา</button
+											>
 										</form>
 										<div class="absolute inset-y-0 right-0 flex items-center pr-4">
 											{#if isSearching}
@@ -781,7 +798,7 @@
 											{/each}
 										</div>
 									</div>
-								<!-- {:else if searchQuery && !isSearching}
+									<!-- {:else if searchQuery && !isSearching}
 									<div class="py-6 text-center text-sm opacity-60">ไม่พบผลการค้นหา</div> -->
 								{/if}
 							</div>

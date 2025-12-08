@@ -3,4 +3,4 @@
 	const { data }: { data: PageData } = $props();
 </script>
 
-<div class=""> { data.UserID['seth'] } </div>
+<div class="">{data.UserID['seth']}</div>

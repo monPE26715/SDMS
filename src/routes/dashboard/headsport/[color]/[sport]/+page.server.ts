@@ -17,47 +17,47 @@ export const load: PageServerLoad = async ({ request, params, locals, url }) => 
 
 	const colorParam = params.color;
 	const sportParam = params.sport;
-	
+
 	// Get user's actual color
 	const userColor = locals.color || user.prefs?.color || 'red';
-	
+
 	// Color enforcement FIRST: check if user's color matches (admin and headsports bypass)
 	const canAccessAllColors = user.labels?.includes('admin');
-	
+
 	if (!canAccessAllColors && colorParam !== userColor) {
 		const pageName = `คุณไม่สามารถเข้าถึงสี ${colorParam} ได้ - คุณอยู่ในทีม ${userColor}`;
 		throw redirect(303, `/no-permission?name=${encodeURIComponent(pageName)}`);
 	}
-	
+
 	// Sport-specific permission mapping
 	const sportPermissions: Record<string, string[]> = {
-		'football': ['headfootball'],
-		'volleyball': ['headvolleyball'],
-		'basketball': ['headbasketball'],
-		'female_basketball': ['headfemalebasketball'],
-		'table_tennis': ['headtabletennis'],
-		'badminton': ['headbadminton'],
-		'sepaktakraw': ['headsepaktakraw'],
-		'esport': ['headesport'],
-		'basketball_3x3': ['headbasketball3x3'],
-		'frisbee': ['headfrisbee'],
-		'petanque': ['headpetanque'],
-		'running_100_meters': ['headrunning', 'viceheadrunning'],
-		'running_200_meters': ['headrunning', 'viceheadrunning'],
-		'running_400_meters': ['headrunning', 'viceheadrunning'],
-		'running_800_meters': ['headrunning', 'viceheadrunning'],
-		'running_1500_meters': ['headrunning', 'viceheadrunning'],
-		'running_4x100_meters': ['headrunning', 'viceheadrunning'],
-		'running_4x400_meters': ['headrunning', 'viceheadrunning']
+		football: ['headfootball'],
+		volleyball: ['headvolleyball'],
+		basketball: ['headbasketball'],
+		female_basketball: ['headfemalebasketball'],
+		table_tennis: ['headtabletennis'],
+		badminton: ['headbadminton'],
+		sepaktakraw: ['headsepaktakraw'],
+		esport: ['headesport'],
+		basketball_3x3: ['headbasketball3x3'],
+		frisbee: ['headfrisbee'],
+		petanque: ['headpetanque'],
+		running_100_meters: ['headrunning', 'viceheadrunning'],
+		running_200_meters: ['headrunning', 'viceheadrunning'],
+		running_400_meters: ['headrunning', 'viceheadrunning'],
+		running_800_meters: ['headrunning', 'viceheadrunning'],
+		running_1500_meters: ['headrunning', 'viceheadrunning'],
+		running_4x100_meters: ['headrunning', 'viceheadrunning'],
+		running_4x400_meters: ['headrunning', 'viceheadrunning']
 	};
-	
+
 	// Check if user has permission for this specific sport
 	const allowedRoles = sportPermissions[sportParam] || [];
-	const hasPermission = 
+	const hasPermission =
 		user.labels?.includes('admin') ||
 		user.labels?.includes('headsports') ||
-		allowedRoles.some(role => user.labels?.includes(role));
-	
+		allowedRoles.some((role) => user.labels?.includes(role));
+
 	if (!hasPermission) {
 		const pageName = `${sportParam} - คุณไม่มีสิทธิ์เข้าถึงกีฬานี้`;
 		throw redirect(303, `/no-permission?name=${encodeURIComponent(pageName)}`);
@@ -91,8 +91,6 @@ export const load: PageServerLoad = async ({ request, params, locals, url }) => 
 		};
 	}
 };
-
-
 
 export const actions: Actions = {
 	searching: async ({ request }) => {

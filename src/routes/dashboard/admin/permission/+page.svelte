@@ -174,9 +174,9 @@
 
 		<div class="mx-auto max-w-6xl">
 			<!-- Main Card -->
-			<div class="card bg-base-100 shadow-xl border-2 border-primary/20">
+			<div class="card bg-base-100 border-primary/20 border-2 shadow-xl">
 				<div class="card-body p-4 sm:p-6">
-					<h2 class="card-title text-2xl mb-6">
+					<h2 class="card-title mb-6 text-2xl">
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
 							class="h-8 w-8"
@@ -195,8 +195,8 @@
 					</h2>
 
 					<!-- Search Section -->
-					<div class="bg-primary/5 border-primary/20 p-6 rounded-xl border">
-						<h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+					<div class="bg-primary/5 border-primary/20 rounded-xl border p-6">
+						<h3 class="mb-4 flex items-center gap-2 text-lg font-semibold">
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
 								class="h-6 w-6"
@@ -216,7 +216,9 @@
 
 						<div class="form-control">
 							<label class="label" for="search-input">
-								<span class="label-text">ค้นหาด้วย ชื่อ, รหัสนักเรียน, อีเมล, ชั้นเรียน, หรือเลขที่</span>
+								<span class="label-text"
+									>ค้นหาด้วย ชื่อ, รหัสนักเรียน, อีเมล, ชั้นเรียน, หรือเลขที่</span
+								>
 							</label>
 							<div class="relative">
 								<input
@@ -252,17 +254,19 @@
 						<!-- Search Results Dropdown -->
 						{#if searchResults.length > 0 && !selectedUser}
 							<div class="mt-4" transition:slide={{ duration: 300 }}>
-								<p class="text-sm opacity-70 mb-2">ผลการค้นหา ({searchResults.length})</p>
-								<div class="max-h-60 space-y-2 overflow-y-auto rounded-lg border border-base-300 bg-base-100 p-2">
+								<p class="mb-2 text-sm opacity-70">ผลการค้นหา ({searchResults.length})</p>
+								<div
+									class="border-base-300 bg-base-100 max-h-60 space-y-2 overflow-y-auto rounded-lg border p-2"
+								>
 									{#each searchResults as result}
 										<button
-											class="w-full text-left hover:bg-base-200 rounded-lg p-3 transition-colors border border-transparent hover:border-primary/30"
+											class="hover:bg-base-200 hover:border-primary/30 w-full rounded-lg border border-transparent p-3 text-left transition-colors"
 											on:click={() => selectUser(result)}
 										>
 											<div class="flex items-center justify-between">
 												<div class="flex-1">
 													<div class="font-semibold">{result.fullName}</div>
-													<div class="text-sm opacity-70 mt-1">
+													<div class="mt-1 text-sm opacity-70">
 														<span class="badge badge-ghost badge-sm mr-2">{result.email}</span>
 														<span>ID: {result.studentId}</span>
 														<span class="mx-2">•</span>
@@ -294,11 +298,11 @@
 								</div>
 							</div>
 						{:else if searchQuery && !isSearching && searchResults.length === 0 && !selectedUser}
-							<div class="mt-4 text-center py-8">
+							<div class="mt-4 py-8 text-center">
 								<div class="text-base-content/40 mb-2">
 									<svg
 										xmlns="http://www.w3.org/2000/svg"
-										class="h-12 w-12 mx-auto"
+										class="mx-auto h-12 w-12"
 										fill="none"
 										viewBox="0 0 24 24"
 										stroke="currentColor"
@@ -319,14 +323,14 @@
 					<!-- User Assignment Section -->
 					{#if selectedUser}
 						<div
-							class="bg-success/5 border-success/20 p-6 rounded-xl border mt-6"
+							class="bg-success/5 border-success/20 mt-6 rounded-xl border p-6"
 							transition:slide={{ duration: 300 }}
 						>
-							<div class="flex items-center justify-between mb-4">
-								<h3 class="text-lg font-semibold flex items-center gap-2">
+							<div class="mb-4 flex items-center justify-between">
+								<h3 class="flex items-center gap-2 text-lg font-semibold">
 									<svg
 										xmlns="http://www.w3.org/2000/svg"
-										class="h-6 w-6 text-success"
+										class="text-success h-6 w-6"
 										fill="none"
 										viewBox="0 0 24 24"
 										stroke="currentColor"
@@ -358,26 +362,26 @@
 								</button>
 							</div>
 
-							<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+							<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
 								<!-- User Info -->
 								<div class="space-y-3">
 									<div class="flex items-center gap-3">
 										<div class="avatar placeholder">
-											<div class="bg-primary text-primary-content rounded-full w-16 h-16">
+											<div class="bg-primary text-primary-content h-16 w-16 rounded-full">
 												<span class="text-2xl">{selectedUser.fullName[0]}</span>
 											</div>
 										</div>
 										<div>
-											<div class="font-semibold text-lg">{selectedUser.fullName}</div>
+											<div class="text-lg font-semibold">{selectedUser.fullName}</div>
 											<div class="text-sm opacity-60">{selectedUser.email}</div>
-											<div class="text-xs opacity-50 mt-1">
+											<div class="mt-1 text-xs opacity-50">
 												{selectedUser.studentId} • {selectedUser.class} #{selectedUser.classNumber}
 											</div>
 										</div>
 									</div>
 
-									<div class="bg-base-200 p-4 rounded-lg border border-base-300">
-										<div class="text-sm opacity-70 mb-2">บทบาทปัจจุบัน</div>
+									<div class="bg-base-200 border-base-300 rounded-lg border p-4">
+										<div class="mb-2 text-sm opacity-70">บทบาทปัจจุบัน</div>
 										<div class="badge badge-outline badge-lg">
 											{getRoleLabel(selectedUser.currentRole)}
 										</div>
@@ -404,7 +408,7 @@
 									<button class="btn btn-success w-full" on:click={assignRole}>
 										<svg
 											xmlns="http://www.w3.org/2000/svg"
-											class="h-5 w-5 mr-2"
+											class="mr-2 h-5 w-5"
 											fill="none"
 											viewBox="0 0 24 24"
 											stroke="currentColor"
@@ -423,7 +427,7 @@
 										<div class="alert alert-success" transition:slide={{ duration: 300 }}>
 											<svg
 												xmlns="http://www.w3.org/2000/svg"
-												class="stroke-current shrink-0 h-6 w-6"
+												class="h-6 w-6 shrink-0 stroke-current"
 												fill="none"
 												viewBox="0 0 24 24"
 											>
@@ -443,11 +447,11 @@
 					{/if}
 
 					<!-- Info Note -->
-					<div class="mt-6 p-4 bg-info/10 border border-info/20 rounded-lg">
+					<div class="bg-info/10 border-info/20 mt-6 rounded-lg border p-4">
 						<div class="flex gap-3">
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
-								class="h-6 w-6 text-info flex-shrink-0"
+								class="text-info h-6 w-6 flex-shrink-0"
 								fill="none"
 								viewBox="0 0 24 24"
 								stroke="currentColor"
@@ -460,8 +464,8 @@
 								/>
 							</svg>
 							<div class="text-sm">
-								<p class="font-semibold mb-1">วิธีการใช้งาน:</p>
-								<ul class="list-disc list-inside space-y-1 opacity-80">
+								<p class="mb-1 font-semibold">วิธีการใช้งาน:</p>
+								<ul class="list-inside list-disc space-y-1 opacity-80">
 									<li>ค้นหาผู้ใช้ด้วยชื่อ, รหัสนักเรียน, อีเมล, ชั้นเรียน หรือเลขที่</li>
 									<li>คลิกเลือกผู้ใช้จากผลการค้นหา</li>
 									<li>เลือกบทบาทที่ต้องการมอบหมาย</li>

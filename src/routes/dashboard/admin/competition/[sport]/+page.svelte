@@ -567,9 +567,7 @@
 															><th class="text-center text-sm">คะแนน</th><th
 																class="text-center text-sm">วันที่</th
 															>
-															<th
-																class="text-center text-sm">การแข่งขัน</th
-															></tr
+															<th class="text-center text-sm">การแข่งขัน</th></tr
 														></thead
 													><tbody
 														>{#if groupAMatches.length > 0}
@@ -594,15 +592,21 @@
 																		>{match.team1_score} - {match.team2_score}</td
 																	><td
 																		class="text-success text-center text-xs font-semibold sm:text-sm"
-																		>
+																	>
 																		{#if match.schedules && match.schedules?.datetime}
-																			<div class="text-gray-700 text-center text-xs font-semibold sm:text-sm">{isoStringToThaiDateAndTime(match.schedules?.datetime).date}</div>
+																			<div
+																				class="text-center text-xs font-semibold text-gray-700 sm:text-sm"
+																			>
+																				{isoStringToThaiDateAndTime(match.schedules?.datetime).date}
+																			</div>
 																		{:else}
-																			<div class="text-gray-600 text-center text-xs font-semibold sm:text-sm">ยังไม่มีกำหนดการ</div>
+																			<div
+																				class="text-center text-xs font-semibold text-gray-600 sm:text-sm"
+																			>
+																				ยังไม่มีกำหนดการ
+																			</div>
 																		{/if}
-																		</td
-								
-																	><td
+																	</td><td
 																		class="text-primary text-center text-base font-black sm:text-lg"
 																	>
 																		{#if match.is_ended == true}
@@ -676,11 +680,12 @@
 																		>{match.team_lost}</td
 																	><td>
 																		<button class="btn btn-soft btn-warning"
-																		>{#if match.schedules}
-																			เชื่อมต่อแล้ว
-																		{:else}
-																			จัดการ
-																		{/if}</button></td
+																			>{#if match.schedules}
+																				เชื่อมต่อแล้ว
+																			{:else}
+																				จัดการ
+																			{/if}</button
+																		></td
 																	></tr
 																>
 															{/each}{/if}</tbody

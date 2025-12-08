@@ -6,31 +6,32 @@ import { addLabel, clearLabel, removeLabel, findUserWithQuery } from '$lib/serve
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const { color: colorParam } = params;
-	
+
 	// User authentication check
 	const user = locals.user;
 	if (!user) {
 		const pageName = 'หัวหน้ากีฬา (ทั่วไป)';
 		throw redirect(303, `/no-permission?name=${encodeURIComponent(pageName)}`);
 	}
-	
+
 	// Permission check: only headsports or admin can access this page
-	const hasPermission = 
-		user.labels?.includes('admin') ||
-		user.labels?.includes('headsports');
-	
+	const hasPermission = user.labels?.includes('admin') || user.labels?.includes('headsports');
+
 	if (!hasPermission) {
 		const pageName = 'หัวหน้ากีฬา (ทั่วไป) - คุณไม่มีสิทธิ์เข้าถึงหน้านี้';
 		throw redirect(303, `/no-permission?name=${encodeURIComponent(pageName)}`);
 	}
-	
+
 	// Color enforcement: check if user's color matches (admin bypass)
 	const userColor = locals.color || user.prefs?.color || 'red';
 	if (!user.labels?.includes('admin') && colorParam !== userColor) {
-		const newPath = url.pathname.replace(`/dashboard/headsports/${colorParam}`, `/dashboard/headsports/${userColor}`);
+		const newPath = url.pathname.replace(
+			`/dashboard/headsports/${colorParam}`,
+			`/dashboard/headsports/${userColor}`
+		);
 		throw redirect(303, newPath);
 	}
-	
+
 	try {
 		const { account, users } = await createAdminClient();
 

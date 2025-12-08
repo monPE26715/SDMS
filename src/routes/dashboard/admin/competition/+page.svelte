@@ -20,9 +20,7 @@
 		isoStringToDateTime,
 		updateMatchSportSchedule,
 		deleteMatch,
-
 		deleteScheduleMatch
-
 	} from '$lib/utils';
 	import { logout } from '$lib/appwrite';
 	import { derived } from 'svelte/store';
@@ -247,7 +245,6 @@
 	function openScoreModal(targetSchedule: any) {
 		isShowScoreModal = true;
 		currentTargetScoreSchedule = targetSchedule;
-
 	}
 	function closeScoreModal() {
 		isShowScoreModal = false;
@@ -353,8 +350,8 @@
 	async function delete_matches(schedule_id: string) {
 		await deleteScheduleMatch(schedule_id);
 		currentFetchMatchSchedule_Raw = currentFetchMatchSchedule_Raw.filter(
-		(s: any) => s.$id !== schedule_id
-	);
+			(s: any) => s.$id !== schedule_id
+		);
 	}
 </script>
 
@@ -1272,7 +1269,7 @@
 				<button
 					class="btn btn-soft btn-error w-full rounded-2xl"
 					onclick={() => {
-						delete_matches(currentTargetSchedule.$id)
+						delete_matches(currentTargetSchedule.$id);
 					}}
 					transition:slide={{ duration: 300 }}>ยืนยันการลบตารางเวลา</button
 				>

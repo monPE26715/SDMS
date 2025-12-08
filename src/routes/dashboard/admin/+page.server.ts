@@ -4,9 +4,7 @@ import { Query } from 'node-appwrite';
 import { fail, redirect, type Actions } from '@sveltejs/kit';
 import { clearLabel } from '$lib/server/roles.server';
 
-
 export const load: PageServerLoad = async ({ request, locals }) => {
-	
 	/* เช็คยศ */
 	const user = locals.user;
 	console.log(user);

@@ -52,15 +52,15 @@ export async function removeLabel(userId: string, labelToRemove: string) {
 		// Get current user labels
 		const user = await users.get(userId);
 		const currentLabels = user.labels || [];
-		
+
 		// Remove the specific label
-		const newLabels = currentLabels.filter(label => label !== labelToRemove);
-		
+		const newLabels = currentLabels.filter((label) => label !== labelToRemove);
+
 		// If no labels left, set to 'member'
 		if (newLabels.length === 0) {
 			newLabels.push('member');
 		}
-		
+
 		// Update labels
 		await users.updateLabels(userId, newLabels);
 	} catch (error) {
@@ -76,15 +76,11 @@ export async function findUserFromLabel(label: string) {
 	return user;
 }
 
-export async function findUserWithQuery(
-	query: string
-) {
+export async function findUserWithQuery(query: string) {
 	const queries: string[] = [];
-    let sliced = sliceQuery(query)
-    let student_id = (await sliced).student_id
-    let name = (await sliced).name
-
-
+	let sliced = sliceQuery(query);
+	let student_id = (await sliced).student_id;
+	let name = (await sliced).name;
 
 	if (student_id != '') {
 		queries.push(Query.equal('$id', student_id));
@@ -94,7 +90,7 @@ export async function findUserWithQuery(
 		queries.push(Query.startsWith('name', name));
 	}
 	if (queries.length == 0) return {};
-    console.log(queries)
+	console.log(queries);
 	const user = await users.list({
 		queries
 	});

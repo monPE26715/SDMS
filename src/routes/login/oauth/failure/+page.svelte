@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	
+
 	// Get error details from URL params if available
 	const errorMessage = $page.url.searchParams.get('message') || 'Unable to verify your identity';
 </script>
@@ -45,7 +45,16 @@
 			<!-- Error icon -->
 			<div class="mb-6 flex justify-center">
 				<div class="error-shake bg-error/10 rounded-full p-4">
-					<svg class="text-error h-16 w-16" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<svg
+						class="text-error h-16 w-16"
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					>
 						<circle cx="12" cy="12" r="10" />
 						<line x1="15" y1="9" x2="9" y2="15" />
 						<line x1="9" y1="9" x2="15" y2="15" />
@@ -65,18 +74,32 @@
 					href="/login"
 					class="btn btn-primary btn-lg button-glow w-full gap-3 text-white shadow-lg transition-all duration-200 hover:scale-105 hover:shadow-xl"
 				>
-					<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						class="h-6 w-6"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+					>
 						<polyline points="1 4 1 10 7 10" />
 						<path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
 					</svg>
 					Try Again
 				</a>
-				
+
 				<a
 					href="/"
 					class="btn btn-outline btn-lg w-full gap-3 transition-all duration-200 hover:scale-105"
 				>
-					<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						class="h-6 w-6"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+					>
 						<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
 						<polyline points="9 22 9 12 15 12 15 22" />
 					</svg>
@@ -85,11 +108,9 @@
 			</div>
 
 			<!-- Help section -->
-			<div class="collapse collapse-arrow bg-base-200/50 rounded-lg">
+			<div class="collapse-arrow bg-base-200/50 collapse rounded-lg">
 				<input type="checkbox" />
-				<div class="collapse-title font-medium text-base-content">
-					Need help?
-				</div>
+				<div class="collapse-title text-base-content font-medium">Need help?</div>
 				<div class="collapse-content text-base-content/70">
 					<p class="mb-3">If you continue to experience issues, please check:</p>
 					<ul class="space-y-2 text-sm">
@@ -277,7 +298,8 @@
 	}
 
 	@keyframes error-shake {
-		0%, 100% {
+		0%,
+		100% {
 			transform: translateX(0);
 		}
 		25% {

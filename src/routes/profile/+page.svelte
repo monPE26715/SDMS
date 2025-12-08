@@ -120,7 +120,8 @@
 						<div>
 							<label
 								for="student-number"
-								class="text-base-content/80 mb-2 block text-sm font-medium">{$t('profile.number')}</label
+								class="text-base-content/80 mb-2 block text-sm font-medium"
+								>{$t('profile.number')}</label
 							>
 							<input
 								id="student-number"
@@ -155,7 +156,9 @@
 
 					{#if color}
 						<div>
-							<p class="text-base-content/80 mb-2 block text-sm font-medium">{$t('profile.color_team')}</p>
+							<p class="text-base-content/80 mb-2 block text-sm font-medium">
+								{$t('profile.color_team')}
+							</p>
 							<div
 								class={`bg-opacity-20 inline-flex items-center gap-3 rounded-lg border border-${color}-500 bg-${color}-600 px-4 py-2`}
 							>
@@ -167,7 +170,9 @@
 
 					{#if roles}
 						<div class="mt-4">
-							<p class="text-base-content/80 mb-2 block text-sm font-medium">{$t('profile.roles')}</p>
+							<p class="text-base-content/80 mb-2 block text-sm font-medium">
+								{$t('profile.roles')}
+							</p>
 							<div class="flex flex-wrap gap-2">
 								{#each roles as role}
 									<span

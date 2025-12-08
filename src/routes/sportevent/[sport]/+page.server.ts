@@ -8,16 +8,16 @@ export const prerender = SDMS_PRESENTATION === 'true';
 
 export async function entries() {
 	return Array.from(sports.values())
-		.filter(sport => sport.charAt(0) !== 'r')
-		.map(sport => ({ sport }));
+		.filter((sport) => sport.charAt(0) !== 'r')
+		.map((sport) => ({ sport }));
 }
 
 export const load: PageServerLoad = async ({ params }) => {
 	const sport = params.sport;
-	
+
 	try {
 		if (!sports.has(sport)) throw error(404, 'Sport not found');
-		
+
 		const { rows } = await tablesDB.listRows({
 			databaseId: 'matchmaking',
 			tableId: sport,
@@ -28,7 +28,7 @@ export const load: PageServerLoad = async ({ params }) => {
 				Query.equal('online', true)
 			]
 		});
-		
+
 		return {
 			sport,
 			schedules: rows

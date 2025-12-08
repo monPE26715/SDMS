@@ -8,7 +8,7 @@ export const load = async ({ request, cookies, params }) => {
 		// Get user session from cookie
 		const client = createSessionClient(request, cookies);
 		const user = await client.account.get();
-		console.log(user)
+		console.log(user);
 		const userColor = user.prefs.color;
 		const { team } = params;
 

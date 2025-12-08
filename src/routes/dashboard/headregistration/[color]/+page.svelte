@@ -315,10 +315,13 @@
 
 <!-- Main Grid View -->
 {#if currentPage === 'main'}
-<div class="bg-base-200 min-h-screen p-2 sm:p-4">
+	<div class="bg-base-200 min-h-screen p-2 sm:p-4">
 		<div class="mx-auto max-w-7xl">
 			<!-- Page Header -->
-			<div class="{currentColor?.bgClass || 'bg-primary'} text-white mb-4 rounded-lg p-4 shadow-lg sm:p-6">
+			<div
+				class="{currentColor?.bgClass ||
+					'bg-primary'} mb-4 rounded-lg p-4 text-white shadow-lg sm:p-6"
+			>
 				<div class="mx-auto max-w-6xl">
 					<div class="text-center">
 						<h1 class="mb-2 text-2xl font-bold sm:text-3xl">
@@ -333,12 +336,12 @@
 			<div class="grid grid-cols-2 gap-2 px-4 sm:gap-3">
 				<!-- การจัดการกีฬา -->
 				<button
-					class="group card bg-gradient-to-br from-secondary to-secondary/80 text-secondary-content shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
+					class="group card from-secondary to-secondary/80 text-secondary-content bg-gradient-to-br shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
 					onclick={() => goToPage('sports')}
 				>
 					<div class="card-body items-center p-3 text-center sm:p-4">
 						<div
-							class="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-secondary-content/20 transition-all duration-300 group-hover:scale-110 sm:h-12 sm:w-12"
+							class="bg-secondary-content/20 mb-2 flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 group-hover:scale-110 sm:h-12 sm:w-12"
 						>
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
@@ -361,12 +364,12 @@
 
 				<!-- การจัดการขบวนพาเหรด -->
 				<button
-					class="group card bg-gradient-to-br from-accent to-accent/80 text-accent-content shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
+					class="group card from-accent to-accent/80 text-accent-content bg-gradient-to-br shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
 					onclick={() => goToPage('parades')}
 				>
 					<div class="card-body items-center p-3 text-center sm:p-4">
 						<div
-							class="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-accent-content/20 transition-all duration-300 group-hover:scale-110 sm:h-12 sm:w-12"
+							class="bg-accent-content/20 mb-2 flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 group-hover:scale-110 sm:h-12 sm:w-12"
 						>
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
@@ -389,12 +392,12 @@
 
 				<!-- การจัดการสแตนด์เชียร์ -->
 				<button
-					class="group card bg-gradient-to-br from-warning to-warning/80 text-warning-content shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
+					class="group card from-warning to-warning/80 text-warning-content bg-gradient-to-br shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
 					onclick={() => goToPage('standcheers')}
 				>
 					<div class="card-body items-center p-3 text-center sm:p-4">
 						<div
-							class="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-warning-content/20 transition-all duration-300 group-hover:scale-110 sm:h-12 sm:w-12"
+							class="bg-warning-content/20 mb-2 flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 group-hover:scale-110 sm:h-12 sm:w-12"
 						>
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
@@ -417,12 +420,12 @@
 
 				<!-- การจัดการเชียร์ลีดเดอร์ -->
 				<button
-					class="group card bg-gradient-to-br from-info to-info/80 text-info-content shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
+					class="group card from-info to-info/80 text-info-content bg-gradient-to-br shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-xl"
 					onclick={() => goToPage('hospitality')}
 				>
 					<div class="card-body items-center p-3 text-center sm:p-4">
 						<div
-							class="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-info-content/20 transition-all duration-300 group-hover:scale-110 sm:h-12 sm:w-12"
+							class="bg-info-content/20 mb-2 flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 group-hover:scale-110 sm:h-12 sm:w-12"
 						>
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
@@ -450,7 +453,10 @@
 	<div class="bg-base-200 min-h-screen p-2 sm:p-4">
 		<div class="mx-auto max-w-6xl">
 			<!-- Page Header -->
-			<div class="{currentColor?.bgClass || 'bg-primary'} text-white mb-4 rounded-lg p-4 shadow-lg sm:p-6">
+			<div
+				class="{currentColor?.bgClass ||
+					'bg-primary'} mb-4 rounded-lg p-4 text-white shadow-lg sm:p-6"
+			>
 				<div class="mx-auto max-w-6xl">
 					<div class="text-center">
 						<h1 class="mb-2 text-2xl font-bold sm:text-3xl">
@@ -575,14 +581,15 @@
 																			: type === 'events'
 																				? 'เหตุการณ์'
 																				: type}</option
-											>
+												>
 											{/each}
 										</select>
+									</div>
 								</div>
 							</div>
 						</div>
 					</div>
-				</div>					<!-- Members List -->
+					<!-- Members List -->
 					<div class="card bg-base-100 shadow-lg">
 						<div class="card-body p-4 sm:p-6">
 							<div class="mb-4 flex items-center justify-between">
@@ -611,7 +618,9 @@
 								<!-- Sports Summary Dashboard -->
 								<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 									{#each availableSports as sport}
-										{@const sportMembers = sportsMembers.filter((m) => m.sport === sport && m.type !== 'head')}
+										{@const sportMembers = sportsMembers.filter(
+											(m) => m.sport === sport && m.type !== 'head'
+										)}
 										{@const sportLimitTotal = sportLimits[sport]
 											? Object.values(sportLimits[sport]).reduce((sum, limit) => sum + limit, 0)
 											: 0}
@@ -699,17 +708,20 @@
 									<table class="table-sm table w-full">
 										<thead>
 											<tr class="border-base-300">
-										<th class="text-xs font-semibold">ชื่อ-นามสกุล</th>
-										<th class="text-xs font-semibold">รหัสนักเรียน</th>
-										<th class="text-xs font-semibold">ห้องเรียน</th>
-										<th class="text-xs font-semibold">เลขที่</th>
-										<th class="text-xs font-semibold">กีฬา</th>
-										<th class="text-xs font-semibold">ประเภท</th>
+												<th class="text-xs font-semibold">ชื่อ-นามสกุล</th>
+												<th class="text-xs font-semibold">รหัสนักเรียน</th>
+												<th class="text-xs font-semibold">ห้องเรียน</th>
+												<th class="text-xs font-semibold">เลขที่</th>
+												<th class="text-xs font-semibold">กีฬา</th>
+												<th class="text-xs font-semibold">ประเภท</th>
 											</tr>
 										</thead>
 										<tbody>
 											{#each filteredSportsMembers as member (member.id)}
-												<tr class="hover:bg-base-200/50 border-base-300" transition:slide={{ duration: 300 }}>
+												<tr
+													class="hover:bg-base-200/50 border-base-300"
+													transition:slide={{ duration: 300 }}
+												>
 													<td class="py-3 text-sm font-medium">{member.fullName}</td>
 													<td class="py-3 text-sm">{member.studentId}</td>
 													<td class="py-3 text-sm">{member.class}</td>
@@ -741,8 +753,10 @@
 							<h3 class="mb-4 text-lg font-semibold">หัวหน้ากีฬาต่างๆ</h3>
 							<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 								{#each availableSports as sport}
-									{@const member = sportsMembers.find((m) => m.sport === sport && m.type === 'head')}
-									<div class="card border bg-base-100 shadow-sm">
+									{@const member = sportsMembers.find(
+										(m) => m.sport === sport && m.type === 'head'
+									)}
+									<div class="card bg-base-100 border shadow-sm">
 										<div class="card-body p-4">
 											<div class="mb-3">
 												<h4 class="text-base font-semibold">หัวหน้า{sport}</h4>
@@ -762,11 +776,11 @@
 														<p class="text-xs opacity-70">รหัส: {member.studentId}</p>
 													</div>
 													<div class="grid grid-cols-2 gap-2">
-														<div class="rounded-lg bg-base-100 p-2">
+														<div class="bg-base-100 rounded-lg p-2">
 															<p class="text-xs opacity-60">ชั้น</p>
 															<p class="text-sm font-semibold">{member.class}</p>
 														</div>
-														<div class="rounded-lg bg-base-100 p-2">
+														<div class="bg-base-100 rounded-lg p-2">
 															<p class="text-xs opacity-60">เลขที่</p>
 															<p class="text-sm font-semibold">#{member.classNumber}</p>
 														</div>
@@ -847,7 +861,9 @@
 				<div class="card bg-base-100 shadow-lg">
 					<div class="card-body p-4 sm:p-6">
 						<div class="mb-4 flex items-center justify-between">
-							<h3 class="text-lg font-semibold">สมาชิกสแตนด์เชียร์ ({standcheersMembers.length})</h3>
+							<h3 class="text-lg font-semibold">
+								สมาชิกสแตนด์เชียร์ ({standcheersMembers.length})
+							</h3>
 						</div>
 
 						{#if standcheersMembers.length === 0}
@@ -909,7 +925,9 @@
 				<div class="card bg-base-100 shadow-lg">
 					<div class="card-body p-4 sm:p-6">
 						<div class="mb-4 flex items-center justify-between">
-							<h3 class="text-lg font-semibold">สมาชิกเชียร์ลีดเดอร์ ({hospitalityHelpers.length})</h3>
+							<h3 class="text-lg font-semibold">
+								สมาชิกเชียร์ลีดเดอร์ ({hospitalityHelpers.length})
+							</h3>
 						</div>
 
 						{#if hospitalityHelpers.length === 0}
@@ -932,7 +950,9 @@
 										/>
 									</svg>
 								</div>
-								<p class="text-base-content/60 text-sm sm:text-base">ยังไม่มีสมาชิกเชียร์ลีดเดอร์</p>
+								<p class="text-base-content/60 text-sm sm:text-base">
+									ยังไม่มีสมาชิกเชียร์ลีดเดอร์
+								</p>
 							</div>
 						{:else}
 							<div class="overflow-x-auto">

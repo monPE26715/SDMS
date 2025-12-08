@@ -27,7 +27,7 @@ export const GET: RequestHandler = async ({ request, url, cookies, locals }) => 
 
 	const s = createSessionClient(request, cookies);
 	locals.user = await s.account.get();
-	
+
 	// First sign-in user setup
 	try {
 		const user = locals.user;
@@ -39,44 +39,49 @@ export const GET: RequestHandler = async ({ request, url, cookies, locals }) => 
 				emailVerification: true
 			});
 		}
-		
+
 		// Assign default "member" label
 		if (!user.labels || user.labels.length === 0) {
 			await a.users.updateLabels({ userId: user.$id, labels: ['member'] });
 		}
 
 		try {
-			const identities = await s.account.listIdentities()
-			const session = identities.identities[0]
+			const identities = await s.account.listIdentities();
+			const session = identities.identities[0];
 
-			if (!session || !session.providerAccessToken) throw Error('missing session.')
+			if (!session || !session.providerAccessToken) throw Error('missing session.');
 
 			const res = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
 				headers: {
 					Authorization: `Bearer ${session.providerAccessToken}`
 				}
 			});
-			
-			if (!res.ok) throw Error('google api error.')
+
+			if (!res.ok) throw Error('google api error.');
 
 			const data = await res.json();
 			const picture = await fetch(data.picture);
-			const blob = await picture.blob()
-			
-			if (!picture.ok) throw Error('profile picture error.')
+			const blob = await picture.blob();
+
+			if (!picture.ok) throw Error('profile picture error.');
 
 			await a.storage.createFile({
 				bucketId: 'profiles',
 				fileId: userId,
-				file: new File([ blob ], `${userId}.png`, { type: blob.type }),
-				permissions: [ 
+				file: new File([blob], `${userId}.png`, { type: blob.type }),
+				permissions: [
 					Permission.read(Role.user(userId)),
 					Permission.delete(Role.user(userId)),
 					Permission.read(Role.any())
 				]
 			});
 		} catch (avatarError) {
-			if (!(avatarError instanceof AppwriteException && avatarError.type === 'storage_file_already_exists')) {
+			if (
+				!(
+					avatarError instanceof AppwriteException &&
+					avatarError.type === 'storage_file_already_exists'
+				)
+			) {
 				console.error('Error fetching Google avatar:', avatarError);
 			}
 		}

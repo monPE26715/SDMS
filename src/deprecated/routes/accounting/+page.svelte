@@ -129,9 +129,7 @@
 					<div class="border-base-300 flex-1 rounded-xl border bg-[var(--accounting-bg)] p-6">
 						<div class="flex items-center justify-between">
 							<div>
-								<p class="text-base-content/70 text-sm font-medium">
-									ยอดคงเหลือปัจจุบัน
-								</p>
+								<p class="text-base-content/70 text-sm font-medium">ยอดคงเหลือปัจจุบัน</p>
 								<p class="text-base-content mt-1 text-3xl font-bold">
 									{balance}
 									บาท
@@ -385,9 +383,7 @@
 
 		<div class="mt-8 flex gap-3">
 			<button class="btn btn-success flex-1" onclick={deposit}>บันทึก</button>
-			<button class="btn btn-ghost flex-1" onclick={() => depositModal.close()}
-				>ยกเลิก</button
-			>
+			<button class="btn btn-ghost flex-1" onclick={() => depositModal.close()}>ยกเลิก</button>
 		</div>
 	</div>
 </dialog>
@@ -468,9 +464,7 @@
 
 		<div class="mt-8 flex gap-3">
 			<button class="btn btn-error flex-1" onclick={expense}>บันทึก</button>
-			<button class="btn btn-ghost flex-1" onclick={() => expenseModal.close()}
-				>ยกเลิก</button
-			>
+			<button class="btn btn-ghost flex-1" onclick={() => expenseModal.close()}>ยกเลิก</button>
 		</div>
 	</div>
 </dialog>

@@ -3,7 +3,7 @@
 	import { getThaiFormattedToday } from '$lib/tools';
 	import sports from '$lib/databases/sports_mapping';
 	import type { PageProps } from './$types';
-	
+
 	const { data }: PageProps = $props();
 
 	const gradientClasses: Record<string, string> = {
@@ -15,20 +15,20 @@
 		ชมพู: 'pink-gradient',
 		TBD: 'tbd-gradient'
 	};
-	
+
 	// News modal state
 	let showNewsModal = $state(false);
-	
+
 	onMount(() => {
 		// Check if user has seen the news today
 		const lastSeen = localStorage.getItem('newsModalLastSeen');
 		const today = new Date().toDateString();
-		
+
 		if (lastSeen !== today) {
 			showNewsModal = true;
 		}
 	});
-	
+
 	function closeNewsModal() {
 		showNewsModal = false;
 		// Remember that user has seen the news today
@@ -58,9 +58,7 @@
 	<div class="pulse-dot dot-4 bg-info absolute h-2 w-2 rounded-full"></div>
 </div>
 <div class="mt-12">
-	<div
-		class="mx-auto my-4 flex max-w-7xl min-w-[320px] flex-col items-center justify-center gap-4"
-	>
+	<div class="mx-auto my-4 flex max-w-7xl min-w-[320px] flex-col items-center justify-center gap-4">
 		<!-- Hero Section - Desktop Horizontal (Landscape) -->
 		<div
 			class="header-container-landscape relative hidden aspect-21/9 w-full items-center justify-center overflow-hidden rounded-3xl min-[1025px]:landscape:flex"
@@ -100,9 +98,7 @@
 					alt="CRU Sport Day"
 					class="h-full w-full object-cover object-center opacity-5"
 				/>
-				<div
-					class="absolute inset-0 bg-linear-to-t"
-				></div>
+				<div class="absolute inset-0 bg-linear-to-t"></div>
 
 				<!-- Text Overlay at Center -->
 				<div
@@ -162,32 +158,30 @@
 			<div class="title text-[clamp(2rem,5vw,2rem)] leading-tight font-extrabold text-gray-500">
 				(วัน{getThaiFormattedToday()})
 			</div>
-			<div
-				class="border-base-300 w-[90%] overflow-hidden rounded-xl border bg-(--menu-background)"
-			>
+			<div class="border-base-300 w-[90%] overflow-hidden rounded-xl border bg-(--menu-background)">
 				<div class="overflow-x-auto">
 					<table class="table w-full text-xs sm:text-sm">
 						<thead class="bg-base-300">
 							<tr>
 								<th
-									class="text-base-content/70 px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.65rem] sm:text-xs font-medium tracking-wider uppercase"
+									class="text-base-content/70 px-2 py-2 text-center text-[0.65rem] font-medium tracking-wider uppercase sm:px-4 sm:py-4 sm:text-xs"
 									>เวลา</th
 								>
 								<th
-									class="text-base-content/70 px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.65rem] sm:text-xs font-medium tracking-wider uppercase"
+									class="text-base-content/70 px-2 py-2 text-center text-[0.65rem] font-medium tracking-wider uppercase sm:px-4 sm:py-4 sm:text-xs"
 									>กีฬา</th
 								>
 								<th
-									class="text-base-content/70 px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.65rem] sm:text-xs font-medium tracking-wider uppercase"
+									class="text-base-content/70 px-2 py-2 text-center text-[0.65rem] font-medium tracking-wider uppercase sm:px-4 sm:py-4 sm:text-xs"
 									>ประเภท</th
 								>
 								<th
-									class="text-base-content/70 px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.65rem] sm:text-xs font-medium tracking-wider uppercase"
+									class="text-base-content/70 px-2 py-2 text-center text-[0.65rem] font-medium tracking-wider uppercase sm:px-4 sm:py-4 sm:text-xs"
 									>รอบ</th
 								>
 
 								<th
-									class="text-base-content/70 px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.65rem] sm:text-xs font-medium tracking-wider uppercase"
+									class="text-base-content/70 px-2 py-2 text-center text-[0.65rem] font-medium tracking-wider uppercase sm:px-4 sm:py-4 sm:text-xs"
 									>ทีม</th
 								>
 							</tr>
@@ -196,33 +190,47 @@
 							{#each data.matches as match}
 								<tr class="">
 									<!-- Date Column -->
-									<td class="px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.7rem] sm:text-sm font-medium"> {match.time} น. </td>
+									<td
+										class="px-2 py-2 text-center text-[0.7rem] font-medium sm:px-4 sm:py-4 sm:text-sm"
+									>
+										{match.time} น.
+									</td>
 									<!-- Match Column -->
-									<td class="px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.7rem] sm:text-sm font-medium">
+									<td
+										class="px-2 py-2 text-center text-[0.7rem] font-medium sm:px-4 sm:py-4 sm:text-sm"
+									>
 										{sports[match.$tableId].thai_name}
 									</td>
 									<!-- Time Column -->
-									<td class="px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.7rem] sm:text-sm font-medium"> {match.type} </td>
+									<td
+										class="px-2 py-2 text-center text-[0.7rem] font-medium sm:px-4 sm:py-4 sm:text-sm"
+									>
+										{match.type}
+									</td>
 									<!-- Type Column -->
-									<td class="px-2 py-2 sm:px-4 sm:py-4 text-center text-[0.7rem] sm:text-sm font-medium"> {match.round} </td>
+									<td
+										class="px-2 py-2 text-center text-[0.7rem] font-medium sm:px-4 sm:py-4 sm:text-sm"
+									>
+										{match.round}
+									</td>
 									<!-- Round Column -->
-									<td class="py-2 text-center text-[0.7rem] sm:text-sm font-medium">
+									<td class="py-2 text-center text-[0.7rem] font-medium sm:text-sm">
 										<div class=" ">
 											<div class="flex items-center justify-center gap-1 sm:gap-2">
 												{#if match.team1 && match.team2}
-												<div class="flex items-center gap-0.5 sm:gap-1">
-													<div
-														class={`h-4 w-4 sm:h-6 sm:w-6 rounded-full ${gradientClasses[match.team1]}`}
-													></div>
-													<span class="text-[0.65rem] sm:text-sm">{match.team1}</span>
-												</div>
-												<span class="font-bold text-[0.65rem] sm:text-sm">VS</span>
-												<div class="flex items-center gap-0.5 sm:gap-1">
-													<span class="text-[0.65rem] sm:text-sm">{match.team2}</span>
-													<div
-														class={`h-4 w-4 sm:h-6 sm:w-6 rounded-full ${gradientClasses[match.team2]}`}
-													></div>
-												</div>
+													<div class="flex items-center gap-0.5 sm:gap-1">
+														<div
+															class={`h-4 w-4 rounded-full sm:h-6 sm:w-6 ${gradientClasses[match.team1]}`}
+														></div>
+														<span class="text-[0.65rem] sm:text-sm">{match.team1}</span>
+													</div>
+													<span class="text-[0.65rem] font-bold sm:text-sm">VS</span>
+													<div class="flex items-center gap-0.5 sm:gap-1">
+														<span class="text-[0.65rem] sm:text-sm">{match.team2}</span>
+														<div
+															class={`h-4 w-4 rounded-full sm:h-6 sm:w-6 ${gradientClasses[match.team2]}`}
+														></div>
+													</div>
 												{:else}
 													<div class="text-gray-500">ไม่มีข้อมูล</div>
 												{/if}
@@ -241,14 +249,14 @@
 
 <!-- News/Announcement Modal -->
 {#if showNewsModal}
-	<div 
-		class="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+	<div
+		class="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
 		onclick={closeNewsModal}
 		role="button"
 		tabindex="0"
 	>
-		<div 
-			class="relative bg-gradient-to-br from-warning/10 via-base-100 to-base-100 rounded-3xl shadow-2xl max-w-md w-full p-8 border-2 border-warning/30 animate-[slideIn_0.3s_ease-out]"
+		<div
+			class="from-warning/10 via-base-100 to-base-100 border-warning/30 relative w-full max-w-md animate-[slideIn_0.3s_ease-out] rounded-3xl border-2 bg-gradient-to-br p-8 shadow-2xl"
 			onclick={(e) => e.stopPropagation()}
 			role="dialog"
 			tabindex="-1"
@@ -256,69 +264,63 @@
 			<!-- Close button -->
 			<button
 				onclick={closeNewsModal}
-				class="absolute top-4 right-4 btn btn-ghost btn-sm btn-circle hover:bg-base-300"
+				class="btn btn-ghost btn-sm btn-circle hover:bg-base-300 absolute top-4 right-4"
 				aria-label="Close"
 			>
-				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+				<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M6 18L18 6M6 6l12 12"
+					></path>
 				</svg>
 			</button>
-			
+
 			<!-- Icon -->
-			<div class="flex justify-center mb-4">
+			<div class="mb-4 flex justify-center">
 				<div class="bg-warning/20 rounded-full p-4">
-					<svg class="w-12 h-12 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+					<svg class="text-warning h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+						></path>
 					</svg>
 				</div>
 			</div>
-			
+
 			<!-- Title with emoji -->
-			<h3 class="text-2xl font-bold text-center mb-4 flex items-center justify-center gap-2">
+			<h3 class="mb-4 flex items-center justify-center gap-2 text-center text-2xl font-bold">
 				<span>🙏</span>
 				<span>ขออภัยในความไม่สะดวก</span>
 				<span>🙏</span>
 			</h3>
-			
+
 			<!-- Message -->
-			<div class="bg-base-200/50 rounded-2xl p-6 mb-6">
+			<div class="bg-base-200/50 mb-6 rounded-2xl p-6">
 				<p class="text-center text-base leading-relaxed">
-					คะแนนบางกีฬาอาจจะยังไม่อัพเดท<br>
+					คะแนนบางกีฬาอาจจะยังไม่อัพเดท<br />
 					แอดมินกำลังรีบดำเนินการให้อยู่ครับ
 				</p>
 			</div>
-			
+
 			<!-- Decorative elements -->
-			<div class="flex justify-center gap-2 mb-4">
-				<span class="text-2xl animate-bounce" style="animation-delay: 0ms;">⚽</span>
-				<span class="text-2xl animate-bounce" style="animation-delay: 100ms;">🏀</span>
-				<span class="text-2xl animate-bounce" style="animation-delay: 200ms;">🏐</span>
-				<span class="text-2xl animate-bounce" style="animation-delay: 300ms;">🏸</span>
+			<div class="mb-4 flex justify-center gap-2">
+				<span class="animate-bounce text-2xl" style="animation-delay: 0ms;">⚽</span>
+				<span class="animate-bounce text-2xl" style="animation-delay: 100ms;">🏀</span>
+				<span class="animate-bounce text-2xl" style="animation-delay: 200ms;">🏐</span>
+				<span class="animate-bounce text-2xl" style="animation-delay: 300ms;">🏸</span>
 			</div>
-			
+
 			<!-- OK button -->
-			<button
-				onclick={closeNewsModal}
-				class="btn btn-warning w-full text-base font-semibold"
-			>
+			<button onclick={closeNewsModal} class="btn btn-warning w-full text-base font-semibold">
 				เข้าใจแล้ว
 			</button>
 		</div>
 	</div>
 {/if}
-
-<style>
-	@keyframes slideIn {
-		from {
-			opacity: 0;
-			transform: translateY(-20px) scale(0.95);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0) scale(1);
-		}
-	}
-</style>
 
 <!-- <script>
     import { browser } from "$app/environment";
@@ -346,3 +348,16 @@
         
     </div>
 </div> -->
+
+<style>
+	@keyframes slideIn {
+		from {
+			opacity: 0;
+			transform: translateY(-20px) scale(0.95);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+</style>

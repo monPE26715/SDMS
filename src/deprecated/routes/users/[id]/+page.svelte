@@ -8,8 +8,8 @@
 
 	// Get profile picture - check if stored in prefs, otherwise use default
 	const avatarUrl = $derived(
-		user.prefs?.avatar || 
-		`https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&size=128&background=random&color=fff`
+		user.prefs?.avatar ||
+			`https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&size=128&background=random&color=fff`
 	);
 </script>
 
@@ -41,11 +41,7 @@
 					<div
 						class={`h-32 w-32 overflow-hidden rounded-full border-4 border-${color}-500 shadow-lg`}
 					>
-						<img 
-							src={avatarUrl}
-							alt={user.name}
-							class="h-full w-full object-cover" 
-						/>
+						<img src={avatarUrl} alt={user.name} class="h-full w-full object-cover" />
 					</div>
 				</div>
 			</div>
@@ -116,7 +112,8 @@
 						<div>
 							<label
 								for="student-number"
-								class="text-base-content/80 mb-2 block text-sm font-medium">{$t('profile.number')}</label
+								class="text-base-content/80 mb-2 block text-sm font-medium"
+								>{$t('profile.number')}</label
 							>
 							<input
 								id="student-number"
@@ -151,7 +148,9 @@
 
 					{#if color}
 						<div>
-							<p class="text-base-content/80 mb-2 block text-sm font-medium">{$t('profile.color_team')}</p>
+							<p class="text-base-content/80 mb-2 block text-sm font-medium">
+								{$t('profile.color_team')}
+							</p>
 							<div
 								class={`bg-opacity-20 inline-flex items-center gap-3 rounded-lg border border-${color}-500 bg-${color}-600 px-4 py-2`}
 							>
@@ -163,7 +162,9 @@
 
 					{#if roles}
 						<div class="mt-4">
-							<p class="text-base-content/80 mb-2 block text-sm font-medium">{$t('profile.roles')}</p>
+							<p class="text-base-content/80 mb-2 block text-sm font-medium">
+								{$t('profile.roles')}
+							</p>
 							<div class="flex flex-wrap gap-2">
 								{#each roles as role}
 									<span

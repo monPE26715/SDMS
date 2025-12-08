@@ -9,7 +9,7 @@
 	<div class="mx-auto max-w-7xl px-4">
 		<!-- Header -->
 		<div class="mb-8 text-center">
-			<h1 class="text-base-content mb-2 text-4xl font-bold gradient-title">จัดการทีม</h1>
+			<h1 class="text-base-content gradient-title mb-2 text-4xl font-bold">จัดการทีม</h1>
 		</div>
 
 		<div class="grid grid-cols-1 gap-8 lg:grid-cols-2">

@@ -8,11 +8,9 @@ export const load: PageServerLoad = async () => {
 	const { rows } = await tablesDB.listRows({
 		databaseId: 'matchmaking',
 		tableId: 'overall',
-		queries: [
-			Query.limit(100)
-		]
+		queries: [Query.limit(100)]
 	});
-	
+
 	return {
 		overallSchedule: rows
 	};

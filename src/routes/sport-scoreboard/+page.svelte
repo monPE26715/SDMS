@@ -1074,14 +1074,14 @@
 		'frisbee',
 		'petanque'
 	];
-	const thaiToEng : any = {
-        "แดง": "red",
-        "น้ำเงิน": "blue",
-        "เขียว": "green",
-        "เหลือง": "yellow",
-        "ม่วง": "purple",
-        "ชมพู": "pink"
-    };
+	const thaiToEng: any = {
+		แดง: 'red',
+		น้ำเงิน: 'blue',
+		เขียว: 'green',
+		เหลือง: 'yellow',
+		ม่วง: 'purple',
+		ชมพู: 'pink'
+	};
 	// 🧠 Lazy load medals ONLY when summary is selected
 	async function loadingAllMedal() {
 		if (medalData.length) return; // cache
@@ -1220,7 +1220,7 @@
 
 			{#if selectedSport === 'summary'}
 				{#if !medalData.length}
-					<div class="flex justify-center items-center w-full py-8">
+					<div class="flex w-full items-center justify-center py-8">
 						<div class="flex w-full max-w-[260px] flex-col gap-4 px-4">
 							<div class="skeleton h-32 w-full"></div>
 							<div class="skeleton h-4 w-28"></div>
@@ -1228,7 +1228,6 @@
 							<div class="skeleton h-4 w-full"></div>
 						</div>
 					</div>
-
 				{:else}
 					{@const sortedMedals = medalData
 						.map((m: any) => ({

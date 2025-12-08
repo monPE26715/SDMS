@@ -162,7 +162,7 @@
 		<button
 			class="btn btn-primary rounded-2xl"
 			disabled={currentShow == 'parades' ? true : false}
-			onclick={() => currentShow = 'parades'}>พาเหรด</button
+			onclick={() => (currentShow = 'parades')}>พาเหรด</button
 		>
 		<div class="mb-2"></div>
 
@@ -171,7 +171,7 @@
 			class="card border-base-300 mb-8 rounded-2xl border bg-[var(--menu-background)] shadow-2xl"
 		>
 			<div class="card-body items-center text-center">
-				<div class="mb-2 flex items-center justify-center gap-3 mb-10">
+				<div class="mb-2 mb-10 flex items-center justify-center gap-3">
 					<!-- <svg
 						class="text-warning h-8 w-8"
 						fill="currentColor"
@@ -203,20 +203,20 @@
 
 				<div class="mb-4 flex items-center justify-center gap-4">
 					{#if currentShow == 'all'}
-					<div
-						class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[topTotal.name]} ring-warning/30 shadow-lg `}
+						<div
+							class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[topTotal.name]} ring-warning/30 shadow-lg `}
 						></div>
 					{:else if currentShow == 'parades'}
-					<div
-						class={`aspect-square w-[8vh] rounded-full ${gradientClasses[paradesRanking[0].name]} ring-warning/30 shadow-lg `}
+						<div
+							class={`aspect-square w-[8vh] rounded-full ${gradientClasses[paradesRanking[0].name]} ring-warning/30 shadow-lg `}
 						></div>
 					{:else if currentShow == 'cheerings'}
-					<div
-						class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[cheeringRanking[0].name]} ring-warning/30 shadow-lg `}
+						<div
+							class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[cheeringRanking[0].name]} ring-warning/30 shadow-lg `}
 						></div>
 					{:else if currentShow == 'sports'}
-					<div
-						class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[sportsRanking[0].name]} ring-warning/30 shadow-lg `}
+						<div
+							class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[sportsRanking[0].name]} ring-warning/30 shadow-lg `}
 						></div>
 					{/if}
 					<div>
@@ -246,18 +246,18 @@
 							</p>
 						{/if}
 					</div>
-					
+
 					{#if currentShow == 'all'}
-					<div
-						class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[topTotal.name]} ring-warning/30 shadow-lg `}
+						<div
+							class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[topTotal.name]} ring-warning/30 shadow-lg `}
 						></div>
 					{:else if currentShow == 'parades'}
-					<div
-						class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[paradesRanking[0].name]} ring-warning/30 shadow-lg `}
+						<div
+							class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[paradesRanking[0].name]} ring-warning/30 shadow-lg `}
 						></div>
 					{:else if currentShow == 'cheerings'}
-					<div
-						class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[cheeringRanking[0].name]} ring-warning/30 shadow-lg `}
+						<div
+							class={`aspect-square w-[8vh]  rounded-full ${gradientClasses[cheeringRanking[0].name]} ring-warning/30 shadow-lg `}
 						></div>
 					{/if}
 				</div>
@@ -405,8 +405,7 @@
 								<th class="text-xs font-medium tracking-wider uppercase"
 									>{$t('scoreboard.table.color')}</th
 								>
-								<th class="text-center text-xs font-medium tracking-wider uppercase"
-									>เหรียญทอง🥇</th
+								<th class="text-center text-xs font-medium tracking-wider uppercase">เหรียญทอง🥇</th
 								>
 								<th class="text-center text-xs font-medium tracking-wider uppercase"
 									>เหรียญเงิน🥈</th

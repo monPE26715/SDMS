@@ -99,15 +99,14 @@
 		});
 	}
 
-
 	function sortAndFlattenByType(matches: any) {
 		// 1. Sort by match number
-		const sorted = matches.toSorted((a : any, b : any) => a.number - b.number);
+		const sorted = matches.toSorted((a: any, b: any) => a.number - b.number);
 
 		// 2. Flatten into types
 		const grouped: Record<string, any[]> = {};
 
-		sorted.forEach((m : any) => {
+		sorted.forEach((m: any) => {
 			if (!grouped[m.type]) {
 				grouped[m.type] = [];
 			}
@@ -184,7 +183,12 @@
 							const flattenData = flattenAndMapData(initialDataList);
 							console.log(flattenData);
 							if (flattenData && flattenData.length > 0) {
-								exportTeamBasedExcel(flattenData, currentSportList, data.allSport, data.allSportType);
+								exportTeamBasedExcel(
+									flattenData,
+									currentSportList,
+									data.allSport,
+									data.allSportType
+								);
 							} else {
 								errorMessage =
 									'ไม่มีข้อมูลรายชื่อของกีฬาชนิดดังกล่าว อาจเกิดจากการโหลดข้อมูลผิดพลาด หรือทีมยังไม่ได้ส่งรายชื่อมา';
@@ -204,8 +208,10 @@
 		</div>
 		<div class="">
 			<div class="mt-2 mb-2">
-				<h1 class="text-base-content mb-2 text-4xl font-bold">ดาวน์โหลด "ตารางการแข่งขัน" </h1>
-				<p class="text-base-content/60">ตารางการแข่งขันของกีฬาที่เลือก พร้อมระบุวันวันเวลา และคะแนน</p>
+				<h1 class="text-base-content mb-2 text-4xl font-bold">ดาวน์โหลด "ตารางการแข่งขัน"</h1>
+				<p class="text-base-content/60">
+					ตารางการแข่งขันของกีฬาที่เลือก พร้อมระบุวันวันเวลา และคะแนน
+				</p>
 			</div>
 
 			<div class="flex w-full flex-row gap-5">
@@ -220,12 +226,17 @@
 					onclick={async () => {
 						if (currentSportMatchMaking != '') {
 							initialDataMatchMaking = await getMatchmakingBySport(currentSportMatchMaking);
-							console.log(initialDataMatchMaking)
-							const flattenData : any = sortAndFlattenByType(initialDataMatchMaking)
+							console.log(initialDataMatchMaking);
+							const flattenData: any = sortAndFlattenByType(initialDataMatchMaking);
 							console.log(flattenData);
 							if (flattenData) {
-								console.log(initialDataMatchMaking)
-							exportMatchTimeExcel(flattenData, initialDataMatchMaking, data.allSport, currentSportMatchMaking );
+								console.log(initialDataMatchMaking);
+								exportMatchTimeExcel(
+									flattenData,
+									initialDataMatchMaking,
+									data.allSport,
+									currentSportMatchMaking
+								);
 							} else {
 								errorMessageMatchMaking =
 									'ไม่มีข้อมูลรายชื่อของกีฬาชนิดดังกล่าว อาจเกิดจากการโหลดข้อมูลผิดพลาด หรือทีมยังไม่ได้ส่งรายชื่อมา';

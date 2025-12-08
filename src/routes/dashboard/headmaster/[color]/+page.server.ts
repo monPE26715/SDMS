@@ -7,13 +7,16 @@ export const load: PageServerLoad = async ({ request, params, locals, url }) => 
 	try {
 		const { users } = createAdminClient(request);
 		const colorParam = params.color;
-		
+
 		// Color enforcement: check if user's color matches (admin bypass)
 		const user = locals.user;
 		if (user) {
 			const userColor = locals.color || user.prefs?.color || 'red';
 			if (!user.labels?.includes('admin') && colorParam !== userColor) {
-				const newPath = url.pathname.replace(`/dashboard/headmaster/${colorParam}`, `/dashboard/headmaster/${userColor}`);
+				const newPath = url.pathname.replace(
+					`/dashboard/headmaster/${colorParam}`,
+					`/dashboard/headmaster/${userColor}`
+				);
 				throw redirect(303, newPath);
 			}
 		}

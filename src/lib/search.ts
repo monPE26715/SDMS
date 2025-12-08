@@ -1,6 +1,6 @@
 import { searchForMemberData } from '$lib/utils';
 
-export const sliceQuery = async(str: string) => {
+export const sliceQuery = async (str: string) => {
 	if (str.length < 2) return;
 	let classStr = '';
 	let name = '';
@@ -27,13 +27,13 @@ export const sliceQuery = async(str: string) => {
 			name = str;
 		}
 	}
-	return {classStr, name, student_id}
-}
+	return { classStr, name, student_id };
+};
 
 export const searchMember = async (team: string, str: string) => {
-    console.log([classStr, student_id, name])
-    let searchResult = await searchForMemberData(team, classStr, student_id, name)
-    console.log(typeof Object.values(searchResult))
+	console.log([classStr, student_id, name]);
+	let searchResult = await searchForMemberData(team, classStr, student_id, name);
+	console.log(typeof Object.values(searchResult));
 
 	return searchResult;
 };

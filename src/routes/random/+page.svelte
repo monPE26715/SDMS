@@ -31,7 +31,7 @@
 	let categories = $state<any[]>([]);
 	let selectedCategory = $state<string>('');
 	let isLoadingCategories = $state(false);
-	
+
 	// Available colors for randomization
 	const availableColors = [
 		{ name: 'ชมพู', color: 'Pink' },
@@ -62,19 +62,19 @@
 	// Load teams from selected category
 	async function loadTeamsFromCategory(category: string) {
 		if (!category) return;
-		
+
 		isLoadingTeams = true;
 		try {
 			const data = await random();
 			const categoryData = data?.find((item: any) => item.category === category);
-			
+
 			if (categoryData) {
 				// Update teams with data from database
-				teams = teams.map(team => {
+				teams = teams.map((team) => {
 					const dbValue = categoryData[team.position];
 					if (dbValue) {
 						// Find color data for this team name
-						const colorData = availableColors.find(c => c.name === dbValue);
+						const colorData = availableColors.find((c) => c.name === dbValue);
 						return {
 							...team,
 							name: dbValue,
@@ -119,26 +119,24 @@
 			const updateData: any = {
 				status: true // Mark as randomized
 			};
-			
+
 			// Add team data to positions
-			teamsData.forEach(team => {
+			teamsData.forEach((team) => {
 				if (team.position && team.name) {
 					updateData[team.position] = team.name;
 				}
 			});
-			
+
 			console.log('Saving to database:', { category, updateData });
-			
+
 			// Actually save to database
 			await updateRandomCategory(category, updateData);
-			
+
 			console.log('Successfully saved randomization to database!');
-			
+
 			// Update local categories to reflect the new status
-			categories = categories.map(cat => 
-				cat.category === category 
-					? { ...cat, status: true, ...updateData }
-					: cat
+			categories = categories.map((cat) =>
+				cat.category === category ? { ...cat, status: true, ...updateData } : cat
 			);
 		} catch (error) {
 			console.error('Error saving teams to database:', error);
@@ -150,18 +148,18 @@
 	// Randomize teams function
 	async function randomizeTeams() {
 		if (!selectedCategory) return;
-		
+
 		isRandomizing = true;
-		
+
 		try {
 			// Shuffle available colors
 			let shuffledColors = shuffleArray([...availableColors]);
-			
+
 			// Animate for 2 seconds
 			const animationDuration = 2000;
 			const intervalTime = 100;
 			const iterations = animationDuration / intervalTime;
-			
+
 			for (let i = 0; i < iterations; i++) {
 				shuffledColors = shuffleArray(shuffledColors);
 				// Update teams with random colors during animation
@@ -170,9 +168,9 @@
 					name: shuffledColors[index]?.name || '',
 					color: shuffledColors[index]?.color || '#6B7280'
 				}));
-				await new Promise(resolve => setTimeout(resolve, intervalTime));
+				await new Promise((resolve) => setTimeout(resolve, intervalTime));
 			}
-			
+
 			// Final assignment
 			const finalColors = shuffleArray([...availableColors]);
 			teams = teams.map((team, index) => ({
@@ -180,10 +178,10 @@
 				name: finalColors[index]?.name || '',
 				color: finalColors[index]?.color || '#6B7280'
 			}));
-			
+
 			// Save to database and update status
 			await saveTeamsToDatabase(selectedCategory, teams);
-			
+
 			console.log('Randomization completed and saved successfully!');
 		} catch (error) {
 			console.error('Error during randomization:', error);
@@ -208,25 +206,25 @@
 	async function confirmReset() {
 		showResetModal = false;
 		isResetting = true;
-		
+
 		try {
 			// Reset in database
 			await resetRandomCategory(selectedCategory);
-			
+
 			// Reset local teams to empty state
-			teams = teams.map(team => ({
+			teams = teams.map((team) => ({
 				...team,
 				name: '',
 				color: ''
 			}));
-			
+
 			// Update local categories to reflect the reset status
-			categories = categories.map(cat => 
-				cat.category === selectedCategory 
+			categories = categories.map((cat) =>
+				cat.category === selectedCategory
 					? { ...cat, status: false, A1: null, A2: null, A3: null, B1: null, B2: null, B3: null }
 					: cat
 			);
-			
+
 			console.log('Successfully reset randomization!');
 		} catch (error) {
 			console.error('Error during reset:', error);
@@ -237,85 +235,103 @@
 	}
 
 	// Get teams by group
-	const groupA = $derived(teams.filter(team => team.group === 'A'));
-	const groupB = $derived(teams.filter(team => team.group === 'B'));
+	const groupA = $derived(teams.filter((team) => team.group === 'A'));
+	const groupB = $derived(teams.filter((team) => team.group === 'B'));
 </script>
 
-<div class="h-screen   p-4 pt-20 flex items-start justify-center">
-	<div class="w-full max-w-5xl h-full flex flex-col">
+<div class="flex h-screen items-start justify-center p-4 pt-20">
+	<div class="flex h-full w-full max-w-5xl flex-col">
 		<!-- Header -->
-		<div class="text-center mb-12">
-			<h1 class="text-5xl lg:text-6xl font-bold text-white mb-6 tracking-wide">ระบบสุ่มแบ่งกลุ่มสี</h1>
-			
+		<div class="mb-12 text-center">
+			<h1 class="mb-6 text-5xl font-bold tracking-wide text-white lg:text-6xl">
+				ระบบสุ่มแบ่งกลุ่มสี
+			</h1>
+
 			<!-- Category Selection -->
-			<div class="max-w-lg mx-auto mb-8">
-				<div class="bg-linear-to-br from-slate-800 via-slate-700 to-slate-800 rounded-3xl p-6 shadow-2xl border border-slate-600/50 backdrop-blur-sm">
-					<label for="category-select" class="block text-white font-bold text-xl mb-6 text-center">
+			<div class="mx-auto mb-8 max-w-lg">
+				<div
+					class="rounded-3xl border border-slate-600/50 bg-linear-to-br from-slate-800 via-slate-700 to-slate-800 p-6 shadow-2xl backdrop-blur-sm"
+				>
+					<label for="category-select" class="mb-6 block text-center text-xl font-bold text-white">
 						🏆 เลือกหมวดหมู่การแข่งขัน
 					</label>
-					
+
 					{#if isLoadingCategories}
 						<div class="flex items-center justify-center py-6">
 							<span class="loading loading-spinner loading-lg text-purple-400"></span>
-							<span class="text-gray-300 ml-3 text-lg">กำลังโหลด...</span>
+							<span class="ml-3 text-lg text-gray-300">กำลังโหลด...</span>
 						</div>
 					{:else if categories.length > 0}
 						<div class="relative">
 							<select
 								id="category-select"
 								bind:value={selectedCategory}
-								class="w-full px-6 py-4 bg-linear-to-r from-gray-900 to-gray-800 text-white border-2 border-slate-500 rounded-2xl font-semibold text-lg appearance-none cursor-pointer hover:border-purple-400 focus:ring-4 focus:ring-purple-500/50 focus:border-purple-400 transition-all shadow-xl backdrop-blur-sm"
+								class="w-full cursor-pointer appearance-none rounded-2xl border-2 border-slate-500 bg-linear-to-r from-gray-900 to-gray-800 px-6 py-4 text-lg font-semibold text-white shadow-xl backdrop-blur-sm transition-all hover:border-purple-400 focus:border-purple-400 focus:ring-4 focus:ring-purple-500/50"
 							>
 								{#each categories as category}
-									<option value={category.category} class="py-3 bg-gray-800">
-										{category.status === true ? '✅' : '❌'} {category.category}
+									<option value={category.category} class="bg-gray-800 py-3">
+										{category.status === true ? '✅' : '❌'}
+										{category.category}
 									</option>
 								{/each}
 							</select>
 							<!-- Custom dropdown arrow -->
-							<div class="absolute inset-y-0 right-0 flex items-center px-6 pointer-events-none">
-								<svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"></path>
+							<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-6">
+								<svg
+									class="h-6 w-6 text-purple-400"
+									fill="none"
+									stroke="currentColor"
+									viewBox="0 0 24 24"
+								>
+									<path
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										stroke-width="3"
+										d="M19 9l-7 7-7-7"
+									></path>
 								</svg>
 							</div>
 						</div>
 					{:else}
-						<div class="text-center py-6">
-							<div class="text-4xl mb-3">😕</div>
-							<p class="text-gray-400 text-lg">ไม่พบหมวดหมู่ในระบบ</p>
+						<div class="py-6 text-center">
+							<div class="mb-3 text-4xl">😕</div>
+							<p class="text-lg text-gray-400">ไม่พบหมวดหมู่ในระบบ</p>
 						</div>
 					{/if}
 				</div>
 			</div>
-			
-			<p class="text-gray-300 text-lg">ระบบจัดกลุ่มทีมแบบสุ่ม</p>
+
+			<p class="text-lg text-gray-300">ระบบจัดกลุ่มทีมแบบสุ่ม</p>
 		</div>
 
 		<!-- Main Content Grid -->
-		<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start mb-8">
+		<div class="mb-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
 			<!-- Group A -->
 			<div class="space-y-6">
-				<div class="blue-gradient rounded-3xl px-8 py-4 text-center shadow-2xl border border-white/20">
-					<span class="text-gray-800 font-bold text-2xl">⭐ กลุ่ม A</span>
+				<div
+					class="blue-gradient rounded-3xl border border-white/20 px-8 py-4 text-center shadow-2xl"
+				>
+					<span class="text-2xl font-bold text-gray-800">⭐ กลุ่ม A</span>
 				</div>
-				
+
 				<div class="space-y-4">
 					{#each groupA as team, index}
-						<div 
-							class="bg-linear-to-r from-gray-1000 to-gray-900 border-2 border-gray-600 rounded-2xl p-6 flex items-center justify-center gap-4 transition-all duration-300 hover:border-blue-400 hover:shadow-xl transform hover:scale-105"
+						<div
+							class="from-gray-1000 flex transform items-center justify-center gap-4 rounded-2xl border-2 border-gray-600 bg-linear-to-r to-gray-900 p-6 transition-all duration-300 hover:scale-105 hover:border-blue-400 hover:shadow-xl"
 							class:animate-pulse={isRandomizing || isLoadingTeams}
 						>
 							{#if team.name && team.color}
 								<!-- Show actual team -->
-								<div 
-									class={`w-10 h-10 rounded-full shadow-lg border-2 border-white ${gradientClasses[team.color]}`}
-							
+								<div
+									class={`h-10 w-10 rounded-full border-2 border-white shadow-lg ${gradientClasses[team.color]}`}
 								></div>
-								<span class="text-white font-bold text-2xl">{team.name}</span>
+								<span class="text-2xl font-bold text-white">{team.name}</span>
 							{:else}
 								<!-- Show skeleton -->
-								<div class="w-10 h-10 rounded-full bg-gray-600 animate-pulse border-2 border-gray-500"></div>
-								<div class="bg-gray-600 rounded-lg h-6 w-24 animate-pulse"></div>
+								<div
+									class="h-10 w-10 animate-pulse rounded-full border-2 border-gray-500 bg-gray-600"
+								></div>
+								<div class="h-6 w-24 animate-pulse rounded-lg bg-gray-600"></div>
 							{/if}
 						</div>
 					{/each}
@@ -325,59 +341,59 @@
 			<!-- Center Control Panel -->
 			<div class="flex flex-col items-center justify-center space-y-8">
 				<!-- VS Indicator -->
-				<div class="bg-gray-700 rounded-full px-6 py-3 shadow-xl">
-					<span class="text-white font-bold text-xl">⚔️ VS ⚔️</span>
+				<div class="rounded-full bg-gray-700 px-6 py-3 shadow-xl">
+					<span class="text-xl font-bold text-white">⚔️ VS ⚔️</span>
 				</div>
-				<div class="bg-linear-to-br  rounded-3xl p-8 shadow-2xl   mb-20">
-					<div class="text-center space-y-6">
+				<div class="mb-20 rounded-3xl bg-linear-to-br p-8 shadow-2xl">
+					<div class="space-y-6 text-center">
 						<div class="text-6xl">🎲</div>
 						<div class="flex flex-col space-y-4">
-							<button 
+							<button
 								onclick={randomizeTeams}
 								disabled={isRandomizing || isResetting}
-								class="green-gradient hover:from-purple-700 hover:to-pink-700 disabled:from-gray-600 disabled:to-gray-700 text-black font-bold px-8 py-4 rounded-2xl transition-all duration-300 transform hover:scale-110 disabled:scale-100 shadow-2xl text-xl border-2 border-white/20"
+								class="green-gradient transform rounded-2xl border-2 border-white/20 px-8 py-4 text-xl font-bold text-black shadow-2xl transition-all duration-300 hover:scale-110 hover:from-purple-700 hover:to-pink-700 disabled:scale-100 disabled:from-gray-600 disabled:to-gray-700"
 							>
 								{isRandomizing ? 'กำลังสุ่ม...' : 'สุ่มทีม'}
 							</button>
-							<button 
+							<button
 								onclick={showResetConfirmation}
 								disabled={isRandomizing || isResetting}
-								class="red-gradient hover:from-red-700 hover:to-orange-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-bold px-6 py-3 rounded-2xl transition-all duration-300 transform hover:scale-110 disabled:scale-100 shadow-2xl text-lg border-2 border-white/20"
+								class="red-gradient transform rounded-2xl border-2 border-white/20 px-6 py-3 text-lg font-bold text-white shadow-2xl transition-all duration-300 hover:scale-110 hover:from-red-700 hover:to-orange-700 disabled:scale-100 disabled:from-gray-600 disabled:to-gray-700"
 							>
 								{isResetting ? 'กำลังรีเซ็ต...' : '🗑️ รีเซ็ต'}
 							</button>
 						</div>
-						<p class="text-gray-300 text-lg font-medium">
-							กดปุ่มเพื่อแบ่งกลุ่มหรือรีเซ็ต
-						</p>
+						<p class="text-lg font-medium text-gray-300">กดปุ่มเพื่อแบ่งกลุ่มหรือรีเซ็ต</p>
 					</div>
 				</div>
-
-				
 			</div>
 
 			<!-- Group B -->
-			<div class="space-y-6 ">
-				<div class="pink-gradient rounded-3xl px-8 py-4 text-center shadow-2xl border border-white/20">
-					<span class="text-gray-800 font-bold text-2xl">⭐ กลุ่ม B</span>
+			<div class="space-y-6">
+				<div
+					class="pink-gradient rounded-3xl border border-white/20 px-8 py-4 text-center shadow-2xl"
+				>
+					<span class="text-2xl font-bold text-gray-800">⭐ กลุ่ม B</span>
 				</div>
-				
+
 				<div class="space-y-4">
 					{#each groupB as team, index}
-						<div 
-							class="bg-linear-to-r from-gray-900 to-gray-1000  border-2 border-gray-600 rounded-2xl p-6 flex items-center justify-center gap-4 transition-all duration-300 hover:border-pink-400 hover:shadow-xl transform hover:scale-105"
+						<div
+							class="to-gray-1000 flex transform items-center justify-center gap-4 rounded-2xl border-2 border-gray-600 bg-linear-to-r from-gray-900 p-6 transition-all duration-300 hover:scale-105 hover:border-pink-400 hover:shadow-xl"
 							class:animate-pulse={isRandomizing || isLoadingTeams}
 						>
 							{#if team.name && team.color}
 								<!-- Show actual team -->
-								<div 
-									class={`w-10 h-10 rounded-full shadow-lg border-2 border-white ${gradientClasses[team.color]}`}
+								<div
+									class={`h-10 w-10 rounded-full border-2 border-white shadow-lg ${gradientClasses[team.color]}`}
 								></div>
-								<span class="text-white font-bold text-2xl">{team.name}</span>
+								<span class="text-2xl font-bold text-white">{team.name}</span>
 							{:else}
 								<!-- Show skeleton -->
-								<div class="w-10 h-10 rounded-full bg-gray-600 animate-pulse border-2 border-gray-500"></div>
-								<div class="bg-gray-600 rounded-lg h-6 w-24 animate-pulse"></div>
+								<div
+									class="h-10 w-10 animate-pulse rounded-full border-2 border-gray-500 bg-gray-600"
+								></div>
+								<div class="h-6 w-24 animate-pulse rounded-lg bg-gray-600"></div>
 							{/if}
 						</div>
 					{/each}
@@ -389,39 +405,37 @@
 
 <!-- Custom Reset Confirmation Modal -->
 {#if showResetModal}
-	<div class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-		<div class="bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 rounded-3xl p-8 shadow-2xl border-2 border-red-500/50 max-w-md w-full transform transition-all duration-300 ease-in-out">
-			<div class="text-center space-y-6">
+	<div class="bg-opacity-75 fixed inset-0 z-50 flex items-center justify-center bg-black p-4">
+		<div
+			class="w-full max-w-md transform rounded-3xl border-2 border-red-500/50 bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 p-8 shadow-2xl transition-all duration-300 ease-in-out"
+		>
+			<div class="space-y-6 text-center">
 				<!-- Warning Icon -->
 				<div class="text-6xl">⚠️</div>
-				
+
 				<!-- Title -->
 				<h3 class="text-2xl font-bold text-white">ยืนยันการรีเซ็ต</h3>
-				
+
 				<!-- Message -->
 				<div class="space-y-3">
-					<p class="text-gray-300 text-lg">
-						คุณต้องการรีเซ็ตการจับสลากสำหรับ
-					</p>
-					<div class="bg-linear-to-r from-purple-600 to-pink-600 rounded-xl px-4 py-2">
-						<p class="text-white font-bold text-xl">"{selectedCategory}"</p>
+					<p class="text-lg text-gray-300">คุณต้องการรีเซ็ตการจับสลากสำหรับ</p>
+					<div class="rounded-xl bg-linear-to-r from-purple-600 to-pink-600 px-4 py-2">
+						<p class="text-xl font-bold text-white">"{selectedCategory}"</p>
 					</div>
-					<p class="text-red-400 font-semibold">
-						⚠️ การดำเนินการนี้จะลบข้อมูลการจับสลากทั้งหมด
-					</p>
+					<p class="font-semibold text-red-400">⚠️ การดำเนินการนี้จะลบข้อมูลการจับสลากทั้งหมด</p>
 				</div>
-				
+
 				<!-- Buttons -->
 				<div class="flex space-x-4 pt-4">
-					<button 
+					<button
 						onclick={cancelReset}
-						class="flex-1 bg-linear-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-bold py-3 px-6 rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-xl border-2 border-gray-500"
+						class="flex-1 transform rounded-2xl border-2 border-gray-500 bg-linear-to-r from-gray-600 to-gray-700 px-6 py-3 font-bold text-white shadow-xl transition-all duration-300 hover:scale-105 hover:from-gray-700 hover:to-gray-800"
 					>
 						❌ ยกเลิก
 					</button>
-					<button 
+					<button
 						onclick={confirmReset}
-						class="flex-1 bg-linear-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-3 px-6 rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-xl border-2 border-red-400"
+						class="flex-1 transform rounded-2xl border-2 border-red-400 bg-linear-to-r from-red-600 to-red-700 px-6 py-3 font-bold text-white shadow-xl transition-all duration-300 hover:scale-105 hover:from-red-700 hover:to-red-800"
 					>
 						🗑️ รีเซ็ต
 					</button>
@@ -433,14 +447,15 @@
 
 <style>
 	@keyframes pulse {
-		0%, 100% {
+		0%,
+		100% {
 			opacity: 1;
 		}
 		50% {
 			opacity: 0.7;
 		}
 	}
-	
+
 	.animate-pulse {
 		animation: pulse 1s ease-in-out infinite;
 	}

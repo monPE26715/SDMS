@@ -37,7 +37,7 @@
 	let isLimitReached = $state(false);
 	let searchQuery = $state('');
 	let searchResult = $state<Member[]>([]);
-	let isSearching = $state(false)
+	let isSearching = $state(false);
 	let showRemoveConfirm = $state(false);
 	let memberToRemove: Member | null = null;
 	let memberTypeToRemove = $state('');
@@ -46,7 +46,7 @@
 	onMount(() => {
 		current_members = data.members;
 	});
-	console.log(current_members)
+	console.log(current_members);
 
 	async function handleSearch() {
 		if (!searchQuery) return;
@@ -238,7 +238,7 @@
 					class=" btn btn-soft btn-success w-full rounded-4xl"
 					onclick={() => (showAddForm = !showAddForm)}
 				>
-					{showAddForm ? "ยกเลิกการเพิ่มสมาชิก" : "เพิ่มสมาชิก"}
+					{showAddForm ? 'ยกเลิกการเพิ่มสมาชิก' : 'เพิ่มสมาชิก'}
 				</button>
 			</div>
 			<!-- Search and Add Form -->
@@ -307,10 +307,10 @@
 															result.class
 														);
 
-														 if (newMember) {
+														if (newMember) {
 															current_members[selectedType] = [
-															...(current_members[selectedType] ?? []),
-															newMember
+																...(current_members[selectedType] ?? []),
+																newMember
 															];
 														}
 													}}
@@ -322,9 +322,7 @@
 									{/each}
 								</div>
 							</div>
-						{:else if searchQuery && searchResult.length <= 0 }
-							
-						{/if}
+						{:else if searchQuery && searchResult.length <= 0}{/if}
 					</div>
 				</div>
 			{/if}
@@ -398,9 +396,12 @@
 					{/each}
 				</div>
 				<!-- Table View (hidden on mobile, visible on tablet/desktop) -->
-				<div class="hidden sm:block" >
+				<div class="hidden sm:block">
 					<div class="overflow-x-auto">
-						<table class="table-sm table w-full transition-all duration-200" transition:slide={{ duration: 300 }}>
+						<table
+							class="table-sm table w-full transition-all duration-200"
+							transition:slide={{ duration: 300 }}
+						>
 							<thead>
 								<tr class="border-base-300">
 									<th class="text-xs font-semibold">{$t('member.full_name')}</th>

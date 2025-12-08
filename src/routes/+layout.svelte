@@ -14,17 +14,21 @@
 		'nav.scoreboard': '/sport-scoreboard',
 		'nav.dashboard': '/dashboard'
 	};
-	
+
 	// Remove dashboard link for regular members
 	let links = $derived(() => {
 		// Remove dashboard if user has no labels or only has 'member' label
-		if (!user?.labels || user.labels.length === 0 || (user.labels.includes('member') && user.labels.length === 1)) {
+		if (
+			!user?.labels ||
+			user.labels.length === 0 ||
+			(user.labels.includes('member') && user.labels.length === 1)
+		) {
 			const { 'nav.dashboard': _, ...memberLinks } = allLinks;
 			return memberLinks;
 		}
 		return allLinks;
 	});
-	
+
 	// $effect(() => {
 	// 	if (browser) {
 	// 		const html = document.documentElement;
@@ -67,7 +71,7 @@
             after:duration-300 hover:after:w-full"
 					>
 						{$t(key)}
-			</button>
+					</button>
 				{/each}
 				<!-- <a
 						href='/dashboard/team/red'
@@ -84,7 +88,7 @@
 						<img
 							src={avatar}
 							alt={user.name}
-							class="h-[5vh] w-[5vh] cursor-pointer rounded-full object-cover border-2 border-{color}-500"
+							class="h-[5vh] w-[5vh] cursor-pointer rounded-full border-2 object-cover border-{color}-500"
 						/>
 					</a>
 				{:else}
@@ -155,10 +159,14 @@
 								viewBox="0 0 20 20"
 								xmlns="http://www.w3.org/2000/svg"
 							>
-								<path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" />
+								<path
+									d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"
+								/>
 							</svg>
 						{/if}
-						<span class="max-w-[50px] truncate text-[10px] font-medium">{$t(key).split(' ')[0]}</span>
+						<span class="max-w-[50px] truncate text-[10px] font-medium"
+							>{$t(key).split(' ')[0]}</span
+						>
 					</a>
 				{/each}
 
@@ -172,17 +180,25 @@
 							<img
 								src={avatar}
 								alt={user.name}
-								class="mb-0.5 h-4 w-4 rounded-full object-cover border-2 border-{color}-500"
+								class="mb-0.5 h-4 w-4 rounded-full border-2 object-cover border-{color}-500"
 							/>
-							<span class="text-base-content/70 max-w-[50px] truncate text-[10px] font-medium">โปรไฟล์</span>
+							<span class="text-base-content/70 max-w-[50px] truncate text-[10px] font-medium"
+								>โปรไฟล์</span
+							>
 						</a>
 					{:else}
 						<button
 							onclick={() => goto('/login')}
 							class="group hover:bg-primary/10 relative flex shrink-0 flex-col items-center justify-center rounded-full px-1.5 py-1.5 transition-all duration-200"
 						>
-							<img src="/profile.png" alt="guest" class="mb-0.5 h-4 w-4 rounded-full object-cover" />
-							<span class="text-base-content/70 max-w-[50px] truncate text-[10px] font-medium">เข้าสู่ระบบ</span>
+							<img
+								src="/profile.png"
+								alt="guest"
+								class="mb-0.5 h-4 w-4 rounded-full object-cover"
+							/>
+							<span class="text-base-content/70 max-w-[50px] truncate text-[10px] font-medium"
+								>เข้าสู่ระบบ</span
+							>
 						</button>
 					{/if}
 				</div>
@@ -194,11 +210,11 @@
 <!-- Global Loading Modal -->
 {#if navigating.type}
 	<div class="fixed inset-0 z-99999 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-		<div class="card bg-base-100 shadow-2xl w-80">
+		<div class="card bg-base-100 w-80 shadow-2xl">
 			<div class="card-body items-center text-center">
 				<div class="loading loading-spinner loading-lg text-primary"></div>
-				<h3 class="text-lg font-bold mt-4">กำลังโหลด...</h3>
-				<p class="text-sm text-base-content/70">กรุณารอสักครู่</p>
+				<h3 class="mt-4 text-lg font-bold">กำลังโหลด...</h3>
+				<p class="text-base-content/70 text-sm">กรุณารอสักครู่</p>
 			</div>
 		</div>
 	</div>

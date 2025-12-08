@@ -7,16 +7,16 @@
 
 <div class="wrapper">
 	<button
-		class={`relative w-full flex flex-col justify-center gap-1 aspect-square h-full cursor-pointer place-items-center rounded-lg
-                    border-none bg-[var(--dashboard-btn-bg)] py-[2rem] text-[clamp(0.5rem,3vw,1rem)] transition-colors duration-200
-                    hover:bg-transparent style:background-image={disabled ? 'none' : gradient}`}
+		class={`style:background-image={disabled ? 'none' : gradient} relative flex aspect-square h-full w-full cursor-pointer
+                    flex-col place-items-center justify-center gap-1 rounded-lg border-none
+                    bg-[var(--dashboard-btn-bg)] py-[2rem] text-[clamp(0.5rem,3vw,1rem)] transition-colors duration-200 hover:bg-transparent`}
 		onclick={() => {
-			console.log(href)
+			console.log(href);
 			goto(href);
 		}}
-		disabled={disabled}
+		{disabled}
 	>
-		<div class="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center">
+		<div class="flex h-8 w-8 items-center justify-center sm:h-10 sm:w-10">
 			{@html icon}
 		</div>
 		<span class="text-center">{name}</span>

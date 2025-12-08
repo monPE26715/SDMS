@@ -6,19 +6,22 @@
 	// Get the query param "nopermissionto"
 	const targetPage = derived(page, ($page) => {
 		const param = $page.url.searchParams.get('name');
-		if (!param) goto('/')
+		if (!param) goto('/');
 		return param ?? 'หน้านี้'; // default text
 	});
 </script>
 
-<div class="flex flex-col items-center justify-center min-h-screen p-6">
-	<div class="max-w-md w-full bg-[var(--menu-background)] shadow-lg rounded-xl p-8 text-center">
-		<h1 class="text-4xl font-bold text-red-600 mb-4">🚫 สิทธิ์ไม่เพียงพอ</h1>
-		<div class="text-lg flex flex-col mb-6">
+<div class="flex min-h-screen flex-col items-center justify-center p-6">
+	<div class="w-full max-w-md rounded-xl bg-[var(--menu-background)] p-8 text-center shadow-lg">
+		<h1 class="mb-4 text-4xl font-bold text-red-600">🚫 สิทธิ์ไม่เพียงพอ</h1>
+		<div class="mb-6 flex flex-col text-lg">
 			<div class="">ระดับการอนุญาติของคุณไม่เพียงพอกับการเข้า</div>
 			<strong>{$targetPage}</strong>
 		</div>
-		<a href="/" class="inline-block px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+		<a
+			href="/"
+			class="inline-block rounded-lg bg-red-600 px-6 py-3 text-white transition hover:bg-red-700"
+		>
 			กลับไปหน้าหลัก
 		</a>
 	</div>

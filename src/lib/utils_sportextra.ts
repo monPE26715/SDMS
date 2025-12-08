@@ -71,7 +71,7 @@ export const updateMemberShirtNumber = async (
 			rowId: rowId,
 			shirtNumber: shirtNumber
 		});
-		
+
 		const row = await tablesDB.updateRow({
 			databaseId: colorName,
 			tableId: 'member_sportextra',
@@ -80,7 +80,7 @@ export const updateMemberShirtNumber = async (
 				shirtnumber: shirtNumber
 			}
 		});
-		
+
 		console.log('Shirt number updated successfully:', row);
 		return row;
 	} catch (error) {
@@ -114,7 +114,7 @@ export const isShirtNumberTaken = async (
 
 		// If excluding a document (for updates), check if any OTHER document has this number
 		if (excludeDocumentId) {
-			return rows.some(doc => doc.$id !== excludeDocumentId);
+			return rows.some((doc) => doc.$id !== excludeDocumentId);
 		}
 
 		return rows.length > 0;
@@ -127,12 +127,7 @@ export const isShirtNumberTaken = async (
 /**
  * List of sports that require shirt numbers
  */
-export const SPORTS_WITH_SHIRT_NUMBERS = [
-	'football',
-	'basketball',
-	'female_basketball',
-	'frisbee'
-];
+export const SPORTS_WITH_SHIRT_NUMBERS = ['football', 'basketball', 'female_basketball', 'frisbee'];
 
 /**
  * Check if a sport requires shirt numbers
@@ -154,7 +149,7 @@ export const getMembersFromSportExtra = async (colorName: string, sportId: strin
 			queries: queries
 		});
 
-		return rows.map(doc => ({
+		return rows.map((doc) => ({
 			$id: doc.$id,
 			sport_id: doc.sport_id,
 			type_id: doc.type_id,

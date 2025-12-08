@@ -14,24 +14,24 @@ export const handle: Handle = async ({ event, resolve }) => {
 		// })
 		// const r = t.memberships[0].roles
 
-		let avatar = `${PUBLIC_APPWRITE_ENDPOINT}/storage/buckets/profiles/files/${u.$id}/view?project=${PUBLIC_APPWRITE_PROJECT}`
+		let avatar = `${PUBLIC_APPWRITE_ENDPOINT}/storage/buckets/profiles/files/${u.$id}/view?project=${PUBLIC_APPWRITE_PROJECT}`;
 
 		try {
 			await storage.getFile({
 				bucketId: 'profiles',
 				fileId: u.$id
-			})
+			});
 		} catch {
-			avatar = '/profile.png'
+			avatar = '/profile.png';
 		}
-		
+
 		event.locals = {
 			user: u,
 			roles: u.labels,
 			color: u.prefs.color || 'Unknown',
 			avatar,
 			student: {
-				id: u.$id, 
+				id: u.$id,
 				class: u.prefs.class || 'Missing Data',
 				number: u.prefs.number || 'Missing Data',
 				phone: u.prefs.phone,

@@ -60,7 +60,10 @@
 <div class="bg-base-200 min-h-screen p-2 sm:p-4">
 	<div class="mx-auto max-w-full">
 		<!-- Page Header -->
-		<div class="{currentColor?.bgClass || 'bg-primary'} text-white mb-4 rounded-lg p-4 shadow-lg sm:p-6">
+		<div
+			class="{currentColor?.bgClass ||
+				'bg-primary'} mb-4 rounded-lg p-4 text-white shadow-lg sm:p-6"
+		>
 			<div class="mx-auto max-w-6xl">
 				<div class="text-center">
 					<h1 class="mb-2 text-2xl font-bold sm:text-3xl">
@@ -76,16 +79,16 @@
 				<div class="card-body p-6">
 					<!-- Title Section -->
 					<div class="mb-6 text-center">
-						<h2 class="text-2xl font-bold mb-2">เลือกประเภทการแข่งขันวิ่ง</h2>
+						<h2 class="mb-2 text-2xl font-bold">เลือกประเภทการแข่งขันวิ่ง</h2>
 					</div>
 
 					<!-- Categories Grid - Centered -->
-					<div class="flex justify-center items-center">
-						<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl w-full">
+					<div class="flex items-center justify-center">
+						<div class="grid w-full max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 							{#each categories as category}
 								<a
 									href="/dashboard/headsport/{colorParam}/{category.id}"
-									class="btn btn-lg h-auto bg-base-200 shadow-lg hover:shadow-xl transition-all duration-200 hover:-translate-y-1 border-2 border-base-300 hover:border-primary p-8 no-underline"
+									class="btn btn-lg bg-base-200 border-base-300 hover:border-primary h-auto border-2 p-8 no-underline shadow-lg transition-all duration-200 hover:-translate-y-1 hover:shadow-xl"
 								>
 									<!-- Icon and Title -->
 									<div class="flex flex-col items-center gap-4">

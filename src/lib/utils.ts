@@ -36,13 +36,13 @@ export const updateRandomCategory = async (category: string, updateData: any) =>
 			databaseId: 'random',
 			tableId: 'randominfo'
 		});
-		
+
 		const targetRow = rows.find((row: any) => row.category === category);
-		
+
 		if (!targetRow) {
 			throw new Error(`Category ${category} not found`);
 		}
-		
+
 		// Update the row with new data
 		await tablesDB.updateRow({
 			databaseId: 'random',
@@ -50,7 +50,7 @@ export const updateRandomCategory = async (category: string, updateData: any) =>
 			rowId: targetRow.$id,
 			data: updateData
 		});
-		
+
 		console.log(`Successfully updated category: ${category}`, updateData);
 		return true;
 	} catch (error) {
@@ -66,13 +66,13 @@ export const resetRandomCategory = async (category: string) => {
 			databaseId: 'random',
 			tableId: 'randominfo'
 		});
-		
+
 		const targetRow = rows.find((row: any) => row.category === category);
-		
+
 		if (!targetRow) {
 			throw new Error(`Category ${category} not found`);
 		}
-		
+
 		// Reset all team positions to null and status to false
 		const resetData = {
 			A1: null,
@@ -83,7 +83,7 @@ export const resetRandomCategory = async (category: string) => {
 			B3: null,
 			status: false
 		};
-		
+
 		// Update the row with reset data
 		await tablesDB.updateRow({
 			databaseId: 'random',
@@ -91,7 +91,7 @@ export const resetRandomCategory = async (category: string) => {
 			rowId: targetRow.$id,
 			data: resetData
 		});
-		
+
 		console.log(`Successfully reset category: ${category}`);
 		return true;
 	} catch (error) {
@@ -116,13 +116,13 @@ export const updateRandomExtraCategory = async (category: string, updateData: an
 			databaseId: 'random',
 			tableId: 'extra'
 		});
-		
+
 		const targetRow = rows.find((row: any) => row.category === category);
-		
+
 		if (!targetRow) {
 			throw new Error(`Category ${category} not found`);
 		}
-		
+
 		// Update the row with new data
 		await tablesDB.updateRow({
 			databaseId: 'random',
@@ -130,7 +130,7 @@ export const updateRandomExtraCategory = async (category: string, updateData: an
 			rowId: targetRow.$id,
 			data: updateData
 		});
-		
+
 		console.log(`Successfully updated randomextra category: ${category}`, updateData);
 		return true;
 	} catch (error) {
@@ -146,13 +146,13 @@ export const resetRandomExtraCategory = async (category: string) => {
 			databaseId: 'random',
 			tableId: 'extra'
 		});
-		
+
 		const targetRow = rows.find((row: any) => row.category === category);
-		
+
 		if (!targetRow) {
 			throw new Error(`Category ${category} not found`);
 		}
-		
+
 		// Reset all positions to null (no status field for extra table)
 		const resetData = {
 			N1: null,
@@ -162,7 +162,7 @@ export const resetRandomExtraCategory = async (category: string) => {
 			N5: null,
 			N6: null
 		};
-		
+
 		// Update the row with reset data
 		await tablesDB.updateRow({
 			databaseId: 'random',
@@ -170,7 +170,7 @@ export const resetRandomExtraCategory = async (category: string) => {
 			rowId: targetRow.$id,
 			data: resetData
 		});
-		
+
 		console.log(`Successfully reset randomextra category: ${category}`);
 		return true;
 	} catch (error) {
@@ -200,13 +200,22 @@ export const eachsportheads = async () => {
 // Get all matchmaking schedules across all sports
 export const matchmaking = async () => {
 	const sportTables = [
-		'football', 'basketball', 'female_basketball', 'volleyball', 'basketball_3x3',
-		'table_tennis', 'badminton', 'sepaktakraw', 'esport', 'frisbee', 'petanque'
+		'football',
+		'basketball',
+		'female_basketball',
+		'volleyball',
+		'basketball_3x3',
+		'table_tennis',
+		'badminton',
+		'sepaktakraw',
+		'esport',
+		'frisbee',
+		'petanque'
 	];
-	
+
 	try {
 		const allRows: any[] = [];
-		
+
 		// Fetch data from each sport table
 		for (const sport of sportTables) {
 			try {
@@ -222,7 +231,7 @@ export const matchmaking = async () => {
 				console.error(`Error fetching ${sport} matchmaking:`, error);
 			}
 		}
-		
+
 		return allRows;
 	} catch (error) {
 		console.error('Error fetching matchmaking schedules:', error);
@@ -262,10 +271,10 @@ export const createMatchmakingSchedule = async (
 			}
 		});
 		console.log('Matchmaking schedule created successfully:', row);
-		
+
 		// Update overall table
 		await updateOverallTable(date, sport);
-		
+
 		return row;
 	} catch (error) {
 		console.error('Error creating matchmaking schedule:', error);
@@ -276,16 +285,16 @@ export const createMatchmakingSchedule = async (
 export const deleteMatchmakingSchedule = async (sport: string, rowId: string) => {
 	try {
 		console.log('deleteMatchmakingSchedule called with:', { sport, rowId });
-		
+
 		// Get the schedule details before deleting (to know which date to update)
 		const { rows } = await tablesDB.listRows({
 			databaseId: 'matchmaking',
 			tableId: sport,
 			queries: [Query.equal('$id', rowId), Query.limit(1)]
 		});
-		
+
 		const scheduleDate = rows.length > 0 ? rows[0].date : null;
-		
+
 		console.log('Calling tablesDB.deleteRow with:', {
 			databaseId: 'matchmaking',
 			tableId: sport,
@@ -297,7 +306,7 @@ export const deleteMatchmakingSchedule = async (sport: string, rowId: string) =>
 			rowId: rowId
 		});
 		console.log('Matchmaking schedule deleted successfully from database');
-		
+
 		// Update overall table if we know the date
 		if (scheduleDate) {
 			await updateOverallTable(scheduleDate, sport);
@@ -331,7 +340,7 @@ export const updateMatchmakingSchedule = async (
 			queries: [Query.equal('$id', rowId), Query.limit(1)]
 		});
 		const oldDate = rows.length > 0 ? rows[0].date : null;
-		
+
 		const result = await tablesDB.updateRow({
 			databaseId: 'matchmaking',
 			tableId: sport, // Use sport as table ID
@@ -350,15 +359,15 @@ export const updateMatchmakingSchedule = async (
 			}
 		});
 		console.log('Matchmaking schedule updated successfully');
-		
+
 		// Update overall table for new date
 		await updateOverallTable(date, sport);
-		
+
 		// Update overall table for old date if it changed
 		if (oldDate && oldDate !== date) {
 			await updateOverallTable(oldDate, sport);
 		}
-		
+
 		return result;
 	} catch (error) {
 		console.error('Error updating matchmaking schedule:', error);
@@ -389,23 +398,19 @@ export const updateMatchmakingScore = async (
 	}
 };
 
-export const updateMatchmakingOnline = async (
-	sport: string,
-	rowId: string,
-	online: boolean
-) => {
+export const updateMatchmakingOnline = async (sport: string, rowId: string, online: boolean) => {
 	try {
 		console.log('Updating matchmaking online status:', { sport, rowId, online });
-		
+
 		// Get the schedule to find its date
 		const { rows: scheduleRows } = await tablesDB.listRows({
 			databaseId: 'matchmaking',
 			tableId: sport,
 			queries: [Query.equal('$id', rowId), Query.limit(1)]
 		});
-		
+
 		const scheduleDate = scheduleRows.length > 0 ? scheduleRows[0].date : null;
-		
+
 		const result = await tablesDB.updateRow({
 			databaseId: 'matchmaking',
 			tableId: sport, // Use sport as table ID
@@ -415,12 +420,12 @@ export const updateMatchmakingOnline = async (
 			}
 		});
 		console.log('Matchmaking online status updated successfully:', result);
-		
+
 		// Update overall table to reflect online status
 		if (scheduleDate) {
 			await updateOverallTable(scheduleDate, sport);
 		}
-		
+
 		return result;
 	} catch (error) {
 		console.error('Error updating matchmaking online status:', error);
@@ -449,10 +454,7 @@ export const getMatchmakingBySportAndDay = async (sport: string, date: string) =
 		const { rows } = await tablesDB.listRows({
 			databaseId: 'matchmaking',
 			tableId: sport, // Use sport as table ID
-			queries: [
-				Query.limit(1000),
-				Query.equal('date', date)
-			]
+			queries: [Query.limit(1000), Query.equal('date', date)]
 		});
 		// Add sport field to each row for consistency
 		return rows.map((row: any) => ({ ...row, sport }));
@@ -463,126 +465,118 @@ export const getMatchmakingBySportAndDay = async (sport: string, date: string) =
 };
 
 export const getAllMedalWithSportID = async (sport_id: string[]) => {
-    try {
-        let allSportMedalAndType: any = {};
-        let medalCounter: any = {};
-        let medalBySport: any = {}; 
+	try {
+		let allSportMedalAndType: any = {};
+		let medalCounter: any = {};
+		let medalBySport: any = {};
 
-        // 🔒 SAFE DECISION LOGIC
-        const decideWinner = (row: any) => {
-            const s1 = row.score1;
-            const s2 = row.score2;
+		// 🔒 SAFE DECISION LOGIC
+		const decideWinner = (row: any) => {
+			const s1 = row.score1;
+			const s2 = row.score2;
 
-            // No result yet → do NOT assign medals
-            if (s1 === null || s2 === null) {
-                return { winner: null, loser: null };
-            }
+			// No result yet → do NOT assign medals
+			if (s1 === null || s2 === null) {
+				return { winner: null, loser: null };
+			}
 
-            // Tie (should not happen but safe)
-            if (s1 === s2) {
-                return { winner: null, loser: null };
-            }
+			// Tie (should not happen but safe)
+			if (s1 === s2) {
+				return { winner: null, loser: null };
+			}
 
-            if (s1 > s2) return { winner: row.team1, loser: row.team2 };
-            if (s2 > s1) return { winner: row.team2, loser: row.team1 };
+			if (s1 > s2) return { winner: row.team1, loser: row.team2 };
+			if (s2 > s1) return { winner: row.team2, loser: row.team1 };
 
-            return { winner: null, loser: null };
-        };
+			return { winner: null, loser: null };
+		};
 
-        // MEDAL ADDER
-        const addMedal = (team: string, type: "gold" | "silver" | "bronze", sport: string) => {
-            if (!team) return;
+		// MEDAL ADDER
+		const addMedal = (team: string, type: 'gold' | 'silver' | 'bronze', sport: string) => {
+			if (!team) return;
 
-            // total medal counter
-            if (!medalCounter[team]) {
-                medalCounter[team] = { gold: 0, silver: 0, bronze: 0 };
-            }
-            medalCounter[team][type]++;
+			// total medal counter
+			if (!medalCounter[team]) {
+				medalCounter[team] = { gold: 0, silver: 0, bronze: 0 };
+			}
+			medalCounter[team][type]++;
 
-            // list of sports per medal type
-            if (!medalBySport[team]) {
-                medalBySport[team] = { gold: [], silver: [], bronze: [] };
-            }
-            if (!medalBySport[team][type].includes(sport)) {
-                medalBySport[team][type].push(sport);
-            }
-        };
+			// list of sports per medal type
+			if (!medalBySport[team]) {
+				medalBySport[team] = { gold: [], silver: [], bronze: [] };
+			}
+			if (!medalBySport[team][type].includes(sport)) {
+				medalBySport[team][type].push(sport);
+			}
+		};
 
-        // PROCESS EACH SPORT
-        for (let id of sport_id) {
-            const { rows } = await tablesDB.listRows({
-                databaseId: "matchmaking",
-                tableId: id,
-                queries: [
-                    Query.limit(1000),
-                    Query.equal("round", ["ชิงที่1", "ชิงที่3"])
-                ]
-            });
+		// PROCESS EACH SPORT
+		for (let id of sport_id) {
+			const { rows } = await tablesDB.listRows({
+				databaseId: 'matchmaking',
+				tableId: id,
+				queries: [Query.limit(1000), Query.equal('round', ['ชิงที่1', 'ชิงที่3'])]
+			});
 
-            const groups: Record<string, any> = {};
+			const groups: Record<string, any> = {};
 
-            for (const row of rows) {
-                const type = row.type;
+			for (const row of rows) {
+				const type = row.type;
 
-                if (!groups[type]) {
-                    groups[type] = { first: null, second: null, third: null };
-                }
+				if (!groups[type]) {
+					groups[type] = { first: null, second: null, third: null };
+				}
 
-                const { winner, loser } = decideWinner(row);
+				const { winner, loser } = decideWinner(row);
 
-                // 🥉 THIRD PLACE (winner of ชิงที่3)
-                if (row.round === "ชิงที่3") {
-                    if (winner) {
-                        groups[type].third = winner;
-                        addMedal(winner, "bronze", id);
-                    }
-                }
+				// 🥉 THIRD PLACE (winner of ชิงที่3)
+				if (row.round === 'ชิงที่3') {
+					if (winner) {
+						groups[type].third = winner;
+						addMedal(winner, 'bronze', id);
+					}
+				}
 
-                // 🥇 FIRST + 🥈 SECOND (ชิงที่1)
-                if (row.round === "ชิงที่1") {
-                    if (winner && loser) {
-                        groups[type].first = winner;
-                        groups[type].second = loser;
+				// 🥇 FIRST + 🥈 SECOND (ชิงที่1)
+				if (row.round === 'ชิงที่1') {
+					if (winner && loser) {
+						groups[type].first = winner;
+						groups[type].second = loser;
 
-                        addMedal(winner, "gold", id);
-                        addMedal(loser, "silver", id);
-                    }
-                }
-            }
+						addMedal(winner, 'gold', id);
+						addMedal(loser, 'silver', id);
+					}
+				}
+			}
 
-            allSportMedalAndType[id] = groups;
-        }
+			allSportMedalAndType[id] = groups;
+		}
 
-
-        // RETURN BOTH if you want them
-        return medalCounter;
-
-    } catch (error) {
-        console.error("Error getting medals:", error);
-        throw error;
-    }
+		// RETURN BOTH if you want them
+		return medalCounter;
+	} catch (error) {
+		console.error('Error getting medals:', error);
+		throw error;
+	}
 };
-
-
-
 
 // Update the overall table when a match is added/updated/deleted
 export const updateOverallTable = async (date: string, sport: string) => {
 	try {
 		console.log('updateOverallTable called with:', { date, sport });
-		
+
 		// Check if there are any ONLINE matches for this sport on this date
 		const { rows } = await tablesDB.listRows({
 			databaseId: 'matchmaking',
 			tableId: sport,
 			queries: [Query.equal('date', date), Query.limit(1000)]
 		});
-		
+
 		console.log('Found matches for this sport/date:', rows.length);
 		// Only set to true if there's at least one online match
 		const hasOnlineSportOnDate = rows.some((row: any) => row.online === true);
 		console.log('Has online matches:', hasOnlineSportOnDate);
-		
+
 		// Check if this date already exists in overall table
 		console.log('Checking if date exists in overall table...');
 		const { rows: overallRows } = await tablesDB.listRows({
@@ -590,9 +584,9 @@ export const updateOverallTable = async (date: string, sport: string) => {
 			tableId: 'overall',
 			queries: [Query.equal('date', date), Query.limit(1)]
 		});
-		
+
 		console.log('Found existing overall rows:', overallRows.length);
-		
+
 		if (overallRows.length > 0) {
 			// Update existing row
 			const existingRow = overallRows[0];
@@ -624,7 +618,7 @@ export const updateOverallTable = async (date: string, sport: string) => {
 				petanque: false
 			};
 			data[sport] = true;
-			
+
 			const result = await tablesDB.createRow({
 				databaseId: 'matchmaking',
 				tableId: 'overall',
@@ -646,10 +640,19 @@ export const updateOverallTable = async (date: string, sport: string) => {
 // Sync overall table with actual sport tables (Developer tool)
 export const syncOverallTable = async () => {
 	const sportTables = [
-		'football', 'basketball', 'female_basketball', 'volleyball', 'basketball_3x3',
-		'table_tennis', 'badminton', 'sepaktakraw', 'esport', 'frisbee', 'petanque'
+		'football',
+		'basketball',
+		'female_basketball',
+		'volleyball',
+		'basketball_3x3',
+		'table_tennis',
+		'badminton',
+		'sepaktakraw',
+		'esport',
+		'frisbee',
+		'petanque'
 	];
-	
+
 	try {
 		const report = {
 			checked: 0,
@@ -657,51 +660,47 @@ export const syncOverallTable = async () => {
 			removed: 0,
 			details: [] as string[]
 		};
-		
+
 		// Get all rows from overall table
 		const { rows: overallRows } = await tablesDB.listRows({
 			databaseId: 'matchmaking',
 			tableId: 'overall',
 			queries: [Query.limit(1000)]
 		});
-		
+
 		console.log(`Checking ${overallRows.length} dates in overall table...`);
-		
+
 		for (const overallRow of overallRows) {
 			report.checked++;
 			const date = overallRow.date;
 			let hasAnyOnlineMatch = false;
 			const updates: any = {};
-			
+
 			// Check each sport
 			for (const sport of sportTables) {
 				const currentFlag = overallRow[sport] || false;
-				
+
 				// Get actual online matches for this sport/date
 				const { rows: sportMatches } = await tablesDB.listRows({
 					databaseId: 'matchmaking',
 					tableId: sport,
-					queries: [
-						Query.equal('date', date),
-						Query.equal('online', true),
-						Query.limit(1)
-					]
+					queries: [Query.equal('date', date), Query.equal('online', true), Query.limit(1)]
 				});
-				
+
 				const shouldBeTrue = sportMatches.length > 0;
-				
+
 				// Check if flag needs updating
 				if (currentFlag !== shouldBeTrue) {
 					updates[sport] = shouldBeTrue;
 					report.details.push(`${date} - ${sport}: ${currentFlag} → ${shouldBeTrue}`);
 					report.fixed++;
 				}
-				
+
 				if (shouldBeTrue) {
 					hasAnyOnlineMatch = true;
 				}
 			}
-			
+
 			// Update row if needed
 			if (Object.keys(updates).length > 0) {
 				await tablesDB.updateRow({
@@ -712,7 +711,7 @@ export const syncOverallTable = async () => {
 				});
 				console.log(`Updated ${date}:`, updates);
 			}
-			
+
 			// Remove row if no sport has online matches
 			if (!hasAnyOnlineMatch) {
 				await tablesDB.deleteRow({
@@ -725,7 +724,7 @@ export const syncOverallTable = async () => {
 				console.log(`Removed ${date} from overall table (no online matches)`);
 			}
 		}
-		
+
 		return report;
 	} catch (error) {
 		console.error('Error syncing overall table:', error);
@@ -741,16 +740,27 @@ export const getOverallSchedule = async () => {
 			tableId: 'overall',
 			queries: [Query.limit(1000), Query.orderAsc('date')]
 		});
-		
+
 		// Filter out rows where all sports are false (no online matches on that date)
-		const sportKeys = ['football', 'basketball', 'female_basketball', 'volleyball', 
-			'basketball_3x3', 'table_tennis', 'badminton', 'sepaktakraw', 'esport', 'frisbee', 'petanque'];
-		
+		const sportKeys = [
+			'football',
+			'basketball',
+			'female_basketball',
+			'volleyball',
+			'basketball_3x3',
+			'table_tennis',
+			'badminton',
+			'sepaktakraw',
+			'esport',
+			'frisbee',
+			'petanque'
+		];
+
 		const rowsWithOnlineMatches = rows.filter((row: any) => {
 			// Check if at least one sport has an online match
-			return sportKeys.some(sport => row[sport] === true);
+			return sportKeys.some((sport) => row[sport] === true);
 		});
-		
+
 		return rowsWithOnlineMatches;
 	} catch (error) {
 		console.error('Error getting overall schedule:', error);
@@ -896,7 +906,7 @@ export const insertMatchSchedule = async (
 				team2: team2,
 				team1_score: team1_score,
 				team2_score: team2_score,
-				isEnded: isEnded,
+				isEnded: isEnded
 			}
 		});
 		return row;
@@ -1150,7 +1160,11 @@ export const getAllMatchesFromSportAndMatchType = async (sport_id: string, match
 	const { rows } = await tablesDB.listRows({
 		databaseId: 'competition',
 		tableId: 'matches',
-		queries: [Query.equal('sport_id', sport_id), Query.equal('match_type', match_type), Query.select(['*', 'schedules.*'])]
+		queries: [
+			Query.equal('sport_id', sport_id),
+			Query.equal('match_type', match_type),
+			Query.select(['*', 'schedules.*'])
+		]
 	});
 	console.log(rows);
 	return rows;
@@ -1204,7 +1218,6 @@ export const searchForMemberData = async (
 	student_id: string,
 	name: string
 ) => {
-
 	const queries: string[] = [];
 	const databaseId = team;
 	const tableId = 'member_list';
@@ -1216,12 +1229,12 @@ export const searchForMemberData = async (
 	if (student_id != '') {
 		queries.push(Query.equal('id', student_id));
 	}
-	
+
 	if (name != '') {
 		queries.push(Query.startsWith('name', name));
 	}
 	if (queries.length == 0) return {};
-	console.log(databaseId, tableId, queries)
+	console.log(databaseId, tableId, queries);
 	const { rows } = await tablesDB.listRows({
 		databaseId,
 		tableId,
@@ -1626,25 +1639,32 @@ export const updateSportSchedule = async (id: string, data: any) => {
 	}
 };
 
-export const updateMatchSportSchedule = async (schedule_id: string, sport_id : string, type_id : string, datetime : string, team1 : string, team2 : string) => {
-		try {
-			let updatedRow = await tablesDB.updateRow({
-				databaseId: 'competition',
-				tableId: 'schedules', // replace with your actual table ID
-				rowId: schedule_id, // generates a unique row ID
-				data: {
-					sport_id: sport_id,
-					type_id: type_id,
-					datetime: datetime,
-					team1: team1,
-					team2: team2
-				}
-			});
-			return updatedRow
-			console.log('Match Update successfully');
-		} catch (error) {
-			console.error('Error Updating match:', error);
-		}
+export const updateMatchSportSchedule = async (
+	schedule_id: string,
+	sport_id: string,
+	type_id: string,
+	datetime: string,
+	team1: string,
+	team2: string
+) => {
+	try {
+		let updatedRow = await tablesDB.updateRow({
+			databaseId: 'competition',
+			tableId: 'schedules', // replace with your actual table ID
+			rowId: schedule_id, // generates a unique row ID
+			data: {
+				sport_id: sport_id,
+				type_id: type_id,
+				datetime: datetime,
+				team1: team1,
+				team2: team2
+			}
+		});
+		return updatedRow;
+		console.log('Match Update successfully');
+	} catch (error) {
+		console.error('Error Updating match:', error);
+	}
 };
 
 export const getMemberCount = async (team: string) => {
@@ -1719,7 +1739,7 @@ export const deleteMatch = async (id: string) => {
 };
 
 export const deleteScheduleMatch = async (schedule_id: string) => {
-	console.log(schedule_id)
+	console.log(schedule_id);
 	try {
 		await tablesDB.deleteRow({
 			databaseId: 'competition',
@@ -1739,7 +1759,7 @@ export const addMemberToSportStorage = async (
 	name: string,
 	studentId: string,
 	className: string,
-	classNumber: string,
+	classNumber: string
 ) => {
 	try {
 		/* console.log('addMemberToSportStorage called with:', {
@@ -1775,13 +1795,11 @@ export const addMemberToSportStorage = async (
 	}
 };
 
-export const getAllMemberSportFromAllTeamAndSportId = async (sport_id: string
-	
-) => {
-	let allTeam : Record<string, any> = {}
-	let storage_type = "member_sportstorage"
+export const getAllMemberSportFromAllTeamAndSportId = async (sport_id: string) => {
+	let allTeam: Record<string, any> = {};
+	let storage_type = 'member_sportstorage';
 	if (SPORTS_WITH_SHIRT_NUMBERS.includes(sport_id)) {
-		storage_type = "member_sportextra"
+		storage_type = 'member_sportextra';
 	}
 	try {
 		/* console.log('addMemberToSportStorage called with:', {
@@ -1796,55 +1814,37 @@ export const getAllMemberSportFromAllTeamAndSportId = async (sport_id: string
 			}
 		}); */
 
-		allTeam["Red"] = await tablesDB.listRows({
-			databaseId: "red",
+		allTeam['Red'] = await tablesDB.listRows({
+			databaseId: 'red',
 			tableId: storage_type,
-			queries: [
-				Query.equal('sport_id', sport_id),
-				Query.limit(9999)
-			]
+			queries: [Query.equal('sport_id', sport_id), Query.limit(9999)]
 		});
-		allTeam["Purple"] = await tablesDB.listRows({
-			databaseId: "purple",
+		allTeam['Purple'] = await tablesDB.listRows({
+			databaseId: 'purple',
 			tableId: storage_type,
-			queries: [
-				Query.equal('sport_id', sport_id),
-				Query.limit(9999)
-			]
+			queries: [Query.equal('sport_id', sport_id), Query.limit(9999)]
 		});
-		allTeam["Yellow"] = await tablesDB.listRows({
-			databaseId: "yellow",
+		allTeam['Yellow'] = await tablesDB.listRows({
+			databaseId: 'yellow',
 			tableId: storage_type,
-			queries: [
-				Query.equal('sport_id', sport_id),
-				Query.limit(9999)
-			]
+			queries: [Query.equal('sport_id', sport_id), Query.limit(9999)]
 		});
-		allTeam["Pink"] = await tablesDB.listRows({
-			databaseId: "pink",
+		allTeam['Pink'] = await tablesDB.listRows({
+			databaseId: 'pink',
 			tableId: storage_type,
-			queries: [
-				Query.equal('sport_id', sport_id),
-				Query.limit(9999)
-			]
+			queries: [Query.equal('sport_id', sport_id), Query.limit(9999)]
 		});
-		allTeam["Green"] = await tablesDB.listRows({
-			databaseId: "green",
+		allTeam['Green'] = await tablesDB.listRows({
+			databaseId: 'green',
 			tableId: storage_type,
-			queries: [
-				Query.equal('sport_id', sport_id),
-				Query.limit(9999)
-			]
+			queries: [Query.equal('sport_id', sport_id), Query.limit(9999)]
 		});
-		allTeam["Blue"] = await tablesDB.listRows({
-			databaseId: "blue",
+		allTeam['Blue'] = await tablesDB.listRows({
+			databaseId: 'blue',
 			tableId: storage_type,
-			queries: [
-				Query.equal('sport_id', sport_id),
-				Query.limit(9999)
-			]
+			queries: [Query.equal('sport_id', sport_id), Query.limit(9999)]
 		});
-		console.log(allTeam)
+		console.log(allTeam);
 		return allTeam;
 	} catch (error) {
 		console.error('Error adding member to sport storage:', error);
@@ -1873,7 +1873,7 @@ export const getMembersFromSportStorage = async (
 ) => {
 	try {
 		const queries = [Query.equal('sport_id', sportId), Query.limit(1000)];
-		
+
 		if (typeId && typeId !== 'all') {
 			queries.push(Query.equal('type_id', typeId));
 		}
@@ -1883,7 +1883,7 @@ export const getMembersFromSportStorage = async (
 			tableId: 'member_sportstorage',
 			queries: queries
 		});
-		
+
 		return rows;
 	} catch (error) {
 		console.error('Error getting members from sport storage:', error);
@@ -1898,7 +1898,7 @@ export const getAllMembersFromSportStorage = async (colorName: string) => {
 			tableId: 'member_sportstorage',
 			queries: [Query.limit(1000)]
 		});
-		
+
 		return rows;
 	} catch (error) {
 		console.error('Error getting all members from sport storage:', error);
@@ -1913,7 +1913,7 @@ export const addSportHeadToStorage = async (
 	name: string,
 	studentId: string,
 	className: string,
-	classNumber: string,
+	classNumber: string
 ) => {
 	try {
 		const row = await tablesDB.createRow({
@@ -1957,7 +1957,7 @@ export const getAllSportHeadsFromStorage = async (colorName: string) => {
 			tableId: 'sport_heads',
 			queries: [Query.limit(1000)]
 		});
-		
+
 		return rows;
 	} catch (error) {
 		console.error('Error getting sport heads from storage:', error);

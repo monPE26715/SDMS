@@ -34,7 +34,7 @@
 		weekView = false,
 		onDateChange = () => {},
 		onMonthChange = () => {},
-        event: any
+		event: any
 	} = $props();
 
 	// ✅ State
@@ -266,7 +266,7 @@
 </script>
 
 <div
-	class="mx-auto flex w-full max-w-sm flex-col max-h-[25rem] rounded-3xl bg-[var(--menu-background)] p-5 text-sm font-normal"
+	class="mx-auto flex max-h-[25rem] w-full max-w-sm flex-col rounded-3xl bg-[var(--menu-background)] p-5 text-sm font-normal"
 	ontouchstart={(e) => (touchStartX = e.touches[0].clientX)}
 	ontouchend={(e) => {
 		touchEndX = e.changedTouches[0].clientX;
@@ -523,43 +523,47 @@
 							{@const isSelected = selectedDates.includes(str)}
 							{@const isInRange = checkInRange(str)}
 							{@const isSunday = date.day() === 0 || date.day() === 6}
-                            <div class="wrapper relative w-full ">
-                                <div class=" textarea-xs absolute -top-0.1 -right-[0.05rem] aspect-square w-[40%] rounded-full bg-[var(--dashboard_admin_schedule-calendar-count-bg)] z-10">99</div>
-                                <button
-                                    disabled={isDisabled}
-                                    onclick={() => selectDate(str)}
-                                    onmouseover={() => (hoverDate = str)}
-                                    onfocus={() => (hoverDate = str)}
-                                    class="{dateStyle} hover:border-secondary relative w-full border border-transparent transition-all duration-100
+							<div class="wrapper relative w-full">
+								<div
+									class=" textarea-xs -top-0.1 absolute -right-[0.05rem] z-10 aspect-square w-[40%] rounded-full bg-[var(--dashboard_admin_schedule-calendar-count-bg)]"
+								>
+									99
+								</div>
+								<button
+									disabled={isDisabled}
+									onclick={() => selectDate(str)}
+									onmouseover={() => (hoverDate = str)}
+									onfocus={() => (hoverDate = str)}
+									class="{dateStyle} hover:border-secondary relative w-full border border-transparent transition-all duration-100
                         {isLoading && 'animate-pulse'}
                         {isDisabled && !isLoading
-                                        ? 'text-primary-4 pointer-events-none text-[var(--dashboard_admin_schedule-calendar-disabledDateTextColor)]'
-                                        : ''}
+										? 'text-primary-4 pointer-events-none text-[var(--dashboard_admin_schedule-calendar-disabledDateTextColor)]'
+										: ''}
                         {(isSelected && !isInRange) || selectedRange.includes(str)
-                                        ? 'bg-[var(--dashboard_admin_schedule-calendar-bg-selected)] text-[var(--dashboard_admin_schedule-calendar-bg-text)]'
-                                        : ''}
+										? 'bg-[var(--dashboard_admin_schedule-calendar-bg-selected)] text-[var(--dashboard_admin_schedule-calendar-bg-text)]'
+										: ''}
                         {isInRange && !selectedRange.includes(str)
-                                        ? 'bg-primary-3 text-secondary-4'
-                                        : ''}
+										? 'bg-primary-3 text-secondary-4'
+										: ''}
                         {isSunday && !isSelected && !isInRange && !isDisabled
-                                        ? 'text-[var(--dashboard_admin_schedule-calendar-weekendDateTextColor)]'
-                                        : ''}"
-                                >
-                                    {date.date()}
-                                    {#if isCurrent}
-                                        <span
-                                            class="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full {isSelected
-                                                ? 'bg-primary'
-                                                : 'bg-secondary'}"
-                                        ></span>
-                                    {/if}
-                                    {#if warningDates.includes(str)}
-                                        <span
-                                            class="bg-warning absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full"
-                                        ></span>
-                                    {/if}
-                                </button>
-                            </div>
+										? 'text-[var(--dashboard_admin_schedule-calendar-weekendDateTextColor)]'
+										: ''}"
+								>
+									{date.date()}
+									{#if isCurrent}
+										<span
+											class="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full {isSelected
+												? 'bg-primary'
+												: 'bg-secondary'}"
+										></span>
+									{/if}
+									{#if warningDates.includes(str)}
+										<span
+											class="bg-warning absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full"
+										></span>
+									{/if}
+								</button>
+							</div>
 						{/each}
 					</div>
 				</div>

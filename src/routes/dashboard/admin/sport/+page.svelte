@@ -62,7 +62,7 @@
 	let isEditSportType = $state(false);
 
 	const { data }: { data: PageData } = $props();
-	
+
 	// 🧩 Stores
 	let currentSports: any[] = $state([]);
 	let currentRequirement: Record<string, any[]> = $state({});
@@ -163,7 +163,12 @@
 	}
 
 	async function saveSportType() {
-		const newType = await insertSportType(randomId(), sportTypeId, sportTypeName, sportTypeThaiName);
+		const newType = await insertSportType(
+			randomId(),
+			sportTypeId,
+			sportTypeName,
+			sportTypeThaiName
+		);
 		sports_type.update((current) => [...current, newType]);
 		closeTypeModal();
 	}
@@ -187,7 +192,7 @@
 		if (!updated[selectedSportType]) {
 			updated[selectedSportType] = [];
 		}
-		console.log("Updated")
+		console.log('Updated');
 		// If currentRequirementData looks like { "junior": 12, "senior": 14 }
 		// update each requirement inside the selected sport
 		for (const [type, player] of Object.entries(currentRequirementData)) {
@@ -211,7 +216,7 @@
 		for (const req of currentRequirement[selectedSport]) {
 			currentRequirementData[req.type] = req.player; // use id as key or any field you like
 		}
-		console.log(updated[selectedSportType])
+		console.log(updated[selectedSportType]);
 		updateSportRequirements(selectedSportType, updated[selectedSportType]);
 	}
 	async function updateSportData() {
@@ -297,7 +302,7 @@
 
 		// Remove from Appwrite
 		await removeSport(targetRow.$id);
-		
+
 		// Remove from sports store
 		sports.update((current: any[]) => current.filter((r) => r.sport_id !== sport_id));
 
@@ -375,7 +380,7 @@
 							isEditSportType = false;
 							currentRequirementData = {}; // reset
 							for (const req of currentRequirement[selectedSport]) {
-								console.log(req.type)
+								console.log(req.type);
 								currentRequirementData[req.type] = req.player; // use id as key or any field you like
 							}
 
@@ -871,7 +876,14 @@
 				<button class="btn btn-soft btn-info w-1/2" onclick={closeSportRemoveConfirmationModal}
 					>ยกเลิก</button
 				>
-				<button class="btn btn-soft btn-error w-1/2" onclick={() => {removeSportData(selectedSport)}}> ลบ </button>
+				<button
+					class="btn btn-soft btn-error w-1/2"
+					onclick={() => {
+						removeSportData(selectedSport);
+					}}
+				>
+					ลบ
+				</button>
 			</div>
 		</div>
 		<div class="modal-backdrop" onclick={closeSportRemoveConfirmationModal}></div>

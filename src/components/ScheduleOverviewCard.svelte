@@ -44,8 +44,7 @@
 		Team2: 'TBD' as ColorName
 	});
 
-	let { id, name, sport_type, date, time, team1, team2, is_started, is_ended }: Props =
-		$props();
+	let { id, name, sport_type, date, time, team1, team2, is_started, is_ended }: Props = $props();
 
 	let shown = $state(false);
 	let alive = $state(true);
@@ -273,7 +272,6 @@
 				<div class="mb-2 flex items-center gap-3 pl-3">
 					<span class="text-base-content text-[clamp(0.7rem,2vw,1rem)] font-medium">สถานที่:</span>
 					<select
-						
 						onchange={() => (updateData['location'] = location)}
 						class="select select-bordered w-2/4 rounded-4xl"
 					>

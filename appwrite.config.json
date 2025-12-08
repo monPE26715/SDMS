@@ -1,2517 +1,2363 @@
 {
-    "projectId": "sdms",
-    "endpoint": "https://sgp.cloud.appwrite.io/v1",
-    "projectName": "Sports Day Management System",
-    "settings": {
-        "services": {
-            "account": true,
-            "avatars": true,
-            "databases": true,
-            "locale": true,
-            "health": true,
-            "storage": true,
-            "teams": true,
-            "users": true,
-            "sites": true,
-            "functions": true,
-            "graphql": true,
-            "messaging": true
-        },
-        "auth": {
-            "methods": {
-                "jwt": false,
-                "phone": false,
-                "invites": false,
-                "anonymous": false,
-                "email-otp": false,
-                "magic-url": false,
-                "email-password": false
-            },
-            "security": {
-                "duration": 31536000,
-                "limit": 0,
-                "sessionsLimit": 10,
-                "passwordHistory": 0,
-                "passwordDictionary": false,
-                "personalDataCheck": false,
-                "sessionAlerts": false,
-                "mockNumbers": []
-            }
-        }
-    },
-    "sites": [
-        {
-            "$id": "sports",
-            "name": "Sports Production",
-            "enabled": true,
-            "logging": true,
-            "framework": "sveltekit",
-            "timeout": 30,
-            "installCommand": "npm install",
-            "buildCommand": "npm run build",
-            "outputDirectory": "./build",
-            "specification": "s-0.5vcpu-512mb",
-            "buildRuntime": "node-22",
-            "adapter": "ssr",
-            "fallbackFile": "",
-            "path": "sites/Sports Production"
-        }
-    ],
-    "tablesDB": [
-        {
-            "$id": "68b6fcb40000866ffee7",
-            "name": "Global",
-            "enabled": true
-        },
-        {
-            "$id": "red",
-            "name": "Red",
-            "enabled": true
-        },
-        {
-            "$id": "blue",
-            "name": "Blue",
-            "enabled": true
-        },
-        {
-            "$id": "green",
-            "name": "Green",
-            "enabled": true
-        },
-        {
-            "$id": "yellow",
-            "name": "Yellow",
-            "enabled": true
-        },
-        {
-            "$id": "pink",
-            "name": "Pink",
-            "enabled": true
-        },
-        {
-            "$id": "purple",
-            "name": "Purple",
-            "enabled": true
-        },
-        {
-            "$id": "competition",
-            "name": "competition",
-            "enabled": true
-        },
-        {
-            "$id": "random",
-            "name": "color group random",
-            "enabled": true
-        }
-    ],
-    "tables": [
-        {
-            "$id": "scoreboard",
-            "$permissions": [
-                "read(\"users\")",
-                "read(\"any\")",
-                "update(\"any\")"
-            ],
-            "databaseId": "68b6fcb40000866ffee7",
-            "name": "scoreboard",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "color",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "elements": [
-                        "Red",
-                        "Blue",
-                        "Yellow",
-                        "Green",
-                        "Pink",
-                        "Purple"
-                    ],
-                    "format": "enum",
-                    "default": null
-                },
-                {
-                    "key": "parades",
-                    "type": "integer",
-                    "required": true,
-                    "array": false,
-                    "min": -9007199254740991,
-                    "max": 9007199254740991,
-                    "default": null
-                },
-                {
-                    "key": "sports",
-                    "type": "integer",
-                    "required": true,
-                    "array": false,
-                    "min": -9223372036854775808,
-                    "max": 9223372036854775807,
-                    "default": null
-                },
-                {
-                    "key": "cheering",
-                    "type": "integer",
-                    "required": true,
-                    "array": false,
-                    "min": -9223372036854775808,
-                    "max": 9223372036854775807,
-                    "default": null
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "upcoming_match",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "68b6fcb40000866ffee7",
-            "name": "upcoming_match",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "team1",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 20,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "team2",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 20,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "sport_type",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 15,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "is_started",
-                    "type": "boolean",
-                    "required": false,
-                    "array": false,
-                    "default": false
-                },
-                {
-                    "key": "is_ended",
-                    "type": "boolean",
-                    "required": false,
-                    "array": false,
-                    "default": false
-                },
-                {
-                    "key": "date",
-                    "type": "datetime",
-                    "required": false,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 20,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "location",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 50,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "start_time",
-                    "type": "datetime",
-                    "required": false,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                },
-                {
-                    "key": "end_time",
-                    "type": "datetime",
-                    "required": false,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "event",
-            "$permissions": [],
-            "databaseId": "68b6fcb40000866ffee7",
-            "name": "event",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [],
-            "indexes": []
-        },
-        {
-            "$id": "member_requirement",
-            "$permissions": [
-                "create(\"guests\")",
-                "read(\"guests\")",
-                "update(\"guests\")",
-                "delete(\"guests\")",
-                "create(\"users\")",
-                "read(\"users\")",
-                "update(\"users\")",
-                "delete(\"users\")"
-            ],
-            "databaseId": "68b6fcb40000866ffee7",
-            "name": "sport_member_requirement",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 50,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 20,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "player",
-                    "type": "integer",
-                    "required": false,
-                    "array": false,
-                    "min": 1,
-                    "max": 999,
-                    "default": null
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "sport",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "68b6fcb40000866ffee7",
-            "name": "sport",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "thai_name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "format",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "sport_type",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "68b6fcb40000866ffee7",
-            "name": "sport_type",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "thai_name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "eachsportheads",
-            "$permissions": [
-                "create(\"guests\")",
-                "read(\"guests\")",
-                "update(\"guests\")",
-                "delete(\"guests\")",
-                "create(\"users\")",
-                "read(\"users\")",
-                "update(\"users\")",
-                "delete(\"users\")"
-            ],
-            "databaseId": "68b6fcb40000866ffee7",
-            "name": "eachsportheads",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "thainame",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 9999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "engname",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "accounting",
-            "$permissions": [
-                "create(\"team:68bd247f002bdab25b17/head-treasurer\")",
-                "read(\"team:68bd247f002bdab25b17/head-treasurer\")",
-                "update(\"team:68bd247f002bdab25b17/head-treasurer\")",
-                "delete(\"team:68bd247f002bdab25b17/head-treasurer\")"
-            ],
-            "databaseId": "red",
-            "name": "accounting",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "date",
-                    "type": "datetime",
-                    "required": true,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                },
-                {
-                    "key": "category",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 16,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "item",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 64,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "description",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 256,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "money",
-                    "type": "integer",
-                    "required": true,
-                    "array": false,
-                    "min": -9223372036854775808,
-                    "max": 9223372036854775807,
-                    "default": null
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "member_list",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")"
-            ],
-            "databaseId": "red",
-            "name": "member_list",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 10,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "phone",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 15,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "line_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 50,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "instagram",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 20,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "facebook",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 50,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 5,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 3,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "role",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 50,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "member_storage",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "red",
-            "name": "member_storage",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [],
-            "indexes": []
-        },
-        {
-            "$id": "member_sportstorage",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "red",
-            "name": "member_sportstorage",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "member_sportextra",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "red",
-            "name": "member_sportextra",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "shirtnumber",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 2,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "sport_heads",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "red",
-            "name": "sport_heads",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "member_sportstorage",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "blue",
-            "name": "member_sportstorage",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "member_sportextra",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "blue",
-            "name": "member_sportextra",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "shirtnumber",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 2,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "sport_heads",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "blue",
-            "name": "sport_heads",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "member_sportstorage",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "green",
-            "name": "member_sportstorage",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "member_sportextra",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "green",
-            "name": "member_sportextra",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "shirtnumber",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 2,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "sport_heads",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "green",
-            "name": "sport_heads",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "member_sportstorage",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "yellow",
-            "name": "member_sportstorage",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "member_sportextra",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "yellow",
-            "name": "member_sportextra",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "shirtnumber",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 2,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "sport_heads",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "yellow",
-            "name": "sport_heads",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "member_sportstorage",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "pink",
-            "name": "member_sportstorage",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "member_sportextra",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "pink",
-            "name": "member_sportextra",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "shirtnumber",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 2,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "sport_heads",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "pink",
-            "name": "sport_heads",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "member_sportstorage",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "purple",
-            "name": "member_sportstorage",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "member_sportextra",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "purple",
-            "name": "member_sportextra",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "shirtnumber",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 2,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "sport_heads",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "purple",
-            "name": "sport_heads",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "name",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "student_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "class",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "number",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "status",
-            "$permissions": [],
-            "databaseId": "competition",
-            "name": "status",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "sport_type",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "knockout",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "elements": [
-                        "none",
-                        "ongoing",
-                        "finish"
-                    ],
-                    "format": "enum",
-                    "default": "none"
-                },
-                {
-                    "key": "cross_group",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "elements": [
-                        "none",
-                        "ongoing",
-                        "finish"
-                    ],
-                    "format": "enum",
-                    "default": "none"
-                },
-                {
-                    "key": "lower_final",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "elements": [
-                        "none",
-                        "ongoing",
-                        "finish"
-                    ],
-                    "format": "enum",
-                    "default": "none"
-                },
-                {
-                    "key": "grand_final",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "elements": [
-                        "none",
-                        "ongoing",
-                        "finish"
-                    ],
-                    "format": "enum",
-                    "default": "none"
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "group_stage",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")"
-            ],
-            "databaseId": "competition",
-            "name": "group_stage",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 50,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 50,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "team",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 50,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "point",
-                    "type": "integer",
-                    "required": false,
-                    "array": false,
-                    "min": 0,
-                    "max": 99,
-                    "default": null
-                },
-                {
-                    "key": "group",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 10,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "played",
-                    "type": "integer",
-                    "required": false,
-                    "array": false,
-                    "min": 0,
-                    "max": 100,
-                    "default": null
-                },
-                {
-                    "key": "win",
-                    "type": "integer",
-                    "required": false,
-                    "array": false,
-                    "min": 0,
-                    "max": 100,
-                    "default": null
-                },
-                {
-                    "key": "lose",
-                    "type": "integer",
-                    "required": false,
-                    "array": false,
-                    "min": 0,
-                    "max": 100,
-                    "default": null
-                },
-                {
-                    "key": "draw",
-                    "type": "integer",
-                    "required": false,
-                    "array": false,
-                    "min": 0,
-                    "max": 100,
-                    "default": null
-                },
-                {
-                    "key": "state",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "matches",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "competition",
-            "name": "matches",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "team1",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "team2",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "team_win",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "team_lose",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "match_type",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "is_schedule",
-                    "type": "boolean",
-                    "required": false,
-                    "array": false,
-                    "default": false
-                },
-                {
-                    "key": "is_ended",
-                    "type": "boolean",
-                    "required": false,
-                    "array": false,
-                    "default": null
-                },
-                {
-                    "key": "team1_score",
-                    "type": "integer",
-                    "required": false,
-                    "array": false,
-                    "min": 0,
-                    "max": 100,
-                    "default": null
-                },
-                {
-                    "key": "team2_score",
-                    "type": "integer",
-                    "required": false,
-                    "array": false,
-                    "min": 0,
-                    "max": 100,
-                    "default": null
-                },
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "state",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "schedules",
-                    "type": "relationship",
-                    "required": false,
-                    "array": false,
-                    "relatedTable": "schedules",
-                    "relationType": "oneToOne",
-                    "twoWay": true,
-                    "twoWayKey": "matches",
-                    "onDelete": "setNull",
-                    "side": "child"
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "schedules",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "competition",
-            "name": "schedules",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "sport_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "type_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "datetime",
-                    "type": "datetime",
-                    "required": false,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                },
-                {
-                    "key": "isParallel",
-                    "type": "boolean",
-                    "required": false,
-                    "array": false,
-                    "default": null
-                },
-                {
-                    "key": "team1",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "team2",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "match_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "team1_score",
-                    "type": "integer",
-                    "required": false,
-                    "array": false,
-                    "min": 0,
-                    "max": 100,
-                    "default": null
-                },
-                {
-                    "key": "team2_score",
-                    "type": "integer",
-                    "required": false,
-                    "array": false,
-                    "min": 0,
-                    "max": 100,
-                    "default": null
-                },
-                {
-                    "key": "isEnded",
-                    "type": "boolean",
-                    "required": false,
-                    "array": false,
-                    "default": null
-                },
-                {
-                    "key": "schedule_id",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "matches",
-                    "type": "relationship",
-                    "required": false,
-                    "array": false,
-                    "relatedTable": "matches",
-                    "relationType": "oneToOne",
-                    "twoWay": true,
-                    "twoWayKey": "schedules",
-                    "onDelete": "setNull",
-                    "side": "parent"
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "randominfo",
-            "$permissions": [
-                "create(\"label:admin\")",
-                "read(\"label:admin\")",
-                "update(\"label:admin\")",
-                "delete(\"label:admin\")"
-            ],
-            "databaseId": "random",
-            "name": "random information",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "category",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "A1",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "A2",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "A3",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "B1",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "B2",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "B3",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "status",
-                    "type": "boolean",
-                    "required": false,
-                    "array": false,
-                    "default": false
-                }
-            ],
-            "indexes": []
-        },
-        {
-            "$id": "extra",
-            "$permissions": [
-                "create(\"label:admin\")",
-                "read(\"label:admin\")",
-                "update(\"label:admin\")",
-                "delete(\"label:admin\")"
-            ],
-            "databaseId": "random",
-            "name": "extra",
-            "enabled": true,
-            "rowSecurity": false,
-            "columns": [
-                {
-                    "key": "category",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "N1",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "N2",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "N3",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "N4",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "N5",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "N6",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 999,
-                    "default": null,
-                    "encrypt": false
-                }
-            ],
-            "indexes": []
-        }
-    ],
-    "teams": [
-        {
-            "$id": "red",
-            "name": "Red"
-        },
-        {
-            "$id": "blue",
-            "name": "Blue"
-        },
-        {
-            "$id": "yellow",
-            "name": "Yellow"
-        },
-        {
-            "$id": "green",
-            "name": "Green"
-        },
-        {
-            "$id": "purple",
-            "name": "Purple"
-        },
-        {
-            "$id": "pink",
-            "name": "Pink"
-        }
-    ]
+	"projectId": "sdms",
+	"endpoint": "https://sgp.cloud.appwrite.io/v1",
+	"projectName": "Sports Day Management System",
+	"settings": {
+		"services": {
+			"account": true,
+			"avatars": true,
+			"databases": true,
+			"locale": true,
+			"health": true,
+			"storage": true,
+			"teams": true,
+			"users": true,
+			"sites": true,
+			"functions": true,
+			"graphql": true,
+			"messaging": true
+		},
+		"auth": {
+			"methods": {
+				"jwt": false,
+				"phone": false,
+				"invites": false,
+				"anonymous": false,
+				"email-otp": false,
+				"magic-url": false,
+				"email-password": false
+			},
+			"security": {
+				"duration": 31536000,
+				"limit": 0,
+				"sessionsLimit": 10,
+				"passwordHistory": 0,
+				"passwordDictionary": false,
+				"personalDataCheck": false,
+				"sessionAlerts": false,
+				"mockNumbers": []
+			}
+		}
+	},
+	"sites": [
+		{
+			"$id": "sports",
+			"name": "Sports Production",
+			"enabled": true,
+			"logging": true,
+			"framework": "sveltekit",
+			"timeout": 30,
+			"installCommand": "npm install",
+			"buildCommand": "npm run build",
+			"outputDirectory": "./build",
+			"specification": "s-0.5vcpu-512mb",
+			"buildRuntime": "node-22",
+			"adapter": "ssr",
+			"fallbackFile": "",
+			"path": "sites/Sports Production"
+		}
+	],
+	"tablesDB": [
+		{
+			"$id": "68b6fcb40000866ffee7",
+			"name": "Global",
+			"enabled": true
+		},
+		{
+			"$id": "red",
+			"name": "Red",
+			"enabled": true
+		},
+		{
+			"$id": "blue",
+			"name": "Blue",
+			"enabled": true
+		},
+		{
+			"$id": "green",
+			"name": "Green",
+			"enabled": true
+		},
+		{
+			"$id": "yellow",
+			"name": "Yellow",
+			"enabled": true
+		},
+		{
+			"$id": "pink",
+			"name": "Pink",
+			"enabled": true
+		},
+		{
+			"$id": "purple",
+			"name": "Purple",
+			"enabled": true
+		},
+		{
+			"$id": "competition",
+			"name": "competition",
+			"enabled": true
+		},
+		{
+			"$id": "random",
+			"name": "color group random",
+			"enabled": true
+		}
+	],
+	"tables": [
+		{
+			"$id": "scoreboard",
+			"$permissions": ["read(\"users\")", "read(\"any\")", "update(\"any\")"],
+			"databaseId": "68b6fcb40000866ffee7",
+			"name": "scoreboard",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "color",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"elements": ["Red", "Blue", "Yellow", "Green", "Pink", "Purple"],
+					"format": "enum",
+					"default": null
+				},
+				{
+					"key": "parades",
+					"type": "integer",
+					"required": true,
+					"array": false,
+					"min": -9007199254740991,
+					"max": 9007199254740991,
+					"default": null
+				},
+				{
+					"key": "sports",
+					"type": "integer",
+					"required": true,
+					"array": false,
+					"min": -9223372036854775808,
+					"max": 9223372036854775807,
+					"default": null
+				},
+				{
+					"key": "cheering",
+					"type": "integer",
+					"required": true,
+					"array": false,
+					"min": -9223372036854775808,
+					"max": 9223372036854775807,
+					"default": null
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "upcoming_match",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "68b6fcb40000866ffee7",
+			"name": "upcoming_match",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "team1",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 20,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "team2",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 20,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "sport_type",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 15,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "is_started",
+					"type": "boolean",
+					"required": false,
+					"array": false,
+					"default": false
+				},
+				{
+					"key": "is_ended",
+					"type": "boolean",
+					"required": false,
+					"array": false,
+					"default": false
+				},
+				{
+					"key": "date",
+					"type": "datetime",
+					"required": false,
+					"array": false,
+					"format": "",
+					"default": null
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 20,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "location",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 50,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "start_time",
+					"type": "datetime",
+					"required": false,
+					"array": false,
+					"format": "",
+					"default": null
+				},
+				{
+					"key": "end_time",
+					"type": "datetime",
+					"required": false,
+					"array": false,
+					"format": "",
+					"default": null
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "event",
+			"$permissions": [],
+			"databaseId": "68b6fcb40000866ffee7",
+			"name": "event",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [],
+			"indexes": []
+		},
+		{
+			"$id": "member_requirement",
+			"$permissions": [
+				"create(\"guests\")",
+				"read(\"guests\")",
+				"update(\"guests\")",
+				"delete(\"guests\")",
+				"create(\"users\")",
+				"read(\"users\")",
+				"update(\"users\")",
+				"delete(\"users\")"
+			],
+			"databaseId": "68b6fcb40000866ffee7",
+			"name": "sport_member_requirement",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 50,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 20,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "player",
+					"type": "integer",
+					"required": false,
+					"array": false,
+					"min": 1,
+					"max": 999,
+					"default": null
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "sport",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "68b6fcb40000866ffee7",
+			"name": "sport",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "name",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "thai_name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "format",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "sport_type",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "68b6fcb40000866ffee7",
+			"name": "sport_type",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "thai_name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "eachsportheads",
+			"$permissions": [
+				"create(\"guests\")",
+				"read(\"guests\")",
+				"update(\"guests\")",
+				"delete(\"guests\")",
+				"create(\"users\")",
+				"read(\"users\")",
+				"update(\"users\")",
+				"delete(\"users\")"
+			],
+			"databaseId": "68b6fcb40000866ffee7",
+			"name": "eachsportheads",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "thainame",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 9999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "engname",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "accounting",
+			"$permissions": [
+				"create(\"team:68bd247f002bdab25b17/head-treasurer\")",
+				"read(\"team:68bd247f002bdab25b17/head-treasurer\")",
+				"update(\"team:68bd247f002bdab25b17/head-treasurer\")",
+				"delete(\"team:68bd247f002bdab25b17/head-treasurer\")"
+			],
+			"databaseId": "red",
+			"name": "accounting",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "date",
+					"type": "datetime",
+					"required": true,
+					"array": false,
+					"format": "",
+					"default": null
+				},
+				{
+					"key": "category",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 16,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "item",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 64,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "description",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 256,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "money",
+					"type": "integer",
+					"required": true,
+					"array": false,
+					"min": -9223372036854775808,
+					"max": 9223372036854775807,
+					"default": null
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "member_list",
+			"$permissions": ["create(\"any\")", "read(\"any\")"],
+			"databaseId": "red",
+			"name": "member_list",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 10,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "phone",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 15,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "line_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 50,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "instagram",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 20,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "facebook",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 50,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 5,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 3,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "role",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 50,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "member_storage",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "red",
+			"name": "member_storage",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [],
+			"indexes": []
+		},
+		{
+			"$id": "member_sportstorage",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "red",
+			"name": "member_sportstorage",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "member_sportextra",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "red",
+			"name": "member_sportextra",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "shirtnumber",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 2,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "sport_heads",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "red",
+			"name": "sport_heads",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "member_sportstorage",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "blue",
+			"name": "member_sportstorage",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "member_sportextra",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "blue",
+			"name": "member_sportextra",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "shirtnumber",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 2,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "sport_heads",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "blue",
+			"name": "sport_heads",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "member_sportstorage",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "green",
+			"name": "member_sportstorage",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "member_sportextra",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "green",
+			"name": "member_sportextra",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "shirtnumber",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 2,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "sport_heads",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "green",
+			"name": "sport_heads",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "member_sportstorage",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "yellow",
+			"name": "member_sportstorage",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": true,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "member_sportextra",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "yellow",
+			"name": "member_sportextra",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "shirtnumber",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 2,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "sport_heads",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "yellow",
+			"name": "sport_heads",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "member_sportstorage",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "pink",
+			"name": "member_sportstorage",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "member_sportextra",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "pink",
+			"name": "member_sportextra",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "shirtnumber",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 2,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "sport_heads",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "pink",
+			"name": "sport_heads",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "member_sportstorage",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "purple",
+			"name": "member_sportstorage",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "member_sportextra",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "purple",
+			"name": "member_sportextra",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "shirtnumber",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 2,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "sport_heads",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "purple",
+			"name": "sport_heads",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "name",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "student_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "class",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "number",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "status",
+			"$permissions": [],
+			"databaseId": "competition",
+			"name": "status",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "sport_type",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "knockout",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"elements": ["none", "ongoing", "finish"],
+					"format": "enum",
+					"default": "none"
+				},
+				{
+					"key": "cross_group",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"elements": ["none", "ongoing", "finish"],
+					"format": "enum",
+					"default": "none"
+				},
+				{
+					"key": "lower_final",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"elements": ["none", "ongoing", "finish"],
+					"format": "enum",
+					"default": "none"
+				},
+				{
+					"key": "grand_final",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"elements": ["none", "ongoing", "finish"],
+					"format": "enum",
+					"default": "none"
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "group_stage",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")"],
+			"databaseId": "competition",
+			"name": "group_stage",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 50,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 50,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "team",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 50,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "point",
+					"type": "integer",
+					"required": false,
+					"array": false,
+					"min": 0,
+					"max": 99,
+					"default": null
+				},
+				{
+					"key": "group",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 10,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "played",
+					"type": "integer",
+					"required": false,
+					"array": false,
+					"min": 0,
+					"max": 100,
+					"default": null
+				},
+				{
+					"key": "win",
+					"type": "integer",
+					"required": false,
+					"array": false,
+					"min": 0,
+					"max": 100,
+					"default": null
+				},
+				{
+					"key": "lose",
+					"type": "integer",
+					"required": false,
+					"array": false,
+					"min": 0,
+					"max": 100,
+					"default": null
+				},
+				{
+					"key": "draw",
+					"type": "integer",
+					"required": false,
+					"array": false,
+					"min": 0,
+					"max": 100,
+					"default": null
+				},
+				{
+					"key": "state",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "matches",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "competition",
+			"name": "matches",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "team1",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "team2",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "team_win",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "team_lose",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "match_type",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "is_schedule",
+					"type": "boolean",
+					"required": false,
+					"array": false,
+					"default": false
+				},
+				{
+					"key": "is_ended",
+					"type": "boolean",
+					"required": false,
+					"array": false,
+					"default": null
+				},
+				{
+					"key": "team1_score",
+					"type": "integer",
+					"required": false,
+					"array": false,
+					"min": 0,
+					"max": 100,
+					"default": null
+				},
+				{
+					"key": "team2_score",
+					"type": "integer",
+					"required": false,
+					"array": false,
+					"min": 0,
+					"max": 100,
+					"default": null
+				},
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "state",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "schedules",
+					"type": "relationship",
+					"required": false,
+					"array": false,
+					"relatedTable": "schedules",
+					"relationType": "oneToOne",
+					"twoWay": true,
+					"twoWayKey": "matches",
+					"onDelete": "setNull",
+					"side": "child"
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "schedules",
+			"$permissions": ["create(\"any\")", "read(\"any\")", "update(\"any\")", "delete(\"any\")"],
+			"databaseId": "competition",
+			"name": "schedules",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "sport_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "type_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "datetime",
+					"type": "datetime",
+					"required": false,
+					"array": false,
+					"format": "",
+					"default": null
+				},
+				{
+					"key": "isParallel",
+					"type": "boolean",
+					"required": false,
+					"array": false,
+					"default": null
+				},
+				{
+					"key": "team1",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "team2",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "match_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "team1_score",
+					"type": "integer",
+					"required": false,
+					"array": false,
+					"min": 0,
+					"max": 100,
+					"default": null
+				},
+				{
+					"key": "team2_score",
+					"type": "integer",
+					"required": false,
+					"array": false,
+					"min": 0,
+					"max": 100,
+					"default": null
+				},
+				{
+					"key": "isEnded",
+					"type": "boolean",
+					"required": false,
+					"array": false,
+					"default": null
+				},
+				{
+					"key": "schedule_id",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 100,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "matches",
+					"type": "relationship",
+					"required": false,
+					"array": false,
+					"relatedTable": "matches",
+					"relationType": "oneToOne",
+					"twoWay": true,
+					"twoWayKey": "schedules",
+					"onDelete": "setNull",
+					"side": "parent"
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "randominfo",
+			"$permissions": [
+				"create(\"label:admin\")",
+				"read(\"label:admin\")",
+				"update(\"label:admin\")",
+				"delete(\"label:admin\")"
+			],
+			"databaseId": "random",
+			"name": "random information",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "category",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "A1",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "A2",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "A3",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "B1",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "B2",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "B3",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "status",
+					"type": "boolean",
+					"required": false,
+					"array": false,
+					"default": false
+				}
+			],
+			"indexes": []
+		},
+		{
+			"$id": "extra",
+			"$permissions": [
+				"create(\"label:admin\")",
+				"read(\"label:admin\")",
+				"update(\"label:admin\")",
+				"delete(\"label:admin\")"
+			],
+			"databaseId": "random",
+			"name": "extra",
+			"enabled": true,
+			"rowSecurity": false,
+			"columns": [
+				{
+					"key": "category",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "N1",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "N2",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "N3",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "N4",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "N5",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				},
+				{
+					"key": "N6",
+					"type": "string",
+					"required": false,
+					"array": false,
+					"size": 999,
+					"default": null,
+					"encrypt": false
+				}
+			],
+			"indexes": []
+		}
+	],
+	"teams": [
+		{
+			"$id": "red",
+			"name": "Red"
+		},
+		{
+			"$id": "blue",
+			"name": "Blue"
+		},
+		{
+			"$id": "yellow",
+			"name": "Yellow"
+		},
+		{
+			"$id": "green",
+			"name": "Green"
+		},
+		{
+			"$id": "purple",
+			"name": "Purple"
+		},
+		{
+			"$id": "pink",
+			"name": "Pink"
+		}
+	]
 }
