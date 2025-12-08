@@ -1,4 +1,4 @@
-import type { Client, Models } from 'node-appwrite';
+import type { Models } from 'node-appwrite';
 
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
@@ -6,10 +6,9 @@ declare global {
 	namespace App {
 		// interface Error {}
 		interface Locals {
-			client: Client;
 			user: Models.User;
+			roles: string[];
 			color: string;
-			roles: Set;
 			avatar: string;
 			student: {
 				id: string;

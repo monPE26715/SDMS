@@ -4,7 +4,7 @@ import { redirect, isRedirect, type Handle } from '@sveltejs/kit';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	try {
-		const { client, account, storage } = createSessionClient(event.request, event.cookies);
+		const { account, storage } = createSessionClient(event.request, event.cookies);
 		const u = await account.get();
 		// const t = await teams.listMemberships({
 		// 	teamId: c,
@@ -26,7 +26,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 		
 		event.locals = {
-			client,
 			user: u,
 			roles: u.labels,
 			color: u.prefs.color || 'Unknown',
