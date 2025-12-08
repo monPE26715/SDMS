@@ -22,6 +22,13 @@ const getCookie = (name: string) => {
 	return map[name] ?? null;
 };
 
+const deleteCookie = (name: string) => {
+    if (!browser) return;
+    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+};
+
+export const existence = getCookie(PUBLIC_SESSION_COOKIE);
+
 export const client = new Client()
 	.setEndpoint(PUBLIC_APPWRITE_ENDPOINT)
 	.setProject(PUBLIC_APPWRITE_PROJECT)
@@ -49,12 +56,14 @@ export async function updateSocial(contact: Record<string, string>) {
 export async function logout() {
 	if (!browser) return;
 	await account.deleteSession({ sessionId: 'current' });
+	deleteCookie(PUBLIC_SESSION_COOKIE);
 	window.location.replace(window.location.origin);
 }
 
 export async function deauthorize() {
 	if (!browser) return;
 	await account.deleteSessions();
+	deleteCookie(PUBLIC_SESSION_COOKIE);
 	window.location.replace(window.location.origin);
 }
 

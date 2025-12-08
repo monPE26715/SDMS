@@ -3,7 +3,7 @@
 	import { t } from '$lib/i18n';
 
 	let { data } = $props();
-	const { user, color, roles, student, avatar } = data.locals;
+	const { user, color, roles, student, avatar } = data;
 
 	import { Capitalize } from '$lib/utils';
 

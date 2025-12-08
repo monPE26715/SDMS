@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	let { children, data } = $props();
-	const { user, avatar, color } = data.locals;
+	const { user, avatar, color } = data;
 
 	import { t } from '$lib/i18n';
 	import { goto } from '$app/navigation';
