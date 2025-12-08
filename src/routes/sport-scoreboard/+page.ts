@@ -34,7 +34,7 @@ export const load: PageLoad = async () => {
     //     return 0;
     // });
 
-    const thaiToEng : any = {
+    /* const thaiToEng : any = {
         "แดง": "red",
         "น้ำเงิน": "blue",
         "เขียว": "green",
@@ -74,7 +74,7 @@ export const load: PageLoad = async () => {
         }
     }
 
-    console.log(result);
+    console.log(result); */
 
     let allSportType: Record<string, string[]> = {}
     //allSportType['volleyball'] = []
@@ -112,6 +112,6 @@ export const load: PageLoad = async () => {
         allSportType,
         typeThaiName,
         matchmakingData: onlineMatches,
-        allMedal: result
+   /*      allMedal: result */
     }
 };

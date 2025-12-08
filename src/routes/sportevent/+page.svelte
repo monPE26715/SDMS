@@ -11,7 +11,6 @@
 		'football', 'basketball', 'female_basketball', 'volleyball', 'basketball_3x3',
 		'table_tennis', 'badminton', 'sepaktakraw', 'esport', 'frisbee', 'petanque'
 	];
-	
 	// Get overall schedule from REMOTE database
 	const overallSchedule = data.overallSchedule || [];
 	

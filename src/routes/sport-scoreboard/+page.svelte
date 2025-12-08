@@ -6,6 +6,7 @@
 
 	import type { PageData } from './$types';
 	import sports_mapping from '$lib/databases/sports_mapping';
+	import { getAllMedalWithSportID } from '$lib/utils';
 	const { data }: { data: PageData } = $props();
 
 	// ---------- Types ----------
@@ -709,7 +710,8 @@
 		for (const id of g.teams) rows[id].GD = rows[id].F - rows[id].A;
 
 		// Get advancing teams from รอบรอง to use in tie-breaking
-		const advancingTeams = g.name === 'A' ? getAdvancingTeamsFromSemis().groupA : getAdvancingTeamsFromSemis().groupB;
+		const advancingTeams =
+			g.name === 'A' ? getAdvancingTeamsFromSemis().groupA : getAdvancingTeamsFromSemis().groupB;
 		const advancingSet = new Set(advancingTeams);
 
 		return g.teams
@@ -769,20 +771,22 @@
 	function getAdvancingTeamsFromSemis(): { groupA: ColorName[]; groupB: ColorName[] } {
 		const groupASet = new Set<ColorName>();
 		const groupBSet = new Set<ColorName>();
-		
+
 		// Get current type Thai name
 		const typeThaiName = data.typeThaiName[selectedType] || selectedType;
 		const normalizeType = (str: string) => str.replace(/\s+/g, '');
 		const normalizedTypeThaiName = normalizeType(typeThaiName);
-		
+
 		// Get semi-final matches from matchmaking data
-		const semiMatches = data.matchmakingData?.filter((m: any) => 
-			m.sport === selectedSport && 
-			normalizeType(m.type) === normalizedTypeThaiName &&
-			m.round?.includes('รอง') && 
-			m.online === true
-		) || [];
-		
+		const semiMatches =
+			data.matchmakingData?.filter(
+				(m: any) =>
+					m.sport === selectedSport &&
+					normalizeType(m.type) === normalizedTypeThaiName &&
+					m.round?.includes('รอง') &&
+					m.online === true
+			) || [];
+
 		console.log('🔍 Semi-final detection:', {
 			selectedSport,
 			selectedType,
@@ -796,29 +800,33 @@
 				type: m.type
 			}))
 		});
-		
+
 		// Map Thai color names to ColorName
 		const mapColor = (colorStr: string): ColorName | null => {
 			const colorMap: Record<string, ColorName> = {
-				แดง: 'Red', น้ำเงิน: 'Blue', เขียว: 'Green',
-				เหลือง: 'Yellow', ม่วง: 'Purple', ชมพู: 'Pink'
+				แดง: 'Red',
+				น้ำเงิน: 'Blue',
+				เขียว: 'Green',
+				เหลือง: 'Yellow',
+				ม่วง: 'Purple',
+				ชมพู: 'Pink'
 			};
 			return colorMap[colorStr] || null;
 		};
-		
+
 		// Collect all teams in semi-finals
 		const teamsInGroupA = new Set(tournament.groups.A.teams);
 		const teamsInGroupB = new Set(tournament.groups.B.teams);
-		
+
 		console.log('🏆 Group teams:', {
 			groupATeams: Array.from(teamsInGroupA),
 			groupBTeams: Array.from(teamsInGroupB)
 		});
-		
+
 		for (const match of semiMatches) {
 			const team1 = mapColor(match.team1);
 			const team2 = mapColor(match.team2);
-			
+
 			console.log('📊 Processing semi match:', {
 				rawTeam1: match.team1,
 				rawTeam2: match.team2,
@@ -829,7 +837,7 @@
 				team2InGroupA: team2 ? teamsInGroupA.has(team2) : false,
 				team2InGroupB: team2 ? teamsInGroupB.has(team2) : false
 			});
-			
+
 			// Determine which group each team belongs to based on group stage participation
 			if (team1) {
 				if (teamsInGroupA.has(team1)) groupASet.add(team1);
@@ -840,14 +848,14 @@
 				else if (teamsInGroupB.has(team2)) groupBSet.add(team2);
 			}
 		}
-		
-		const result = { 
-			groupA: Array.from(groupASet), 
-			groupB: Array.from(groupBSet) 
+
+		const result = {
+			groupA: Array.from(groupASet),
+			groupB: Array.from(groupBSet)
 		};
-		
+
 		console.log('✅ Advancing teams result:', result);
-		
+
 		return result;
 	}
 
@@ -855,59 +863,59 @@
 	let A1 = $derived((): ColorName | null => {
 		const table = tableA();
 		if (table.length === 0) return null;
-		
+
 		// Check if there's a tie situation - get teams from รอบรอง
 		const advancingTeams = getAdvancingTeamsFromSemis().groupA;
 		if (advancingTeams.length >= 2) {
 			// Use รอบรอง data: first team from the list
 			return advancingTeams[0] || table[0]?.team.id || null;
 		}
-		
+
 		// No รอบรอง data, use standings
 		return table[0]?.team.id ?? null;
 	});
-	
+
 	let A2 = $derived((): ColorName | null => {
 		const table = tableA();
 		if (table.length < 2) return null;
-		
+
 		// Check if there's a tie situation - get teams from รอบรอง
 		const advancingTeams = getAdvancingTeamsFromSemis().groupA;
 		if (advancingTeams.length >= 2) {
 			// Use รอบรอง data: second team from the list
 			return advancingTeams[1] || table[1]?.team.id || null;
 		}
-		
+
 		// No รอบรอง data, use standings
 		return table[1]?.team.id ?? null;
 	});
-	
+
 	let B1 = $derived((): ColorName | null => {
 		const table = tableB();
 		if (table.length === 0) return null;
-		
+
 		// Check if there's a tie situation - get teams from รอบรอง
 		const advancingTeams = getAdvancingTeamsFromSemis().groupB;
 		if (advancingTeams.length >= 2) {
 			// Use รอบรอง data: first team from the list
 			return advancingTeams[0] || table[0]?.team.id || null;
 		}
-		
+
 		// No รอบรอง data, use standings
 		return table[0]?.team.id ?? null;
 	});
-	
+
 	let B2 = $derived((): ColorName | null => {
 		const table = tableB();
 		if (table.length < 2) return null;
-		
+
 		// Check if there's a tie situation - get teams from รอบรอง
 		const advancingTeams = getAdvancingTeamsFromSemis().groupB;
 		if (advancingTeams.length >= 2) {
 			// Use รอบรอง data: second team from the list
 			return advancingTeams[1] || table[1]?.team.id || null;
 		}
-		
+
 		// No รอบรอง data, use standings
 		return table[1]?.team.id ?? null;
 	});
@@ -937,16 +945,16 @@
 	// Helper function to format score display
 	function formatScore(score1: number | null, score2: number | null): string {
 		if (score1 === null || score2 === null) return '-';
-		
+
 		// Check for special cases
 		if (score1 === 99 && score2 === 99) return 'เสมอ';
 		if (score1 === 99 && score2 === 0) return 'ชนะ';
 		if (score1 === 0 && score2 === 99) return 'แพ้';
-		
+
 		// Normal score display
 		return score1.toString();
 	}
-	
+
 	// Mock data function for testing
 	function loadMockData() {
 		if (!tournament) return;
@@ -1050,6 +1058,72 @@
 			}
 		}, 100);
 	});
+
+	let medalData: any = $state(null); // cache
+	let medalLoaded = $state(false);
+
+	const sports = [
+		'football',
+		'basketball',
+		'female_basketball',
+		'volleyball',
+		'basketball_3x3',
+		'table_tennis',
+		'badminton',
+		'sepaktakraw',
+		'esport',
+		'frisbee',
+		'petanque'
+	];
+	const thaiToEng : any = {
+        "แดง": "red",
+        "น้ำเงิน": "blue",
+        "เขียว": "green",
+        "เหลือง": "yellow",
+        "ม่วง": "purple",
+        "ชมพู": "pink"
+    };
+	// 🧠 Lazy load medals ONLY when summary is selected
+	async function loadingAllMedal() {
+		if (medalLoaded) return; // cache
+		let rows: any = await getAllMedalWithSportID(sports); // cache forever
+		const teamMeta: any = {
+			red: { color: 'Red', thai: 'แดง', bgClass: 'bg-red-600' },
+			blue: { color: 'Blue', thai: 'น้ำเงิน', bgClass: 'bg-blue-600' },
+			green: { color: 'Green', thai: 'เขียว', bgClass: 'bg-green-600' },
+			yellow: { color: 'Yellow', thai: 'เหลือง', bgClass: 'bg-yellow-500' },
+			purple: { color: 'Purple', thai: 'ม่วง', bgClass: 'bg-purple-600' },
+			pink: { color: 'Pink', thai: 'ชมพู', bgClass: 'bg-pink-500' }
+		};
+
+		const result = [];
+
+		for (const thaiTeam in rows) {
+			const engTeam = thaiToEng[thaiTeam]; // convert THAI → ENGLISH key
+
+			if (engTeam && teamMeta[engTeam]) {
+				const medal = rows[thaiTeam];
+
+				result.push({
+					color: teamMeta[engTeam].color,
+					thai: teamMeta[engTeam].thai,
+					bgClass: teamMeta[engTeam].bgClass,
+					gold: medal.gold || 0,
+					silver: medal.silver || 0,
+					bronze: medal.bronze || 0
+				});
+			}
+		}
+
+		console.log(result);
+		medalData = result;
+		medalLoaded = true;
+	}
+	$effect(() => {
+		if (selectedSport === 'summary' && !medalLoaded) {
+			loadingAllMedal();
+		}
+	});
 </script>
 
 <div class="from-base-100 to-base-200 bg-linear-to-br">
@@ -1145,278 +1219,320 @@
 						</div>
 					</div>
 				</div>
-		</div>
-
-		{#if selectedSport === 'summary'}
-			<!-- Medal Leaderboard -->
-			{@const medalData = data.allMedal}
-			{@const sortedMedals = medalData
-				.map(m => ({ ...m, score: m.gold * 3 + m.silver * 2 + m.bronze * 1 }))
-				.sort((a, b) => {
-					if (b.score !== a.score) return b.score - a.score;
-					if (b.gold !== a.gold) return b.gold - a.gold;
-					if (b.silver !== a.silver) return b.silver - a.silver;
-				return b.bronze - a.bronze;
-			})
-		}<div class="mx-auto max-w-6xl px-2 sm:px-4 py-4 sm:py-6 md:py-8">
-				<!-- Title -->
-				<div class="mb-6 sm:mb-8 text-center">
-					<h2 class="mb-2 text-2xl sm:text-3xl md:text-4xl font-black text-transparent bg-gradient-to-r from-yellow-400 via-orange-400 to-yellow-500 bg-clip-text">
-						🏆 สรุปเหรียญรางวัล
-					</h2>
-					<p class="text-sm sm:text-base text-base-content/70">ผลการแข่งขันทั้งหมด</p>
-				</div>
-
-				<!-- Leaderboard -->
-				<div class="space-y-3 sm:space-y-4">
-					{#each sortedMedals as team, idx}
-						{@const isFirst = idx === 0}
-						{@const isSecond = idx === 1}
-						{@const isThird = idx === 2}
-						<div
-							class="group relative overflow-visible rounded-2xl border-2 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl
-								{isFirst ? 'bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border-yellow-500/50 shadow-lg shadow-yellow-500/20' : 
-								isSecond ? 'bg-gradient-to-r from-gray-300/10 to-gray-400/10 border-gray-400/50 shadow-lg shadow-gray-400/20' :
-								isThird ? 'bg-gradient-to-r from-orange-600/10 to-orange-700/10 border-orange-600/50 shadow-lg shadow-orange-600/20' :
-								'bg-base-200 border-base-300'}"
-						>
-				<!-- Rank Badge -->
-				<div class="absolute top-2 left-2 sm:top-4 sm:left-4 flex h-8 w-8 sm:h-12 sm:w-12 items-center justify-center rounded-full font-black text-sm sm:text-xl
-					{isFirst ? 'bg-gradient-to-br from-yellow-400 to-yellow-600 text-yellow-900 shadow-lg' :
-					isSecond ? 'bg-gradient-to-br from-gray-300 to-gray-500 text-gray-900 shadow-lg' :
-					isThird ? 'bg-gradient-to-br from-orange-500 to-orange-700 text-orange-100 shadow-lg' :
-					'bg-base-300 text-base-content'}">
-					#{idx + 1}
-				</div>
-
-				<!-- Content -->
-				<div class="flex items-center gap-3 sm:gap-6 p-3 pl-10 sm:p-6 sm:pl-20">
-					<!-- Team Color Badge -->
-					<div class="flex flex-col items-center gap-1 sm:gap-2">
-						<div class="h-12 w-12 sm:h-16 sm:w-16 rounded-full border-2 sm:border-4 {team.bgClass} {isFirst || isSecond || isThird ? 'border-base-content/20 shadow-xl' : 'border-base-300'}"></div>
-						<span class="text-xs sm:text-sm font-bold">{team.thai}</span>
-					</div>
-
-					<!-- Medals -->
-					<div class="flex flex-1 items-center justify-around gap-2 sm:gap-4">
-					<!-- Gold -->
-					<div class="flex flex-col items-center gap-1">
-						<div class="flex items-center gap-1 sm:gap-2">
-							<div class="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-gradient-to-br from-yellow-300 to-yellow-600 text-base sm:text-lg shadow-lg">
-								🥇
-							</div>
-							<span class="text-xl sm:text-3xl font-black">{team.gold}</span>
-						</div>
-						<span class="text-xs text-base-content/60">ทอง</span>
-					</div>
-
-					<!-- Silver -->
-					<div class="flex flex-col items-center gap-1">
-						<div class="flex items-center gap-1 sm:gap-2">
-							<div class="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-gradient-to-br from-gray-200 to-gray-500 text-base sm:text-lg shadow-lg">
-								🥈
-							</div>
-							<span class="text-xl sm:text-3xl font-black">{team.silver}</span>
-						</div>
-						<span class="text-xs text-base-content/60">เงิน</span>
-					</div>
-
-					<!-- Bronze -->
-					<div class="flex flex-col items-center gap-1">
-						<div class="flex items-center gap-1 sm:gap-2">
-							<div class="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 to-orange-700 text-base sm:text-lg shadow-lg">
-								🥉
-							</div>
-							<span class="text-xl sm:text-3xl font-black">{team.bronze}</span>
-						</div>
-					<span class="text-xs text-base-content/60">ทองแดง</span>
-				</div>
 			</div>
 
-			<!-- Total Score -->
-			<div class="flex flex-col items-center gap-1 rounded-xl bg-base-100/50 px-4 py-3 sm:px-6 sm:py-4">
-				<span class="text-xs font-semibold text-base-content/60">คะแนนรวม</span>
-				<span class="text-2xl sm:text-4xl font-black text-primary">{team.score}</span>
-				<span class="text-xs text-base-content/50">แต้ม</span>
-			</div>
-		</div>
+			{#if selectedSport === 'summary'}
+				{#if !medalLoaded}
+					<div class="flex justify-center items-center w-full py-8">
+						<div class="flex w-full max-w-[260px] flex-col gap-4 px-4">
+							<div class="skeleton h-32 w-full"></div>
+							<div class="skeleton h-4 w-28"></div>
+							<div class="skeleton h-4 w-full"></div>
+							<div class="skeleton h-4 w-full"></div>
+						</div>
+					</div>
 
-		<!-- Crown for 1st place -->
-		{#if isFirst}
-			<div class="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 animate-bounce text-2xl sm:text-4xl z-50">👑</div>
-		{/if}
-	</div>
-{/each}
-</div>
+				{:else}
+					{@const sortedMedals = medalData
+						.map((m: any) => ({
+							...m,
+							score: m.gold * 3 + m.silver * 2 + m.bronze * 1
+						}))
+						.sort((a: any, b: any) => {
+							if (b.score !== a.score) return b.score - a.score;
+							if (b.gold !== a.gold) return b.gold - a.gold;
+							if (b.silver !== a.silver) return b.silver - a.silver;
+							return b.bronze - a.bronze;
+						})}
 
-<!-- Legend -->
-<div class="mt-6 sm:mt-8 text-center">
-	<p class="text-xs sm:text-sm text-base-content/60">
-		การคำนวณคะแนน: ทอง = 3 แต้ม | เงิน = 2 แต้ม | ทองแดง = 1 แต้ม
-	</p>
-</div>
-</div>
-{:else if selectedSport === 'none'}
-	<!-- No Sport Selected Message -->
-	<div class="flex h-[60vh] items-center justify-center">
-		<div class="text-center">
-			<div class="mb-4 text-6xl">🏆</div>
-			<h3 class="text-2xl font-bold text-base-content mb-2">โปรดเลือกกีฬาและประเภท</h3>
-			<p class="text-base-content/60">กรุณาเลือกกีฬาและประเภทการแข่งขันเพื่อดูข้อมูล</p>
-		</div>
-	</div>
-{:else if selectedType === 'none'}
-	<!-- No Type Selected Message -->
-	<div class="flex h-[60vh] items-center justify-center">
-		<div class="text-center">
-			<div class="mb-4 text-6xl">⚠️</div>
-			<h3 class="text-2xl font-bold text-base-content mb-2">โปรดเลือกประเภท</h3>
-			<p class="text-base-content/60">กรุณาเลือกประเภทการแข่งขันเพื่อดูข้อมูล</p>
-		</div>
-	</div>
-{:else}
-	<!-- Main Content: Tournament Data -->
-	<!-- Tournament Stage Navigation Cards -->
-	<div class="stage-navigation-grid mb-2">
-		<!-- Card 1: รอบแบ่งกลุ่ม -->
-		<button
-			onclick={() => (currentView = 'group')}
-			class="stage-card cursor-pointer rounded-2xl border-2 p-4 shadow-lg transition-all hover:scale-105 hover:shadow-xl
+					<div class="mx-auto max-w-6xl px-2 py-4 sm:px-4 sm:py-6 md:py-8">
+						<!-- Title -->
+						<div class="mb-6 text-center sm:mb-8">
+							<h2
+								class="mb-2 bg-gradient-to-r from-yellow-400 via-orange-400 to-yellow-500 bg-clip-text text-2xl font-black text-transparent sm:text-3xl md:text-4xl"
+							>
+								🏆 สรุปเหรียญรางวัล
+							</h2>
+							<p class="text-base-content/70 text-sm sm:text-base">ผลการแข่งขันทั้งหมด</p>
+						</div>
+
+						<!-- Leaderboard -->
+						<div class="space-y-3 sm:space-y-4">
+							{#each sortedMedals as team, idx}
+								{@const isFirst = idx === 0}
+								{@const isSecond = idx === 1}
+								{@const isThird = idx === 2}
+								<div
+									class="group relative overflow-visible rounded-2xl border-2 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl
+								{isFirst
+										? 'border-yellow-500/50 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 shadow-lg shadow-yellow-500/20'
+										: isSecond
+											? 'border-gray-400/50 bg-gradient-to-r from-gray-300/10 to-gray-400/10 shadow-lg shadow-gray-400/20'
+											: isThird
+												? 'border-orange-600/50 bg-gradient-to-r from-orange-600/10 to-orange-700/10 shadow-lg shadow-orange-600/20'
+												: 'bg-base-200 border-base-300'}"
+								>
+									<!-- Rank Badge -->
+									<div
+										class="absolute top-2 left-2 flex h-8 w-8 items-center justify-center rounded-full text-sm font-black sm:top-4 sm:left-4 sm:h-12 sm:w-12 sm:text-xl
+					{isFirst
+											? 'bg-gradient-to-br from-yellow-400 to-yellow-600 text-yellow-900 shadow-lg'
+											: isSecond
+												? 'bg-gradient-to-br from-gray-300 to-gray-500 text-gray-900 shadow-lg'
+												: isThird
+													? 'bg-gradient-to-br from-orange-500 to-orange-700 text-orange-100 shadow-lg'
+													: 'bg-base-300 text-base-content'}"
+									>
+										#{idx + 1}
+									</div>
+
+									<!-- Content -->
+									<div class="flex items-center gap-3 p-3 pl-10 sm:gap-6 sm:p-6 sm:pl-20">
+										<!-- Team Color Badge -->
+										<div class="flex flex-col items-center gap-1 sm:gap-2">
+											<div
+												class="h-12 w-12 rounded-full border-2 sm:h-16 sm:w-16 sm:border-4 {team.bgClass} {isFirst ||
+												isSecond ||
+												isThird
+													? 'border-base-content/20 shadow-xl'
+													: 'border-base-300'}"
+											></div>
+											<span class="text-xs font-bold sm:text-sm">{team.thai}</span>
+										</div>
+
+										<!-- Medals -->
+										<div class="flex flex-1 items-center justify-around gap-2 sm:gap-4">
+											<!-- Gold -->
+											<div class="flex flex-col items-center gap-1">
+												<div class="flex items-center gap-1 sm:gap-2">
+													<div
+														class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-yellow-300 to-yellow-600 text-base shadow-lg sm:h-10 sm:w-10 sm:text-lg"
+													>
+														🥇
+													</div>
+													<span class="text-xl font-black sm:text-3xl">{team.gold}</span>
+												</div>
+												<span class="text-base-content/60 text-xs">ทอง</span>
+											</div>
+
+											<!-- Silver -->
+											<div class="flex flex-col items-center gap-1">
+												<div class="flex items-center gap-1 sm:gap-2">
+													<div
+														class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-gray-200 to-gray-500 text-base shadow-lg sm:h-10 sm:w-10 sm:text-lg"
+													>
+														🥈
+													</div>
+													<span class="text-xl font-black sm:text-3xl">{team.silver}</span>
+												</div>
+												<span class="text-base-content/60 text-xs">เงิน</span>
+											</div>
+
+											<!-- Bronze -->
+											<div class="flex flex-col items-center gap-1">
+												<div class="flex items-center gap-1 sm:gap-2">
+													<div
+														class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 to-orange-700 text-base shadow-lg sm:h-10 sm:w-10 sm:text-lg"
+													>
+														🥉
+													</div>
+													<span class="text-xl font-black sm:text-3xl">{team.bronze}</span>
+												</div>
+												<span class="text-base-content/60 text-xs">ทองแดง</span>
+											</div>
+										</div>
+
+										<!-- Total Score -->
+										<div
+											class="bg-base-100/50 flex flex-col items-center gap-1 rounded-xl px-4 py-3 sm:px-6 sm:py-4"
+										>
+											<span class="text-base-content/60 text-xs font-semibold">คะแนนรวม</span>
+											<span class="text-primary text-2xl font-black sm:text-4xl">{team.score}</span>
+											<span class="text-base-content/50 text-xs">แต้ม</span>
+										</div>
+									</div>
+
+									<!-- Crown for 1st place -->
+									{#if isFirst}
+										<div
+											class="absolute -top-1 -right-1 z-50 animate-bounce text-2xl sm:-top-2 sm:-right-2 sm:text-4xl"
+										>
+											👑
+										</div>
+									{/if}
+								</div>
+							{/each}
+						</div>
+
+						<!-- Legend -->
+						<div class="mt-6 text-center sm:mt-8">
+							<p class="text-base-content/60 text-xs sm:text-sm">
+								การคำนวณคะแนน: ทอง = 3 แต้ม | เงิน = 2 แต้ม | ทองแดง = 1 แต้ม
+							</p>
+						</div>
+					</div>
+				{/if}
+			{:else if selectedSport === 'none'}
+				<!-- No Sport Selected Message -->
+				<div class="flex h-[60vh] items-center justify-center">
+					<div class="text-center">
+						<div class="mb-4 text-6xl">🏆</div>
+						<h3 class="text-base-content mb-2 text-2xl font-bold">โปรดเลือกกีฬาและประเภท</h3>
+						<p class="text-base-content/60">กรุณาเลือกกีฬาและประเภทการแข่งขันเพื่อดูข้อมูล</p>
+					</div>
+				</div>
+			{:else if selectedType === 'none'}
+				<!-- No Type Selected Message -->
+				<div class="flex h-[60vh] items-center justify-center">
+					<div class="text-center">
+						<div class="mb-4 text-6xl">⚠️</div>
+						<h3 class="text-base-content mb-2 text-2xl font-bold">โปรดเลือกประเภท</h3>
+						<p class="text-base-content/60">กรุณาเลือกประเภทการแข่งขันเพื่อดูข้อมูล</p>
+					</div>
+				</div>
+			{:else}
+				<!-- Main Content: Tournament Data -->
+				<!-- Tournament Stage Navigation Cards -->
+				<div class="stage-navigation-grid mb-2">
+					<!-- Card 1: รอบแบ่งกลุ่ม -->
+					<button
+						onclick={() => (currentView = 'group')}
+						class="stage-card cursor-pointer rounded-2xl border-2 p-4 shadow-lg transition-all hover:scale-105 hover:shadow-xl
 {currentView === 'group'
-				? 'bg-primary/20 border-primary shadow-primary/50 ring-primary/30 ring-4'
-				: currentStage() === 'group'
-					? 'bg-primary/10 border-primary/50'
-					: 'bg-base-200 border-base-300'}"
-		>
-			<div class="stage-card-content">
-				<div
-					class="stage-icon-wrapper
+							? 'bg-primary/20 border-primary shadow-primary/50 ring-primary/30 ring-4'
+							: currentStage() === 'group'
+								? 'bg-primary/10 border-primary/50'
+								: 'bg-base-200 border-base-300'}"
+					>
+						<div class="stage-card-content">
+							<div
+								class="stage-icon-wrapper
 {currentView === 'group' || currentStage() === 'group'
-						? 'bg-primary border-primary/50 animate-pulse'
-						: 'bg-success/30 border-success'}"
-				>
-					<span
-						class="stage-icon {currentView === 'group' || currentStage() === 'group'
-							? 'text-primary-content'
-							: 'text-success'}"
-					>
-						{currentStage() === 'group' ? '⚡' : '✅'}
-					</span>
-				</div>
-				<div class="stage-text-content">
-					<div class="stage-title-row">
-						<h3
-							class="stage-title {currentView === 'group' || currentStage() === 'group'
-								? 'text-primary'
-								: 'text-base-content'}"
-						>
-							🏃 รอบแบ่งกลุ่ม
-						</h3>
-						{#if currentStage() === 'group'}
-							<span class="stage-badge badge badge-primary badge-sm animate-pulse font-bold"
-								>กำลังแข่ง</span
+									? 'bg-primary border-primary/50 animate-pulse'
+									: 'bg-success/30 border-success'}"
 							>
-						{:else}
-							<span class="stage-badge badge badge-success badge-sm font-bold">เสร็จสิ้น</span
-							>
-						{/if}
-					</div>
-					<p
-						class="stage-description {currentView === 'group' || currentStage() === 'group'
-							? 'text-base-content'
-							: 'text-base-content/70'}"
-					>
-						📊 คัด 2 ทีมจาก 3 ทีมในแต่ละกลุ่ม
-					</p>
-				</div>
-			</div>
-		</button>
+								<span
+									class="stage-icon {currentView === 'group' || currentStage() === 'group'
+										? 'text-primary-content'
+										: 'text-success'}"
+								>
+									{currentStage() === 'group' ? '⚡' : '✅'}
+								</span>
+							</div>
+							<div class="stage-text-content">
+								<div class="stage-title-row">
+									<h3
+										class="stage-title {currentView === 'group' || currentStage() === 'group'
+											? 'text-primary'
+											: 'text-base-content'}"
+									>
+										🏃 รอบแบ่งกลุ่ม
+									</h3>
+									{#if currentStage() === 'group'}
+										<span class="stage-badge badge badge-primary badge-sm animate-pulse font-bold"
+											>กำลังแข่ง</span
+										>
+									{:else}
+										<span class="stage-badge badge badge-success badge-sm font-bold">เสร็จสิ้น</span
+										>
+									{/if}
+								</div>
+								<p
+									class="stage-description {currentView === 'group' || currentStage() === 'group'
+										? 'text-base-content'
+										: 'text-base-content/70'}"
+								>
+									📊 คัด 2 ทีมจาก 3 ทีมในแต่ละกลุ่ม
+								</p>
+							</div>
+						</div>
+					</button>
 
-		<!-- Card 2: รอบทัวร์นาเมนต์ (Semi Final + Final) -->
-		<button
-			onclick={() => {
-				if (currentStage() !== 'group') currentView = 'tournament';
-			}}
-			disabled={currentStage() === 'group'}
-			class="stage-card rounded-2xl border-2 p-4 shadow-lg transition-all hover:scale-105 hover:shadow-xl {currentStage() ===
-			'group'
-				? 'cursor-not-allowed opacity-50'
-				: 'cursor-pointer'}
+					<!-- Card 2: รอบทัวร์นาเมนต์ (Semi Final + Final) -->
+					<button
+						onclick={() => {
+							if (currentStage() !== 'group') currentView = 'tournament';
+						}}
+						disabled={currentStage() === 'group'}
+						class="stage-card rounded-2xl border-2 p-4 shadow-lg transition-all hover:scale-105 hover:shadow-xl {currentStage() ===
+						'group'
+							? 'cursor-not-allowed opacity-50'
+							: 'cursor-pointer'}
 {currentView === 'tournament'
-				? 'bg-secondary/20 border-secondary shadow-secondary/50 ring-secondary/30 ring-4'
-				: currentStage() === 'semi' || currentStage() === 'final'
-					? 'bg-secondary/10 border-secondary/50'
-					: currentStage() === 'completed'
-						? 'bg-base-200 border-base-300'
-						: 'bg-base-200 border-base-300'}"
-		>
-			<div class="stage-card-content">
-				<div
-					class="stage-icon-wrapper
+							? 'bg-secondary/20 border-secondary shadow-secondary/50 ring-secondary/30 ring-4'
+							: currentStage() === 'semi' || currentStage() === 'final'
+								? 'bg-secondary/10 border-secondary/50'
+								: currentStage() === 'completed'
+									? 'bg-base-200 border-base-300'
+									: 'bg-base-200 border-base-300'}"
+					>
+						<div class="stage-card-content">
+							<div
+								class="stage-icon-wrapper
 {currentView === 'tournament' || currentStage() === 'semi' || currentStage() === 'final'
-						? 'bg-secondary border-secondary/50 animate-pulse'
-						: currentStage() === 'completed'
-							? 'bg-success/30 border-success'
-							: 'bg-base-300 border-base-300'}"
-				>
-					<span
-						class="stage-icon {currentView === 'tournament' ||
-						currentStage() === 'semi' ||
-						currentStage() === 'final'
-							? 'text-secondary-content'
-							: currentStage() === 'completed'
-								? 'text-success'
-						: 'text-base-content/50'}"
-					>
-						{currentStage() === 'semi' || currentStage() === 'final'
-							? '⚡'
-							: currentStage() === 'completed'
-								? '✅'
-								: '⏳'}
-					</span>
-				</div>
-				<div class="stage-text-content">
-					<div class="stage-title-row">
-						<h3
-							class="stage-title {currentView === 'tournament' ||
-							currentStage() === 'semi' ||
-							currentStage() === 'final'
-								? 'text-secondary'
-								: 'text-base-content'}"
-						>
-							⚔️ รอบทัวร์นาเมนต์
-						</h3>
-						{#if currentStage() === 'semi' || currentStage() === 'final'}
-							<span class="stage-badge badge badge-secondary badge-sm animate-pulse font-bold"
-								>กำลังแข่ง</span
+									? 'bg-secondary border-secondary/50 animate-pulse'
+									: currentStage() === 'completed'
+										? 'bg-success/30 border-success'
+										: 'bg-base-300 border-base-300'}"
 							>
-						{:else if currentStage() === 'completed'}
-							<span class="stage-badge badge badge-success badge-sm font-bold">เสร็จสิ้น</span
-							>
-						{:else}
-							<span class="stage-badge badge badge-ghost badge-sm font-bold">รอดำเนินการ</span
-							>
-						{/if}
-					</div>
-					<p
-						class="stage-description {currentView === 'tournament' ||
-						currentStage() === 'semi' ||
-						currentStage() === 'final'
-							? 'text-base-content'
-							: 'text-base-content/70'}"
-					>
-						🥊 รอบรองชนะเลิศและรอบชิงชนะเลิศ
-					</p>
-				</div>
-			</div>
-		</button>
+								<span
+									class="stage-icon {currentView === 'tournament' ||
+									currentStage() === 'semi' ||
+									currentStage() === 'final'
+										? 'text-secondary-content'
+										: currentStage() === 'completed'
+											? 'text-success'
+											: 'text-base-content/50'}"
+								>
+									{currentStage() === 'semi' || currentStage() === 'final'
+										? '⚡'
+										: currentStage() === 'completed'
+											? '✅'
+											: '⏳'}
+								</span>
+							</div>
+							<div class="stage-text-content">
+								<div class="stage-title-row">
+									<h3
+										class="stage-title {currentView === 'tournament' ||
+										currentStage() === 'semi' ||
+										currentStage() === 'final'
+											? 'text-secondary'
+											: 'text-base-content'}"
+									>
+										⚔️ รอบทัวร์นาเมนต์
+									</h3>
+									{#if currentStage() === 'semi' || currentStage() === 'final'}
+										<span class="stage-badge badge badge-secondary badge-sm animate-pulse font-bold"
+											>กำลังแข่ง</span
+										>
+									{:else if currentStage() === 'completed'}
+										<span class="stage-badge badge badge-success badge-sm font-bold">เสร็จสิ้น</span
+										>
+									{:else}
+										<span class="stage-badge badge badge-ghost badge-sm font-bold">รอดำเนินการ</span
+										>
+									{/if}
+								</div>
+								<p
+									class="stage-description {currentView === 'tournament' ||
+									currentStage() === 'semi' ||
+									currentStage() === 'final'
+										? 'text-base-content'
+										: 'text-base-content/70'}"
+								>
+									🥊 รอบรองชนะเลิศและรอบชิงชนะเลิศ
+								</p>
+							</div>
+						</div>
+					</button>
 
-		<!-- Card 3: ผลการแข่งขัน -->
-		<button
-			onclick={() => {
-				if (currentStage() === 'completed') currentView = 'home';
-			}}
-			disabled={currentStage() !== 'completed'}
+					<!-- Card 3: ผลการแข่งขัน -->
+					<button
+						onclick={() => {
+							if (currentStage() === 'completed') currentView = 'home';
+						}}
+						disabled={currentStage() !== 'completed'}
 						class="stage-card rounded-2xl border-2 p-4 shadow-lg transition-all hover:shadow-xl {currentStage() !==
 						'completed'
 							? 'cursor-not-allowed opacity-50'
@@ -1523,8 +1639,14 @@
 														><tbody>
 															{#each tableA() as row, idx}
 																{@const advancingTeamsA = getAdvancingTeamsFromSemis().groupA}
-																{@const isQualified = isGroupAComplete() && advancingTeamsA.length >= 2 ? advancingTeamsA.includes(row.team.id) : idx < 2}
-																{@const isEliminated = isGroupAComplete() && advancingTeamsA.length >= 2 ? !advancingTeamsA.includes(row.team.id) : idx === 2}
+																{@const isQualified =
+																	isGroupAComplete() && advancingTeamsA.length >= 2
+																		? advancingTeamsA.includes(row.team.id)
+																		: idx < 2}
+																{@const isEliminated =
+																	isGroupAComplete() && advancingTeamsA.length >= 2
+																		? !advancingTeamsA.includes(row.team.id)
+																		: idx === 2}
 																<tr
 																	class="hover:bg-base-200/50 transition-all duration-300 {isQualified
 																		? 'border-success bg-success/5 shadow-success/20 border-2 shadow-lg'
@@ -1643,8 +1765,14 @@
 														><tbody>
 															{#each tableB() as row, idx}
 																{@const advancingTeamsB = getAdvancingTeamsFromSemis().groupB}
-																{@const isQualified = isGroupBComplete() && advancingTeamsB.length >= 2 ? advancingTeamsB.includes(row.team.id) : idx < 2}
-																{@const isEliminated = isGroupBComplete() && advancingTeamsB.length >= 2 ? !advancingTeamsB.includes(row.team.id) : idx === 2}
+																{@const isQualified =
+																	isGroupBComplete() && advancingTeamsB.length >= 2
+																		? advancingTeamsB.includes(row.team.id)
+																		: idx < 2}
+																{@const isEliminated =
+																	isGroupBComplete() && advancingTeamsB.length >= 2
+																		? !advancingTeamsB.includes(row.team.id)
+																		: idx === 2}
 																<tr
 																	class="hover:bg-base-200/50 transition-all duration-300 {isQualified
 																		? 'border-success bg-success/5 shadow-success/20 border-2 shadow-lg'
@@ -1815,17 +1943,19 @@
 															{/if}
 															{#if ko().semi1.teamA}
 																<span class="text-lg font-bold {badge(ko().semi1.teamA)}">
-																	{$t(`color_names.${ko().semi1.teamA?.toLowerCase() ?? ''}`) ?? ko().semi1.teamA}
+																	{$t(`color_names.${ko().semi1.teamA?.toLowerCase() ?? ''}`) ??
+																		ko().semi1.teamA}
 																</span>
 															{:else}
 																<span class="text-lg font-bold">A1</span>
 															{/if}
-														{#if ko().semi1.played && ko().semi1.scoreA !== null}
-															<div class="text-base-content mt-2 text-2xl font-black">
-																{formatScore(ko().semi1.scoreA, ko().semi1.scoreB)}
-															</div>
-														{/if}
-													</div>														<div class="text-base-content text-center text-xl font-black">VS</div>
+															{#if ko().semi1.played && ko().semi1.scoreA !== null}
+																<div class="text-base-content mt-2 text-2xl font-black">
+																	{formatScore(ko().semi1.scoreA, ko().semi1.scoreB)}
+																</div>
+															{/if}
+														</div>
+														<div class="text-base-content text-center text-xl font-black">VS</div>
 
 														<!-- Team B2 -->
 														<div
@@ -1850,7 +1980,8 @@
 															{/if}
 															{#if ko().semi1.teamB}
 																<span class="text-lg font-bold {badge(ko().semi1.teamB)}">
-																	{$t(`color_names.${ko().semi1.teamB?.toLowerCase() ?? ''}`) ?? ko().semi1.teamB}
+																	{$t(`color_names.${ko().semi1.teamB?.toLowerCase() ?? ''}`) ??
+																		ko().semi1.teamB}
 																</span>
 															{:else}
 																<span class="text-lg font-bold">B2</span>
@@ -1947,13 +2078,14 @@
 																	{$t(`color_names.${ko().final.teamA?.toLowerCase() ?? ''}`) ??
 																		ko().final.teamA}
 																</span>
-														{/if}
-														{#if ko().final.played && ko().final.scoreA !== null}
-															<div class="text-base-content mt-2 text-3xl font-black">
-																{formatScore(ko().final.scoreA, ko().final.scoreB)}
-															</div>
-														{/if}
-													</div>														<div class="text-base-content text-center text-2xl font-black">VS</div>
+															{/if}
+															{#if ko().final.played && ko().final.scoreA !== null}
+																<div class="text-base-content mt-2 text-3xl font-black">
+																	{formatScore(ko().final.scoreA, ko().final.scoreB)}
+																</div>
+															{/if}
+														</div>
+														<div class="text-base-content text-center text-2xl font-black">VS</div>
 
 														<!-- Final Team B -->
 														<div
@@ -2064,16 +2196,17 @@
 																<span class="text-lg font-bold {badge(ko().third.teamA)}">
 																	{$t(`color_names.${ko().third.teamA?.toLowerCase() ?? ''}`) ??
 																		ko().third.teamA}
-															</span>
-														{/if}
-														{#if ko().third.played && ko().third.scoreA !== null}
-															<div class="text-base-content mt-2 text-2xl font-black">
-																{formatScore(ko().third.scoreA, ko().third.scoreB)}
-															</div>
-														{/if}
-													</div>
+																</span>
+															{/if}
+															{#if ko().third.played && ko().third.scoreA !== null}
+																<div class="text-base-content mt-2 text-2xl font-black">
+																	{formatScore(ko().third.scoreA, ko().third.scoreB)}
+																</div>
+															{/if}
+														</div>
 
-													<div class="text-base-content text-center text-xl font-black">VS</div>														<!-- Third Place Team B -->
+														<div class="text-base-content text-center text-xl font-black">VS</div>
+														<!-- Third Place Team B -->
 														<div
 															class="bg-base-200 hover:bg-base-300 relative rounded-xl border-2 p-4 text-center transition-all {isThirdWinner2
 																? 'border-orange-500 bg-orange-500/20 ring-2 ring-orange-500'
@@ -2171,19 +2304,21 @@
 															{/if}
 															{#if ko().semi2.teamA}
 																<span class="text-lg font-bold {badge(ko().semi2.teamA)}">
-																	{$t(`color_names.${ko().semi2.teamA?.toLowerCase() ?? ''}`) ?? ko().semi2.teamA}
+																	{$t(`color_names.${ko().semi2.teamA?.toLowerCase() ?? ''}`) ??
+																		ko().semi2.teamA}
 																</span>
 															{:else}
 																<span class="text-lg font-bold">B1</span>
 															{/if}
-														{#if ko().semi2.played && ko().semi2.scoreA !== null}
-															<div class="text-base-content mt-2 text-2xl font-black">
-																{formatScore(ko().semi2.scoreA, ko().semi2.scoreB)}
-															</div>
-														{/if}
-													</div>
+															{#if ko().semi2.played && ko().semi2.scoreA !== null}
+																<div class="text-base-content mt-2 text-2xl font-black">
+																	{formatScore(ko().semi2.scoreA, ko().semi2.scoreB)}
+																</div>
+															{/if}
+														</div>
 
-													<div class="text-base-content text-center text-xl font-black">VS</div>														<!-- Team A2 -->
+														<div class="text-base-content text-center text-xl font-black">VS</div>
+														<!-- Team A2 -->
 														<div
 															class="bg-base-200 hover:bg-base-300 relative rounded-xl border-2 p-4 text-center transition-all {isWinner4
 																? 'border-success bg-success/10'
@@ -2206,7 +2341,8 @@
 															{/if}
 															{#if ko().semi2.teamB}
 																<span class="text-lg font-bold {badge(ko().semi2.teamB)}">
-																	{$t(`color_names.${ko().semi2.teamB?.toLowerCase() ?? ''}`) ?? ko().semi2.teamB}
+																	{$t(`color_names.${ko().semi2.teamB?.toLowerCase() ?? ''}`) ??
+																		ko().semi2.teamB}
 																</span>
 															{:else}
 																<span class="text-lg font-bold">A2</span>
@@ -2301,7 +2437,7 @@
                 sm:px-3 sm:py-1.5 md:px-4 md:py-2`}
 											>
 												{$t(`color_names.${(placements().champ ?? '').toLowerCase()}`) ??
-													placements().champ??
+													placements().champ ??
 													'TBD'}
 											</span>
 										</div>

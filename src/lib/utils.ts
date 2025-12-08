@@ -520,7 +520,6 @@ export const getAllMedalWithSportID = async (sport_id: string[]) => {
             });
 
             const groups: Record<string, any> = {};
-            console.log(rows);
 
             for (const row of rows) {
                 const type = row.type;
@@ -554,7 +553,6 @@ export const getAllMedalWithSportID = async (sport_id: string[]) => {
             allSportMedalAndType[id] = groups;
         }
 
-        console.log(medalBySport);
 
         // RETURN BOTH if you want them
         return medalCounter;
