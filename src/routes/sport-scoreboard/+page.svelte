@@ -1059,8 +1059,7 @@
 		}, 100);
 	});
 
-	let medalData: any = $state(null); // cache
-	let medalLoaded = $state(false);
+	let medalData = $state(data.medalData); // cache
 
 	const sports = [
 		'football',
@@ -1085,7 +1084,7 @@
     };
 	// 🧠 Lazy load medals ONLY when summary is selected
 	async function loadingAllMedal() {
-		if (medalLoaded) return; // cache
+		if (medalData.length) return; // cache
 		let rows: any = await getAllMedalWithSportID(sports); // cache forever
 		const teamMeta: any = {
 			red: { color: 'Red', thai: 'แดง', bgClass: 'bg-red-600' },
@@ -1115,12 +1114,10 @@
 			}
 		}
 
-		console.log(result);
 		medalData = result;
-		medalLoaded = true;
 	}
 	$effect(() => {
-		if (selectedSport === 'summary' && !medalLoaded) {
+		if (selectedSport === 'summary' && !medalData.length) {
 			loadingAllMedal();
 		}
 	});
@@ -1222,7 +1219,7 @@
 			</div>
 
 			{#if selectedSport === 'summary'}
-				{#if !medalLoaded}
+				{#if !medalData.length}
 					<div class="flex justify-center items-center w-full py-8">
 						<div class="flex w-full max-w-[260px] flex-col gap-4 px-4">
 							<div class="skeleton h-32 w-full"></div>

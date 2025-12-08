@@ -1,9 +1,18 @@
-import type { PageLoad } from './$types';
+import type { PageServerLoad } from './$types';
 import { tablesDB, Query } from '$lib/appwrite';
 import { error } from '@sveltejs/kit';
 import sports from '$lib/databases/sports_id';
 
-export const load: PageLoad = async ({ params }) => {
+import { SDMS_PRESENTATION } from '$env/static/private';
+export const prerender = SDMS_PRESENTATION === 'true';
+
+export async function entries() {
+	return Array.from(sports.values())
+		.filter(sport => sport.charAt(0) !== 'r')
+		.map(sport => ({ sport }));
+}
+
+export const load: PageServerLoad = async ({ params }) => {
 	const sport = params.sport;
 	
 	try {
