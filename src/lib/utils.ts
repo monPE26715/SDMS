@@ -23,7 +23,8 @@ export const getAllScores = async () => {
 export const random = async () => {
 	const { rows } = await tablesDB.listRows({
 		databaseId: 'random',
-		tableId: 'randominfo'
+		tableId: 'randominfo',
+		queries: [Query.limit(1000)]
 	});
 
 	return rows;
@@ -34,7 +35,8 @@ export const updateRandomCategory = async (category: string, updateData: any) =>
 		// First, find the row with matching category
 		const { rows } = await tablesDB.listRows({
 			databaseId: 'random',
-			tableId: 'randominfo'
+			tableId: 'randominfo',
+			queries: [Query.limit(1000)]
 		});
 
 		const targetRow = rows.find((row: any) => row.category === category);
@@ -64,7 +66,8 @@ export const resetRandomCategory = async (category: string) => {
 		// First, find the row with matching category
 		const { rows } = await tablesDB.listRows({
 			databaseId: 'random',
-			tableId: 'randominfo'
+			tableId: 'randominfo',
+			queries: [Query.limit(1000)]
 		});
 
 		const targetRow = rows.find((row: any) => row.category === category);
