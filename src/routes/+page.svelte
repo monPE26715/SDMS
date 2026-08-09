@@ -83,7 +83,7 @@
 				<div
 					class="sub-title gradient-subtitle text-[clamp(2rem,8vw,6rem)] leading-tight font-extrabold drop-shadow-2xl"
 				>
-					2025
+					2026
 				</div>
 			</div>
 		</div>
@@ -293,16 +293,15 @@
 
 			<!-- Title with emoji -->
 			<h3 class="mb-4 flex items-center justify-center gap-2 text-center text-2xl font-bold">
-				<span>🙏</span>
-				<span>ขออภัยในความไม่สะดวก</span>
-				<span>🙏</span>
+				<span>👀</span>
+				<span>Chonchai Games 2026</span>
+				<span>👀</span>
 			</h3>
 
 			<!-- Message -->
 			<div class="bg-base-200/50 mb-6 rounded-2xl p-6">
 				<p class="text-center text-base leading-relaxed">
-					คะแนนบางกีฬาอาจจะยังไม่อัพเดท<br />
-					แอดมินกำลังรีบดำเนินการให้อยู่ครับ
+					COMING SOON
 				</p>
 			</div>
 
