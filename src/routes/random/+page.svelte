@@ -152,32 +152,68 @@
 		isRandomizing = true;
 
 		try {
-			// Shuffle available colors
-			let shuffledColors = shuffleArray([...availableColors]);
-
-			// Animate for 2 seconds
-			const animationDuration = 2000;
-			const intervalTime = 100;
-			const iterations = animationDuration / intervalTime;
-
-			for (let i = 0; i < iterations; i++) {
-				shuffledColors = shuffleArray(shuffledColors);
-				// Update teams with random colors during animation
-				teams = teams.map((team, index) => ({
-					...team,
-					name: shuffledColors[index]?.name || '',
-					color: shuffledColors[index]?.color || '#6B7280'
-				}));
-				await new Promise((resolve) => setTimeout(resolve, intervalTime));
-			}
-
-			// Final assignment
+			const animationStep = 220;
+			const revealFrames = 6;
 			const finalColors = shuffleArray([...availableColors]);
-			teams = teams.map((team, index) => ({
-				...team,
-				name: finalColors[index]?.name || '',
-				color: finalColors[index]?.color || '#6B7280'
-			}));
+			const baseTeams = [...teams];
+
+			for (let revealIndex = 0; revealIndex < baseTeams.length; revealIndex++) {
+				const finalColor = finalColors[revealIndex] || availableColors[0];
+
+				for (let frame = 0; frame < revealFrames; frame++) {
+					const animatedColor = shuffleArray([...availableColors])[0];
+
+					teams = baseTeams.map((team, index) => {
+						if (index < revealIndex) {
+							return {
+								...team,
+								name: finalColors[index]?.name || '',
+								color: finalColors[index]?.color || '#6B7280'
+							};
+						}
+
+						if (index === revealIndex) {
+							return {
+								...team,
+								name: animatedColor?.name || '',
+								color: animatedColor?.color || '#6B7280'
+							};
+						}
+
+						return {
+							...team,
+							name: '',
+							color: ''
+						};
+					});
+
+					await new Promise((resolve) => setTimeout(resolve, animationStep));
+				}
+
+				teams = baseTeams.map((team, index) => {
+					if (index < revealIndex) {
+						return {
+							...team,
+							name: finalColors[index]?.name || '',
+							color: finalColors[index]?.color || '#6B7280'
+						};
+					}
+
+					if (index === revealIndex) {
+						return {
+							...team,
+							name: finalColor.name,
+							color: finalColor.color
+						};
+					}
+
+					return {
+						...team,
+						name: '',
+						color: ''
+					};
+				});
+			}
 
 			// Save to database and update status
 			await saveTeamsToDatabase(selectedCategory, teams);
@@ -235,6 +271,11 @@
 	}
 
 	// Get teams by group
+	const selectedCategoryRecord = $derived(
+		categories.find((category) => category.category === selectedCategory)
+	);
+	const isSelectedCategoryRandomized = $derived(selectedCategoryRecord?.status === true);
+
 	const groupA = $derived(teams.filter((team) => team.group === 'A'));
 	const groupB = $derived(teams.filter((team) => team.group === 'B'));
 </script>
@@ -319,6 +360,7 @@
 						<div
 							class="from-gray-1000 flex transform items-center justify-center gap-4 rounded-2xl border-2 border-gray-600 bg-linear-to-r to-gray-900 p-6 transition-all duration-300 hover:scale-105 hover:border-blue-400 hover:shadow-xl"
 							class:animate-pulse={isRandomizing || isLoadingTeams}
+							class:randomize-glow={isRandomizing}
 						>
 							{#if team.name && team.color}
 								<!-- Show actual team -->
@@ -350,8 +392,12 @@
 						<div class="flex flex-col space-y-4">
 							<button
 								onclick={randomizeTeams}
-								disabled={isRandomizing || isResetting}
-								class="green-gradient transform rounded-2xl border-2 border-white/20 px-8 py-4 text-xl font-bold text-black shadow-2xl transition-all duration-300 hover:scale-110 hover:from-purple-700 hover:to-pink-700 disabled:scale-100 disabled:from-gray-600 disabled:to-gray-700"
+								disabled={isRandomizing || isResetting || isSelectedCategoryRandomized}
+								class={`transform rounded-2xl border-2 px-8 py-4 text-xl font-bold shadow-2xl transition-all duration-300 ${
+									isRandomizing || isResetting || isSelectedCategoryRandomized
+										? 'cursor-not-allowed border-gray-500 bg-gray-600 text-gray-300 shadow-none'
+										: 'green-gradient border-white/20 text-black hover:scale-110 hover:from-purple-700 hover:to-pink-700'
+								}`}
 							>
 								{isRandomizing ? 'กำลังสุ่ม...' : 'สุ่มทีม'}
 							</button>
@@ -381,6 +427,7 @@
 						<div
 							class="to-gray-1000 flex transform items-center justify-center gap-4 rounded-2xl border-2 border-gray-600 bg-linear-to-r from-gray-900 p-6 transition-all duration-300 hover:scale-105 hover:border-pink-400 hover:shadow-xl"
 							class:animate-pulse={isRandomizing || isLoadingTeams}
+							class:randomize-glow={isRandomizing}
 						>
 							{#if team.name && team.color}
 								<!-- Show actual team -->
@@ -458,5 +505,22 @@
 
 	.animate-pulse {
 		animation: pulse 1s ease-in-out infinite;
+	}
+
+	@keyframes randomizeGlow {
+		0%,
+		100% {
+			box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.2), 0 0 0 0 rgba(59, 130, 246, 0.15);
+			outline-color: rgba(255, 255, 255, 0);
+		}
+		50% {
+			box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.45), 0 0 28px rgba(59, 130, 246, 0.35);
+			outline-color: rgba(255, 255, 255, 0.9);
+		}
+	}
+
+	.randomize-glow {
+		outline: 2px solid rgba(255, 255, 255, 0.18);
+		animation: randomizeGlow 0.85s ease-in-out infinite;
 	}
 </style>
