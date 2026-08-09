@@ -1,8 +1,31 @@
 import { Query } from 'appwrite';
 import { storage, tablesDB, teams } from './appwrite';
 import { ID } from 'appwrite';
-import { query } from '$app/server';
 import { SPORTS_WITH_SHIRT_NUMBERS } from './utils_sportextra';
+
+const listAllRows = async (databaseId: string, tableId: string) => {
+	const pageSize = 100;
+	const allRows: any[] = [];
+	let offset = 0;
+
+	while (true) {
+		const { rows } = await tablesDB.listRows({
+			databaseId,
+			tableId,
+			queries: [Query.limit(pageSize), Query.offset(offset)]
+		});
+
+		allRows.push(...rows);
+
+		if (rows.length < pageSize) {
+			break;
+		}
+
+		offset += pageSize;
+	}
+
+	return allRows;
+};
 
 export const getAllScores = async () => {
 	const { rows } = await tablesDB.listRows({
@@ -21,37 +44,48 @@ export const getAllScores = async () => {
 };
 
 export const random = async () => {
-	const { rows } = await tablesDB.listRows({
-		databaseId: 'random',
-		tableId: 'randominfo'
-	});
-
-	return rows;
+	return listAllRows('random', 'randominfo');
 };
 
-export const updateRandomCategory = async (category: string, updateData: any) => {
+export const updateRandomCategory = async (
+	category: string,
+	updateData: any
+) => {
 	try {
-		// First, find the row with matching category
-		const { rows } = await tablesDB.listRows({
-			databaseId: 'random',
-			tableId: 'randominfo'
-		});
+		// Get all rows from the NEW randominfo table
+		const rows = await listAllRows('random', 'randominfo');
 
-		const targetRow = rows.find((row: any) => row.category === category);
+		console.log('All current rows:', rows);
+		console.log('Looking for category:', category);
+
+		// Find the row with the matching category
+		const targetRow = rows.find(
+			(row: any) => row.category === category
+		);
 
 		if (!targetRow) {
-			throw new Error(`Category ${category} not found`);
+			throw new Error(
+				`Category "${category}" not found in randominfo`
+			);
 		}
 
-		// Update the row with new data
-		await tablesDB.updateRow({
+		console.log('Target row:', targetRow);
+		console.log('Target row ID:', targetRow.$id);
+		console.log('Data to update:', updateData);
+
+		// Update the row
+		const updatedRow = await tablesDB.updateRow({
 			databaseId: 'random',
 			tableId: 'randominfo',
 			rowId: targetRow.$id,
 			data: updateData
 		});
 
-		console.log(`Successfully updated category: ${category}`, updateData);
+		console.log(
+			`Successfully updated category: ${category}`,
+			updatedRow
+		);
+
 		return true;
 	} catch (error) {
 		console.error('Error updating random category:', error);
@@ -62,10 +96,7 @@ export const updateRandomCategory = async (category: string, updateData: any) =>
 export const resetRandomCategory = async (category: string) => {
 	try {
 		// First, find the row with matching category
-		const { rows } = await tablesDB.listRows({
-			databaseId: 'random',
-			tableId: 'randominfo'
-		});
+		const rows = await listAllRows('random', 'randominfo');
 
 		const targetRow = rows.find((row: any) => row.category === category);
 
@@ -101,21 +132,13 @@ export const resetRandomCategory = async (category: string) => {
 };
 
 export const randomextra = async () => {
-	const { rows } = await tablesDB.listRows({
-		databaseId: 'random',
-		tableId: 'extra'
-	});
-
-	return rows;
+	return listAllRows('random', 'extra');
 };
 
 export const updateRandomExtraCategory = async (category: string, updateData: any) => {
 	try {
 		// First, find the row with matching category
-		const { rows } = await tablesDB.listRows({
-			databaseId: 'random',
-			tableId: 'extra'
-		});
+		const rows = await listAllRows('random', 'extra');
 
 		const targetRow = rows.find((row: any) => row.category === category);
 
@@ -142,10 +165,7 @@ export const updateRandomExtraCategory = async (category: string, updateData: an
 export const resetRandomExtraCategory = async (category: string) => {
 	try {
 		// First, find the row with matching category
-		const { rows } = await tablesDB.listRows({
-			databaseId: 'random',
-			tableId: 'extra'
-		});
+		const rows = await listAllRows('random', 'extra');
 
 		const targetRow = rows.find((row: any) => row.category === category);
 
