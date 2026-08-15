@@ -171,12 +171,7 @@
 	// ===== FUNCTIONS =====
 	// Helper function to check if deadline has passed for a sport
 	function isDeadlinePassedForSport(sport: string): boolean {
-		// Running sports are always allowed to add/edit/remove members
-		if (sport && sport.includes('running')) {
-			return false;
-		}
-		// All other sports have deadline passed
-		return true;
+		return false;
 	}
 
 	// Helper function to get Thai name for sport
@@ -847,15 +842,17 @@
 
 								<button
 									class="btn btn-primary btn-sm sm:btn-md"
-									class:btn-disabled={isSportLimitReached ||
-										selectedSportFilter === 'all' ||
-										selectedTypeFilter === 'all' ||
-										isDeadlinePassedForSport(selectedSportFilter)}
-									disabled={isSportLimitReached ||
-										selectedSportFilter === 'all' ||
-										selectedTypeFilter === 'all' ||
-										isDeadlinePassedForSport(selectedSportFilter)}
-									onclick={() => toggleAddForm()}
+									class:btn-disabled={
+										selectedSportFilter === 'all' || 
+										selectedTypeFilter === 'all' || 
+										isDeadlinePassedForSport(selectedSportFilter)
+									}
+									disabled={
+										selectedSportFilter === 'all' || 
+										selectedTypeFilter === 'all' || 
+										isDeadlinePassedForSport(selectedSportFilter)
+									}
+									onclick={toggleAddForm}
 									title={isDeadlinePassedForSport(selectedSportFilter)
 										? 'หมดเขตการเพิ่มนักกีฬา'
 										: isSportLimitReached

@@ -24,7 +24,7 @@
 	// Check if this is a running sport (running sports are exempt from deadline)
 	const isRunningSport = sportParam.includes('running');
 	// Deadline has passed for non-running sports
-	const isDeadlinePassed = !isRunningSport;
+	const isDeadlinePassed = false;
 
 	// Color definitions
 	const colors = [

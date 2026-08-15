@@ -32,14 +32,17 @@ export const load: PageServerLoad = async ({ request, params, locals, url }) => 
 	// Sport-specific permission mapping
 	const sportPermissions: Record<string, string[]> = {
 		football: ['headfootball'],
+		futsal: ['headfutsal'],
 		volleyball: ['headvolleyball'],
 		basketball: ['headbasketball'],
 		female_basketball: ['headfemalebasketball'],
 		table_tennis: ['headtabletennis'],
 		badminton: ['headbadminton'],
 		sepaktakraw: ['headsepaktakraw'],
-		esport: ['headesport'],
 		basketball_3x3: ['headbasketball3x3'],
+		rov: ['headrov'],
+		freefire4v4: ['headfreefire'],
+		freefirebattleroyale: ['headfreefire'],
 		frisbee: ['headfrisbee'],
 		petanque: ['headpetanque'],
 		running_100_meters: ['headrunning', 'viceheadrunning'],

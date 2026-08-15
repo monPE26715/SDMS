@@ -67,6 +67,10 @@ export const load: PageServerLoad = async ({ locals }) => {
 		throw redirect(303, `/dashboard/headsport/${userColor}/football`);
 	}
 
+	if (user.labels?.includes('headfutsal')) {
+		throw redirect(303, `/dashboard/headsport/${userColor}/futsal`);
+	}
+
 	if (user.labels?.includes('headvolleyball')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/volleyball`);
 	}
@@ -91,12 +95,16 @@ export const load: PageServerLoad = async ({ locals }) => {
 		throw redirect(303, `/dashboard/headsport/${userColor}/sepaktakraw`);
 	}
 
-	if (user.labels?.includes('headesport')) {
-		throw redirect(303, `/dashboard/headsport/${userColor}/esport`);
-	}
-
 	if (user.labels?.includes('headbasketball3x3')) {
 		throw redirect(303, `/dashboard/headsport/${userColor}/basketball_3x3`);
+	}
+
+	if (user.labels?.includes('headrov')) {
+		throw redirect(303, `/dashboard/headsport/${userColor}/rov`);
+	}
+
+	if (user.labels?.includes('headfreefire')) {
+		throw redirect(303, `/dashboard/headsport/${userColor}/freefire`);
 	}
 
 	if (user.labels?.includes('headfrisbee')) {

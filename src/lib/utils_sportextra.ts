@@ -127,7 +127,7 @@ export const isShirtNumberTaken = async (
 /**
  * List of sports that require shirt numbers
  */
-export const SPORTS_WITH_SHIRT_NUMBERS = ['football', 'basketball', 'female_basketball', 'frisbee'];
+export const SPORTS_WITH_SHIRT_NUMBERS = ['football', 'basketball', 'female_basketball', 'frisbee', 'futsal'];
 
 /**
  * Check if a sport requires shirt numbers
