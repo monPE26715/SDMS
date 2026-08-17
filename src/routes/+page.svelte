@@ -144,7 +144,7 @@
 				<div
 					class="sub-title gradient-subtitle text-[clamp(2.5rem,15vw,5rem)] leading-tight font-extrabold"
 				>
-					2025
+					2026
 				</div>
 			</div>
 		</div>
