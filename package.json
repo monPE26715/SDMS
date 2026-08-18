@@ -40,12 +40,14 @@
 	"dependencies": {
 		"appwrite": "^21.3.0",
 		"dayjs": "^1.11.19",
+		"dotenv": "^17.4.2",
 		"exceljs": "^4.4.0",
 		"file-saver": "^2.0.5",
 		"node-appwrite": "^20.2.1",
 		"sveaflet": "^0.1.4",
 		"swiper": "^12.0.3",
-		"tsparticles": "^3.9.1"
+		"tsparticles": "^3.9.1",
+		"xlsx": "^0.18.5"
 	},
 	"trustedDependencies": [
 		"@tailwindcss/oxide",
