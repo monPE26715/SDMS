@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.ts';
 	import { slide } from 'svelte/transition';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import type { PageData } from './$types';
 	import type { Models } from 'node-appwrite';
 
@@ -37,13 +37,7 @@
 
 	// ===== STATE =====
 	type PageType =
-		| 'main'
-		| 'head_circle'
-		| 'sports'
-		| 'parades'
-		| 'standcheers'
-		| 'hospitality'
-		| 'finance';
+		'main' | 'head_circle' | 'sports' | 'parades' | 'standcheers' | 'hospitality' | 'finance';
 	let currentPage = $state<PageType>('main');
 	let currentSportsPage = $state<'athletes' | 'sport_heads'>('athletes');
 
@@ -79,10 +73,7 @@
 		hospitalityStaff: [] as Member[],
 		selectedParadesType: 'helpers' as 'helpers' | 'parades_staff' | 'parades_members',
 		selectedStandcheersType: 'helpers' as
-			| 'helpers'
-			| 'standcheers_staff'
-			| 'standcheers_members'
-			| 'member_cheerleaders',
+			'helpers' | 'standcheers_staff' | 'standcheers_members' | 'member_cheerleaders',
 		selectedHospitalityType: 'helpers' as 'helpers' | 'hospitality_staff'
 	});
 
@@ -742,7 +733,7 @@
 															{member.fullName}
 														</h4>
 														<p class="truncate text-xs text-slate-400">
-															{mockDatabase.find((m) => m.id === member.id)?.email || 'ไม่มีอีเมล'}
+															{availableUsers.find((m) => m.$id === member.id)?.email || 'ไม่มีอีเมล'}
 														</p>
 													</div>
 
@@ -1223,8 +1214,7 @@
 																				</p>
 																			</div>
 																			{#if result.isAlreadyMember}
-																				<span class="badge badge-success badge-xs"
-																					>เป็นสมาชิกแล้ว</span
+																				<span class="badge badge-success badge-xs">เป็นสมาชิกแล้ว</span
 																				>
 																			{:else}
 																				<button
@@ -1286,7 +1276,7 @@
 																	{member.fullName}
 																</h4>
 																<p class="truncate text-xs text-slate-400">
-																	{mockDatabase.find((m) => m.id === member.id)?.email ||
+																	{availableUsers.find((m) => m.$id === member.id)?.email ||
 																		'ไม่มีอีเมล'}
 																</p>
 															</div>
@@ -1605,7 +1595,7 @@
 													{treasurer.fullName}
 												</h4>
 												<p class="truncate text-xs text-slate-400">
-													{mockDatabase.find((m) => m.id === treasurer.id)?.email || 'ไม่มีอีเมล'}
+													{availableUsers.find((m) => m.$id === treasurer.id)?.email || 'ไม่มีอีเมล'}
 												</p>
 											</div>
 

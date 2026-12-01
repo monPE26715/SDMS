@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.ts';
 	import { slide } from 'svelte/transition';
 	import SportSchedule from './sport_schedule.svelte';
 	import MemberManagement from './member_management.svelte';
@@ -9,8 +9,10 @@
 	import ColorOverview from './color_overview.svelte';
 	import NavigateButton from './navigate_button.svelte';
 	import type { PageProps } from './$types';
+	import type { Models } from 'node-appwrite';
 
 	const { data }: PageProps = $props();
+	const availableUsers = (data.availableUsers || []) as Models.User<Models.Preferences>[];
 
 	const sportManagementIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
   <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" />
@@ -96,10 +98,7 @@
 			hospitalityStaff: Member[];
 			selectedParadesType: 'helpers' | 'parades_staff' | 'parades_members';
 			selectedStandcheersType:
-				| 'helpers'
-				| 'standcheers_staff'
-				| 'standcheers_members'
-				| 'member_cheerleaders';
+				'helpers' | 'standcheers_staff' | 'standcheers_members' | 'member_cheerleaders';
 			selectedHospitalityType: 'helpers' | 'hospitality_staff';
 		}
 	> = $state({
@@ -241,54 +240,20 @@
 		วิ่ง: { events: 100 }
 	};
 
-	// Mock database for search
-	const mockDatabase = [
-		{
-			id: '6',
-			fullName: 'อลิส คูเปอร์',
-			studentId: 'STD006',
-			class: '9A',
-			classNumber: '05',
-			type: 'senior',
-			email: 'alice.cooper@school.ac.th'
-		},
-		{
-			id: '7',
-			fullName: 'บ็อบ วิลสัน',
-			studentId: 'STD007',
-			class: '12B',
-			classNumber: '18',
-			type: 'senior',
-			email: 'bob.wilson@school.ac.th'
-		},
-		{
-			id: '8',
-			fullName: 'ชาร์ลี บราวน์',
-			studentId: 'STD008',
-			class: '11C',
-			classNumber: '27',
-			type: 'senior',
-			email: 'charlie.brown@school.ac.th'
-		},
-		{
-			id: '9',
-			fullName: 'ไดอาน่า พรินซ์',
-			studentId: 'STD009',
-			class: '10D',
-			classNumber: '14',
-			type: 'senior',
-			email: 'diana.prince@school.ac.th'
-		},
-		{
-			id: '10',
-			fullName: 'เอ็ดเวิร์ด นอร์ตัน',
-			studentId: 'STD010',
-			class: '9B',
-			classNumber: '33',
-			type: 'senior',
-			email: 'edward.norton@school.ac.th'
-		}
-	];
+	const liveSearchUsers = $derived(
+		availableUsers.map((person) => {
+			const prefs = person.prefs as Record<string, unknown>;
+			return {
+				id: person.$id,
+				fullName: person.name || 'ไม่มีชื่อ',
+				studentId: String(prefs.studentId || prefs.id || person.$id),
+				class: String(prefs.class || 'N/A'),
+				classNumber: String(prefs.number || 'N/A'),
+				type: String(prefs.type || 'junior'),
+				email: person.email
+			};
+		})
+	);
 
 	// ===== SHARED FORM STATE =====
 	let showAddForm = $state(false);
@@ -480,7 +445,7 @@
 		isSearching = true;
 		setTimeout(() => {
 			const query = searchQuery.toLowerCase();
-			const results = mockDatabase
+			const results = liveSearchUsers
 				.filter(
 					(person) =>
 						person.fullName.toLowerCase().includes(query) ||
@@ -882,9 +847,7 @@
 																			</p>
 																		</div>
 																		{#if result.isAlreadyMember}
-																			<span class="badge badge-success badge-xs"
-																				>เป็นสมาชิกแล้ว</span
-																			>
+																			<span class="badge badge-success badge-xs">เป็นสมาชิกแล้ว</span>
 																		{:else}
 																			<button
 																				class="btn btn-primary btn-xs"
@@ -950,7 +913,7 @@
 																	{president.fullName}
 																</h4>
 																<p class="truncate text-xs text-slate-400">
-																	{mockDatabase.find((m) => m.id === president.id)?.email ||
+																	{liveSearchUsers.find((m) => m.id === president.id)?.email ||
 																		'ไม่มีอีเมล'}
 																</p>
 															</div>
@@ -1041,9 +1004,7 @@
 																			</p>
 																		</div>
 																		{#if result.isAlreadyMember}
-																			<span class="badge badge-success badge-xs"
-																				>เป็นสมาชิกแล้ว</span
-																			>
+																			<span class="badge badge-success badge-xs">เป็นสมาชิกแล้ว</span>
 																		{:else}
 																			<button
 																				class="btn btn-primary btn-xs"
@@ -1109,7 +1070,7 @@
 																	{vicePresident.fullName}
 																</h4>
 																<p class="truncate text-xs text-slate-400">
-																	{mockDatabase.find((m) => m.id === vicePresident.id)?.email ||
+																	{liveSearchUsers.find((m) => m.id === vicePresident.id)?.email ||
 																		'ไม่มีอีเมล'}
 																</p>
 															</div>
@@ -1437,7 +1398,7 @@
 																{member.fullName}
 															</h4>
 															<p class="truncate text-xs text-slate-400">
-																{mockDatabase.find((m) => m.id === member.id)?.email ||
+																{liveSearchUsers.find((m) => m.id === member.id)?.email ||
 																	'ไม่มีอีเมล'}
 															</p>
 														</div>
@@ -1595,7 +1556,7 @@
 																{member.fullName}
 															</h4>
 															<p class="truncate text-xs text-slate-400">
-																{mockDatabase.find((m) => m.id === member.id)?.email ||
+																{liveSearchUsers.find((m) => m.id === member.id)?.email ||
 																	'ไม่มีอีเมล'}
 															</p>
 														</div>
@@ -1985,9 +1946,7 @@
 												</div>
 												<p class="text-base-content/60 text-sm sm:text-base">
 													{#if selectedSportFilter === 'all'}
-														{selectedTypeFilter === 'all'
-															? 'ยังไม่มีสมาชิก'
-															: 'ไม่มีสมาชิกในประเภทนี้'}
+														{selectedTypeFilter === 'all' ? 'ยังไม่มีสมาชิก' : 'ไม่มีสมาชิกในประเภทนี้'}
 													{:else}
 														{`ไม่มี${selectedTypeFilter === 'all' ? selectedSportFilter : selectedSportFilter + ' ' + (selectedTypeFilter === 'junior' ? 'รุ่นเยาว์' : selectedTypeFilter === 'senior' ? 'รุ่นอาวุโส' : selectedTypeFilter === 'female' ? 'หญิง' : selectedTypeFilter === 'mix' ? 'ผสม' : selectedTypeFilter === 'm1_6' ? 'ม.1-6' : selectedTypeFilter)}สมาชิกยัง`}
 													{/if}
@@ -2179,8 +2138,7 @@
 																>
 																	<div class="mb-3">
 																		<label class="label py-1">
-																			<span class="label-text text-xs font-semibold"
-																				>ค้นหาสมาชิก</span
+																			<span class="label-text text-xs font-semibold">ค้นหาสมาชิก</span
 																			>
 																		</label>
 																		<input

@@ -1,10 +1,10 @@
-import { PUBLIC_APPWRITE_ENDPOINT, PUBLIC_APPWRITE_PROJECT } from '$env/static/public';
-import { createSessionClient } from '$lib/server/appwrite';
-import { redirect, isRedirect, type Handle } from '@sveltejs/kit';
+import { createSessionClient } from '#lib/server/appwrite.ts';
+import { redirect, isRedirect } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	try {
-		const { account, storage } = createSessionClient(event.request, event.cookies);
+		const { account } = createSessionClient(event.request, event.cookies);
 		const u = await account.get();
 		// const t = await teams.listMemberships({
 		// 	teamId: c,
@@ -14,22 +14,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 		// })
 		// const r = t.memberships[0].roles
 
-		let avatar = `${PUBLIC_APPWRITE_ENDPOINT}/storage/buckets/profiles/files/${u.$id}/view?project=${PUBLIC_APPWRITE_PROJECT}`;
-
-		try {
-			await storage.getFile({
-				bucketId: 'profiles',
-				fileId: u.$id
-			});
-		} catch {
-			avatar = '/profile.png';
-		}
-
-		event.locals = {
+		Object.assign(event.locals, {
 			user: u,
 			roles: u.labels,
 			color: u.prefs.color || 'Unknown',
-			avatar,
 			student: {
 				id: u.$id,
 				class: u.prefs.class || 'Missing Data',
@@ -39,7 +27,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 				instagram: u.prefs.instagram,
 				facebook: u.prefs.facebook
 			}
-		};
+		});
 
 		if (u && event.route.id?.startsWith('/login')) throw redirect(302, '/'); // If authenticated, DO NOT login.
 	} catch (e) {

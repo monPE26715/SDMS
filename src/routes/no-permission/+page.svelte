@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
-	import { derived } from 'svelte/store';
+	import { page } from '$app/state';
+	import { browser } from '$app/env';
 
 	// Get the query param "nopermissionto"
-	const targetPage = derived(page, ($page) => {
-		const param = $page.url.searchParams.get('name');
-		if (!param) goto('/');
-		return param ?? 'หน้านี้'; // default text
+	const targetPage = $derived(page.url.searchParams.get('name') ?? 'หน้านี้');
+	$effect(() => {
+		if (browser && !page.url.searchParams.get('name')) goto('/');
 	});
 </script>
 
@@ -16,7 +15,7 @@
 		<h1 class="mb-4 text-4xl font-bold text-red-600">🚫 สิทธิ์ไม่เพียงพอ</h1>
 		<div class="mb-6 flex flex-col text-lg">
 			<div class="">ระดับการอนุญาติของคุณไม่เพียงพอกับการเข้า</div>
-			<strong>{$targetPage}</strong>
+			<strong>{targetPage}</strong>
 		</div>
 		<a
 			href="/"

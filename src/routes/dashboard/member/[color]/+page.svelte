@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
+	import type { Models } from 'node-appwrite';
 
 	const { data }: { data: PageData } = $props();
 
@@ -47,199 +48,83 @@
 
 	const currentColor = colors.find((c) => c.id === colorParam);
 
-	// TODO: Fetch from database
-	// Mock data for demonstration
-	let headmaster = $state<Leader>({
-		id: '1',
-		fullName: 'สมชาย ใจดี',
-		studentId: 'STD001',
-		class: 'ม.6/1',
-		classNumber: '1',
-		email: 'somchai@example.com'
-	});
+	const availableUsers = (data.availableUsers || []) as Models.User<Models.Preferences>[];
+	const emptyLeader: Leader = {
+		id: '',
+		fullName: 'ยังไม่ได้มอบหมาย',
+		studentId: '-',
+		class: '-',
+		classNumber: '-'
+	};
 
-	let viceHeadmaster = $state<Leader>({
-		id: '2',
-		fullName: 'สมหญิง รักเรียน',
-		studentId: 'STD002',
-		class: 'ม.6/2',
-		classNumber: '5',
-		email: 'somying@example.com'
-	});
-
-	let headSports = $state<Leader>({
-		id: '3',
-		fullName: 'ดาวใจ สดใส',
-		studentId: 'STD003',
-		class: 'ม.5/1',
-		classNumber: '12',
-		email: 'dawjai@example.com'
-	});
-
-	let headCheerleaders = $state<Leader>({
-		id: '4',
-		fullName: 'มานี มีสุข',
-		studentId: 'STD004',
-		class: 'ม.5/2',
-		classNumber: '8',
-		email: 'manee@example.com'
-	});
-
-	let headParades = $state<Leader>({
-		id: '5',
-		fullName: 'วิชัย ชนะเลิศ',
-		studentId: 'STD005',
-		class: 'ม.5/3',
-		classNumber: '15',
-		email: 'wichai@example.com'
-	});
-
-	let headStandcheers = $state<Leader>({
-		id: '6',
-		fullName: 'สุดา แสนดี',
-		studentId: 'STD006',
-		class: 'ม.5/4',
-		classNumber: '20',
-		email: 'suda@example.com'
-	});
-
-	let headHospitality = $state<Leader>({
-		id: '7',
-		fullName: 'ประพันธ์ พัฒนา',
-		studentId: 'STD007',
-		class: 'ม.5/5',
-		classNumber: '3',
-		email: 'prapan@example.com'
-	});
-
-	let headTreasurer = $state<Leader>({
-		id: '8',
-		fullName: 'สมศักดิ์ รวยเงิน',
-		studentId: 'STD008',
-		class: 'ม.5/6',
-		classNumber: '18',
-		email: 'somsak@example.com'
-	});
-
-	let headRegistration = $state<Leader>({
-		id: '9',
-		fullName: 'วิมล จัดการ',
-		studentId: 'STD009',
-		class: 'ม.5/7',
-		classNumber: '11',
-		email: 'wimon@example.com'
-	});
-
-	// Sport heads - TODO: Fetch from database based on available sports
-	let sportHeads = $state<SportHead[]>([
-		{
-			id: '10',
-			fullName: 'กิตติ นักเตะ',
-			studentId: 'STD010',
-			class: 'ม.4/1',
-			classNumber: '10',
-			sport: 'ฟุตบอล',
-			email: 'kitti@example.com'
-		},
-		{
-			id: '11',
-			fullName: 'สมศรี ตัวเล็ก',
-			studentId: 'STD011',
-			class: 'ม.4/2',
-			classNumber: '7',
-			sport: 'บาสเกตบอล',
-			email: 'somsri@example.com'
-		},
-		{
-			id: '12',
-			fullName: 'วิไล วอลเลย์',
-			studentId: 'STD012',
-			class: 'ม.4/3',
-			classNumber: '18',
-			sport: 'วอลเลย์บอล',
-			email: 'wilai@example.com'
-		},
-		{
-			id: '13',
-			fullName: 'สมบัติ ตะกร้อ',
-			studentId: 'STD013',
-			class: 'ม.4/4',
-			classNumber: '5',
-			sport: 'ตะกร้อ',
-			email: 'sombat@example.com'
-		},
-		{
-			id: '14',
-			fullName: 'ชัยวัฒน์ นักวิ่ง',
-			studentId: 'STD014',
-			class: 'ม.4/5',
-			classNumber: '22',
-			sport: 'กรีฑา',
-			email: 'chaiwat@example.com'
-		},
-		{
-			id: '15',
-			fullName: 'ธนพล แบดเทค',
-			studentId: 'STD015',
-			class: 'ม.4/1',
-			classNumber: '13',
-			sport: 'แบดมินตัน',
-			email: 'thanapol@example.com'
-		},
-		{
-			id: '16',
-			fullName: 'นาวิน นักว่าย',
-			studentId: 'STD016',
-			class: 'ม.4/2',
-			classNumber: '9',
-			sport: 'ว่ายน้ำ',
-			email: 'nawin@example.com'
-		},
-		{
-			id: '17',
-			fullName: 'รัตนา ตีลูก',
-			studentId: 'STD017',
-			class: 'ม.4/3',
-			classNumber: '16',
-			sport: 'เทเบิลเทนนิส',
-			email: 'rattana@example.com'
-		},
-		{
-			id: '18',
-			fullName: 'ประยุทธ์ ชกดี',
-			studentId: 'STD018',
-			class: 'ม.4/4',
-			classNumber: '11',
-			sport: 'มวย',
-			email: 'prayut@example.com'
-		},
-		{
-			id: '19',
-			fullName: 'กฤษณา จับดาบ',
-			studentId: 'STD019',
-			class: 'ม.4/5',
-			classNumber: '6',
-			sport: 'ฟันดาบ',
-			email: 'kritsana@example.com'
-		},
-		{
-			id: '20',
-			fullName: 'อรรถพล ยิงแม่น',
-			studentId: 'STD020',
-			class: 'ม.4/1',
-			classNumber: '14',
-			sport: 'ยิงปืน',
-			email: 'attapol@example.com'
-		}
-	]);
-
-	// TODO: Replace with actual database fetch
-	async function fetchMemberTree() {
-		// This should fetch the complete hierarchy from the database
-		// const response = await fetch(`/api/member-tree/${colorParam}`);
-		// const data = await response.json();
-		// return data;
+	function toLeader(person: Models.User<Models.Preferences> | undefined): Leader {
+		if (!person) return emptyLeader;
+		const prefs = person.prefs as Record<string, unknown>;
+		return {
+			id: person.$id,
+			fullName: person.name || 'ไม่มีชื่อ',
+			studentId: String(prefs.studentId || prefs.id || person.$id),
+			class: String(prefs.class || '-'),
+			classNumber: String(prefs.number || '-'),
+			email: person.email
+		};
 	}
+
+	function findByLabel(label: string): Models.User<Models.Preferences> | undefined {
+		return availableUsers.find((person) => person.labels?.includes(label));
+	}
+
+	let headmaster = $derived(toLeader(findByLabel('headmaster')));
+	let viceHeadmaster = $derived(toLeader(findByLabel('viceheadmaster')));
+	let headSports = $derived(toLeader(findByLabel('headsports')));
+	let headCheerleaders = $derived(toLeader(findByLabel('headcheerleaders')));
+	let headParades = $derived(toLeader(findByLabel('headparades')));
+	let headStandcheers = $derived(toLeader(findByLabel('headstandcheers')));
+	let headHospitality = $derived(toLeader(findByLabel('headhospitality')));
+	let headTreasurer = $derived(toLeader(findByLabel('treasurer')));
+	let headRegistration = $derived(toLeader(findByLabel('headregistration')));
+
+	const sportLabelNames: Record<string, string> = {
+		football: 'ฟุตบอล',
+		basketball: 'บาสเกตบอล',
+		female_basketball: 'บาสเกตบอลหญิง',
+		volleyball: 'วอลเลย์บอล',
+		basketball_3x3: 'บาสเกตบอล 3x3',
+		table_tennis: 'เทเบิลเทนนิส',
+		badminton: 'แบดมินตัน',
+		sepaktakraw: 'ตะกร้อ',
+		esport: 'อีสปอร์ต',
+		frisbee: 'ฟรีสบี',
+		petanque: 'เปตอง',
+		running: 'กรีฑา',
+		freefire: 'ฟรีไฟร์'
+	};
+
+	let sportHeads = $derived(
+		availableUsers
+			.filter((person) => person.labels?.some((label) => label.startsWith('head')))
+			.flatMap((person) =>
+				(person.labels || [])
+					.filter(
+						(label) =>
+							label.startsWith('head') &&
+							![
+								'headmaster',
+								'viceheadmaster',
+								'headsports',
+								'headcheerleaders',
+								'headparades',
+								'headstandcheers',
+								'headhospitality',
+								'headregistration'
+							].includes(label)
+					)
+					.map((label) => ({
+						...toLeader(person),
+						sport: sportLabelNames[label.replace(/^head/, '')] || label.replace(/^head/, '')
+					}))
+			)
+	);
 </script>
 
 <div class="bg-base-100 min-h-screen py-3 sm:py-8">

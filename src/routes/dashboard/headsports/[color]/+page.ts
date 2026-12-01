@@ -6,8 +6,8 @@ import {
 	getAllMembersFromSportStorage,
 	getAllSportHeadsFromStorage,
 	eachsportheads
-} from '$lib/utils';
-import { getAllMembersFromSportExtra } from '$lib/utils_sportextra';
+} from '#lib/utils.ts';
+import { getAllMembersFromSportExtra } from '#lib/utils_sportextra.ts';
 import { error } from '@sveltejs/kit';
 
 export const load: PageLoad = async ({ params, data }) => {

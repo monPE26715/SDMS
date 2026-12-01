@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.ts';
 	import { slide } from 'svelte/transition';
 	import type { PageData } from './$types';
 	import { goto } from '$app/navigation';
 	import type { Models } from 'node-appwrite';
-	import { addMemberToSportStorage, removeMemberFromSportStorage } from '$lib/utils';
+	import { addMemberToSportStorage, removeMemberFromSportStorage } from '#lib/utils.ts';
 	import {
 		addMemberToSportExtra,
 		removeMemberFromSportExtra,
 		isShirtNumberTaken,
 		updateMemberShirtNumber
-	} from '$lib/utils_sportextra';
+	} from '#lib/utils_sportextra.ts';
 	import { enhance } from '$app/forms';
 
 	const { data }: { data: PageData } = $props();
@@ -409,9 +409,7 @@
 			}, 1500);
 		} catch (error) {
 			console.error('Failed to save changes:', error);
-			alert(
-				`เกิดข้อผิดพลาดในการบันทึก: ${error instanceof Error ? error.message : 'กรุณาลองใหม่อีกครั้ง'}`
-			);
+			alert(`เกิดข้อผิดพลาดในการบันทึก: ${error instanceof Error ? error.message : 'กรุณาลองใหม่อีกครั้ง'}`);
 		} finally {
 			isSaving = false;
 		}
@@ -982,8 +980,7 @@
 										}}
 									/>
 									<div class="label">
-										<span class="label-text-alt opacity-60">ใส่ตัวเลข 1-2 หลัก หรือเว้นว่างไว้</span
-										>
+										<span class="label-text-alt opacity-60">ใส่ตัวเลข 1-2 หลัก หรือเว้นว่างไว้</span>
 									</div>
 								</div>
 

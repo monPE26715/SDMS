@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Calendar from '$cmp/calendar.svelte';
+	import Calendar from '#cmp/calendar.svelte';
 	import { slide } from 'svelte/transition';
 
 	// EVERYTHING BELOW IS OPTIONAL

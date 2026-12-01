@@ -14,7 +14,7 @@ sites
 Thumbs.db
 
 # Env
-# .env # i know what i'm doing..?
+.env
 .env.*
 !.env.example
 !.env.test

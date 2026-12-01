@@ -1,9 +1,14 @@
-<script lang="ts">
-	import { onMount } from 'svelte';
+﻿<script lang="ts">
 	import { fly, scale } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
-	import { page } from '$app/stores';
-	import { t } from '$lib/i18n';
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
+	import { t } from '#lib/i18n/index.ts';
+	import { SvelteDate } from 'svelte/reactivity';
+	import type { PageData } from './$types';
+
+	const { data }: { data: PageData } = $props();
+	const liveEvents = (data.liveEvents || {}) as Record<string, DayEvent[]>;
 
 	// Types for our data structure
 	interface SportsMatch {
@@ -35,8 +40,13 @@
 		events: DayEvent[];
 	}
 
+	function getOtherEvent(event: DayEvent | null): OtherEvent | null {
+		if (!event || event.type !== 'other' || Array.isArray(event.data)) return null;
+		return event.data;
+	}
+
 	// State variables
-	let currentMonth = new Date();
+	let currentMonth = new SvelteDate();
 	let selectedDay: CalendarDay | null = null;
 	let selectedEvent: DayEvent | null = null;
 	let selectedSport: string | null = null;
@@ -44,77 +54,21 @@
 	let showEventPopup = false;
 	let showSportsPopup = false;
 
-	// Mock data for demonstration
-	const mockEvents: { [key: string]: DayEvent[] } = {
-		'2025-08-15': [
-			{
-				id: 'sports-1',
-				type: 'sports',
-				title: 'Sports Matches',
-				data: [
-					{ id: 's1', sport: 'Football', time: '14:00', matchNo: 'M001', status: 'upcoming' },
-					{ id: 's2', sport: 'Basketball', time: '16:30', matchNo: 'M002', status: 'live' },
-					{ id: 's3', sport: 'Tennis', time: '19:00', matchNo: 'M003', status: 'upcoming' }
-				]
-			},
-			{
-				id: 'other-1',
-				type: 'other',
-				title: 'Annual Conference',
-				data: {
-					id: 'o1',
-					topic: 'Tech Innovation Summit',
-					date: '2025-08-15',
-					location: 'Convention Center',
-					time: '09:00 - 17:00',
-					hostedBy: 'Tech Corp'
-				}
-			}
-		],
-		'2025-08-20': [
-			{
-				id: 'sports-2',
-				type: 'sports',
-				title: 'Championship Games',
-				data: [
-					{ id: 's4', sport: 'Soccer', time: '15:00', matchNo: 'C001', status: 'upcoming' },
-					{ id: 's5', sport: 'Volleyball', time: '18:00', matchNo: 'C002', status: 'upcoming' }
-				]
-			}
-		],
-		'2025-08-25': [
-			{
-				id: 'other-2',
-				type: 'other',
-				title: 'Workshop',
-				data: {
-					id: 'o2',
-					topic: 'AI Development Workshop',
-					date: '2025-08-25',
-					location: 'Innovation Lab',
-					time: '10:00 - 15:00',
-					hostedBy: 'AI Institute'
-				}
-			}
-		]
-	};
-
 	// Calendar generation
 	function generateCalendarDays(month: Date): CalendarDay[] {
 		const year = month.getFullYear();
 		const monthIndex = month.getMonth();
-		const firstDay = new Date(year, monthIndex, 1);
-		const lastDay = new Date(year, monthIndex + 1, 0);
-		const startDate = new Date(firstDay);
+		const firstDay = new SvelteDate(year, monthIndex, 1);
+		const startDate = new SvelteDate(firstDay);
 		startDate.setDate(startDate.getDate() - firstDay.getDay());
 
 		const days: CalendarDay[] = [];
-		const current = new Date(startDate);
+		const current = new SvelteDate(startDate);
 
 		// Generate 6 weeks (42 days) to fill the calendar grid
 		for (let i = 0; i < 42; i++) {
 			const dateKey = current.toISOString().split('T')[0];
-			const events = mockEvents[dateKey] || [];
+			const events = liveEvents[dateKey] || [];
 
 			days.push({
 				date: new Date(current),
@@ -127,7 +81,7 @@
 		return days;
 	}
 
-	$: calendarDays = generateCalendarDays(currentMonth);
+	let calendarDays = $derived(generateCalendarDays(currentMonth));
 
 	// Event handlers
 	function handleDayClick(day: CalendarDay) {
@@ -168,7 +122,7 @@
 	}
 
 	function navigateMonth(direction: number) {
-		currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + direction, 1);
+		currentMonth.setFullYear(currentMonth.getFullYear(), currentMonth.getMonth() + direction, 1);
 	}
 
 	// Helper functions
@@ -208,16 +162,16 @@
 	<!-- Navigation Buttons -->
 	<div class="mb-6 flex justify-center gap-4">
 		<a
-			href="/event"
-			class="btn {$page.url.pathname === '/event'
+			href={resolve('/event')}
+			class="btn {page.url.pathname === '/event'
 				? 'btn-primary'
 				: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
 		>
 			{$t('nav.event_calendar')}
 		</a>
 		<a
-			href="/sport-event"
-			class="btn {$page.url.pathname === '/sport-event'
+			href={resolve('/sportevent')}
+			class="btn {page.url.pathname === '/sport-event'
 				? 'btn-primary'
 				: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
 		>
@@ -229,13 +183,13 @@
 		<div class="fixed inset-0 z-50 flex items-center justify-center">
 			<div
 				class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-all"
-				on:click={closeDayView}
+				onclick={closeDayView}
 			></div>
 			<div class="relative z-60 mx-auto w-full max-w-lg">
 				<button
 					class="btn btn-ghost btn-circle absolute top-3 right-3 z-70"
 					aria-label="Close"
-					on:click={closeDayView}
+					onclick={closeDayView}
 				>
 					<svg
 						xmlns="http://www.w3.org/2000/svg"
@@ -264,13 +218,13 @@
 							</div>
 						</div>
 						<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-							{#each selectedDay.events as event}
+							{#each selectedDay.events as event (event.id)}
 								<button
 									type="button"
 									class="card bg-base-200 hover:bg-base-300 hover:border-primary cursor-pointer border-2 border-transparent text-left transition-all duration-200"
 									class:border-primary={event.type === 'sports'}
 									class:border-secondary={event.type === 'other'}
-									on:click={() => handleEventClick(event)}
+									onclick={() => handleEventClick(event)}
 									aria-label={event.title}
 								>
 									<div class="card-body p-4">
@@ -321,7 +275,7 @@
 																	d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
 																/>
 															</svg>
-															{event.data.time}
+															{getOtherEvent(event)?.time}
 														</div>
 													{/if}
 
@@ -329,13 +283,13 @@
 														<div class="fixed inset-0 z-50 flex items-center justify-center">
 															<div
 																class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-all"
-																on:click={closePopup}
+																onclick={closePopup}
 															></div>
 															<div class="relative z-60 mx-auto w-full max-w-2xl">
 																<button
 																	class="btn btn-ghost btn-circle absolute top-3 right-3 z-70"
 																	aria-label="Close"
-																	on:click={closePopup}
+																	onclick={closePopup}
 																>
 																	<svg
 																		xmlns="http://www.w3.org/2000/svg"
@@ -361,7 +315,7 @@
 																			<h3 class="text-2xl font-bold">Sports Matches</h3>
 																		</div>
 																		<div class="space-y-4">
-																			{#each getUniqueSports(selectedEvent) as sport}
+																			{#each getUniqueSports(selectedEvent) as sport (sport)}
 																				<div
 																					class="collapse-plus bg-base-200 collapse"
 																					class:collapse-open={selectedSport === sport}
@@ -370,7 +324,7 @@
 																						type="checkbox"
 																						class="peer"
 																						checked={selectedSport === sport}
-																						on:change={() =>
+																						onchange={() =>
 																							handleSportClick(
 																								selectedSport === sport ? null : sport
 																							)}
@@ -398,7 +352,7 @@
 																							transition:fly={{ y: -20, duration: 200 }}
 																						>
 																							<div class="space-y-2">
-																								{#each getSportsMatches(selectedEvent, sport) as match}
+																								{#each getSportsMatches(selectedEvent, sport) as match (match.id)}
 																									<div class="card bg-base-100 shadow-sm">
 																										<div class="card-body p-4">
 																											<div
@@ -487,7 +441,7 @@
 																									Topic
 																								</div>
 																								<div class="text-base-content">
-																									{selectedEvent.data.topic}
+																									{getOtherEvent(selectedEvent)?.topic}
 																								</div>
 																							</div>
 																						</div>
@@ -513,7 +467,7 @@
 																									Date
 																								</div>
 																								<div class="text-base-content">
-																									{selectedEvent.data.date}
+																									{getOtherEvent(selectedEvent)?.date}
 																								</div>
 																							</div>
 																						</div>
@@ -539,7 +493,7 @@
 																									Time
 																								</div>
 																								<div class="text-base-content">
-																									{selectedEvent.data.time}
+																									{getOtherEvent(selectedEvent)?.time}
 																								</div>
 																							</div>
 																						</div>
@@ -571,7 +525,7 @@
 																									Location
 																								</div>
 																								<div class="text-base-content">
-																									{selectedEvent.data.location}
+																									{getOtherEvent(selectedEvent)?.location}
 																								</div>
 																							</div>
 																						</div>
@@ -597,7 +551,7 @@
 																									Hosted by
 																								</div>
 																								<div class="text-base-content">
-																									{selectedEvent.data.hostedBy}
+																									{getOtherEvent(selectedEvent)?.hostedBy}
 																								</div>
 																							</div>
 																						</div>
@@ -644,7 +598,7 @@
 					<div class="flex items-center gap-2 md:gap-4">
 						<button
 							class="btn btn-circle btn-primary btn-sm md:btn-md"
-							on:click={() => navigateMonth(-1)}
+							onclick={() => navigateMonth(-1)}
 							aria-label="Previous month"
 						>
 							<svg
@@ -667,7 +621,7 @@
 						</h1>
 						<button
 							class="btn btn-circle btn-primary btn-sm md:btn-md"
-							on:click={() => navigateMonth(1)}
+							onclick={() => navigateMonth(1)}
 							aria-label="Next month"
 						>
 							<svg
@@ -705,7 +659,7 @@
 				<div class="card-body p-0">
 					<!-- Day headers -->
 					<div class="bg-base-200 grid grid-cols-7">
-						{#each ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as day, index}
+						{#each ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as day (day)}
 							<div
 								class="text-base-content border-base-300 border-r p-2 text-center font-semibold last:border-r-0 md:p-4"
 							>
@@ -719,7 +673,7 @@
 
 					<!-- Calendar days -->
 					<div class="grid grid-cols-7">
-						{#each calendarDays as day}
+						{#each calendarDays as day (day.date.toISOString())}
 							<div
 								class="border-base-300 hover:bg-base-200 group relative min-h-24 cursor-pointer overflow-hidden border p-1 transition-all duration-200 md:min-h-32 md:p-3"
 								class:bg-primary={isToday(day.date)}
@@ -727,7 +681,7 @@
 								class:opacity-50={!isCurrentMonth(day.date)}
 								class:bg-accent={day.events.length > 0 && !isToday(day.date)}
 								class:text-accent-content={day.events.length > 0 && !isToday(day.date)}
-								on:click={() => handleDayClick(day)}
+								onclick={() => handleDayClick(day)}
 							>
 								<div class="relative z-10 flex h-full flex-col">
 									<!-- Day number -->
@@ -745,7 +699,7 @@
 										<!-- Mobile view (small screens) -->
 										<div class="flex flex-1 flex-col justify-center md:hidden">
 											<div class="flex flex-wrap justify-center gap-1">
-												{#each day.events.slice(0, 3) as event}
+												{#each day.events.slice(0, 3) as event (event.id)}
 													<div
 														class="h-2 w-2 rounded-full transition-all duration-200"
 														class:bg-blue-500={event.type === 'sports'}
@@ -763,7 +717,7 @@
 
 										<!-- Desktop view (medium screens and up) -->
 										<div class="hidden md:flex md:flex-1 md:flex-col md:space-y-1">
-											{#each day.events.slice(0, 2) as event, index}
+											{#each day.events.slice(0, 2) as event (event.id)}
 												<div class="group/event relative">
 													<div
 														class="truncate rounded-md border border-current/20 px-2 py-1 text-xs font-medium transition-all duration-200 {isToday(
@@ -826,7 +780,7 @@
 				<div class="card-body">
 					<div class="mb-6 flex items-center justify-between">
 						<div class="flex items-center gap-4">
-							<button class="btn btn-ghost btn-circle" on:click={closeDayView}>
+							<button class="btn btn-ghost btn-circle" onclick={closeDayView}>
 								<svg
 									xmlns="http://www.w3.org/2000/svg"
 									class="h-6 w-6"
@@ -852,12 +806,12 @@
 					</div>
 
 					<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-						{#each selectedDay.events as event}
+						{#each selectedDay.events as event (event.id)}
 							<div
 								class="card bg-base-200 hover:bg-base-300 hover:border-primary cursor-pointer border-2 border-transparent transition-all duration-200"
 								class:border-primary={event.type === 'sports'}
 								class:border-secondary={event.type === 'other'}
-								on:click={() => handleEventClick(event)}
+								onclick={() => handleEventClick(event)}
 							>
 								<div class="card-body p-4">
 									<div class="flex items-start justify-between">
@@ -907,7 +861,7 @@
 																d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
 															/>
 														</svg>
-														{event.data.time}
+														{getOtherEvent(event)?.time}
 													</div>
 												{/if}
 											</div>
@@ -941,11 +895,11 @@
 				<div class="modal-box max-w-2xl" transition:scale={{ duration: 200 }}>
 					<div class="mb-6 flex items-center justify-between">
 						<h3 class="text-2xl font-bold">Sports Matches</h3>
-						<button class="btn btn-sm btn-circle btn-ghost" on:click={closePopup}>✕</button>
+						<button class="btn btn-sm btn-circle btn-ghost" onclick={closePopup}>âœ•</button>
 					</div>
 
 					<div class="space-y-4">
-						{#each getUniqueSports(selectedEvent) as sport}
+						{#each getUniqueSports(selectedEvent) as sport (sport)}
 							<div
 								class="collapse-plus bg-base-200 collapse"
 								class:collapse-open={selectedSport === sport}
@@ -954,7 +908,7 @@
 									type="checkbox"
 									class="peer"
 									checked={selectedSport === sport}
-									on:change={() => handleSportClick(selectedSport === sport ? null : sport)}
+									onchange={() => handleSportClick(selectedSport === sport ? null : sport)}
 								/>
 								<div class="collapse-title flex items-center justify-between text-xl font-medium">
 									<div class="flex items-center gap-3">
@@ -973,7 +927,7 @@
 								{#if selectedSport === sport}
 									<div class="collapse-content" transition:fly={{ y: -20, duration: 200 }}>
 										<div class="space-y-2">
-											{#each getSportsMatches(selectedEvent, sport) as match}
+											{#each getSportsMatches(selectedEvent, sport) as match (match.id)}
 												<div class="card bg-base-100 shadow-sm">
 													<div class="card-body p-4">
 														<div class="grid grid-cols-3 items-center gap-4">
@@ -1018,7 +972,7 @@
 						{/each}
 					</div>
 				</div>
-				<form method="dialog" class="modal-backdrop" on:click={closePopup}>
+				<form method="dialog" class="modal-backdrop" onclick={closePopup}>
 					<button>close</button>
 				</form>
 			</div>
@@ -1030,7 +984,7 @@
 				<div class="modal-box" transition:scale={{ duration: 200 }}>
 					<div class="mb-6 flex items-center justify-between">
 						<h3 class="text-2xl font-bold">Event Details</h3>
-						<button class="btn btn-sm btn-circle btn-ghost" on:click={closePopup}>✕</button>
+						<button class="btn btn-sm btn-circle btn-ghost" onclick={closePopup}>âœ•</button>
 					</div>
 
 					<div class="space-y-4">
@@ -1054,7 +1008,7 @@
 										</svg>
 										<div>
 											<div class="text-base-content/60 text-sm font-semibold">Topic</div>
-											<div class="text-base-content">{selectedEvent.data.topic}</div>
+											<div class="text-base-content">{getOtherEvent(selectedEvent)?.topic}</div>
 										</div>
 									</div>
 
@@ -1075,7 +1029,7 @@
 										</svg>
 										<div>
 											<div class="text-base-content/60 text-sm font-semibold">Date</div>
-											<div class="text-base-content">{selectedEvent.data.date}</div>
+											<div class="text-base-content">{getOtherEvent(selectedEvent)?.date}</div>
 										</div>
 									</div>
 
@@ -1096,7 +1050,7 @@
 										</svg>
 										<div>
 											<div class="text-base-content/60 text-sm font-semibold">Time</div>
-											<div class="text-base-content">{selectedEvent.data.time}</div>
+											<div class="text-base-content">{getOtherEvent(selectedEvent)?.time}</div>
 										</div>
 									</div>
 
@@ -1123,7 +1077,7 @@
 										</svg>
 										<div>
 											<div class="text-base-content/60 text-sm font-semibold">Location</div>
-											<div class="text-base-content">{selectedEvent.data.location}</div>
+											<div class="text-base-content">{getOtherEvent(selectedEvent)?.location}</div>
 										</div>
 									</div>
 
@@ -1144,7 +1098,7 @@
 										</svg>
 										<div>
 											<div class="text-base-content/60 text-sm font-semibold">Hosted by</div>
-											<div class="text-base-content">{selectedEvent.data.hostedBy}</div>
+											<div class="text-base-content">{getOtherEvent(selectedEvent)?.hostedBy}</div>
 										</div>
 									</div>
 								</div>
@@ -1152,7 +1106,7 @@
 						</div>
 					</div>
 				</div>
-				<form method="dialog" class="modal-backdrop" on:click={closePopup}>
+				<form method="dialog" class="modal-backdrop" onclick={closePopup}>
 					<button>close</button>
 				</form>
 			</div>

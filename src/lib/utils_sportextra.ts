@@ -1,4 +1,4 @@
-import { tablesDB } from './appwrite';
+import { tablesDB, DATABASE_ID } from './appwrite';
 import { Query, ID } from 'appwrite';
 
 /**
@@ -17,10 +17,11 @@ export const addMemberToSportExtra = async (
 ) => {
 	try {
 		const row = await tablesDB.createRow({
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'member_sportextra',
 			rowId: ID.unique(),
 			data: {
+				color: colorName.toLowerCase(),
 				sport_id: sportId,
 				type_id: typeId,
 				name: name,
@@ -44,7 +45,7 @@ export const addMemberToSportExtra = async (
 export const removeMemberFromSportExtra = async (colorName: string, rowId: string) => {
 	try {
 		await tablesDB.deleteRow({
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'member_sportextra',
 			rowId: rowId
 		});
@@ -66,14 +67,14 @@ export const updateMemberShirtNumber = async (
 ) => {
 	try {
 		console.log('updateMemberShirtNumber called with:', {
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'member_sportextra',
 			rowId: rowId,
 			shirtNumber: shirtNumber
 		});
 
 		const row = await tablesDB.updateRow({
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'member_sportextra',
 			rowId: rowId,
 			data: {
@@ -101,13 +102,14 @@ export const isShirtNumberTaken = async (
 ): Promise<boolean> => {
 	try {
 		const queries = [
+			Query.equal('color', colorName.toLowerCase()),
 			Query.equal('sport_id', sportId),
 			Query.equal('type_id', typeId),
 			Query.equal('shirtnumber', shirtNumber)
 		];
 
 		const { rows } = await tablesDB.listRows({
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'member_sportextra',
 			queries: queries
 		});
@@ -127,7 +129,13 @@ export const isShirtNumberTaken = async (
 /**
  * List of sports that require shirt numbers
  */
-export const SPORTS_WITH_SHIRT_NUMBERS = ['football', 'basketball', 'female_basketball', 'frisbee', 'futsal'];
+export const SPORTS_WITH_SHIRT_NUMBERS = [
+	'football',
+	'basketball',
+	'female_basketball',
+	'frisbee',
+	'futsal'
+];
 
 /**
  * Check if a sport requires shirt numbers
@@ -141,10 +149,14 @@ export const sportRequiresShirtNumber = (sportId: string): boolean => {
  */
 export const getMembersFromSportExtra = async (colorName: string, sportId: string) => {
 	try {
-		const queries = [Query.equal('sport_id', sportId), Query.limit(50)];
+		const queries = [
+			Query.equal('color', colorName.toLowerCase()),
+			Query.equal('sport_id', sportId),
+			Query.limit(50)
+		];
 
 		const { rows } = await tablesDB.listRows({
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'member_sportextra',
 			queries: queries
 		});
@@ -170,9 +182,9 @@ export const getMembersFromSportExtra = async (colorName: string, sportId: strin
 export const getAllMembersFromSportExtra = async (colorName: string) => {
 	try {
 		const { rows } = await tablesDB.listRows({
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'member_sportextra',
-			queries: [Query.limit(1000)]
+			queries: [Query.equal('color', colorName.toLowerCase()), Query.limit(1000)]
 		});
 
 		return rows;

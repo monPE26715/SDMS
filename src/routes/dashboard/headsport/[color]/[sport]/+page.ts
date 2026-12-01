@@ -4,8 +4,8 @@ import {
 	getAllSportRequirements,
 	sportTypes,
 	getMembersFromSportStorage
-} from '$lib/utils';
-import { sportRequiresShirtNumber, getMembersFromSportExtra } from '$lib/utils_sportextra';
+} from '#lib/utils.ts';
+import { sportRequiresShirtNumber, getMembersFromSportExtra } from '#lib/utils_sportextra.ts';
 import { error } from '@sveltejs/kit';
 
 export const load: PageLoad = async ({ params, data }) => {

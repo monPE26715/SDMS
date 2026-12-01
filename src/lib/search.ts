@@ -1,4 +1,4 @@
-import { searchForMemberData } from '$lib/utils';
+import { searchForMemberData } from '#lib/utils.ts';
 
 export const sliceQuery = async (str: string) => {
 	if (str.length < 2) return;
@@ -31,9 +31,8 @@ export const sliceQuery = async (str: string) => {
 };
 
 export const searchMember = async (team: string, str: string) => {
-	console.log([classStr, student_id, name]);
-	let searchResult = await searchForMemberData(team, classStr, student_id, name);
-	console.log(typeof Object.values(searchResult));
+	const sliced = await sliceQuery(str);
+	if (!sliced) return [];
 
-	return searchResult;
+	return searchForMemberData(team, sliced.classStr, sliced.student_id, sliced.name);
 };

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.ts';
 	import { slide } from 'svelte/transition';
 	import type { PageData } from './$types';
 	import type { Models } from 'node-appwrite';

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import sports_mapping from '$lib/databases/sports_mapping';
+	import sports_mapping from '#lib/databases/sports_mapping.ts';
 	import type { PageData } from './$types';
 
 	const { data }: { data: PageData } = $props();
@@ -116,8 +116,7 @@
 			แดง: '!bg-red-900/30 border-t-2 border-t-red-500 border-b-2 border-b-red-500 dark:!bg-red-900/40',
 			เหลือง:
 				'!bg-yellow-900/20 border-t-2 border-t-yellow-500 border-b-2 border-b-yellow-500 dark:!bg-yellow-900/40',
-			เขียว:
-				'!bg-green-900/20 border-t-2 border-t-green-800 border-b-2 border-b-green-800 dark:!bg-green-900/40',
+			เขียว: '!bg-green-900/20 border-t-2 border-t-green-800 border-b-2 border-b-green-800 dark:!bg-green-900/40',
 			น้ำเงิน:
 				'!bg-blue-900/20 border-t-2 border-t-blue-500 border-b-2 border-b-blue-500 dark:!bg-blue-900/40',
 			ชมพู: '!bg-pink-900/20 border-t-2 border-t-pink-500 border-b-2 border-b-pink-500 dark:!bg-pink-900/40',
@@ -195,8 +194,7 @@
 			แดง: '!bg-red-900/30 border-t-2 border-t-red-500 border-b-2 border-b-red-500 dark:!bg-red-900/40',
 			เหลือง:
 				'!bg-yellow-900/20 border-t-2 border-t-yellow-500 border-b-2 border-b-yellow-500 dark:!bg-yellow-900/40',
-			เขียว:
-				'!bg-green-900/20 border-t-2 border-t-green-800 border-b-2 border-b-green-800 dark:!bg-green-900/40',
+			เขียว: '!bg-green-900/20 border-t-2 border-t-green-800 border-b-2 border-b-green-800 dark:!bg-green-900/40',
 			น้ำเงิน:
 				'!bg-blue-900/20 border-t-2 border-t-blue-500 border-b-2 border-b-blue-500 dark:!bg-blue-900/40',
 			ชมพู: '!bg-pink-900/20 border-t-2 border-t-pink-500 border-b-2 border-b-pink-500 dark:!bg-pink-900/40',

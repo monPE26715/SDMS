@@ -1,8 +1,8 @@
-import { createAdminClient } from '$lib/server/appwrite';
+import { createAdminClient } from '#lib/server/appwrite.ts';
 import type { PageServerLoad } from './$types';
 import { Query } from 'node-appwrite';
 import { fail, redirect, type Actions } from '@sveltejs/kit';
-import { clearLabel } from '$lib/server/roles.server';
+import { clearLabel } from '#lib/server/roles.server.ts';
 
 export const load: PageServerLoad = async ({ request, locals }) => {
 	/* เช็คยศ */
@@ -16,7 +16,7 @@ export const load: PageServerLoad = async ({ request, locals }) => {
 
 	const { users } = createAdminClient(request);
 	const result = await users.list({
-		queries: [Query.limit(2)]
+		queries: [Query.limit(1000)]
 	});
 
 	return {

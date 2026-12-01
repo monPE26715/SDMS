@@ -1,8 +1,8 @@
-import { createAdminClient } from '$lib/server/appwrite';
+import { createAdminClient } from '#lib/server/appwrite.ts';
 import { Query } from 'node-appwrite';
 import type { PageServerLoad, Actions } from './$types';
 import { redirect, fail } from '@sveltejs/kit';
-import { addLabel, clearLabel, removeLabel, findUserWithQuery } from '$lib/server/roles.server';
+import { addLabel, clearLabel, removeLabel, findUserWithQuery } from '#lib/server/roles.server.ts';
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const { color: colorParam } = params;

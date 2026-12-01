@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { randomextra, updateRandomExtraCategory, resetRandomExtraCategory } from '$lib/utils';
+	import { randomextra, updateRandomExtraCategory, resetRandomExtraCategory } from '#lib/utils.ts';
 
 	// Tournament ranking state - positions 1 to 6
 	let teams = $state([
@@ -315,9 +315,7 @@
 	<div class="w-full max-w-[95vw] 2xl:max-w-[1400px]">
 		<!-- Header -->
 		<div class="mb-6 text-center">
-			<h1 class="mb-4 text-4xl font-bold tracking-wide text-white lg:text-5xl">
-				ระบบสุ่มเรียงลำดับสี
-			</h1>
+			<h1 class="mb-4 text-4xl font-bold tracking-wide text-white lg:text-5xl">ระบบสุ่มเรียงลำดับสี</h1>
 			<p class="text-lg text-gray-300">ระบบเรียงลำดับแบบสุ่ม</p>
 		</div>
 
@@ -327,9 +325,7 @@
 			<div
 				class="rounded-3xl border border-slate-600/50 bg-linear-to-br from-slate-800 via-slate-700 to-slate-800 p-6 shadow-2xl backdrop-blur-sm"
 			>
-				<div class="mb-6 block text-center text-xl font-bold text-white">
-					🎨 เลือกหมวดหมู่การแข่งขัน
-				</div>
+				<div class="mb-6 block text-center text-xl font-bold text-white">🎨 เลือกหมวดหมู่การแข่งขัน</div>
 
 				{#if isLoadingCategories}
 					<div class="flex items-center justify-center py-6">
@@ -513,11 +509,15 @@
 	@keyframes randomizeGlow {
 		0%,
 		100% {
-			box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.2), 0 0 0 0 rgba(59, 130, 246, 0.15);
+			box-shadow:
+				0 0 0 0 rgba(168, 85, 247, 0.2),
+				0 0 0 0 rgba(59, 130, 246, 0.15);
 			outline-color: rgba(255, 255, 255, 0);
 		}
 		50% {
-			box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.45), 0 0 28px rgba(59, 130, 246, 0.35);
+			box-shadow:
+				0 0 0 4px rgba(168, 85, 247, 0.45),
+				0 0 28px rgba(59, 130, 246, 0.35);
 			outline-color: rgba(255, 255, 255, 0.9);
 		}
 	}

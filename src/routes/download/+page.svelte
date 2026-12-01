@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { slide, fade } from 'svelte/transition';
-	import { t, lang } from '$lib/i18n';
+	import { t, lang } from '#lib/i18n/index.ts';
 
 	// Types
 	type Kind = 'certificate' | 'photo';

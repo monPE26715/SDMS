@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.ts';
 	import { slide } from 'svelte/transition';
 	import { goto } from '$app/navigation';
 	import type { PageData } from './$types';
@@ -9,13 +9,13 @@
 		removeMemberFromSportStorage,
 		addSportHeadToStorage,
 		removeSportHeadFromStorage
-	} from '$lib/utils';
+	} from '#lib/utils.ts';
 	import {
 		sportRequiresShirtNumber,
 		updateMemberShirtNumber,
 		addMemberToSportExtra,
 		removeMemberFromSportExtra
-	} from '$lib/utils_sportextra';
+	} from '#lib/utils_sportextra.ts';
 	import { enhance } from '$app/forms';
 
 	const { data }: { data: PageData } = $props();
@@ -842,17 +842,13 @@
 
 								<button
 									class="btn btn-primary btn-sm sm:btn-md"
-									class:btn-disabled={
-										selectedSportFilter === 'all' || 
-										selectedTypeFilter === 'all' || 
-										isDeadlinePassedForSport(selectedSportFilter)
-									}
-									disabled={
-										selectedSportFilter === 'all' || 
-										selectedTypeFilter === 'all' || 
-										isDeadlinePassedForSport(selectedSportFilter)
-									}
-									onclick={toggleAddForm}
+									class:btn-disabled={selectedSportFilter === 'all' ||
+										selectedTypeFilter === 'all' ||
+										isDeadlinePassedForSport(selectedSportFilter)}
+									disabled={selectedSportFilter === 'all' ||
+										selectedTypeFilter === 'all' ||
+										isDeadlinePassedForSport(selectedSportFilter)}
+									onclick={() => toggleAddForm()}
 									title={isDeadlinePassedForSport(selectedSportFilter)
 										? 'หมดเขตการเพิ่มนักกีฬา'
 										: isSportLimitReached

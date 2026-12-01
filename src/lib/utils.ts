@@ -1,16 +1,16 @@
 import { Query } from 'appwrite';
-import { storage, tablesDB, teams } from './appwrite';
+import { tablesDB, teams, DATABASE_ID } from './appwrite';
 import { ID } from 'appwrite';
 import { SPORTS_WITH_SHIRT_NUMBERS } from './utils_sportextra';
 
-const listAllRows = async (databaseId: string, tableId: string) => {
+const listAllRows = async (tableId: string) => {
 	const pageSize = 100;
 	const allRows: any[] = [];
 	let offset = 0;
 
 	while (true) {
 		const { rows } = await tablesDB.listRows({
-			databaseId,
+			databaseId: DATABASE_ID,
 			tableId,
 			queries: [Query.limit(pageSize), Query.offset(offset)]
 		});
@@ -27,9 +27,28 @@ const listAllRows = async (databaseId: string, tableId: string) => {
 	return allRows;
 };
 
+// In-memory cache for static sports metadata (5-minute TTL)
+let sportsCache: { data: any[]; expires: number } | null = null;
+let eachSportHeadsCache: { data: any[]; expires: number } | null = null;
+let sportTypesCache: { data: any[]; expires: number } | null = null;
+let sportReqsCache: { data: any[]; expires: number } | null = null;
+
+let scoresCache: {
+	data: Record<string, { parades: number; sports: number; cheering: number }>;
+	expires: number;
+} | null = null;
+
+export const invalidateSportsMetadataCache = () => {
+	scoresCache = null;
+	sportsCache = null;
+	eachSportHeadsCache = null;
+	sportTypesCache = null;
+	sportReqsCache = null;
+};
+
 export const getAllScores = async () => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: '68b6fcb40000866ffee7',
+		databaseId: DATABASE_ID,
 		tableId: 'scoreboard'
 	});
 
@@ -44,29 +63,22 @@ export const getAllScores = async () => {
 };
 
 export const random = async () => {
-	return listAllRows('random', 'randominfo');
+	return listAllRows('randominfo');
 };
 
-export const updateRandomCategory = async (
-	category: string,
-	updateData: any
-) => {
+export const updateRandomCategory = async (category: string, updateData: any) => {
 	try {
 		// Get all rows from the NEW randominfo table
-		const rows = await listAllRows('random', 'randominfo');
+		const rows = await listAllRows('randominfo');
 
 		console.log('All current rows:', rows);
 		console.log('Looking for category:', category);
 
 		// Find the row with the matching category
-		const targetRow = rows.find(
-			(row: any) => row.category === category
-		);
+		const targetRow = rows.find((row: any) => row.category === category);
 
 		if (!targetRow) {
-			throw new Error(
-				`Category "${category}" not found in randominfo`
-			);
+			throw new Error(`Category "${category}" not found in randominfo`);
 		}
 
 		console.log('Target row:', targetRow);
@@ -75,16 +87,13 @@ export const updateRandomCategory = async (
 
 		// Update the row
 		const updatedRow = await tablesDB.updateRow({
-			databaseId: 'random',
+			databaseId: DATABASE_ID,
 			tableId: 'randominfo',
 			rowId: targetRow.$id,
 			data: updateData
 		});
 
-		console.log(
-			`Successfully updated category: ${category}`,
-			updatedRow
-		);
+		console.log(`Successfully updated category: ${category}`, updatedRow);
 
 		return true;
 	} catch (error) {
@@ -96,7 +105,7 @@ export const updateRandomCategory = async (
 export const resetRandomCategory = async (category: string) => {
 	try {
 		// First, find the row with matching category
-		const rows = await listAllRows('random', 'randominfo');
+		const rows = await listAllRows('randominfo');
 
 		const targetRow = rows.find((row: any) => row.category === category);
 
@@ -117,7 +126,7 @@ export const resetRandomCategory = async (category: string) => {
 
 		// Update the row with reset data
 		await tablesDB.updateRow({
-			databaseId: 'random',
+			databaseId: DATABASE_ID,
 			tableId: 'randominfo',
 			rowId: targetRow.$id,
 			data: resetData
@@ -132,13 +141,13 @@ export const resetRandomCategory = async (category: string) => {
 };
 
 export const randomextra = async () => {
-	return listAllRows('random', 'extra');
+	return listAllRows('extra');
 };
 
 export const updateRandomExtraCategory = async (category: string, updateData: any) => {
 	try {
 		// First, find the row with matching category
-		const rows = await listAllRows('random', 'extra');
+		const rows = await listAllRows('extra');
 
 		const targetRow = rows.find((row: any) => row.category === category);
 
@@ -148,7 +157,7 @@ export const updateRandomExtraCategory = async (category: string, updateData: an
 
 		// Update the row with new data
 		await tablesDB.updateRow({
-			databaseId: 'random',
+			databaseId: DATABASE_ID,
 			tableId: 'extra',
 			rowId: targetRow.$id,
 			data: updateData
@@ -165,7 +174,7 @@ export const updateRandomExtraCategory = async (category: string, updateData: an
 export const resetRandomExtraCategory = async (category: string) => {
 	try {
 		// First, find the row with matching category
-		const rows = await listAllRows('random', 'extra');
+		const rows = await listAllRows('extra');
 
 		const targetRow = rows.find((row: any) => row.category === category);
 
@@ -185,7 +194,7 @@ export const resetRandomExtraCategory = async (category: string) => {
 
 		// Update the row with reset data
 		await tablesDB.updateRow({
-			databaseId: 'random',
+			databaseId: DATABASE_ID,
 			tableId: 'extra',
 			rowId: targetRow.$id,
 			data: resetData
@@ -201,7 +210,7 @@ export const resetRandomExtraCategory = async (category: string) => {
 
 export const getAllSports = async () => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: '68b6fcb40000866ffee7',
+		databaseId: DATABASE_ID,
 		tableId: 'sport'
 	});
 
@@ -210,7 +219,7 @@ export const getAllSports = async () => {
 
 export const eachsportheads = async () => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: '68b6fcb40000866ffee7',
+		databaseId: DATABASE_ID,
 		tableId: 'eachsportheads'
 	});
 
@@ -240,7 +249,7 @@ export const matchmaking = async () => {
 		for (const sport of sportTables) {
 			try {
 				const { rows } = await tablesDB.listRows({
-					databaseId: 'matchmaking',
+					databaseId: DATABASE_ID,
 					tableId: sport,
 					queries: [Query.limit(1000)]
 				});
@@ -274,7 +283,7 @@ export const createMatchmakingSchedule = async (
 ) => {
 	try {
 		const row = await tablesDB.createRow({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: sport, // Use sport as table ID
 			rowId: ID.unique(),
 			data: {
@@ -308,7 +317,7 @@ export const deleteMatchmakingSchedule = async (sport: string, rowId: string) =>
 
 		// Get the schedule details before deleting (to know which date to update)
 		const { rows } = await tablesDB.listRows({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: sport,
 			queries: [Query.equal('$id', rowId), Query.limit(1)]
 		});
@@ -316,12 +325,12 @@ export const deleteMatchmakingSchedule = async (sport: string, rowId: string) =>
 		const scheduleDate = rows.length > 0 ? rows[0].date : null;
 
 		console.log('Calling tablesDB.deleteRow with:', {
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: sport,
 			rowId: rowId
 		});
 		await tablesDB.deleteRow({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: sport,
 			rowId: rowId
 		});
@@ -355,14 +364,14 @@ export const updateMatchmakingSchedule = async (
 	try {
 		// Get old date before updating
 		const { rows } = await tablesDB.listRows({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: sport,
 			queries: [Query.equal('$id', rowId), Query.limit(1)]
 		});
 		const oldDate = rows.length > 0 ? rows[0].date : null;
 
 		const result = await tablesDB.updateRow({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: sport, // Use sport as table ID
 			rowId: rowId,
 			data: {
@@ -403,7 +412,7 @@ export const updateMatchmakingScore = async (
 ) => {
 	try {
 		await tablesDB.updateRow({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: sport, // Use sport as table ID
 			rowId: rowId,
 			data: {
@@ -424,7 +433,7 @@ export const updateMatchmakingOnline = async (sport: string, rowId: string, onli
 
 		// Get the schedule to find its date
 		const { rows: scheduleRows } = await tablesDB.listRows({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: sport,
 			queries: [Query.equal('$id', rowId), Query.limit(1)]
 		});
@@ -432,7 +441,7 @@ export const updateMatchmakingOnline = async (sport: string, rowId: string, onli
 		const scheduleDate = scheduleRows.length > 0 ? scheduleRows[0].date : null;
 
 		const result = await tablesDB.updateRow({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: sport, // Use sport as table ID
 			rowId: rowId,
 			data: {
@@ -457,7 +466,7 @@ export const updateMatchmakingOnline = async (sport: string, rowId: string, onli
 export const getMatchmakingBySport = async (sport: string) => {
 	try {
 		const { rows } = await tablesDB.listRows({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: sport, // Use sport as table ID
 			queries: [Query.limit(1000)]
 		});
@@ -472,7 +481,7 @@ export const getMatchmakingBySport = async (sport: string) => {
 export const getMatchmakingBySportAndDay = async (sport: string, date: string) => {
 	try {
 		const { rows } = await tablesDB.listRows({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: sport, // Use sport as table ID
 			queries: [Query.limit(1000), Query.equal('date', date)]
 		});
@@ -533,7 +542,7 @@ export const getAllMedalWithSportID = async (sport_id: string[]) => {
 		// PROCESS EACH SPORT
 		for (let id of sport_id) {
 			const { rows } = await tablesDB.listRows({
-				databaseId: 'matchmaking',
+				databaseId: DATABASE_ID,
 				tableId: id,
 				queries: [Query.limit(1000), Query.equal('round', ['ชิงที่1', 'ชิงที่3'])]
 			});
@@ -587,7 +596,7 @@ export const updateOverallTable = async (date: string, sport: string) => {
 
 		// Check if there are any ONLINE matches for this sport on this date
 		const { rows } = await tablesDB.listRows({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: sport,
 			queries: [Query.equal('date', date), Query.limit(1000)]
 		});
@@ -600,7 +609,7 @@ export const updateOverallTable = async (date: string, sport: string) => {
 		// Check if this date already exists in overall table
 		console.log('Checking if date exists in overall table...');
 		const { rows: overallRows } = await tablesDB.listRows({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: 'overall',
 			queries: [Query.equal('date', date), Query.limit(1)]
 		});
@@ -612,7 +621,7 @@ export const updateOverallTable = async (date: string, sport: string) => {
 			const existingRow = overallRows[0];
 			console.log('Updating existing overall row:', existingRow.$id);
 			await tablesDB.updateRow({
-				databaseId: 'matchmaking',
+				databaseId: DATABASE_ID,
 				tableId: 'overall',
 				rowId: existingRow.$id,
 				data: {
@@ -640,7 +649,7 @@ export const updateOverallTable = async (date: string, sport: string) => {
 			data[sport] = true;
 
 			const result = await tablesDB.createRow({
-				databaseId: 'matchmaking',
+				databaseId: DATABASE_ID,
 				tableId: 'overall',
 				rowId: ID.unique(),
 				data: data
@@ -683,7 +692,7 @@ export const syncOverallTable = async () => {
 
 		// Get all rows from overall table
 		const { rows: overallRows } = await tablesDB.listRows({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: 'overall',
 			queries: [Query.limit(1000)]
 		});
@@ -702,7 +711,7 @@ export const syncOverallTable = async () => {
 
 				// Get actual online matches for this sport/date
 				const { rows: sportMatches } = await tablesDB.listRows({
-					databaseId: 'matchmaking',
+					databaseId: DATABASE_ID,
 					tableId: sport,
 					queries: [Query.equal('date', date), Query.equal('online', true), Query.limit(1)]
 				});
@@ -724,7 +733,7 @@ export const syncOverallTable = async () => {
 			// Update row if needed
 			if (Object.keys(updates).length > 0) {
 				await tablesDB.updateRow({
-					databaseId: 'matchmaking',
+					databaseId: DATABASE_ID,
 					tableId: 'overall',
 					rowId: overallRow.$id,
 					data: updates
@@ -735,7 +744,7 @@ export const syncOverallTable = async () => {
 			// Remove row if no sport has online matches
 			if (!hasAnyOnlineMatch) {
 				await tablesDB.deleteRow({
-					databaseId: 'matchmaking',
+					databaseId: DATABASE_ID,
 					tableId: 'overall',
 					rowId: overallRow.$id
 				});
@@ -756,7 +765,7 @@ export const syncOverallTable = async () => {
 export const getOverallSchedule = async () => {
 	try {
 		const { rows } = await tablesDB.listRows({
-			databaseId: 'matchmaking',
+			databaseId: DATABASE_ID,
 			tableId: 'overall',
 			queries: [Query.limit(1000), Query.orderAsc('date')]
 		});
@@ -790,7 +799,7 @@ export const getOverallSchedule = async () => {
 
 export const sportMemberRequirement = async () => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: '68b6fcb40000866ffee7',
+		databaseId: DATABASE_ID,
 		tableId: 'member_requirement'
 	});
 
@@ -799,7 +808,7 @@ export const sportMemberRequirement = async () => {
 
 export const getMatchesBySportAndSportType = async (sport_id: string, sport_type: string) => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: '68b6fcb40000866ffee7',
+		databaseId: DATABASE_ID,
 		tableId: 'sport',
 		queries: [Query.equal('sport_id', sport_id), Query.equal('type_id', sport_type)]
 	});
@@ -809,7 +818,7 @@ export const getMatchesBySportAndSportType = async (sport_id: string, sport_type
 
 export const sportTypes = async () => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: '68b6fcb40000866ffee7',
+		databaseId: DATABASE_ID,
 		tableId: 'sport_type'
 	});
 
@@ -860,7 +869,7 @@ export const insertSport = async (
 ) => {
 	try {
 		let row = await tablesDB.upsertRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'sport', // replace with your actual table ID
 			rowId: id ? id : ID.unique(), // generates a unique row ID
 			data: {
@@ -895,7 +904,7 @@ export const insertMatchSchedule = async (
 		console.log(schedule_id);
 		if (match_id) {
 			let row = await tablesDB.createRow({
-				databaseId: 'competition',
+				databaseId: DATABASE_ID,
 				tableId: 'schedules', // replace with your actual table ID
 				rowId: schedule_id ? schedule_id : ID.unique(), // generates a unique row ID
 				data: {
@@ -914,7 +923,7 @@ export const insertMatchSchedule = async (
 			return row;
 		}
 		let row = await tablesDB.createRow({
-			databaseId: 'competition',
+			databaseId: DATABASE_ID,
 			tableId: 'schedules', // replace with your actual table ID
 			rowId: schedule_id ? schedule_id : ID.unique(), // generates a unique row ID
 			data: {
@@ -939,7 +948,7 @@ export const insertMatchSchedule = async (
 export const getAllMatchSchedule = async (startDate: string, endDate: string) => {
 	try {
 		const { rows } = await tablesDB.listRows({
-			databaseId: 'competition',
+			databaseId: DATABASE_ID,
 			tableId: 'schedules',
 			queries: [
 				Query.greaterThanEqual('datetime', dateTimeToISOString(startDate, '00:00')),
@@ -968,6 +977,7 @@ export const updateSport = async (
 	thai_name: string,
 	sport_format: string
 ) => {
+	sportsCache = null;
 	if (!row_id) {
 		console.error('row_id is null, cannot update sport');
 		return;
@@ -975,7 +985,7 @@ export const updateSport = async (
 
 	try {
 		await tablesDB.updateRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'sport',
 			rowId: row_id, // guaranteed to be string now
 			data: {
@@ -998,14 +1008,14 @@ export const connectSportScheduleAndSportMatch = async (
 	console.log(schedule_id);
 	console.log(match_id);
 	const { rows } = await tablesDB.updateRow({
-		databaseId: 'competition',
+		databaseId: DATABASE_ID,
 		tableId: 'schedules',
 		rowId: schedule_id,
 		data: { matches: match_id, team1: team1, team2: team2 }
 	});
 
 	const match = await tablesDB.getRow({
-		databaseId: 'competition',
+		databaseId: DATABASE_ID,
 		tableId: 'matches',
 		rowId: match_id
 	});
@@ -1020,7 +1030,7 @@ export const disconnectSportScheduleAndSportMatch = async (
 	console.log(schedule_id);
 	console.log(match_id);
 	const { rows } = await tablesDB.updateRow({
-		databaseId: 'competition',
+		databaseId: DATABASE_ID,
 		tableId: 'schedules',
 		rowId: schedule_id,
 		data: { matches: null }
@@ -1035,7 +1045,7 @@ export const insertSportType = async (
 ) => {
 	try {
 		let row = await tablesDB.upsertRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'sport_type', // replace with your actual table ID
 			rowId: id ? id : ID.unique(), // generates a unique row ID
 			data: {
@@ -1059,7 +1069,7 @@ export const insertSportRequirement = async (
 ) => {
 	try {
 		let row = await tablesDB.upsertRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'member_requirement', // replace with your actual table ID
 			rowId: rowId ? rowId : ID.unique(), // generates a unique row ID
 			data: {
@@ -1078,7 +1088,7 @@ export const insertSportRequirement = async (
 export const removeSportType = async (row_id: string) => {
 	try {
 		await tablesDB.deleteRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'sport_type', // replace with your actual table ID
 			rowId: row_id // generates a unique row ID
 		});
@@ -1091,7 +1101,7 @@ export const removeSportType = async (row_id: string) => {
 export const removeSportRequirement = async (row_id: string) => {
 	try {
 		await tablesDB.deleteRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'member_requirement', // replace with your actual table ID
 			rowId: row_id // generates a unique row ID
 		});
@@ -1104,7 +1114,7 @@ export const removeSportRequirement = async (row_id: string) => {
 export const removeSport = async (row_id: string) => {
 	try {
 		await tablesDB.deleteRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'sport', // replace with your actual table ID
 			rowId: row_id // generates a unique row ID
 		});
@@ -1116,9 +1126,9 @@ export const removeSport = async (row_id: string) => {
 
 export const getMemberInSportBySport = async (colorName: string, sportName: string) => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: colorName,
+		databaseId: DATABASE_ID,
 		tableId: 'member',
-		queries: [Query.equal('sport_name', sportName)]
+		queries: [Query.equal('sport_name', sportName), Query.equal('color', colorName.toLowerCase())]
 	});
 
 	return rows;
@@ -1126,7 +1136,7 @@ export const getMemberInSportBySport = async (colorName: string, sportName: stri
 
 export const getMatchById = async (match_id: string) => {
 	const rows = await tablesDB.getRow({
-		databaseId: 'competition',
+		databaseId: DATABASE_ID,
 		tableId: 'matches',
 		rowId: match_id
 	});
@@ -1136,7 +1146,7 @@ export const getMatchById = async (match_id: string) => {
 
 export const getRequirementBySport = async (sportName: string) => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: '68b6fcb40000866ffee7',
+		databaseId: DATABASE_ID,
 		tableId: 'member_requirement',
 		queries: [
 			Query.equal('sport_name', sportName) // filter by sport name
@@ -1148,7 +1158,7 @@ export const getRequirementBySport = async (sportName: string) => {
 
 export const getAllSportRequirements = async () => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: '68b6fcb40000866ffee7',
+		databaseId: DATABASE_ID,
 		tableId: 'member_requirement',
 		queries: [Query.limit(1000)]
 	});
@@ -1158,7 +1168,7 @@ export const getAllSportRequirements = async () => {
 
 export const getAllSportRequirementOnlyType = async () => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: '68b6fcb40000866ffee7',
+		databaseId: DATABASE_ID,
 		tableId: 'member_requirement',
 		queries: [Query.limit(1000), Query.select(['sport_name', 'type'])]
 	});
@@ -1168,7 +1178,7 @@ export const getAllSportRequirementOnlyType = async () => {
 
 export const getAllMatchesFromSportAndType = async (sport_id: string, type_id: string) => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: 'competition',
+		databaseId: DATABASE_ID,
 		tableId: 'matches',
 		queries: [Query.equal('sport_id', sport_id), Query.equal('type_id', type_id)]
 	});
@@ -1178,7 +1188,7 @@ export const getAllMatchesFromSportAndType = async (sport_id: string, type_id: s
 
 export const getAllMatchesFromSportAndMatchType = async (sport_id: string, match_type: string) => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: 'competition',
+		databaseId: DATABASE_ID,
 		tableId: 'matches',
 		queries: [
 			Query.equal('sport_id', sport_id),
@@ -1192,7 +1202,7 @@ export const getAllMatchesFromSportAndMatchType = async (sport_id: string, match
 
 export const getAllMatchesFromSport = async (sport_id: string) => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: 'competition',
+		databaseId: DATABASE_ID,
 		tableId: 'matches',
 		queries: [Query.equal('sport_id', sport_id)]
 	});
@@ -1202,7 +1212,7 @@ export const getAllMatchesFromSport = async (sport_id: string) => {
 
 export const getAllSportType = async () => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: '68b6fcb40000866ffee7',
+		databaseId: DATABASE_ID,
 		tableId: 'sport_type'
 	});
 
@@ -1211,7 +1221,7 @@ export const getAllSportType = async () => {
 
 export const getAllGroupStageTeamFromSport = async (sport_id: string) => {
 	const { rows } = await tablesDB.listRows({
-		databaseId: 'competition',
+		databaseId: DATABASE_ID,
 		tableId: 'group_stage',
 		queries: [Query.equal('sport_id', sport_id)]
 	});
@@ -1222,7 +1232,7 @@ export const getAllGroupStageTeamFromSport = async (sport_id: string) => {
 export const updateSportRequirements = async (sport_type_id: string, data: any[]) => {
 	for (const dt of data) {
 		const { rows } = await tablesDB.updateRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'member_requirement',
 			rowId: dt.$id,
 			data: {
@@ -1239,7 +1249,7 @@ export const searchForMemberData = async (
 	name: string
 ) => {
 	const queries: string[] = [];
-	const databaseId = team;
+	const databaseId = DATABASE_ID;
 	const tableId = 'member_list';
 
 	if (classStr != '') {
@@ -1279,7 +1289,7 @@ export const insertMemberData = async (
 
 	try {
 		const newRow = await tablesDB.createRow({
-			databaseId: team,
+			databaseId: DATABASE_ID,
 			tableId: 'member',
 			rowId: row_id,
 			data: {
@@ -1317,7 +1327,7 @@ export const insertNewMatch = async (
 ) => {
 	try {
 		const newRow = await tablesDB.createRow({
-			databaseId: 'competition',
+			databaseId: DATABASE_ID,
 			tableId: 'matches',
 			rowId: match_id,
 			data: {
@@ -1357,7 +1367,7 @@ export const insertGroupStageTeam = async (
 ) => {
 	try {
 		const newRow = await tablesDB.createRow({
-			databaseId: 'competition',
+			databaseId: DATABASE_ID,
 			tableId: 'group_stage',
 			rowId: id ? id : ID.unique(),
 			data: {
@@ -1383,7 +1393,7 @@ export const insertGroupStageTeam = async (
 export const removeMemberData = async (team: string, row_id: string) => {
 	try {
 		await tablesDB.deleteRow({
-			databaseId: team,
+			databaseId: DATABASE_ID,
 			tableId: 'member', // replace with your actual table ID
 			rowId: row_id // generates a unique row ID
 		});
@@ -1407,7 +1417,7 @@ export const getAllMatches = async (nextDays: number) => {
 	const isoFiveDaysLater = fiveDaysLater.toISOString();
 
 	const { rows } = await tablesDB.listRows({
-		databaseId: '68b6fcb40000866ffee7',
+		databaseId: DATABASE_ID,
 		tableId: 'upcoming_match',
 		queries: [
 			Query.greaterThanEqual('date', isoTomorrow), // >= tomorrow
@@ -1420,9 +1430,10 @@ export const getAllMatches = async (nextDays: number) => {
 };
 
 export const updateScore = async (color: string, category: string, score: number) => {
+	scoresCache = null;
 	try {
 		await tablesDB.updateRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'scoreboard',
 			rowId: color.toLowerCase(),
 			data: {
@@ -1450,7 +1461,7 @@ export const updateScoreKnockoutScoreWithMatchIdAndScheduleId = async (
 	try {
 		if (match_id != '') {
 			await tablesDB.updateRow({
-				databaseId: 'competition',
+				databaseId: DATABASE_ID,
 				tableId: 'matches',
 				rowId: match_id,
 				data: {
@@ -1461,7 +1472,7 @@ export const updateScoreKnockoutScoreWithMatchIdAndScheduleId = async (
 			});
 		}
 		await tablesDB.updateRow({
-			databaseId: 'competition',
+			databaseId: DATABASE_ID,
 			tableId: 'schedules',
 			rowId: schedule_id,
 			data: {
@@ -1486,7 +1497,7 @@ export const updateScoreGroupStageScore = async (
 	console.log({ sport_id, type_id, team, updateType, updateColumn, point });
 	try {
 		let newRow = await tablesDB.listRows({
-			databaseId: 'competition',
+			databaseId: DATABASE_ID,
 			tableId: 'group_stage',
 			queries: [
 				Query.equal('sport_id', sport_id),
@@ -1496,7 +1507,7 @@ export const updateScoreGroupStageScore = async (
 		});
 		if (updateType == 'set') {
 			await tablesDB.updateRow({
-				databaseId: 'competition',
+				databaseId: DATABASE_ID,
 				tableId: 'group_stage',
 				rowId: newRow.rows[0].$id,
 				data: {
@@ -1505,14 +1516,14 @@ export const updateScoreGroupStageScore = async (
 			});
 		} else if (updateType == 'increment') {
 			await tablesDB.incrementRowColumn({
-				databaseId: 'competition',
+				databaseId: DATABASE_ID,
 				tableId: 'group_stage',
 				rowId: newRow.rows[0].$id,
 				column: updateColumn,
 				value: point
 			});
 			await tablesDB.incrementRowColumn({
-				databaseId: 'competition',
+				databaseId: DATABASE_ID,
 				tableId: 'group_stage',
 				rowId: newRow.rows[0].$id,
 				column: 'played',
@@ -1525,9 +1536,10 @@ export const updateScoreGroupStageScore = async (
 };
 
 export const addScore = async (color: string, category: string, score: number) => {
+	scoresCache = null;
 	try {
 		await tablesDB.incrementRowColumn({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'scoreboard',
 			rowId: color.toLowerCase(),
 			column: category.toLowerCase(),
@@ -1541,9 +1553,10 @@ export const addScore = async (color: string, category: string, score: number) =
 };
 
 export const removeScore = async (color: string, category: string, score: number) => {
+	scoresCache = null;
 	try {
 		await tablesDB.decrementRowColumn({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'scoreboard',
 			rowId: color.toLowerCase(),
 			column: category.toLowerCase(),
@@ -1612,7 +1625,7 @@ export const insertSportSchedule = async (
 ) => {
 	try {
 		await tablesDB.upsertRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'upcoming_match', // replace with your actual table ID
 			rowId: id ? id : ID.unique(), // generates a unique row ID
 			data: {
@@ -1633,7 +1646,7 @@ export const insertSportSchedule = async (
 export const deleteSportSchedule = async (id: string) => {
 	try {
 		await tablesDB.deleteRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'upcoming_match', // replace with your actual table ID
 			rowId: id // generates a unique row ID
 		});
@@ -1647,7 +1660,7 @@ export const updateSportSchedule = async (id: string, data: any) => {
 	if (data) {
 		try {
 			await tablesDB.updateRow({
-				databaseId: '68b6fcb40000866ffee7',
+				databaseId: DATABASE_ID,
 				tableId: 'upcoming_match', // replace with your actual table ID
 				rowId: id, // generates a unique row ID
 				data: data
@@ -1669,7 +1682,7 @@ export const updateMatchSportSchedule = async (
 ) => {
 	try {
 		let updatedRow = await tablesDB.updateRow({
-			databaseId: 'competition',
+			databaseId: DATABASE_ID,
 			tableId: 'schedules', // replace with your actual table ID
 			rowId: schedule_id, // generates a unique row ID
 			data: {
@@ -1699,7 +1712,7 @@ export const Capitalize = (s: string) => {
 export const startMatch = async (id: string) => {
 	try {
 		await tablesDB.updateRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'upcoming_match',
 			rowId: id,
 			data: {
@@ -1715,7 +1728,7 @@ export const startMatch = async (id: string) => {
 export const endMatch = async (id: string) => {
 	try {
 		await tablesDB.updateRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'upcoming_match',
 			rowId: id,
 			data: {
@@ -1731,7 +1744,7 @@ export const endMatch = async (id: string) => {
 export const resetMatch = async (id: string) => {
 	try {
 		await tablesDB.updateRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'upcoming_match',
 			rowId: id,
 			data: {
@@ -1749,7 +1762,7 @@ export const resetMatch = async (id: string) => {
 export const deleteMatch = async (id: string) => {
 	try {
 		await tablesDB.deleteRow({
-			databaseId: '68b6fcb40000866ffee7',
+			databaseId: DATABASE_ID,
 			tableId: 'upcoming_match',
 			rowId: id
 		});
@@ -1762,7 +1775,7 @@ export const deleteScheduleMatch = async (schedule_id: string) => {
 	console.log(schedule_id);
 	try {
 		await tablesDB.deleteRow({
-			databaseId: 'competition',
+			databaseId: DATABASE_ID,
 			tableId: 'schedules',
 			rowId: schedule_id
 		});
@@ -1782,23 +1795,12 @@ export const addMemberToSportStorage = async (
 	classNumber: string
 ) => {
 	try {
-		/* console.log('addMemberToSportStorage called with:', {
-			databaseId: colorName,
-			tableId: 'member_sportstorage',
-			data: {
-				sport_id: sportId,
-				type_id: typeId,
-				name: name,
-				student_id: studentId,
-				class: className
-			}
-		}); */
-
 		const row = await tablesDB.createRow({
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'member_sportstorage',
 			rowId: ID.unique(),
 			data: {
+				color: colorName.toLowerCase(),
 				sport_id: sportId,
 				type_id: typeId,
 				name: name,
@@ -1822,52 +1824,37 @@ export const getAllMemberSportFromAllTeamAndSportId = async (sport_id: string) =
 		storage_type = 'member_sportextra';
 	}
 	try {
-		/* console.log('addMemberToSportStorage called with:', {
-			databaseId: colorName,
-			tableId: 'member_sportstorage',
-			data: {
-				sport_id: sportId,
-				type_id: typeId,
-				name: name,
-				student_id: studentId,
-				class: className
-			}
-		}); */
+		for (const c of ['Red', 'Purple', 'Yellow', 'Pink', 'Green', 'Blue']) {
+			allTeam[c] = { total: 0, rows: [] };
+		}
 
-		allTeam['Red'] = await tablesDB.listRows({
-			databaseId: 'red',
+		const { rows } = await tablesDB.listRows({
+			databaseId: DATABASE_ID,
 			tableId: storage_type,
-			queries: [Query.equal('sport_id', sport_id), Query.limit(9999)]
+			queries: [Query.equal('sport_id', sport_id), Query.limit(500)]
 		});
-		allTeam['Purple'] = await tablesDB.listRows({
-			databaseId: 'purple',
-			tableId: storage_type,
-			queries: [Query.equal('sport_id', sport_id), Query.limit(9999)]
-		});
-		allTeam['Yellow'] = await tablesDB.listRows({
-			databaseId: 'yellow',
-			tableId: storage_type,
-			queries: [Query.equal('sport_id', sport_id), Query.limit(9999)]
-		});
-		allTeam['Pink'] = await tablesDB.listRows({
-			databaseId: 'pink',
-			tableId: storage_type,
-			queries: [Query.equal('sport_id', sport_id), Query.limit(9999)]
-		});
-		allTeam['Green'] = await tablesDB.listRows({
-			databaseId: 'green',
-			tableId: storage_type,
-			queries: [Query.equal('sport_id', sport_id), Query.limit(9999)]
-		});
-		allTeam['Blue'] = await tablesDB.listRows({
-			databaseId: 'blue',
-			tableId: storage_type,
-			queries: [Query.equal('sport_id', sport_id), Query.limit(9999)]
-		});
+
+		const colorKeyMap: Record<string, string> = {
+			red: 'Red',
+			purple: 'Purple',
+			yellow: 'Yellow',
+			pink: 'Pink',
+			green: 'Green',
+			blue: 'Blue'
+		};
+
+		for (const r of rows) {
+			const cKey = colorKeyMap[r.color?.toLowerCase()] || r.color;
+			if (allTeam[cKey]) {
+				allTeam[cKey].rows.push(r);
+				allTeam[cKey].total++;
+			}
+		}
+
 		console.log(allTeam);
 		return allTeam;
 	} catch (error) {
-		console.error('Error adding member to sport storage:', error);
+		console.error('Error getting member sport from all team:', error);
 		throw error;
 	}
 };
@@ -1875,7 +1862,7 @@ export const getAllMemberSportFromAllTeamAndSportId = async (sport_id: string) =
 export const removeMemberFromSportStorage = async (colorName: string, rowId: string) => {
 	try {
 		await tablesDB.deleteRow({
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'member_sportstorage',
 			rowId: rowId
 		});
@@ -1892,14 +1879,18 @@ export const getMembersFromSportStorage = async (
 	typeId?: string
 ) => {
 	try {
-		const queries = [Query.equal('sport_id', sportId), Query.limit(1000)];
+		const queries = [
+			Query.equal('color', colorName.toLowerCase()),
+			Query.equal('sport_id', sportId),
+			Query.limit(1000)
+		];
 
 		if (typeId && typeId !== 'all') {
 			queries.push(Query.equal('type_id', typeId));
 		}
 
 		const { rows } = await tablesDB.listRows({
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'member_sportstorage',
 			queries: queries
 		});
@@ -1914,9 +1905,9 @@ export const getMembersFromSportStorage = async (
 export const getAllMembersFromSportStorage = async (colorName: string) => {
 	try {
 		const { rows } = await tablesDB.listRows({
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'member_sportstorage',
-			queries: [Query.limit(1000)]
+			queries: [Query.equal('color', colorName.toLowerCase()), Query.limit(1000)]
 		});
 
 		return rows;
@@ -1937,10 +1928,11 @@ export const addSportHeadToStorage = async (
 ) => {
 	try {
 		const row = await tablesDB.createRow({
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'sport_heads',
 			rowId: ID.unique(),
 			data: {
+				color: colorName.toLowerCase(),
 				sport: sport,
 				name: name,
 				student_id: studentId,
@@ -1959,7 +1951,7 @@ export const addSportHeadToStorage = async (
 export const removeSportHeadFromStorage = async (colorName: string, rowId: string) => {
 	try {
 		await tablesDB.deleteRow({
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'sport_heads',
 			rowId: rowId
 		});
@@ -1973,9 +1965,9 @@ export const removeSportHeadFromStorage = async (colorName: string, rowId: strin
 export const getAllSportHeadsFromStorage = async (colorName: string) => {
 	try {
 		const { rows } = await tablesDB.listRows({
-			databaseId: colorName,
+			databaseId: DATABASE_ID,
 			tableId: 'sport_heads',
-			queries: [Query.limit(1000)]
+			queries: [Query.equal('color', colorName.toLowerCase()), Query.limit(1000)]
 		});
 
 		return rows;

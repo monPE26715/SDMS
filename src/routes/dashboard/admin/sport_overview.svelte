@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
-	import ScheduleOverviewCard from '$cmp/ScheduleOverviewCard.svelte';
-	import { getAllMatches } from '$lib/utils';
-	import { sport_schedules } from '$lib/stores';
+	import { t } from '#lib/i18n/index.ts';
+	import ScheduleOverviewCard from '#cmp/ScheduleOverviewCard.svelte';
+	import { getAllMatches } from '#lib/utils.ts';
+	import { sport_schedules } from '#lib/stores.ts';
 	import { slide } from 'svelte/transition';
 
 	/* export type Schedule = {

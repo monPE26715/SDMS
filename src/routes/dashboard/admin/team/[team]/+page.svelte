@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Member from '$cmp/member.svelte';
+	import Member from '#cmp/member.svelte';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 	import { enhance } from '$app/forms';

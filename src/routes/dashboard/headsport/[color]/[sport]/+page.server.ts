@@ -1,10 +1,10 @@
-import { createAdminClient } from '$lib/server/appwrite';
+import { createAdminClient } from '#lib/server/appwrite.ts';
 import type { PageServerLoad } from './$types';
 import { Query } from 'node-appwrite';
 import { redirect } from '@sveltejs/kit';
 import type { Actions } from '@sveltejs/kit';
 import { fail } from '@sveltejs/kit';
-import { findUserWithQuery } from '$lib/server/roles.server';
+import { findUserWithQuery } from '#lib/server/roles.server.ts';
 import { query } from '$app/server';
 
 export const load: PageServerLoad = async ({ request, params, locals, url }) => {

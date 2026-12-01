@@ -1,41 +1,41 @@
-import { Client, Users, Teams, Query } from "node-appwrite";
-import * as XLSX from "xlsx";
-import path from "node:path";
+import { Client, Users, Teams, Query } from 'node-appwrite';
+import * as XLSX from 'xlsx';
+import path from 'node:path';
 
 // ============================================================
 // CONFIG
 // ============================================================
 
 const ENDPOINT = process.env.PUBLIC_APPWRITE_ENDPOINT;
-const PROJECT_ID = process.env.PUBLIC_APPWRITE_PROJECT;
+const PROJECT_ID = process.env.PUBLIC_APPWRITE_PROJECT_ID;
 const API_KEY = process.env.ADMIN_KEY;
 
 if (!ENDPOINT || !PROJECT_ID || !API_KEY) {
 	throw new Error(
-		"Missing Appwrite env vars. Required: PUBLIC_APPWRITE_ENDPOINT, PUBLIC_APPWRITE_PROJECT, ADMIN_KEY"
+		'Missing Appwrite env vars. Required: PUBLIC_APPWRITE_ENDPOINT, PUBLIC_APPWRITE_PROJECT_ID, ADMIN_KEY'
 	);
 }
 
 // Put this script in the same folder as these Excel files,
 // or change the paths here.
 const FILES = [
-	{ grade: 1, file: "student-import/รายชื่อ ม1_1_2569 (ย้ายห้อง).xlsx" },
-	{ grade: 2, file: "student-import/รายชื่อ ม2_1_2569.xlsx" },
-	{ grade: 3, file: "student-import/รายชื่อ ม3_1_2569.xlsx" },
-	{ grade: 4, file: "student-import/รายชื่อ ม4_1_2569 (ย้ายห้อง).xlsx" },
-	{ grade: 5, file: "student-import/รายชื่อ ม5_1_2569 (ย้ายห้อง).xlsx" },
-	{ grade: 6, file: "student-import/รายชื่อ ม6_1_2569 (ย้ายห้อง).xlsx" }
+	{ grade: 1, file: 'student-import/รายชื่อ ม1_1_2569 (ย้ายห้อง).xlsx' },
+	{ grade: 2, file: 'student-import/รายชื่อ ม2_1_2569.xlsx' },
+	{ grade: 3, file: 'student-import/รายชื่อ ม3_1_2569.xlsx' },
+	{ grade: 4, file: 'student-import/รายชื่อ ม4_1_2569 (ย้ายห้อง).xlsx' },
+	{ grade: 5, file: 'student-import/รายชื่อ ม5_1_2569 (ย้ายห้อง).xlsx' },
+	{ grade: 6, file: 'student-import/รายชื่อ ม6_1_2569 (ย้ายห้อง).xlsx' }
 ];
 
 // prefs.color is lowercase.
 // Appwrite Team names are capitalized.
 const TEAM_NAME_BY_COLOR: Record<string, string> = {
-	red: "Red",
-	blue: "Blue",
-	green: "Green",
-	pink: "Pink",
-	purple: "Purple",
-	yellow: "Yellow"
+	red: 'Red',
+	blue: 'Blue',
+	green: 'Green',
+	pink: 'Pink',
+	purple: 'Purple',
+	yellow: 'Yellow'
 };
 
 // Class -> lowercase prefs.color
@@ -52,68 +52,118 @@ function addClasses(color: string, classes: string[]) {
 	}
 }
 
-addClasses("purple", [
-	"1/7", "1/9",
-	"2/6", "2/11",
-	"3/1", "3/12",
-	"4/5", "4/8", "4/12",
-	"5/9", "5/15",
-	"6/6", "6/12", "6/14"
+addClasses('purple', [
+	'1/7',
+	'1/9',
+	'2/6',
+	'2/11',
+	'3/1',
+	'3/12',
+	'4/5',
+	'4/8',
+	'4/12',
+	'5/9',
+	'5/15',
+	'6/6',
+	'6/12',
+	'6/14'
 ]);
 
-addClasses("yellow", [
-	"1/1", "1/6",
-	"2/7", "2/10",
-	"3/4", "3/8",
-	"4/2", "4/7", "4/14",
-	"5/3", "5/8", "5/12",
-	"6/3", "6/7", "6/16"
+addClasses('yellow', [
+	'1/1',
+	'1/6',
+	'2/7',
+	'2/10',
+	'3/4',
+	'3/8',
+	'4/2',
+	'4/7',
+	'4/14',
+	'5/3',
+	'5/8',
+	'5/12',
+	'6/3',
+	'6/7',
+	'6/16'
 ]);
 
-addClasses("blue", [
-	"1/2", "1/12",
-	"2/1", "2/8", "2/14",
-	"3/5", "3/13",
-	"4/3", "4/6", "4/13",
-	"5/5", "5/10", "5/16",
-	"6/1", "6/8", "6/11"
+addClasses('blue', [
+	'1/2',
+	'1/12',
+	'2/1',
+	'2/8',
+	'2/14',
+	'3/5',
+	'3/13',
+	'4/3',
+	'4/6',
+	'4/13',
+	'5/5',
+	'5/10',
+	'5/16',
+	'6/1',
+	'6/8',
+	'6/11'
 ]);
 
-addClasses("red", [
-	"1/3", "1/11",
-	"2/2", "2/9", "2/12",
-	"3/2", "3/3", "3/11",
-	"4/4", "4/11",
-	"5/6", "5/14",
-	"6/2", "6/5", "6/9"
+addClasses('red', [
+	'1/3',
+	'1/11',
+	'2/2',
+	'2/9',
+	'2/12',
+	'3/2',
+	'3/3',
+	'3/11',
+	'4/4',
+	'4/11',
+	'5/6',
+	'5/14',
+	'6/2',
+	'6/5',
+	'6/9'
 ]);
 
-addClasses("pink", [
-	"1/5", "1/8", "1/14",
-	"2/3", "2/4",
-	"3/6", "3/10",
-	"4/1", "4/9", "4/16",
-	"5/1", "5/4", "5/7",
-	"6/10", "6/13"
+addClasses('pink', [
+	'1/5',
+	'1/8',
+	'1/14',
+	'2/3',
+	'2/4',
+	'3/6',
+	'3/10',
+	'4/1',
+	'4/9',
+	'4/16',
+	'5/1',
+	'5/4',
+	'5/7',
+	'6/10',
+	'6/13'
 ]);
 
-addClasses("green", [
-	"1/4", "1/10", "1/13",
-	"2/5", "2/13",
-	"3/7", "3/9",
-	"4/10", "4/15",
-	"5/2", "5/11", "5/13",
-	"6/4", "6/15"
+addClasses('green', [
+	'1/4',
+	'1/10',
+	'1/13',
+	'2/5',
+	'2/13',
+	'3/7',
+	'3/9',
+	'4/10',
+	'4/15',
+	'5/2',
+	'5/11',
+	'5/13',
+	'6/4',
+	'6/15'
 ]);
 
 // ============================================================
 // APPWRITE
 // ============================================================
 
-const client = new Client()
-	.setEndpoint(ENDPOINT)
-	.setProject(PROJECT_ID)
-	.setKey(API_KEY);
+const client = new Client().setEndpoint(ENDPOINT).setProject(PROJECT_ID).setKey(API_KEY);
 
 const users = new Users(client);
 const teams = new Teams(client);
@@ -153,14 +203,14 @@ function loadStudents(): Student[] {
 			const rows = XLSX.utils.sheet_to_json<any[]>(sheet, {
 				header: 1,
 				raw: false,
-				defval: ""
+				defval: ''
 			});
 
 			// Student rows start after the header.
 			// A = class number, B = student ID.
 			for (const row of rows) {
-				const numberRaw = String(row[0] ?? "").trim();
-				const userId = String(row[1] ?? "").trim();
+				const numberRaw = String(row[0] ?? '').trim();
+				const userId = String(row[1] ?? '').trim();
 
 				if (!/^\d+$/.test(numberRaw)) continue;
 				if (!/^\d+$/.test(userId)) continue;
@@ -190,13 +240,13 @@ function loadStudents(): Student[] {
 // ============================================================
 
 async function main() {
-	console.log("Reading Excel files...");
+	console.log('Reading Excel files...');
 	const students = loadStudents();
 
 	console.log(`Found ${students.length} students.`);
 
 	// Find the 6 existing Appwrite Teams by NAME.
-	console.log("Loading Appwrite Teams...");
+	console.log('Loading Appwrite Teams...');
 	const teamList = await teams.list({
 		queries: [Query.limit(100)]
 	});
@@ -217,10 +267,10 @@ async function main() {
 	}
 
 	console.log(
-		"Teams:",
+		'Teams:',
 		[...teamByColor.entries()]
 			.map(([color, team]) => `${color} -> ${team.name} (${team.id})`)
-			.join(", ")
+			.join(', ')
 	);
 
 	// Load current membership user IDs once, so rerunning this script
@@ -298,17 +348,17 @@ async function main() {
 		}
 	}
 
-	console.log("\n================ DONE ================");
+	console.log('\n================ DONE ================');
 	console.log(`Students found:       ${students.length}`);
 	console.log(`Prefs updated:        ${prefsUpdated}`);
 	console.log(`Team memberships add: ${membershipsAdded}`);
 	console.log(`Already in team:      ${skippedMemberships}`);
 	console.log(`Failed:               ${failed}`);
-	console.log("======================================");
+	console.log('======================================');
 }
 
 main().catch((error) => {
-	console.error("\nFATAL ERROR:");
+	console.error('\nFATAL ERROR:');
 	console.error(error);
 	process.exit(1);
 });

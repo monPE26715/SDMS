@@ -1,7 +1,7 @@
 // +page.server.ts
 import { redirect } from '@sveltejs/kit';
-import { createSessionClient } from '$lib/server/appwrite';
-import { PUBLIC_SESSION_COOKIE } from '$env/static/public';
+import { createSessionClient } from '#lib/server/appwrite.ts';
+import { PUBLIC_SESSION_COOKIE } from '$app/env/public';
 
 export const load = async ({ request, cookies, params }) => {
 	try {

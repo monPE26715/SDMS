@@ -1,4 +1,4 @@
-import type { SportName } from '$lib/types/types';
+import type { SportName } from '#lib/types/types.ts';
 
 export const sportIconData: Record<SportName, { name: string; icon: string }> = {
 	Football: {

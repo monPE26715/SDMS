@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.ts';
 	import { exportTeamBasedExcel, exportMatchTimeExcel } from './download';
 	import type { PageData } from './$types';
-	import { getAllMemberSportFromAllTeamAndSportId, getMatchmakingBySport } from '$lib/utils';
+	import { getAllMemberSportFromAllTeamAndSportId, getMatchmakingBySport } from '#lib/utils.ts';
 	import { error } from '@sveltejs/kit';
 	const { data }: { data: PageData } = $props(); // Page data prop
 	let currentSportList = $state('');
@@ -209,9 +209,7 @@
 		<div class="">
 			<div class="mt-2 mb-2">
 				<h1 class="text-base-content mb-2 text-4xl font-bold">ดาวน์โหลด "ตารางการแข่งขัน"</h1>
-				<p class="text-base-content/60">
-					ตารางการแข่งขันของกีฬาที่เลือก พร้อมระบุวันวันเวลา และคะแนน
-				</p>
+				<p class="text-base-content/60">ตารางการแข่งขันของกีฬาที่เลือก พร้อมระบุวันวันเวลา และคะแนน</p>
 			</div>
 
 			<div class="flex w-full flex-row gap-5">

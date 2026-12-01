@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { slide } from 'svelte/transition';
 	import type { PageData } from './$types';
+	import type { Models } from 'node-appwrite';
 
 	const { data }: { data: PageData } = $props();
 
 	const colorParam = data.color;
+	const availableUsers = (data.availableUsers || []) as Models.User<Models.Preferences>[];
 
 	// Types
 	interface Member {
@@ -97,27 +99,20 @@
 		วิ่ง: { events: 100 }
 	};
 
-	// Mock database
-	const mockDatabase = [
-		{
-			id: '1',
-			fullName: 'สมชาย ใจดี',
-			studentId: 'STD001',
-			class: '10A',
-			classNumber: '01',
-			type: 'junior',
-			email: 'somchai@school.ac.th'
-		},
-		{
-			id: '2',
-			fullName: 'สมหญิง รักเรียน',
-			studentId: 'STD002',
-			class: '11B',
-			classNumber: '12',
-			type: 'senior',
-			email: 'somying@school.ac.th'
-		}
-	];
+	const liveSearchUsers = $derived(
+		availableUsers.map((person) => {
+			const prefs = person.prefs as Record<string, unknown>;
+			return {
+				id: person.$id,
+				fullName: person.name || 'ไม่มีชื่อ',
+				studentId: String(prefs.studentId || prefs.id || person.$id),
+				class: String(prefs.class || 'N/A'),
+				classNumber: String(prefs.number || 'N/A'),
+				type: String(prefs.type || 'junior'),
+				email: person.email
+			};
+		})
+	);
 
 	// Derived state
 	let availableTypesForSport = $derived(getAvailableTypes(selectedSportFilter));
@@ -195,7 +190,7 @@
 							? standcheersMembers
 							: hospitalityHelpers;
 
-			const results = mockDatabase
+			const results = liveSearchUsers
 				.filter(
 					(person) =>
 						person.fullName.toLowerCase().includes(query) ||
@@ -950,9 +945,7 @@
 										/>
 									</svg>
 								</div>
-								<p class="text-base-content/60 text-sm sm:text-base">
-									ยังไม่มีสมาชิกเชียร์ลีดเดอร์
-								</p>
+								<p class="text-base-content/60 text-sm sm:text-base">ยังไม่มีสมาชิกเชียร์ลีดเดอร์</p>
 							</div>
 						{:else}
 							<div class="overflow-x-auto">

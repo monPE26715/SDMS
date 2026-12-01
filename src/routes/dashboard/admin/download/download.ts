@@ -99,14 +99,7 @@ export async function exportTeamBasedExcel(
 			// Table header
 			const headerRow = sheet.getRow(currentRow);
 			if (players && players[0].shirtnumber != undefined) {
-				headerRow.values = [
-					'คนที่',
-					'รหัสนักเรียน',
-					'เบอร์เสื้อ',
-					'ชื่อ-นามสกุล',
-					'ห้อง',
-					'เลขที่'
-				];
+				headerRow.values = ['คนที่', 'รหัสนักเรียน', 'เบอร์เสื้อ', 'ชื่อ-นามสกุล', 'ห้อง', 'เลขที่'];
 				headerRow.font = { bold: true };
 				headerRow.alignment = { horizontal: 'center', vertical: 'middle' };
 				headerRow.eachCell((cell) => {

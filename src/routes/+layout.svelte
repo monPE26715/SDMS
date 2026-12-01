@@ -1,9 +1,9 @@
 <script lang="ts">
 	import '../app.css';
 	let { children, data } = $props();
-	const { user, avatar, color } = data;
+	const { user, color } = data;
 
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.ts';
 	import { goto } from '$app/navigation';
 	import { page, navigating } from '$app/state';
 
@@ -86,7 +86,7 @@
 				{#if user}
 					<a href="/profile">
 						<img
-							src={avatar}
+							src="/profile.png"
 							alt={user.name}
 							class="h-[5vh] w-[5vh] cursor-pointer rounded-full border-2 object-cover border-{color}-500"
 						/>
@@ -178,7 +178,7 @@
 							href="/profile"
 						>
 							<img
-								src={avatar}
+								src="/profile.png"
 								alt={user.name}
 								class="mb-0.5 h-4 w-4 rounded-full border-2 object-cover border-{color}-500"
 							/>

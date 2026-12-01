@@ -1,5 +1,5 @@
 // +page.ts
-import { getAllSportRequirements, getAllSports, getAllSportType } from '$lib/utils';
+import { getAllSportRequirements, getAllSports, getAllSportType } from '#lib/utils.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async () => {

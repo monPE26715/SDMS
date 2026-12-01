@@ -1,5 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
+import { createAdminClient } from '#lib/server/appwrite.ts';
+import { Query } from 'node-appwrite';
 
 export const csr = false;
 
@@ -19,7 +21,14 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		}
 	}
 
-	return {
-		color: colorParam
-	};
+	try {
+		const { users } = createAdminClient();
+		const result = await users.list({
+			queries: [Query.equal('prefs.color', colorParam), Query.limit(1000)]
+		});
+		return { color: colorParam, availableUsers: result.users };
+	} catch (error) {
+		console.error('Failed to load head-registration users:', error);
+		return { color: colorParam, availableUsers: [] };
+	}
 };

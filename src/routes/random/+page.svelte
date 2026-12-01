@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { random, updateRandomCategory, resetRandomCategory } from '$lib/utils';
+	import { random, updateRandomCategory, resetRandomCategory } from '#lib/utils.ts';
 
 	// Tournament bracket state - default empty with skeleton
 	let teams = $state([
@@ -284,9 +284,7 @@
 	<div class="flex h-full w-full max-w-5xl flex-col">
 		<!-- Header -->
 		<div class="mb-12 text-center">
-			<h1 class="mb-6 text-5xl font-bold tracking-wide text-white lg:text-6xl">
-				ระบบสุ่มแบ่งกลุ่มสี
-			</h1>
+			<h1 class="mb-6 text-5xl font-bold tracking-wide text-white lg:text-6xl">ระบบสุ่มแบ่งกลุ่มสี</h1>
 
 			<!-- Category Selection -->
 			<div class="mx-auto mb-8 max-w-lg">
@@ -510,11 +508,15 @@
 	@keyframes randomizeGlow {
 		0%,
 		100% {
-			box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.2), 0 0 0 0 rgba(59, 130, 246, 0.15);
+			box-shadow:
+				0 0 0 0 rgba(168, 85, 247, 0.2),
+				0 0 0 0 rgba(59, 130, 246, 0.15);
 			outline-color: rgba(255, 255, 255, 0);
 		}
 		50% {
-			box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.45), 0 0 28px rgba(59, 130, 246, 0.35);
+			box-shadow:
+				0 0 0 4px rgba(168, 85, 247, 0.45),
+				0 0 28px rgba(59, 130, 246, 0.35);
 			outline-color: rgba(255, 255, 255, 0.9);
 		}
 	}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { t } from '$lib/i18n';
-	import { colors } from '$lib/types/dashboard/dashboard_types';
+	import { t } from '#lib/i18n/index.ts';
+	import { colors } from '#lib/types/dashboard/dashboard_types.ts';
 	const { icon, name, href, disabled } = $props();
 </script>
 

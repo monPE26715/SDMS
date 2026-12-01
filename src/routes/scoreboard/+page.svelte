@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
-	import { page } from '$app/stores';
+	import { t } from '#lib/i18n/index.ts';
+	import { page } from '$app/state';
 	import type { PageProps } from './$types';
 	const { data }: PageProps = $props();
 
@@ -134,7 +134,7 @@
 		<div class="mb-6 flex justify-center gap-4">
 			<a
 				href="/scoreboard"
-				class="btn {$page.url.pathname === '/scoreboard'
+				class="btn {page.url.pathname === '/scoreboard'
 					? 'btn-primary'
 					: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
 			>
@@ -142,7 +142,7 @@
 			</a>
 			<a
 				href="/sport-scoreboard"
-				class="btn {$page.url.pathname === '/sport-scoreboard'
+				class="btn {page.url.pathname === '/sport-scoreboard'
 					? 'btn-primary'
 					: 'btn-outline btn-primary'} rounded-lg px-6 py-2"
 			>
@@ -405,11 +405,8 @@
 								<th class="text-xs font-medium tracking-wider uppercase"
 									>{$t('scoreboard.table.color')}</th
 								>
-								<th class="text-center text-xs font-medium tracking-wider uppercase">เหรียญทอง🥇</th
-								>
-								<th class="text-center text-xs font-medium tracking-wider uppercase"
-									>เหรียญเงิน🥈</th
-								>
+								<th class="text-center text-xs font-medium tracking-wider uppercase">เหรียญทอง🥇</th>
+								<th class="text-center text-xs font-medium tracking-wider uppercase">เหรียญเงิน🥈</th>
 								<th class="text-center text-xs font-medium tracking-wider uppercase"
 									>เหรียญทองแดง🥉</th
 								>

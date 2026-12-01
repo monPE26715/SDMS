@@ -576,7 +576,7 @@
 ### Usage
 ```svelte
 <script>
-  import Calendar from '$lib/components/ui/Calendar.svelte';
+  import Calendar from '#lib/components/ui/Calendar.svelte';
 
   // EVERYTHING BELOW IS OPTIONAL
   // import dayjs from 'dayjs';

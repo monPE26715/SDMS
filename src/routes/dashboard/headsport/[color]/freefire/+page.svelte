@@ -52,9 +52,7 @@
 				<div class="card-body p-6">
 					<!-- Title Section -->
 					<div class="mb-6 text-center">
-						<h2 class="mb-2 text-2xl font-bold">
-							เลือกประเภทการแข่งขัน Free Fire
-						</h2>
+						<h2 class="mb-2 text-2xl font-bold">เลือกประเภทการแข่งขัน Free Fire</h2>
 					</div>
 
 					<!-- Categories Grid -->

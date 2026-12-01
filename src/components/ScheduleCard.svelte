@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { type ColorName, type SportName } from '$lib/types/types';
-	import { sportIconData } from '$lib/icon/sport_icon';
+	import { type ColorName, type SportName } from '#lib/types/types.ts';
+	import { sportIconData } from '#lib/icon/sport_icon.ts';
 
 	export type Status = 'not_started' | 'starting' | 'started' | 'end';
 
@@ -34,21 +34,6 @@
 			gradient: 'tbd-gradient'
 		}
 	};
-	const statusData: Record<Status, { html: string }> = {
-		not_started: {
-			html: `<div class="time-container center rounded-full h-3/5 w-3/4 "><div class="not_started w-full rounded-full h-full flex bg-[var(--card-status-not_start)] justify-center items-center"><div class="text text-[var(--card-status-not_start-text)]">ยังไม่เริ่ม</div></div></div>`
-		},
-		starting: {
-			html: `<div class="time-container center rounded-full h-3/5 w-3/4 "><div class="not_started w-full rounded-full h-full flex bg-[var(--card-status-starting)] justify-center items-center"><div class="text text-[var(--card-status-starting-text)]">กำลังเริ่ม...</div></div></div>`
-		},
-		started: {
-			html: `<div class="time-container center rounded-full h-3/5 w-3/4 "><div class="not_started w-full rounded-full h-full flex flex-row gap-2 bg-[var(--card-status-starting)] justify-center items-center"><div class="text text-[var(--card-status-starting-text)] text-[clamp(0.4rem,80%,3rem)]">เริ่มแล้ว</div><div class="time-text flex flex-col justify-center items-center gap-1"><div class="minute relative top-[0.5vh] text-[clamp(0.1rem,70%,3.5rem)] text-[var(--card-status-starting-text)]">12:00</div><div class="minute-text relative -top-[0.5vh] text-[clamp(0.1rem,70%,3.5rem)] text-[var(--card-status-starting-text)]">นาที</div></div></div></div>`
-		},
-		end: {
-			html: `<div class="time-container center rounded-full h-3/5 w-3/4 "><div class="not_started w-full rounded-full h-full flex bg-[var(--card-status-end)] justify-center items-center"><div class="text text-[var(--card-status-end-text)]">จบแล้ว</div></div></div>`
-		}
-	};
-
 	interface Props {
 		name: SportName;
 		sport_type: string;
@@ -102,7 +87,6 @@
 
 		console.log(start, now);
 
-		const diff = now - start;
 		console.log(hhmmToTimestamp(time));
 		if (now - hhmmToTimestamp(time) >= 0) {
 			return 'starting';
@@ -146,7 +130,10 @@
 				<div
 					class="sport_name-container w-fulll flex h-1/2 flex-row items-center justify-center gap-3 text-center text-[clamp(0.875rem,3.5vw,1.25rem)]"
 				>
-					{@html sportIconData[name].icon}
+					<span
+						class="size-[clamp(0.2rem,5cqw,1.3rem)] rounded-full bg-[var(--card-sport-icon-color)]"
+						aria-hidden="true"
+					></span>
 					<div
 						class="card-time-text overflow-hidden text-[clamp(0.1rem,5cqw,0.8rem)] whitespace-nowrap text-[var(--card-sport-text-color)]"
 					>
@@ -199,7 +186,31 @@
 						</div>
 					</div>
 				{:else}
-					{@html statusData[card_status(start_time, is_ended)].html}
+					{@const status = card_status(start_time, is_ended)}
+					<div
+						class="time-container center h-3/5 w-3/4 rounded-full"
+						class:bg-[var(--card-status-not_start)]={status === 'not_started'}
+						class:bg-[var(--card-status-starting)]={status === 'starting'}
+						class:bg-[var(--card-status-end)]={status === 'end'}
+					>
+						<div class="flex h-full w-full items-center justify-center">
+							<span
+								class="font-extrabold"
+								class:text-[var(--card-status-not_start-text)]={status === 'not_started'}
+								class:text-[var(--card-status-starting-text)]={status === 'starting' ||
+									status === 'started'}
+								class:text-[var(--card-status-end-text)]={status === 'end'}
+							>
+								{status === 'not_started'
+									? 'ยังไม่เริ่ม'
+									: status === 'starting'
+										? 'กำลังเริ่ม...'
+										: status === 'end'
+											? 'จบแล้ว'
+											: 'เริ่มแล้ว'}
+							</span>
+						</div>
+					</div>
 				{/if}
 			</div>
 		</div>

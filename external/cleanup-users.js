@@ -10,7 +10,7 @@ do "bun cleanup-users.js" to run this script.
 
 const client = new Client()
 	.setEndpoint(process.env.PUBLIC_APPWRITE_ENDPOINT)
-	.setProject(process.env.PUBLIC_APPWRITE_PROJECT)
+	.setProject(process.env.PUBLIC_APPWRITE_PROJECT_ID)
 	.setKey(process.env.CLEANUP_ADMIN_KEY);
 
 const users = new Users(client);
@@ -23,10 +23,7 @@ const limit = 100;
 
 while (true) {
 	const result = await users.list({
-		queries: [
-			Query.limit(limit),
-			Query.offset(offset)
-		]
+		queries: [Query.limit(limit), Query.offset(offset)]
 	});
 
 	allUsers.push(...result.users);
@@ -54,7 +51,6 @@ for (const user of allUsers) {
 }
 
 console.log(`\nWould delete ${usersToDelete.length} users.`);
-
 
 for (const user of usersToDelete) {
 	await users.delete({

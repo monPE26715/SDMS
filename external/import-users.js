@@ -10,7 +10,7 @@ const IMPORT_FOLDER = './student-import';
 
 const client = new Client()
 	.setEndpoint(process.env.PUBLIC_APPWRITE_ENDPOINT)
-	.setProject(process.env.PUBLIC_APPWRITE_PROJECT)
+	.setProject(process.env.PUBLIC_APPWRITE_PROJECT_ID)
 	.setKey(process.env.CLEANUP_ADMIN_KEY);
 
 const users = new Users(client);
@@ -29,15 +29,13 @@ function findStudentRows(sheet) {
 	const students = [];
 
 	for (const row of rows) {
-        const studentId = clean(row[1]);
+		const studentId = clean(row[1]);
 
-        const prefix = clean(row[2]);
-        const firstName = clean(row[3]);
-        const lastName = clean(row[4]);
+		const prefix = clean(row[2]);
+		const firstName = clean(row[3]);
+		const lastName = clean(row[4]);
 
-        const name = `${prefix} ${firstName} ${lastName}`
-            .replace(/\s+/g, ' ')
-            .trim();
+		const name = `${prefix} ${firstName} ${lastName}`.replace(/\s+/g, ' ').trim();
 
 		// Student ID must be numbers only
 		if (!/^\d+$/.test(studentId)) {
@@ -60,9 +58,7 @@ function findStudentRows(sheet) {
 }
 
 function loadStudentsFromExcelFiles() {
-	const files = fs
-		.readdirSync(IMPORT_FOLDER)
-		.filter((file) => /\.(xlsx|xls)$/i.test(file));
+	const files = fs.readdirSync(IMPORT_FOLDER).filter((file) => /\.(xlsx|xls)$/i.test(file));
 
 	console.log(`Found ${files.length} Excel files.\n`);
 
@@ -80,9 +76,7 @@ function loadStudentsFromExcelFiles() {
 
 			const students = findStudentRows(sheet);
 
-			console.log(
-				`  ${sheetName}: ${students.length} students`
-			);
+			console.log(`  ${sheetName}: ${students.length} students`);
 
 			allStudents.push(...students);
 		}
@@ -98,9 +92,7 @@ const uniqueStudents = new Map();
 
 for (const student of students) {
 	if (uniqueStudents.has(student.userId)) {
-		console.log(
-			`DUPLICATE: ${student.userId} | ${student.name}`
-		);
+		console.log(`DUPLICATE: ${student.userId} | ${student.name}`);
 		continue;
 	}
 
@@ -118,9 +110,7 @@ if (DRY_RUN) {
 	console.log('DRY RUN — NOTHING WILL BE CREATED\n');
 
 	for (const student of finalStudents) {
-		console.log(
-			`CREATE | ${student.userId} | ${student.email} | ${student.name}`
-		);
+		console.log(`CREATE | ${student.userId} | ${student.email} | ${student.name}`);
 	}
 
 	console.log('\n==============================');
@@ -145,19 +135,13 @@ for (const student of finalStudents) {
 
 		created++;
 
-		console.log(
-			`CREATED ${created}/${finalStudents.length} | ${student.userId} | ${student.name}`
-		);
+		console.log(`CREATED ${created}/${finalStudents.length} | ${student.userId} | ${student.name}`);
 	} catch (error) {
 		failed++;
 
-		console.error(
-			`FAILED | ${student.userId} | ${student.name}`
-		);
+		console.error(`FAILED | ${student.userId} | ${student.name}`);
 
-		console.error(
-			error?.message ?? error
-		);
+		console.error(error?.message ?? error);
 	}
 }
 

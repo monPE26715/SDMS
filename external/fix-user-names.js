@@ -9,7 +9,7 @@ const IMPORT_FOLDER = './student-import';
 
 const client = new Client()
 	.setEndpoint(process.env.PUBLIC_APPWRITE_ENDPOINT)
-	.setProject(process.env.PUBLIC_APPWRITE_PROJECT)
+	.setProject(process.env.PUBLIC_APPWRITE_PROJECT_ID)
 	.setKey(process.env.CLEANUP_ADMIN_KEY);
 
 const users = new Users(client);
@@ -34,9 +34,7 @@ function findStudentRows(sheet) {
 		const firstName = clean(row[3]);
 		const lastName = clean(row[4]);
 
-		const name = `${prefix} ${firstName} ${lastName}`
-			.replace(/\s+/g, ' ')
-			.trim();
+		const name = `${prefix} ${firstName} ${lastName}`.replace(/\s+/g, ' ').trim();
 
 		// Ignore rows that aren't students
 		if (!/^\d+$/.test(studentId)) continue;
@@ -57,9 +55,7 @@ function findStudentRows(sheet) {
 // READ ALL EXCEL FILES
 // ==============================
 
-const files = fs
-	.readdirSync(IMPORT_FOLDER)
-	.filter((file) => /\.(xlsx|xls)$/i.test(file));
+const files = fs.readdirSync(IMPORT_FOLDER).filter((file) => /\.(xlsx|xls)$/i.test(file));
 
 const studentMap = new Map();
 
@@ -70,9 +66,7 @@ for (const file of files) {
 	console.log(`Reading: ${file}`);
 
 	for (const sheetName of workbook.SheetNames) {
-		const students = findStudentRows(
-			workbook.Sheets[sheetName]
-		);
+		const students = findStudentRows(workbook.Sheets[sheetName]);
 
 		for (const student of students) {
 			studentMap.set(student.userId, student);
@@ -94,9 +88,7 @@ if (DRY_RUN) {
 	console.log('DRY RUN — NOTHING WILL BE UPDATED\n');
 
 	for (const student of students) {
-		console.log(
-			`UPDATE | ${student.userId} | ${student.name}`
-		);
+		console.log(`UPDATE | ${student.userId} | ${student.name}`);
 	}
 
 	console.log('\n==============================');
@@ -122,15 +114,11 @@ for (const student of students) {
 
 		updated++;
 
-		console.log(
-			`UPDATED ${updated}/${students.length} | ${student.userId} | ${student.name}`
-		);
+		console.log(`UPDATED ${updated}/${students.length} | ${student.userId} | ${student.name}`);
 	} catch (error) {
 		failed++;
 
-		console.error(
-			`FAILED | ${student.userId} | ${student.name}`
-		);
+		console.error(`FAILED | ${student.userId} | ${student.name}`);
 
 		console.error(error?.message ?? error);
 	}

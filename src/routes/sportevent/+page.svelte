@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import sports_mapping from '$lib/databases/sports_mapping';
-	import sports_id from '$lib/databases/sports_id';
+	import sports_mapping from '#lib/databases/sports_mapping.ts';
+	import sports_id from '#lib/databases/sports_id.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
@@ -189,9 +189,7 @@
 						🏆 เลือกกีฬาที่ต้องการดู
 					</button>
 				</div>
-				<div class="text-gray-700">
-					***สามารถกดที่เครื่องหมายติ๊กถูก เพื่อเข้าไปดูกีฬาชนิดนั้น ๆ ได้ทันที
-				</div>
+				<div class="text-gray-700">***สามารถกดที่เครื่องหมายติ๊กถูก เพื่อเข้าไปดูกีฬาชนิดนั้น ๆ ได้ทันที</div>
 				<div
 					class="overview-table-container border-base-300 bg-base-200 overflow-hidden rounded-xl border"
 				>

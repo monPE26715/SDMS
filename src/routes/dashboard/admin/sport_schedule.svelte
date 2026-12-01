@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { insertSportSchedule, randomId, dateTimeToISOString } from '$lib/utils';
-	import { t } from '$lib/i18n';
+	import { insertSportSchedule, randomId, dateTimeToISOString } from '#lib/utils.ts';
+	import { t } from '#lib/i18n/index.ts';
 	import {
 		type ColorName,
 		type Event,
@@ -10,10 +10,10 @@
 		ColorNames,
 		SPORTS,
 		Locations
-	} from '$lib/types/types';
-	import { colors } from '$lib/types/dashboard/dashboard_types';
-	import ScheduleCard from '$cmp/ScheduleCard.svelte';
-	import { sport_schedules } from '$lib/stores';
+	} from '#lib/types/types.ts';
+	import { colors } from '#lib/types/dashboard/dashboard_types.ts';
+	import ScheduleCard from '#cmp/ScheduleCard.svelte';
+	import { sport_schedules } from '#lib/stores.ts';
 
 	let currentSchedule: any[] = $state([]);
 
@@ -138,7 +138,6 @@
 				$createdAt: new Date().toISOString(),
 				$updatedAt: new Date().toISOString(),
 				$permissions: [],
-				$databaseId: 'local',
 				$tableId: 'upcoming_match'
 			}
 		];

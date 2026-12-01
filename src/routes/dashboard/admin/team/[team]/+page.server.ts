@@ -1,5 +1,9 @@
 import type { PageServerLoad } from './$types';
-import { clearLabel, findUserFromLabel, findUserFromLabelAndTeam } from '$lib/server/roles.server';
+import {
+	clearLabel,
+	findUserFromLabel,
+	findUserFromLabelAndTeam
+} from '#lib/server/roles.server.ts';
 import { fail, redirect, type Actions } from '@sveltejs/kit';
 
 export const load: PageServerLoad = async ({ locals, params }) => {

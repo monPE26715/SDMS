@@ -10,10 +10,10 @@
 		toIdFormat,
 		updateSport,
 		updateSportRequirements
-	} from '$lib/utils';
+	} from '#lib/utils.ts';
 	import type { PageProps } from '../$types';
 	import type { PageData } from './$types'; // ✅ auto-generated from your load()
-	import { sports, sports_requirement, sports_type } from '$lib/stores';
+	import { sports, sports_requirement, sports_type } from '#lib/stores.ts';
 	import { slide } from 'svelte/transition';
 
 	// 🧩 UI States

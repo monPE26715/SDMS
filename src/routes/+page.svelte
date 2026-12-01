@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { getThaiFormattedToday } from '$lib/tools';
-	import sports from '$lib/databases/sports_mapping';
+	import { getThaiFormattedToday } from '#lib/tools.ts';
+	import sports from '#lib/databases/sports_mapping.ts';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
@@ -300,9 +300,7 @@
 
 			<!-- Message -->
 			<div class="bg-base-200/50 mb-6 rounded-2xl p-6">
-				<p class="text-center text-base leading-relaxed">
-					COMING SOON
-				</p>
+				<p class="text-center text-base leading-relaxed">COMING SOON</p>
 			</div>
 
 			<!-- Decorative elements -->
@@ -320,33 +318,6 @@
 		</div>
 	</div>
 {/if}
-
-<!-- <script>
-    import { browser } from "$app/environment";
-	import { onMount } from "svelte";
-    
-    let MapComponent = $state();
-
-    onMount(async () => {
-        const { default: Map } = await import('../lib/Map.svelte')
-        MapComponent = Map
-    })
-</script>
-
-<div class="tabs tabs-box m-4">
-    <input type="radio" name="my_tabs_6" class="tab" aria-label="Map" checked />
-    <div class="tab-content bg-base-100 border-base-300 p-6">
-        {#if browser}
-            <MapComponent />
-        {/if}
-    </div>
-    
-
-    <input type="radio" name="my_tabs_6" class="tab" aria-label="Events" />
-    <div class="tab-content bg-base-100 border-base-300 p-6">
-        
-    </div>
-</div> -->
 
 <style>
 	@keyframes slideIn {

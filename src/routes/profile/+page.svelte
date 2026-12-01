@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { logout, deauthorize, resetProfilePicture } from '$lib/appwrite';
-	import { t } from '$lib/i18n';
+	import { logout, deauthorize } from '#lib/appwrite.ts';
+	import { t } from '#lib/i18n/index.ts';
 
 	let { data } = $props();
-	const { user, color, roles, student, avatar } = data;
+	const { user, color, roles, student } = data;
 
-	import { Capitalize } from '$lib/utils';
+	import { Capitalize } from '#lib/utils.ts';
 
 	let Contact = $state({
 		Phone: student.phone || '',
@@ -41,17 +41,6 @@
 					></path>
 				</svg>
 				<h2 class="text-base-content text-2xl font-bold">{$t('profile.profile_info')}</h2>
-			</div>
-
-			<!-- Avatar Section -->
-			<div class="mb-8 flex justify-center">
-				<div class="relative">
-					<div
-						class={`h-32 w-32 overflow-hidden rounded-full border-4 border-${color}-500 shadow-lg`}
-					>
-						<img src={avatar} alt="Profile" class="h-full w-full object-cover" />
-					</div>
-				</div>
 			</div>
 
 			<!-- Student Information -->
@@ -268,13 +257,6 @@
 			>
 				{$t('profile.save')}
 			</button> -->
-
-			<button
-				class="mt-4 w-full transform rounded-lg bg-red-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-red-700"
-				onclick={async () => await resetProfilePicture(user.$id)}
-			>
-				รีเซ็ตรูปโปรไฟล์
-			</button>
 
 			<button
 				class="mt-4 w-full transform rounded-lg bg-red-600 px-6 py-3 font-medium text-white shadow-md transition-all duration-200 ease-in-out hover:scale-105 hover:bg-red-700"

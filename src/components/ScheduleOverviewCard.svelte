@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { sportIconData } from '$lib/icon/sport_icon';
+	import { sportIconData } from '#lib/icon/sport_icon.ts';
 	import {
 		type SportName,
 		type LocationType,
@@ -7,7 +7,7 @@
 		SPORTS,
 		ColorNames,
 		Locations
-	} from '$lib/types/types';
+	} from '#lib/types/types.ts';
 	import {
 		dateTimeToISOString,
 		deleteMatch,
@@ -15,7 +15,7 @@
 		resetMatch,
 		startMatch,
 		updateSportSchedule
-	} from '$lib/utils';
+	} from '#lib/utils.ts';
 	import { sineInOut } from 'svelte/easing';
 	import { fromStore } from 'svelte/store';
 	import { fade, fly, scale, slide } from 'svelte/transition';
@@ -27,7 +27,7 @@
 		date: string;
 		time: string;
 		startTime: string;
-		/* location: LocationType; */
+		location: LocationType;
 		team1: ColorName;
 		team2: ColorName;
 		is_started: boolean;

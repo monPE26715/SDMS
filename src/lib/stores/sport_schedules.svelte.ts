@@ -1,7 +1,7 @@
 import { ID } from 'appwrite';
 import { writable } from 'svelte/store';
-import type { ColorName, LocationType, SportName } from '$lib/types/types';
-import { insertSportSchedule, dateTimeToISOString } from '$lib/utils';
+import type { ColorName, LocationType, SportName } from '#lib/types/types.ts';
+import { insertSportSchedule, dateTimeToISOString } from '#lib/utils.ts';
 
 // --- Types ---
 export type SportSchedule = {

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { slide } from 'svelte/transition';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.ts';
 	import type { PageData } from './$types';
-	import ScheduleOverviewCard from '$cmp/ScheduleOverviewCard.svelte';
-	import { ColorNames, colorThaiName } from '$lib/types/types';
+	import ScheduleOverviewCard from '#cmp/ScheduleOverviewCard.svelte';
+	import { ColorNames, colorThaiName } from '#lib/types/types.ts';
 	import {
 		connectSportScheduleAndSportMatch,
 		dateTimeToISOString,
@@ -21,10 +21,10 @@
 		updateMatchSportSchedule,
 		deleteMatch,
 		deleteScheduleMatch
-	} from '$lib/utils';
-	import { logout } from '$lib/appwrite';
+	} from '#lib/utils.ts';
+	import { logout } from '#lib/appwrite.ts';
 	import { derived } from 'svelte/store';
-	import { sports_type } from '$lib/stores';
+	import { sports_type } from '#lib/stores.ts';
 
 	// Filter states for match schedules
 	let currentSport = $state('all'); // Selected sport filter
@@ -646,9 +646,7 @@
 															{#if match.isEnded == true}
 																<div class="text-success text-sm font-medium">เสร็จสิ้น</div>
 															{:else if !match.matches?.$id}
-																<div class="text-sm font-medium text-gray-700">
-																	ยังไม่ได้เชื่อมต่อ
-																</div>
+																<div class="text-sm font-medium text-gray-700">ยังไม่ได้เชื่อมต่อ</div>
 															{:else}
 																<div class="text-info text-sm font-medium">เชื่อมต่อแล้ว</div>
 															{/if}
@@ -911,8 +909,8 @@
 						</div>
 						{#if invalidFields.match_based_no_team}
 							<p class="text-sm text-red-500">
-								พบเลขไอดี แต่ไม่พบการใส่ทีม 1 และทีม 2 ที่ถูกต้อง กรุณากดปุ่ม "ดึงข้อมูล"
-								ข้างช่องสำหรับกรอกไอดีการแข่งขัน เพื่อความถูกต้อง
+								พบเลขไอดี แต่ไม่พบการใส่ทีม 1 และทีม 2 ที่ถูกต้อง กรุณากดปุ่ม "ดึงข้อมูล" ข้างช่องสำหรับกรอกไอดีการแข่งขัน
+								เพื่อความถูกต้อง
 							</p>
 						{/if}
 					</div>
@@ -1067,9 +1065,7 @@
 									</tbody>
 								</table>
 							{:else}
-								<div class="text text-warning">
-									ไม่พบการแข่งขัน หรือยังไม่ได้กดปุ่ม "เชื่อมต่อการแข่งขัน"
-								</div>
+								<div class="text text-warning">ไม่พบการแข่งขัน หรือยังไม่ได้กดปุ่ม "เชื่อมต่อการแข่งขัน"</div>
 							{/if}
 						</div>
 					</div>
@@ -1137,8 +1133,7 @@
 								</div>
 							</div>
 							<div>
-								<label class="text-base-content/80 mb-2 block text-sm font-medium">ประเภทย่อย</label
-								>
+								<label class="text-base-content/80 mb-2 block text-sm font-medium">ประเภทย่อย</label>
 								<select
 									disabled={isConnect}
 									bind:value={currentEditing_type_id}
@@ -1387,9 +1382,8 @@
 						{#if !isConnect}
 							<div class="text-warning">
 								เนื่องจากท่านยังไม่ได้เชื่อมต่อตารางเวลานี้กับการแข่งขันใด ๆ
-								หากกดบันทึกผลแล้วจะเป็นการบันทึกผลแบบไม่ได้เชื่อมต่อ
-								ซึ่งจะไม่ถูกนำไปใช้งานในระบบคำนวนคะแนน หากท่านต้องการให้ระบบคำนวนคะแนนให้ด้วย
-								กรุณาเชื่อมต่อการแข่งขันก่อนกด "บันทึกคะแนน"
+								หากกดบันทึกผลแล้วจะเป็นการบันทึกผลแบบไม่ได้เชื่อมต่อ ซึ่งจะไม่ถูกนำไปใช้งานในระบบคำนวนคะแนน
+								หากท่านต้องการให้ระบบคำนวนคะแนนให้ด้วย กรุณาเชื่อมต่อการแข่งขันก่อนกด "บันทึกคะแนน"
 							</div>
 						{:else if currentTargetScoreSchedule.matches?.match_type == 'knockout'}
 							{#if !isScoreDraw}
@@ -1399,8 +1393,7 @@
 									]} text-sm font-bold text-red-50 shadow-sm">{colorThaiName[currentWinner]}</span
 								>
 								<div class="">
-									ชนะการแข่งขัน ด้วยคะแนน {currentWinnerScore} - {currentLoserScore} (ได้รับ 3 แต้ม ในรอบ
-									Knockout)
+									ชนะการแข่งขัน ด้วยคะแนน {currentWinnerScore} - {currentLoserScore} (ได้รับ 3 แต้ม ในรอบ Knockout)
 								</div>
 							{:else}
 								<span

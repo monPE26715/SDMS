@@ -1,4 +1,4 @@
-import { createAdminClient } from '$lib/server/appwrite';
+import { createAdminClient } from '#lib/server/appwrite.ts';
 import type { PageServerLoad } from './$types';
 import { Query } from 'node-appwrite';
 import { redirect } from '@sveltejs/kit';

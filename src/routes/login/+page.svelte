@@ -1,7 +1,3 @@
-<script lang="ts">
-	import { goto } from '$app/navigation';
-</script>
-
 <svelte:head>
 	<title>Chonchai Games - Login</title>
 </svelte:head>
@@ -54,8 +50,10 @@
 			</div>
 
 			<!-- Google OAuth Login Button -->
-			<button
-				onclick={() => goto('/login/oauth')}
+			<a
+				href="/login/oauth"
+				data-sveltekit-reload
+				data-sveltekit-preload-data="false"
 				class="btn btn-primary btn-lg button-glow mb-6 w-full gap-3 text-white shadow-lg transition-all duration-200 hover:scale-105 hover:shadow-xl"
 			>
 				<!-- Google Icon -->
@@ -78,7 +76,7 @@
 					/>
 				</svg>
 				Continue with Google
-			</button>
+			</a>
 
 			<!-- Info text -->
 			<div class="text-center">

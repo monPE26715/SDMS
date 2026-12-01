@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { sportGroupStage, sportKnockoutMatches } from '$lib/stores';
-	import { randomId } from '$lib/stores/sport_schedules.svelte';
-	import { ColorNames } from '$lib/types/types';
-	import { insertGroupStageTeam, insertNewMatch, isoStringToThaiDateAndTime } from '$lib/utils';
+	import { sportGroupStage, sportKnockoutMatches } from '#lib/stores.ts';
+	import { randomId } from '#lib/stores/sport_schedules.svelte.ts';
+	import { ColorNames } from '#lib/types/types.ts';
+	import { insertGroupStageTeam, insertNewMatch, isoStringToThaiDateAndTime } from '#lib/utils.ts';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 	const { data }: { data: PageData } = $props();
@@ -409,9 +409,7 @@
 									</button>
 
 									{#if isDuplicated}
-										<div class="text-error">
-											พบทีมซ้ำหรือพบกลุ่มที่ใส่ทีมไม่ครบ กรุณาเลือกทีมใหม่อีกครั้ง
-										</div>
+										<div class="text-error">พบทีมซ้ำหรือพบกลุ่มที่ใส่ทีมไม่ครบ กรุณาเลือกทีมใหม่อีกครั้ง</div>
 									{/if}
 								{/if}
 								{#if Object.keys(currentGroupStageData[sport_type] || {}).length !== 0}
@@ -489,8 +487,7 @@
 												<h2
 													class="text-base-content flex items-center gap-1.5 text-base font-black sm:gap-2 sm:text-lg md:text-xl"
 												>
-													<span class="bg-secondary h-2 w-2 rounded-full sm:h-3 sm:w-3"></span> กลุ่ม
-													B
+													<span class="bg-secondary h-2 w-2 rounded-full sm:h-3 sm:w-3"></span> กลุ่ม B
 												</h2>
 												<div
 													class="text-base-content/70 bg-base-100/50 rounded-full px-2 py-0.5 text-xs font-semibold sm:px-3 sm:py-1 sm:text-sm"
@@ -563,10 +560,9 @@
 												<table class="table-zebra table">
 													<thead class="from-base-300 to-base-200 bg-gradient-to-r"
 														><tr class="text-base-content/80 font-bold"
-															><th class="text-base">ทีมที่ 1</th><th class="text-base">ทีมที่ 2</th
-															><th class="text-center text-sm">คะแนน</th><th
-																class="text-center text-sm">วันที่</th
-															>
+															><th class="text-base">ทีมที่ 1</th><th class="text-base">ทีมที่ 2</th><th
+																class="text-center text-sm">คะแนน</th
+															><th class="text-center text-sm">วันที่</th>
 															<th class="text-center text-sm">การแข่งขัน</th></tr
 														></thead
 													><tbody
@@ -643,10 +639,9 @@
 												<table class="table-zebra table">
 													<thead class="from-base-300 to-base-200 bg-gradient-to-r"
 														><tr class="text-base-content/80 font-bold"
-															><th class="text-base">ทีมที่ 1</th><th class="text-base">ทีมที่ 2</th
-															><th class="text-center text-sm">คะแนน</th><th
-																class="text-center text-sm">ทีมชนะ</th
-															>
+															><th class="text-base">ทีมที่ 1</th><th class="text-base">ทีมที่ 2</th><th
+																class="text-center text-sm">คะแนน</th
+															><th class="text-center text-sm">ทีมชนะ</th>
 															<th class="text-center text-sm">ทีมแพ้</th><th
 																class="text-center text-sm">การแข่งขัน</th
 															></tr

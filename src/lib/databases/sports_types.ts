@@ -8,7 +8,7 @@ export default [
 		$createdAt: '2025-10-18T07:20:46.421+00:00',
 		$updatedAt: '2025-10-18T07:20:46.421+00:00',
 		$permissions: [],
-		$databaseId: '68b6fcb40000866ffee7',
+		$databaseId: 'unified',
 		$tableId: 'sport_type'
 	},
 	{
@@ -20,7 +20,7 @@ export default [
 		$createdAt: '2025-10-18T07:21:16.531+00:00',
 		$updatedAt: '2025-10-18T07:21:16.531+00:00',
 		$permissions: [],
-		$databaseId: '68b6fcb40000866ffee7',
+		$databaseId: 'unified',
 		$tableId: 'sport_type'
 	},
 	{
@@ -32,7 +32,7 @@ export default [
 		$createdAt: '2025-10-18T07:21:39.129+00:00',
 		$updatedAt: '2025-10-18T07:21:39.129+00:00',
 		$permissions: [],
-		$databaseId: '68b6fcb40000866ffee7',
+		$databaseId: 'unified',
 		$tableId: 'sport_type'
 	},
 	{
@@ -44,7 +44,7 @@ export default [
 		$createdAt: '2025-10-18T07:22:11.849+00:00',
 		$updatedAt: '2025-10-18T07:22:11.849+00:00',
 		$permissions: [],
-		$databaseId: '68b6fcb40000866ffee7',
+		$databaseId: 'unified',
 		$tableId: 'sport_type'
 	},
 	{
@@ -56,7 +56,7 @@ export default [
 		$createdAt: '2025-10-18T07:22:37.207+00:00',
 		$updatedAt: '2025-10-18T07:22:37.207+00:00',
 		$permissions: [],
-		$databaseId: '68b6fcb40000866ffee7',
+		$databaseId: 'unified',
 		$tableId: 'sport_type'
 	},
 	{
@@ -68,7 +68,7 @@ export default [
 		$createdAt: '2025-10-18T07:22:51.567+00:00',
 		$updatedAt: '2025-10-18T07:22:51.567+00:00',
 		$permissions: [],
-		$databaseId: '68b6fcb40000866ffee7',
+		$databaseId: 'unified',
 		$tableId: 'sport_type'
 	},
 	{
@@ -80,7 +80,7 @@ export default [
 		$createdAt: '2025-10-18T07:23:21.921+00:00',
 		$updatedAt: '2025-10-18T07:23:21.921+00:00',
 		$permissions: [],
-		$databaseId: '68b6fcb40000866ffee7',
+		$databaseId: 'unified',
 		$tableId: 'sport_type'
 	},
 	{
@@ -92,7 +92,7 @@ export default [
 		$createdAt: '2025-10-21T10:57:34.546+00:00',
 		$updatedAt: '2025-10-21T10:57:34.546+00:00',
 		$permissions: [],
-		$databaseId: '68b6fcb40000866ffee7',
+		$databaseId: 'unified',
 		$tableId: 'sport_type'
 	}
 ];

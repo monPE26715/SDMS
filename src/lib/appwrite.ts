@@ -1,10 +1,18 @@
 import {
 	PUBLIC_APPWRITE_ENDPOINT,
-	PUBLIC_APPWRITE_PROJECT,
+	PUBLIC_APPWRITE_PROJECT_ID,
+	PUBLIC_APPWRITE_DATABASE_ID,
 	PUBLIC_SESSION_COOKIE
-} from '$env/static/public';
-import { Client, Account, TablesDB, Teams, Storage, ID, Query } from 'appwrite';
-import { browser } from '$app/environment';
+} from '$app/env/public';
+import { Client, Account, TablesDB, Teams, ID, Query } from 'appwrite';
+import { browser } from '$app/env';
+
+const RUNTIME_DATABASE_ID = 'unified';
+if (PUBLIC_APPWRITE_DATABASE_ID && PUBLIC_APPWRITE_DATABASE_ID !== RUNTIME_DATABASE_ID) {
+	throw new Error('PUBLIC_APPWRITE_DATABASE_ID must be "unified" for runtime database access');
+}
+
+export const DATABASE_ID = RUNTIME_DATABASE_ID;
 
 const getCookie = (name: string) => {
 	if (!browser) return '';
@@ -23,15 +31,15 @@ const getCookie = (name: string) => {
 };
 
 const deleteCookie = (name: string) => {
-    if (!browser) return;
-    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+	if (!browser) return;
+	document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
 };
 
 export const existence = getCookie(PUBLIC_SESSION_COOKIE);
 
 export const client = new Client()
 	.setEndpoint(PUBLIC_APPWRITE_ENDPOINT)
-	.setProject(PUBLIC_APPWRITE_PROJECT)
+	.setProject(PUBLIC_APPWRITE_PROJECT_ID)
 	.setSession(getCookie(PUBLIC_SESSION_COOKIE));
 
 export const account = new Account(client);
@@ -39,8 +47,6 @@ export const account = new Account(client);
 export const tablesDB = new TablesDB(client);
 
 export const teams = new Teams(client);
-
-export const storage = new Storage(client);
 
 export async function updateSocial(contact: Record<string, string>) {
 	const prefs = await account.getPrefs();
@@ -65,19 +71,6 @@ export async function deauthorize() {
 	await account.deleteSessions();
 	deleteCookie(PUBLIC_SESSION_COOKIE);
 	window.location.replace(window.location.origin);
-}
-
-export async function resetProfilePicture(fileId: string) {
-	if (!browser) return;
-	try {
-		await storage.deleteFile({
-			bucketId: 'profiles',
-			fileId
-		});
-
-		alert('Please sign in again to update your profile picture.');
-	} catch {}
-	window.location.reload();
 }
 
 export { ID, Query };

@@ -1,12 +1,12 @@
 <script lang="ts">
 	// i18n (don't redeclare const $t = t; just use {$t('key')})
 	import { t } from '../../lib/i18n';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 
 	import type { PageData } from './$types';
-	import sports_mapping from '$lib/databases/sports_mapping';
-	import { getAllMedalWithSportID } from '$lib/utils';
+	import sports_mapping from '#lib/databases/sports_mapping.ts';
+	import { getAllMedalWithSportID } from '#lib/utils.ts';
 	const { data }: { data: PageData } = $props();
 
 	// ---------- Types ----------
@@ -467,8 +467,7 @@
 		// Build knockout matches
 		const semiMatches = sportMatches.filter((m: any) => m.round.includes('รอง'));
 		const thirdPlaceMatches = sportMatches.filter(
-			(m: any) =>
-				m.round.includes('ชิงที่3') || m.round.includes('อันดับ 3') || m.round.includes('สาม')
+			(m: any) => m.round.includes('ชิงที่3') || m.round.includes('อันดับ 3') || m.round.includes('สาม')
 		);
 		const finalMatches = sportMatches.filter(
 			(m: any) =>
@@ -955,64 +954,6 @@
 		return score1.toString();
 	}
 
-	// Mock data function for testing
-	function loadMockData() {
-		if (!tournament) return;
-
-		// Fill in group stage with mock scores
-		tournament.groups.A.matches = tournament.groups.A.matches.map((m, i) => ({
-			...m,
-			scoreA: [3, 2, 1][i] || 0,
-			scoreB: [1, 2, 3][i] || 0,
-			played: true,
-			status: 'finished'
-		}));
-
-		tournament.groups.B.matches = tournament.groups.B.matches.map((m, i) => ({
-			...m,
-			scoreA: [2, 3, 1][i] || 0,
-			scoreB: [1, 1, 2][i] || 0,
-			played: true,
-			status: 'finished'
-		}));
-
-		// Fill in knockout stage with mock scores
-		tournament.ko.semi1 = {
-			...tournament.ko.semi1,
-			scoreA: 3,
-			scoreB: 1,
-			played: true,
-			status: 'finished'
-		};
-
-		tournament.ko.semi2 = {
-			...tournament.ko.semi2,
-			scoreA: 2,
-			scoreB: 3,
-			played: true,
-			status: 'finished'
-		};
-
-		tournament.ko.third = {
-			...tournament.ko.third,
-			scoreA: 2,
-			scoreB: 1,
-			played: true,
-			status: 'finished'
-		};
-
-		tournament.ko.final = {
-			...tournament.ko.final,
-			scoreA: 4,
-			scoreB: 2,
-			played: true,
-			status: 'finished'
-		};
-
-		// Force reactivity
-		tournament = tournament;
-	}
-
 	onMount(() => {
 		const logScaleInfo = () => {
 			const viewportWidth = window.innerWidth;
@@ -1130,7 +1071,7 @@
 			<!-- <div class="mb-4 flex justify-center gap-2 sm:mb-6 sm:gap-4">
 			<a
 				href="/scoreboard"
-				class="btn btn-sm sm:btn-md {$page.url.pathname === '/scoreboard'
+				class="btn btn-sm sm:btn-md {page.url.pathname === '/scoreboard'
 					? 'btn-primary'
 					: 'btn-outline btn-primary'} rounded-lg px-3 py-1 sm:px-6 sm:py-2"
 			>
@@ -1138,7 +1079,7 @@
 			</a>
 			<a
 				href="/sport-scoreboard"
-				class="btn btn-sm sm:btn-md {$page.url.pathname === '/sport-scoreboard'
+				class="btn btn-sm sm:btn-md {page.url.pathname === '/sport-scoreboard'
 					? 'btn-primary'
 					: 'btn-outline btn-primary'} rounded-lg px-3 py-1 sm:px-6 sm:py-2"
 			>
@@ -1429,8 +1370,7 @@
 											>กำลังแข่ง</span
 										>
 									{:else}
-										<span class="stage-badge badge badge-success badge-sm font-bold">เสร็จสิ้น</span
-										>
+										<span class="stage-badge badge badge-success badge-sm font-bold">เสร็จสิ้น</span>
 									{/if}
 								</div>
 								<p
@@ -1503,11 +1443,9 @@
 											>กำลังแข่ง</span
 										>
 									{:else if currentStage() === 'completed'}
-										<span class="stage-badge badge badge-success badge-sm font-bold">เสร็จสิ้น</span
-										>
+										<span class="stage-badge badge badge-success badge-sm font-bold">เสร็จสิ้น</span>
 									{:else}
-										<span class="stage-badge badge badge-ghost badge-sm font-bold">รอดำเนินการ</span
-										>
+										<span class="stage-badge badge badge-ghost badge-sm font-bold">รอดำเนินการ</span>
 									{/if}
 								</div>
 								<p
@@ -1568,8 +1506,7 @@
 											>ดูผลลัพธ์</span
 										>
 									{:else}
-										<span class="stage-badge badge badge-ghost badge-sm font-bold">รอดำเนินการ</span
-										>
+										<span class="stage-badge badge badge-ghost badge-sm font-bold">รอดำเนินการ</span>
 									{/if}
 								</div>
 								<p
@@ -1888,9 +1825,7 @@
 														รอบรองชนะเลิศ
 													</div>
 													{#if currentStage() === 'semi'}
-														<span class="badge badge-warning badge-sm mt-2 font-bold"
-															>กำลังแข่ง</span
-														>
+														<span class="badge badge-warning badge-sm mt-2 font-bold">กำลังแข่ง</span>
 													{/if}
 												</div>
 
@@ -2010,9 +1945,7 @@
 														🥇 รอบชิงชนะเลิศ
 													</div>
 													{#if semisComplete() && !ko().third.played && !ko().final.played}
-														<span class="badge badge-warning badge-md mt-2 font-bold"
-															>กำลังแข่ง</span
-														>
+														<span class="badge badge-warning badge-md mt-2 font-bold">กำลังแข่ง</span>
 													{/if}
 												</div>
 												<div class="space-y-4">
@@ -2135,9 +2068,7 @@
 														🥉 รอบชิงอันดับ 3
 													</div>
 													{#if semisComplete() && !ko().third.played && !ko().final.played}
-														<span class="badge badge-warning badge-sm mt-2 font-bold"
-															>กำลังแข่ง</span
-														>
+														<span class="badge badge-warning badge-sm mt-2 font-bold">กำลังแข่ง</span>
 													{/if}
 												</div>
 												<div class="space-y-4">
@@ -2249,9 +2180,7 @@
 														รอบรองชนะเลิศ
 													</div>
 													{#if currentStage() === 'semi'}
-														<span class="badge badge-warning badge-sm mt-2 font-bold"
-															>กำลังแข่ง</span
-														>
+														<span class="badge badge-warning badge-sm mt-2 font-bold">กำลังแข่ง</span>
 													{/if}
 												</div>
 
@@ -2363,9 +2292,7 @@
 				<!-- Home/Results View -->
 				{#if currentView === 'home'}
 					<div class="mt-8">
-						<h3 class="text-base-content mb-18 text-center text-4xl font-black">
-							🏆 อันดับการแข่งขัน
-						</h3>
+						<h3 class="text-base-content mb-18 text-center text-4xl font-black">🏆 อันดับการแข่งขัน</h3>
 
 						<!-- Podium Wrapper -->
 						<div class="mt-8 flex items-end justify-center gap-2 px-2 sm:gap-6 md:gap-10">

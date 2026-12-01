@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.ts';
 	import {
 		sportTypes,
 		getAllSports,
@@ -11,7 +11,7 @@
 		updateMatchmakingOnline,
 		updateMatchmakingSchedule,
 		syncOverallTable
-	} from '$lib/utils';
+	} from '#lib/utils.ts';
 	import type { PageData } from './$types';
 
 	const { data }: { data: PageData } = $props();
@@ -222,8 +222,6 @@
 
 			// Close loading modal
 			showLoadingModal = false;
-			// After load, check for tie-break in football
-			detectAndPromptTieBreak();
 		} catch (error) {
 			showLoadingModal = false;
 			console.error('Error loading saved schedules:', error);
@@ -817,9 +815,7 @@
 		} catch (error) {
 			showProgressModal = false;
 			console.error('Error toggling online status:', error);
-			showAlert(
-				`เกิดข้อผิดพลาดในการเปลี่ยนสถานะออนไลน์: ${(error as any).message || 'Unknown error'}`
-			);
+			showAlert(`เกิดข้อผิดพลาดในการเปลี่ยนสถานะออนไลน์: ${(error as any).message || 'Unknown error'}`);
 		}
 	}
 
@@ -1191,49 +1187,44 @@
 				// Small delay to allow modal to close
 				setTimeout(() => {
 					// Second confirmation - warning not to proceed if they didn't modify database directly
-					showConfirm(
-						'**หากท่านไม่ได้แก้ไขข้อมูลจาก Database โดยตรง กรุณาอย่ากดยืนยัน**',
-						async () => {
-							console.log('🟢 Second confirmation accepted, starting sync');
-							syncConfirmStep = 0;
+					showConfirm('**หากท่านไม่ได้แก้ไขข้อมูลจาก Database โดยตรง กรุณาอย่ากดยืนยัน**', async () => {
+						console.log('🟢 Second confirmation accepted, starting sync');
+						syncConfirmStep = 0;
 
-							// Show loading spinner
-							showLoadingModal = true;
-							loadingMessage = 'กำลังซิงค์ข้อมูล...';
+						// Show loading spinner
+						showLoadingModal = true;
+						loadingMessage = 'กำลังซิงค์ข้อมูล...';
 
-							try {
-								console.log('Starting sync...');
+						try {
+							console.log('Starting sync...');
 
-								const report = await syncOverallTable();
+							const report = await syncOverallTable();
 
-								console.log('Sync completed:', report);
+							console.log('Sync completed:', report);
 
-								showLoadingModal = false;
+							showLoadingModal = false;
 
-								let message = `✅ ตรวจสอบแล้ว: ${report.checked} วัน\n`;
-								message += `🔧 แก้ไข: ${report.fixed} รายการ\n`;
-								message += `🗑️ ลบ: ${report.removed} วัน\n\n`;
+							let message = `✅ ตรวจสอบแล้ว: ${report.checked} วัน\n`;
+							message += `🔧 แก้ไข: ${report.fixed} รายการ\n`;
+							message += `🗑️ ลบ: ${report.removed} วัน\n\n`;
 
-								if (report.details.length > 0) {
-									message += 'รายละเอียด:\n' + report.details.slice(0, 10).join('\n');
-									if (report.details.length > 10) {
-										message += `\n... และอีก ${report.details.length - 10} รายการ`;
-									}
-								} else {
-									message += 'ไม่พบข้อมูลที่ต้องแก้ไข';
+							if (report.details.length > 0) {
+								message += 'รายละเอียด:\n' + report.details.slice(0, 10).join('\n');
+								if (report.details.length > 10) {
+									message += `\n... และอีก ${report.details.length - 10} รายการ`;
 								}
-
-								showAlert(message);
-							} catch (error) {
-								console.error('Error syncing:', error);
-								console.error('Full error:', JSON.stringify(error, null, 2));
-								showLoadingModal = false;
-								showAlert(
-									'เกิดข้อผิดพลาดในการซิงค์: ' + ((error as any)?.message || 'Unknown error')
-								);
+							} else {
+								message += 'ไม่พบข้อมูลที่ต้องแก้ไข';
 							}
+
+							showAlert(message);
+						} catch (error) {
+							console.error('Error syncing:', error);
+							console.error('Full error:', JSON.stringify(error, null, 2));
+							showLoadingModal = false;
+							showAlert('เกิดข้อผิดพลาดในการซิงค์: ' + ((error as any)?.message || 'Unknown error'));
 						}
-					);
+					});
 				}, 100);
 			}
 		);

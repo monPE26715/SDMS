@@ -1,37 +1,36 @@
 import type { LayoutLoad } from './$types';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { get, writable } from 'svelte/store';
-import { existence, account, storage } from '$lib/appwrite';
+import { existence, account } from '#lib/appwrite.ts';
 
-const cache = writable<any>(null)
+const cache = writable<any>(null);
 
 export const load: LayoutLoad = async ({ data }) => {
 	if (browser && existence && !data.user) {
-        const now = get(cache)
-        if (now) return now
+		const now = get(cache);
+		if (now) return now;
 
-        try {
-            data.user = await account.get();
+		try {
+			data.user = await account.get();
 
-            data = {
-                ...data,
-                roles: data.user.labels,
-                color: data.user.prefs.color || 'Unknown',
-                avatar: storage.getFileView({ bucketId: 'profiles', fileId: data.user.$id }),
-                student: {
-                    id: data.user.$id,
-                    class: data.user.prefs.class || 'Missing Data',
-                    number: data.user.prefs.number || 'Missing Data',
-                    phone: data.user.prefs.phone,
-                    line: data.user.prefs.line,
-                    instagram: data.user.prefs.instagram,
-                    facebook: data.user.prefs.facebook
-                }
-            };
+			data = {
+				...data,
+				roles: data.user.labels,
+				color: data.user.prefs.color || 'Unknown',
+				student: {
+					id: data.user.$id,
+					class: data.user.prefs.class || 'Missing Data',
+					number: data.user.prefs.number || 'Missing Data',
+					phone: data.user.prefs.phone,
+					line: data.user.prefs.line,
+					instagram: data.user.prefs.instagram,
+					facebook: data.user.prefs.facebook
+				}
+			};
 
-            cache.set(data)
-        } catch {}
-    }
+			cache.set(data);
+		} catch {}
+	}
 
-    return data
+	return data;
 };

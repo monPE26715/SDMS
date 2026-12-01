@@ -1,8 +1,10 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 
 	// Get error details from URL params if available
-	const errorMessage = $page.url.searchParams.get('message') || 'Unable to verify your identity';
+	const errorMessage = $derived(
+		page.url.searchParams.get('message') || 'Unable to verify your identity'
+	);
 </script>
 
 <svelte:head>

@@ -1,7 +1,7 @@
 import { Query } from 'node-appwrite';
 import { createAdminClient } from './appwrite';
 import { query } from '$app/server';
-import { sliceQuery } from '$lib/search';
+import { sliceQuery } from '#lib/search.ts';
 
 const { users, teams } = createAdminClient();
 
@@ -40,17 +40,19 @@ export async function deleteRole(userId: string, role: string) {
 } */
 
 export async function addLabel(userId: string, label: string) {
-	const promise = await users.updateLabels(userId, [label]);
+	const user = await users.get({ userId });
+	const labels = Array.from(new Set([...(user.labels || []), label]));
+	await users.updateLabels({ userId, labels });
 }
 
 export async function clearLabel(userId: string) {
-	const promise = await users.updateLabels(userId, ['member']);
+	await users.updateLabels({ userId, labels: ['member'] });
 }
 
 export async function removeLabel(userId: string, labelToRemove: string) {
 	try {
 		// Get current user labels
-		const user = await users.get(userId);
+		const user = await users.get({ userId });
 		const currentLabels = user.labels || [];
 
 		// Remove the specific label
@@ -62,7 +64,7 @@ export async function removeLabel(userId: string, labelToRemove: string) {
 		}
 
 		// Update labels
-		await users.updateLabels(userId, newLabels);
+		await users.updateLabels({ userId, labels: newLabels });
 	} catch (error) {
 		console.error('Error removing label:', error);
 		throw error;
@@ -78,9 +80,10 @@ export async function findUserFromLabel(label: string) {
 
 export async function findUserWithQuery(query: string) {
 	const queries: string[] = [];
-	let sliced = sliceQuery(query);
-	let student_id = (await sliced).student_id;
-	let name = (await sliced).name;
+	const sliced = await sliceQuery(query);
+	if (!sliced) return {};
+	const student_id = sliced.student_id;
+	const name = sliced.name;
 
 	if (student_id != '') {
 		queries.push(Query.equal('$id', student_id));

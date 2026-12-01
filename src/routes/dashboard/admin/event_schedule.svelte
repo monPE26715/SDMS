@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
-	import type { EventType, Event, LocationType } from '$lib/types/types';
-	import { colors } from '$lib/types/dashboard/dashboard_types';
+	import { t } from '#lib/i18n/index.ts';
+	import type { EventType, Event, LocationType } from '#lib/types/types.ts';
+	import { colors } from '#lib/types/dashboard/dashboard_types.ts';
 
 	let stats = $state({
 		totalMembers: colors.reduce((sum, color) => sum + color.count, 0),
@@ -170,8 +170,7 @@
 				<textarea
 					bind:value={newEvent.description}
 					rows="3"
-					class="textarea textarea-bordered w-full"
-				></textarea>
+					class="textarea textarea-bordered w-full"></textarea>
 			</div>
 
 			<button

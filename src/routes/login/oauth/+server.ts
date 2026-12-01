@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { OAuthProvider } from 'node-appwrite';
-import { createAdminClient } from '$lib/server/appwrite';
+import { createAdminClient } from '#lib/server/appwrite.ts';
 
 export const GET: RequestHandler = async ({ request, url }) => {
 	const { account } = createAdminClient(request);
@@ -13,5 +13,5 @@ export const GET: RequestHandler = async ({ request, url }) => {
 		scopes: ['email', 'profile']
 	});
 
-	throw redirect(302, `${redirectUrl}&hd=cru.ac.th`);
+	throw redirect(302, `${redirectUrl}&hd=cru.ac.th`, { external: true });
 };

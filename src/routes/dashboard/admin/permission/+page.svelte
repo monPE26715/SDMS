@@ -1,6 +1,11 @@
 <script lang="ts">
 	import { slide } from 'svelte/transition';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.ts';
+	import type { PageData } from './$types';
+	import type { Models } from 'node-appwrite';
+
+	const { data }: { data: PageData } = $props();
+	const availableUsers = (data.availableUsers || []) as Models.User<Models.Preferences>[];
 
 	interface SearchResult {
 		id: string;
@@ -26,54 +31,22 @@
 		{ value: 'treasurer', label: 'เหรัญญิก' }
 	];
 
-	// Mock database for search
-	const mockDatabase = [
-		{
-			id: '1',
-			fullName: 'สมชาย ใจดี',
-			studentId: 'STD001',
-			email: 'somchai.j@example.com',
-			class: '10A',
-			classNumber: '01',
-			currentRole: 'admin'
-		},
-		{
-			id: '2',
-			fullName: 'สมหญิง รักเรียน',
-			studentId: 'STD002',
-			email: 'somying.r@example.com',
-			class: '11B',
-			classNumber: '15',
-			currentRole: 'none'
-		},
-		{
-			id: '3',
-			fullName: 'ประยุทธ์ มานะดี',
-			studentId: 'STD003',
-			email: 'prayut.m@example.com',
-			class: '12C',
-			classNumber: '08',
-			currentRole: 'teacher'
-		},
-		{
-			id: '4',
-			fullName: 'จันทร์เพ็ญ สว่างไสว',
-			studentId: 'STD004',
-			email: 'janpen.s@example.com',
-			class: '9D',
-			classNumber: '22',
-			currentRole: 'none'
-		},
-		{
-			id: '5',
-			fullName: 'วิชัย ชนะเลิศ',
-			studentId: 'STD005',
-			email: 'wichai.c@example.com',
-			class: '10B',
-			classNumber: '12',
-			currentRole: 'head_sports'
-		}
-	];
+	const liveSearchUsers = $derived(
+		availableUsers.map((person) => {
+			const prefs = person.prefs as Record<string, unknown>;
+			return {
+				id: person.$id,
+				fullName: person.name || 'ไม่มีชื่อ',
+				studentId: String(prefs.studentId || prefs.id || person.$id),
+				email: person.email,
+				class: String(prefs.class || 'N/A'),
+				classNumber: String(prefs.number || 'N/A'),
+				currentRole:
+					person.labels?.find((label) => availableRoles.some((role) => role.value === label)) ||
+					'none'
+			};
+		})
+	);
 
 	// State
 	let searchQuery = '';
@@ -94,7 +67,7 @@
 		isSearching = true;
 		setTimeout(() => {
 			const query = searchQuery.toLowerCase();
-			const results = mockDatabase.filter(
+			const results = liveSearchUsers.filter(
 				(person) =>
 					person.fullName.toLowerCase().includes(query) ||
 					person.studentId.toLowerCase().includes(query) ||
@@ -109,12 +82,14 @@
 	}
 
 	// Auto-search when typing
-	$: if (searchQuery) {
-		searchUsers();
-	} else {
-		searchResults = [];
-		selectedUser = null;
-	}
+	$effect(() => {
+		if (searchQuery) {
+			searchUsers();
+		} else {
+			searchResults = [];
+			selectedUser = null;
+		}
+	});
 
 	// Select user from results
 	function selectUser(user: SearchResult) {
@@ -125,24 +100,19 @@
 	}
 
 	// Assign role
-	function assignRole() {
+	async function assignRole() {
 		if (!selectedUser) return;
+		const formData = new FormData();
+		formData.set('userId', selectedUser.id);
+		formData.set('role', selectedRole);
+		const response = await fetch('?/setRole', { method: 'POST', body: formData });
+		if (!response.ok) return;
 
-		// Here you would make an API call to update the role
-		console.log(`Assigning role "${selectedRole}" to user "${selectedUser.fullName}"`);
-
-		// Show success message
+		selectedUser.currentRole = selectedRole;
 		showSuccessMessage = true;
 		setTimeout(() => {
 			showSuccessMessage = false;
 		}, 3000);
-
-		// Update mock data
-		const userIndex = mockDatabase.findIndex((u) => u.id === selectedUser!.id);
-		if (userIndex !== -1) {
-			mockDatabase[userIndex].currentRole = selectedRole;
-			selectedUser.currentRole = selectedRole;
-		}
 	}
 
 	// Clear selection
@@ -216,9 +186,7 @@
 
 						<div class="form-control">
 							<label class="label" for="search-input">
-								<span class="label-text"
-									>ค้นหาด้วย ชื่อ, รหัสนักเรียน, อีเมล, ชั้นเรียน, หรือเลขที่</span
-								>
+								<span class="label-text">ค้นหาด้วย ชื่อ, รหัสนักเรียน, อีเมล, ชั้นเรียน, หรือเลขที่</span>
 							</label>
 							<div class="relative">
 								<input
@@ -261,7 +229,7 @@
 									{#each searchResults as result}
 										<button
 											class="hover:bg-base-200 hover:border-primary/30 w-full rounded-lg border border-transparent p-3 text-left transition-colors"
-											on:click={() => selectUser(result)}
+											onclick={() => selectUser(result)}
 										>
 											<div class="flex items-center justify-between">
 												<div class="flex-1">
@@ -344,7 +312,12 @@
 									</svg>
 									มอบหมายบทบาท
 								</h3>
-								<button class="btn btn-ghost btn-sm" on:click={clearSelection} aria-label="ปิด">
+								<button
+									type="button"
+									class="btn btn-ghost btn-sm"
+									onclick={clearSelection}
+									aria-label="ปิด"
+								>
 									<svg
 										xmlns="http://www.w3.org/2000/svg"
 										class="h-5 w-5"
@@ -405,7 +378,7 @@
 										</select>
 									</div>
 
-									<button class="btn btn-success w-full" on:click={assignRole}>
+									<button type="button" class="btn btn-success w-full" onclick={assignRole}>
 										<svg
 											xmlns="http://www.w3.org/2000/svg"
 											class="mr-2 h-5 w-5"

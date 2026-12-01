@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
-	import type { ColorName, EventType } from '$lib/types/types';
-	import { colors } from '$lib/types/dashboard/dashboard_types';
-	import { addScore, removeScore, updateScore } from '$lib/utils';
+	import { t } from '#lib/i18n/index.ts';
+	import type { ColorName, EventType } from '#lib/types/types.ts';
+	import { colors } from '#lib/types/dashboard/dashboard_types.ts';
+	import { addScore, removeScore, updateScore } from '#lib/utils.ts';
 
 	let color: ColorName = $state('Red');
 	let category: EventType = $state('Sports');

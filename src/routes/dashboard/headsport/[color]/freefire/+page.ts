@@ -1,7 +1,7 @@
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ params }) => {
-    return {
-        color: params.color
-    };
+	return {
+		color: params.color
+	};
 };
